@@ -1,0 +1,70 @@
+{
+  "format": "one-button.request/1",
+  "domain": "direct-shots.1",
+  "basis": "93ee8c21244e5f32fe15cbd531f1910cb89760ba9f8365c629b83361f14537ae",
+  "cases": [
+    {
+      "id": "S001",
+      "label": "Shot 1 · Sky whale · Beacon · 6 s",
+      "expected": "Use",
+      "allowed": [
+        "Keep",
+        "Use"
+      ]
+    },
+    {
+      "id": "S002",
+      "label": "Shot 2 · Sailboat · Fjords · 4 s",
+      "expected": "Use",
+      "allowed": [
+        "Keep",
+        "Use"
+      ]
+    },
+    {
+      "id": "S003",
+      "label": "Shot 3 · Moon jelly · Deep sea · 4 s",
+      "expected": "Use",
+      "allowed": [
+        "Keep",
+        "Use"
+      ]
+    },
+    {
+      "id": "S004",
+      "label": "Shot 4 · Sky whale · Deep sea · 5 s",
+      "expected": "Use",
+      "allowed": [
+        "Keep",
+        "Use"
+      ]
+    },
+    {
+      "id": "S005",
+      "label": "Shot 5 · Sky whale · Orbit · 5 s",
+      "expected": "Use",
+      "allowed": [
+        "Keep",
+        "Use"
+      ]
+    },
+    {
+      "id": "S006",
+      "label": "Shot 6 · Red kite · Beacon · 4 s",
+      "expected": "Use",
+      "allowed": [
+        "Keep",
+        "Use"
+      ]
+    },
+    {
+      "id": "S007",
+      "label": "Shot 7 · Sky whale · Beacon · 6 s",
+      "expected": "Use",
+      "allowed": [
+        "Keep",
+        "Use"
+      ]
+    }
+  ]
+}

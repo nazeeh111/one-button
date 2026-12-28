@@ -1,0 +1,34 @@
+{
+  "format": "one-button.proposal/1",
+  "basis": "93ee8c21244e5f32fe15cbd531f1910cb89760ba9f8365c629b83361f14537ae",
+  "choices": [
+    {
+      "id": "S001",
+      "value": "Use"
+    },
+    {
+      "id": "S002",
+      "value": "Keep"
+    },
+    {
+      "id": "S003",
+      "value": "Use"
+    },
+    {
+      "id": "S004",
+      "value": "Keep"
+    },
+    {
+      "id": "S005",
+      "value": "Use"
+    },
+    {
+      "id": "S006",
+      "value": "Keep"
+    },
+    {
+      "id": "S007",
+      "value": "Use"
+    }
+  ]
+}

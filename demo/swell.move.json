@@ -1,0 +1,50 @@
+{
+  "format": "OneButton/move-1",
+  "word": {
+    "name": "Swell",
+    "scope": [
+      "actor"
+    ],
+    "ops": [
+      {
+        "key": "path",
+        "how": "bend",
+        "value": [
+          [
+            1,
+            4
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            3
+          ],
+          [
+            4,
+            4
+          ],
+          [
+            5,
+            5
+          ],
+          [
+            6,
+            5
+          ],
+          [
+            7,
+            4
+          ]
+        ]
+      },
+      {
+        "key": "light",
+        "how": "step",
+        "value": 1
+      }
+    ]
+  }
+}

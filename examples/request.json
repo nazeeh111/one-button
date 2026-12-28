@@ -1,0 +1,52 @@
+{
+  "format": "one-button.request/1",
+  "domain": "copy-files.1",
+  "basis": "26671b06d999e687668c3ba4988b5e631ec66611312edbf3af20228db46b9d6b",
+  "cases": [
+    {
+      "id": "F001",
+      "label": "01-lamp.vtt",
+      "expected": "Writing",
+      "allowed": [
+        "Film",
+        "Images",
+        "Sound",
+        "Writing",
+        "Tables",
+        "Project",
+        "Other",
+        "Omit"
+      ]
+    },
+    {
+      "id": "F003",
+      "label": "03-titles.csv",
+      "expected": "Tables",
+      "allowed": [
+        "Film",
+        "Images",
+        "Sound",
+        "Writing",
+        "Tables",
+        "Project",
+        "Other",
+        "Omit"
+      ]
+    },
+    {
+      "id": "F004",
+      "label": "04-notes.md",
+      "expected": "Writing",
+      "allowed": [
+        "Film",
+        "Images",
+        "Sound",
+        "Writing",
+        "Tables",
+        "Project",
+        "Other",
+        "Omit"
+      ]
+    }
+  ]
+}

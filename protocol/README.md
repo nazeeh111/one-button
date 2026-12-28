@@ -1,0 +1,91 @@
+# Proposals, decisions and receipts
+
+An agent should be able to help arrange a film without being able to read a private caption, move an unrelated file or grant itself permission. In this implementation, the **host** is the editor or local file tool. A **planner** receives a deliberately limited request and returns data. It has no callback into the host. The human can cancel, correct and authorize the final result.
+
+The wire format is open, version 1. All code is local. The [portable core](review.js) runs in current browsers and Node 24. [Files](files.js) and [timelines](timeline.js) are two small adapters. [Example planner](../examples/planner.py) works with standard Python without any package or credentials. The planner need not be a language model.
+
+## Try the entire boundary
+
+In the [practice desk](https://nazeeh111.github.io/one-button/?trial&desk), choose **Try six sample files → Agent proposals → Try a local proposal → Resolve differences**. Keep the caption with Writing, leave out each draft, check the four resulting files and build the ZIP. Save its receipt. The example planner is a deterministic demonstration. You can replace it with a program that reads the request format below.
+
+To exchange a real request, use **Agent proposals → Export a request**. Review the disclosure. This creates a JSON file. Pass it to a planner independently. Choose **Open a proposal** to inspect its output. A file choice dialog belongs to the operating system. Nothing is uploaded by this tool. Treat request files as potentially sensitive.
+
+The same loop is available for a timeline under **My moves → Use a move → Across the project**. Pick a scope and choose **Agent proposals**. The external planner can suggest skipping an eligible position. It cannot replace the chosen move with another instruction. **Review & apply** commits all accepted changes as one undoable edit. Export the latest batch receipt through Export. It is historical and stays available during the session, even after Undo.
+
+## Integrate a planner
+
+A planner can be a local executable, an agent tool, an OS service or a person. Give it only the request data it needs. In particular, do not give an untrusted planner the host's filesystem permissions. There is no daemon, account link, shell-command schema, URL fetch or shared signing secret.
+
+```js
+import { propose } from './protocol/review.js'
+
+// A different planner could use a classifier or a model here.
+const reply = propose(requestFromHost, row => {
+  if (row.label.endsWith('.vtt') && row.allowed.includes('Film')) return 'Film'
+  return row.expected
+})
+```
+
+The packet shapes are illustrated in [request.json](../examples/request.json) and [proposal.json](../examples/proposal.json). The host accepts the parsed object using its own copy of the contract. It never trusts a returned request, label, authorization field or summary. The command-line example uses JSON files. Use authenticated, scoped transport appropriate to your product when crossing process or network boundaries.
+
+| Object | Producer | Contents |
+|---|---|---|
+| `one-button.request/1` | Host | Adapter domain, basis, and open cases with an identifier, local label, expected value and complete list of allowed values |
+| `one-button.proposal/1` | Planner | Same basis and exactly one identifier and value per open case, in any order |
+| Review | Host only | All cases, including withheld locks, offered and locally chosen values, unresolved differences |
+| `one-button.plan/1` | Host only | Domain, basis, the complete ordered effect vector and its content identifier |
+| `one-button.receipt/1` | Executing adapter | Domain and exact effect identifier. The file adapter adds ZIP and member digests. The editor adds affected positions, field names and save status. |
+
+Names and hashes are not anonymity guarantees. A planner sees the number of open items, their identifiers, local labels and the allowed decisions. Gaps in identifiers can reveal the existence of withheld positions. A basis can be linkable across requests. Limit disclosure even when the underlying bytes are never shared.
+
+## Host implementation
+
+1. **Measure.** Read only the selected values. Derive a deterministic domain-specific snapshot. Compile all possible effects into finite rows. Use one allowed option for a lock. Inputs must be bounded. Never infer a hard rule merely from a historical choice.
+2. **Offer.** Compute a SHA-256 basis over a fixed UTF-8 JSON array of version, domain, snapshot and ordered rows. Export only rows with at least two choices. The planner echoes the basis unchanged. It does not need to calculate any digest.
+3. **Compare.** Reject version mismatches, missing or extra values, repeated or unknown identifiers, stale bases and unauthorized alternatives. Agreement with a local expectation fills that row. A difference leaves the row empty until a person chooses a permitted value. The user may correct even an agreement.
+4. **Rehearse.** A plan cannot be prepared with unresolved disagreements. Show the concrete output names or exact edited timeline. The host computes an effect identifier over this ordered vector and basis. Only an explicit final action in the trusted host can commit.
+5. **Recheck.** Rebuild the contract against current data, validate the plan, and execute the corresponding bounded effect. Never execute arbitrary text supplied by the planner. Refuse when the state or approved effect differs.
+6. **Read back.** Check the actual result. Record its identity. The next attempt must distinguish no effect, an incomplete operation, an already completed operation and a different result. Decline on a conflicting result. Retraction must not discard later user changes.
+
+The exact canonical encoding is in [review.js](review.js). Objects crossing the boundary are parsed and tested for exact key sets. The core receives semantic JSON values, with ordinary JavaScript JSON parsing. Senders should emit unique object keys. It is not a canonical JSON signature standard.
+
+### A small invariant
+
+Let each case have a fixed set of allowed values and one local default inside it. A proposal must cover exactly the non-singleton cases and choose inside those sets. For each disagreement the initial chosen value is empty. Only the trusted decision function supplies an allowed value. Preparation rejects an empty value. Validation reconstructs every row, in order, under the current basis. Therefore a completed plan respects every singleton and has a decision for each disagreement **provided that the host owns the review and accurately represents the effects**.
+
+This statement concerns the program state. It cannot establish user comprehension, whether a malicious host called the decision function, or whether the adapter missed a real-world side effect. [The finite check](../research/scope.js) enumerates 256 states for one miniature contract. The system does not attempt a proof about unrestricted computers.
+
+## Reference desktop host
+
+Use Node 24 from the repository root. The six files under `fixtures/desk` are throwaway examples. Choose a new empty output directory you control. The sample below uses a POSIX shell and writes only under `work`.
+
+```sh
+mkdir -p work/hand-off
+node host/one-button.js request --dedupe --omit-token draft -- fixtures/desk/* > work/request.json
+python3 examples/planner.py < work/request.json > work/offer.json
+node host/one-button.js preview --dedupe --omit-token draft --proposal work/offer.json -- fixtures/desk/*
+```
+
+The pending result for F001 has no effect ID. To choose Film for the captions, preview the same request with your local decision.
+
+```sh
+node host/one-button.js preview --dedupe --omit-token draft --proposal work/offer.json --choose F001=Film -- fixtures/desk/*
+```
+
+For the **unchanged example only**, the reviewed effect is `9b931ad9bf7705b542649208a97a2243d66efa8efc83474234904431395ca1dd`. Compare the listed files. If the preview is what you want, pass the full ID to the host. A new preview is required if the inputs differ.
+
+```sh
+node host/one-button.js publish --out work/hand-off --confirm 9b931ad9bf7705b542649208a97a2243d66efa8efc83474234904431395ca1dd --dedupe --omit-token draft --proposal work/offer.json --choose F001=Film -- fixtures/desk/*
+python3 -B scripts/verify_delivery.py work/hand-off/One-Button-9b931ad9bf7705.zip --receipt work/hand-off/One-Button-9b931ad9bf7705.zip.receipt.json --originals fixtures/desk
+```
+
+The same publish command checks the existing effect before any retry. Replace `publish` with `retract` to retire that exact unchanged archive. The CLI keeps a `.retracted` recovery copy. To publish again, review in a new empty destination. Retraction cannot recall external downloads or other copies. The browser builds in memory. Its **Discard built copy** button clears that in-memory result only.
+
+### What is and is not covered
+
+- The host handles 1–256 regular files up to 128 MiB total, with portable distinct names. Unknown extensions are omitted. The allowed type table is in [files.js](files.js). The type table is for organization. It does not inspect or sanitize documents. Supported files may contain private metadata, active content or malicious bytes.
+- ZIP output stores byte-for-byte copies and a `CONTENTS.json` inventory. Archive paths come from fixed destinations, host sequence numbers and validated input names. Omissions do not enter the inventory. The Python verifier checks the ZIP against the provided receipt and optionally a directory of originals. It cannot establish the identity of the author of a receipt.
+- The CLI uses exclusive temporary files, hard links and readback in a stable private local directory. Use a filesystem that supports hard links. It refuses symlinks at the leaf and refuses conflicting destinations. Repeated calls compare contents. If only a matching archive exists, it completes the missing receipt. An identical pre-existing result is indistinguishable from a completed write. A receipt without an archive is not enough to republish automatically.
+- A crash can leave a temporary partial file or a preserved retraction link. The archive and receipt are two separate publications. There is no cross-filesystem transaction or guarantee of power-loss durability. Do not use a destination concurrently controlled by another process. The reference host cannot prevent another actor from rewriting files between system calls.
+- A SHA-256 identifier detects differences when compared with a trusted reference. It is public and forgeable by a party that controls the data and comparison. It is not an authentication mechanism. The CLI confirmation argument records an explicit choice by the caller. **A planner with shell access as that caller can grant itself the same privileges.** Use a separate principal and a trusted approval surface for an actual isolation boundary.
+- Preferences and local projects share a browser origin. Use a dedicated trusted origin for sensitive deployments. No browser sandbox, elevated agent access, operating-system-wide policy, unrestricted command approval or unattended scheduling is included.

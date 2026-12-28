@@ -1,0 +1,66 @@
+{
+  "items": [
+    {
+      "id": "F001",
+      "name": "01-lamp.vtt",
+      "size": 73,
+      "lane": "Film",
+      "path": "Film/001 - 01-lamp.vtt",
+      "expected": "Writing",
+      "offer": "Film",
+      "reason": ""
+    },
+    {
+      "id": "F002",
+      "name": "02-director-draft.txt",
+      "size": 53,
+      "lane": "Omit",
+      "path": null,
+      "expected": "Omit",
+      "offer": "Omit",
+      "reason": "Names containing “draft”"
+    },
+    {
+      "id": "F003",
+      "name": "03-titles.csv",
+      "size": 29,
+      "lane": "Tables",
+      "path": "Tables/003 - 03-titles.csv",
+      "expected": "Tables",
+      "offer": "Tables",
+      "reason": ""
+    },
+    {
+      "id": "F004",
+      "name": "04-notes.md",
+      "size": 75,
+      "lane": "Writing",
+      "path": "Writing/004 - 04-notes.md",
+      "expected": "Writing",
+      "offer": "Writing",
+      "reason": ""
+    },
+    {
+      "id": "F005",
+      "name": "05-titles-copy.csv",
+      "size": 29,
+      "lane": "Omit",
+      "path": null,
+      "expected": "Omit",
+      "offer": "Omit",
+      "reason": "Same bytes as F003"
+    },
+    {
+      "id": "F006",
+      "name": "06-credits-draft.md",
+      "size": 36,
+      "lane": "Omit",
+      "path": null,
+      "expected": "Omit",
+      "offer": "Omit",
+      "reason": "Names containing “draft”"
+    }
+  ],
+  "unresolved": [],
+  "effect": "9b931ad9bf7705b542649208a97a2243d66efa8efc83474234904431395ca1dd"
+}

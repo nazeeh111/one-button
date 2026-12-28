@@ -1,0 +1,18 @@
+{
+  "format": "one-button.proposal/1",
+  "basis": "26671b06d999e687668c3ba4988b5e631ec66611312edbf3af20228db46b9d6b",
+  "choices": [
+    {
+      "id": "F001",
+      "value": "Film"
+    },
+    {
+      "id": "F003",
+      "value": "Tables"
+    },
+    {
+      "id": "F004",
+      "value": "Writing"
+    }
+  ]
+}
