@@ -32,6 +32,9 @@ export const lessons=[
   ['Draw a path','In My moves choose Draw a path. The dot begins in the centre. Choose directions or repeat a point to linger. Try the path, then use it or save a move. A custom path overrides simple movement.'],
   ['Make a message','Choose More, then Messages. Pick a phrase or spell your own words. Preview a move on the card. Only Show or speak can speak a message as an output. Spoken scanning can read labels including phrases if enabled.'],
   ['Keep your work','A local save belongs to this browser and device. Undo and redo last until reload. Export an editable project and each move you want to keep. The file picker and download prompts belong to your device.'],
+  ['Borrow a bend','Draw a path that dips or turns. Choose Try this path, then Borrow the bend. Save the gesture. The next shot keeps its route endpoints while the gesture adds a bend in its direction of travel.'],
+  ['Where a move applies','Choose a saved move, then Across the project and Learn from examples. Answer for the other positions, correct a mistake, or set exact positions yourself. Remember where keeps possible patterns for another project.'],
+  ['Make a handoff','Open File desk from More. Try the sample files. An agent proposal can offer changes. You can reject each one. Rules exclude files before a request is made. Check each file before you build and download a separate ZIP.'],
   ['Give the film away','Export a film as a standalone player or video. The player includes only this project and its art. No project list, predictions, other messages or preferences travel with it.']
 ]
 export function studioMenu(e,f){
@@ -81,8 +84,9 @@ export function studioMenu(e,f){
       o('project','Editable project',()=>e.effect('project'),'FileJson','JSON'),
       o('still','Still image',()=>e.effect('still'),'Image','PNG · 1920 × 1080'),
       o('rig','3D motion track',()=>e.effect('rig'),'Box','Blender · GLB'),
-      o('captions','Captions',()=>e.effect('captions'),'Captions','WebVTT')
-    ])
+      o('captions','Captions',()=>e.effect('captions'),'Captions','WebVTT'),
+      e.batchReceipt&&o('change-receipt','Last batch receipt',()=>e.effect('desk-download',{title:'Receipt',file:{name:'Timeline.receipt.json',blob:new Blob([JSON.stringify(e.batchReceipt,null,2)],{type:'application/json'})}}),'FileJson','Historical')
+    ],{all:true})
     case 'file-ready':return menu('Ready to save',f.file.name,[
       o('save','Download now',()=>e.effect('save',f.file),'Download'),
       o('finish','Done',()=>e.home(),'Check')

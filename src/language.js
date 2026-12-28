@@ -1,3 +1,5 @@
+import { validScope } from './patterns.js'
+import { bend, hasBend } from './gesture.js'
 import { fields, fieldNames, clipKeys, shared, clamp, validValue, tell, copy, same, makeClip } from './domain.js'
 
 // A small total language. Programs contain data only. They cannot run arbitrary code.
@@ -19,6 +21,7 @@ export function legal(op) {
   const {how,key,value}=op
   switch(how) {
     case 'set':return validValue(key,value)
+    case 'bend':return key==='path'&&validValue('path',value)&&hasBend(value)
     case 'step':return scales.includes(key)&&Number.isInteger(value)&&Math.abs(value)<fields[key].length&&value!==0
     case 'invert':return scales.includes(key)||Object.hasOwn(pairs,key)
     case 'reflect':
@@ -28,7 +31,7 @@ export function legal(op) {
   }
 }
 export function validWord(w) {
-  return !!w&&typeof w.name==='string'&&w.name.trim().length>0&&w.name.length<=36&&Array.isArray(w.ops)&&w.ops.length>0&&w.ops.length<=maxOps&&w.ops.every(legal)
+  return !!w&&typeof w.name==='string'&&w.name.trim().length>0&&w.name.length<=36&&Array.isArray(w.ops)&&w.ops.length>0&&w.ops.length<=maxOps&&w.ops.every(legal)&&(w.scope===undefined||validScope(w.scope))
 }
 export function interpret(op,current){
   const {key,how,value}=op
@@ -46,6 +49,7 @@ export function interpret(op,current){
 export function explain(op) {
   const {key,how,value}=op
   const name=fieldNames[key]
+  if(how==='bend')return 'Add a bend · '+value.length+' points'
   if(how==='set')return name+' → '+tell({[key]:value},key)
   if(how==='step')return name+' '+(value>0?'up ':'down ')+Math.abs(value)+' step'+(Math.abs(value)===1?'':'s')
   if(how==='invert')return 'Reverse '+name.toLowerCase()
@@ -55,15 +59,19 @@ export function describeWord(word) {
   return word.ops.map(explain).join(' · ')
 }
 export function applyWord(word,clip,kind='film',locks=[]) {
-  const result=copy(clip), skipped=[]
+  const result=copy(clip), skipped=[],gains=[]
   for(const op of word.ops){
     if(locks.includes(op.key)||(kind==='message'&&!shared.includes(op.key))){
       skipped.push(op.key)
       continue
     }
-    result[op.key]=interpret(op,result[op.key])
+    if(op.how==='bend'){
+      const {path,gain}=bend(result,op.value,kind)
+      gains.push(gain)
+      result.path=path
+    }else result[op.key]=interpret(op,result[op.key])
   }
-  return {result,skipped:[...new Set(skipped)]}
+  return {result,skipped:[...new Set(skipped)],gains}
 }
 
 // Enumerate a version space per changed field. The full version space is their

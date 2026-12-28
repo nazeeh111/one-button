@@ -38,6 +38,7 @@ export class Exclusions {
     this.rules=copy(rules)
   }
   ensureCurrent(){
+    check(this.status!=='protected','Cannot verify saved exclusions. Reopen the studio or use a separate practice session.')
     if(this.store)check(this.store.getItem(rulesKey)===this.raw,'File rules changed in another window. Review with the current rules.')
   }
 }
@@ -116,8 +117,25 @@ export class Desk{
     this.replace(this.undo.pop(),false)
     return true
   }
-  localRequest(){return request(this.current.policy)}
+  get unprotectedOmissions(){
+    return this.comparison.rows.filter(row=>row.chosen==='Omit'&&row.allowed.length>1).map(row=>row.id)
+  }
+  protectOmissions(){
+    const pref=copy(this.pref)
+    pref.held.push(...this.unprotectedOmissions)
+    return this.changeRules(pref)
+  }
+  checkExchange(){
+    this.exclusions.ensureCurrent()
+    check(!this.unresolved.length,'Finish the current review first.')
+    check(!this.unprotectedOmissions.length,'Protect individual omissions before sharing a new request.')
+  }
+  localRequest(){
+    this.checkExchange()
+    return request(this.current.policy)
+  }
   loadProposal(raw){
+    this.checkExchange()
     const packet=typeof raw==='string'?parsePacket(raw):raw
     const comparison=review(this.current.policy,packet)
     this.replace({...this.current,comparison,external:true})
@@ -138,10 +156,12 @@ export class Desk{
     await this.changeRules(pref)
   }
   async addRule(rule,persistent){
+    const generation=this.generation
     check(fileRule(rule),'Invalid rule.')
     const pref=copy(this.pref)
     if(!pref.rules.some(r=>same(r,rule)))pref.rules.push(rule)
     const state=await filePolicy(this.meta,pref)
+    check(generation===this.generation,'Rule change cancelled.')
     if(persistent&&!this.exclusions.rules.some(r=>same(r,rule))){
       this.exclusions.update([...this.exclusions.rules,rule])
     }
@@ -149,9 +169,11 @@ export class Desk{
     if(persistent)this.undo=[]
   }
   async removeRule(rule){
+    const generation=this.generation
     const pref=copy(this.pref)
     pref.rules=pref.rules.filter(r=>!same(r,rule))
     const state=await filePolicy(this.meta,pref)
+    check(generation===this.generation,'Rule change cancelled.')
     const pinned=this.exclusions.rules.some(r=>same(r,rule))
     if(pinned)this.exclusions.update(this.exclusions.rules.filter(r=>!same(r,rule)))
     this.replace(newReview(state),!pinned)

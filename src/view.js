@@ -43,7 +43,7 @@ function replace(node,...kids){
   node.replaceChildren(...kids.filter(Boolean))
 }
 export function plot(path){
-  const graph=svgEl('svg',{viewBox:'0 0 1600 900',role:'img','aria-label':'Path with '+plural(path.length,'point')+'. Last column '+(path.at(-1)[0]+1)+', row '+(path.at(-1)[1]+1)})
+  const graph=svgEl('svg',{viewBox:'0 0 1600 900',role:'img','aria-label':'Path with '+plural(path.length,'point')+'. Last column '+Number((path.at(-1)[0]+1).toFixed(2))+', row '+Number((path.at(-1)[1]+1).toFixed(2))})
   const xy=([x,y])=>[32+192*x,26+106*y]
   for(let y=0;y<9;y++)for(let x=0;x<9;x++){
     const [cx,cy]=xy([x,y])

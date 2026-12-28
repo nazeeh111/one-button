@@ -293,7 +293,7 @@ button span{min-width:0;overflow-wrap:anywhere}
 .file-extra{grid-column:1/-1}
 .file-list .file-foot{margin-top:10px}
 #desk-panel>.file-foot{margin-top:auto}
-body.in-desk #top #title{pointer-events:none}
+body.in-desk #top #title{pointer-events:none;color:white}
 body.in-desk #title svg{display:none}
 body.in-desk #monitor, body.in-desk #sequence,body.in-desk #toolbar{display:none}
 @media(max-width:900px){
@@ -470,7 +470,7 @@ function blank(kind='film',n=1) {
   return {kind,title:(kind==='film'?'Film ':'Message ')+n,clips:[makeClip(kind==='film'?{actor:'None',place:'Fjords',weather:'Clear'}:{size:'Medium',action:'Stay',weather:'Clear',place:'Orbit',actor:'None'})]}
 }
 function validValue(k,v) {
-  if(k==='path') return Array.isArray(v)&&v.length<=maxPoints&&v.every(pair=>Array.isArray(pair)&&pair.length===2&&pair.every(n=>Number.isInteger(n)&&n>=0&&n<=8))
+  if(k==='path') return Array.isArray(v)&&v.length<=maxPoints&&v.every(pair=>Array.isArray(pair)&&pair.length===2&&pair.every(n=>Number.isFinite(n)&&n>=0&&n<=8))
   if(k==='caption') return typeof v==='string'&&v.length<=maxText
   return Object.hasOwn(fields,k)&&fields[k].includes(v)
 }
@@ -1384,6 +1384,28 @@ return {makeRenderer}
 })()
 </script>
 <script>
+OB["patterns"]=(()=>{
+// Stable wire identifiers for scope predicates. A saved scope is a *set* of
+// possible meanings, not a guess about which one the person intended.
+const patternNames={
+  all:'Every position',anchor:'Just this one',after:'From here on',before:'Through here',
+  second:'Every other position',third:'Every third position',near:'Nearby positions',
+  actor:'Same subject',place:'Same world',weather:'Same atmosphere',palette:'Same palette',
+  action:'Same movement',size:'Same scale',light:'Same exposure',lens:'Same camera',
+  curve:'Same rhythm',cut:'Same transition',seconds:'Same duration',
+  either:'Same subject or world',both:'Same subject and world',pace:'Same pace'
+}
+function validScope(value){
+  return Array.isArray(value)&&value.length>0&&value.length<=Object.keys(patternNames).length&&
+    new Set(value).size===value.length&&value.every(k=>typeof k==='string'&&Object.hasOwn(patternNames,k))
+}
+function portableScope(value,kind){
+  return validScope(value)&&(kind==='film'||value.every(key=>!['actor','place','weather','either','both'].includes(key)))
+}
+
+return {patternNames,validScope,portableScope}
+})()
+
 OB["review"]=(()=>{
 // Portable, non-executing proposal format. No files, UI or network calls.
 // Context, choices and labels come exclusively from a trusted local adapter.
@@ -1511,6 +1533,435 @@ function parsePacket(raw){
 }
 
 return {formats,utf8,check,record,digest,validDigest,contract,request,propose,review,decide,pending,prepare,validatePlan,parsePacket}
+})()
+
+OB["gesture"]=(()=>{
+const { motion, maxPoints, clamp, mix }=OB["domain"]
+
+// A reusable bend is the departure from a straight trip between the endpoints.
+// Components are measured in the screen-space direction of travel and across it.
+// All points use the 9×9 editor grid. The underlying image is 16:9.
+const units=[16,9]
+const flat=([x,y])=>[x*units[0],y*units[1]]
+function axes(points){
+  const [x,y]=flat(points[0]),[u,v]=flat(points.at(-1))
+  const norm=Math.hypot(u-x,v-y)
+  return norm<1e-6?[1,0]:[(u-x)/norm,(v-y)/norm]
+}
+function deviations(gesture){
+  if(gesture.length<3)return []
+  const [co,si]=axes(gesture)
+  const a=gesture[0],b=gesture.at(-1)
+  return gesture.map((p,i)=>{
+    const t=i/(gesture.length-1)
+    if(i===0||i===gesture.length-1)return [0,0]
+    const [x,y]=flat([p[0]-mix(a[0],b[0],t),p[1]-mix(a[1],b[1],t)])
+    return [co*x+si*y,-si*x+co*y]
+  })
+}
+const hasBend=points=>deviations(points).some(([x,y])=>Math.hypot(x,y)>.00001)
+
+function sample(path,t) {
+  if(t<=0)return path[0]
+  if(t>=1)return path.at(-1)
+  const f=t*(path.length-1),i=Math.floor(f)
+  return path[i].map((x,k)=>mix(x,path[Math.min(i+1,path.length-1)][k],f-i))
+}
+function basePath(clip,kind){
+  if(clip.path.length)return clip.path
+  const base={...clip,curve:'Straight'}
+  return Array.from({length:9},(_,i)=>{
+    const t=i/8
+    let [u,v]=motion(base,t)
+    // Match the actual illustrated subject before zoom and panning.
+    if(kind==='film'){
+      if(clip.actor==='Sailboat')v=.83+.004*Math.sin(t*clip.seconds*2)
+      if(clip.actor==='Red kite')v-=.058
+      if(clip.actor==='Moon jelly')v-=.078
+    }
+    return [u*8,v*8]
+  })
+}
+// Fit one common amplitude to the entire stroke. Independent clipping could
+// erase the distinctive rhythm or flatten just one part of a new gesture.
+function bend(clip,gesture,kind='film'){
+  const base=basePath(clip,kind)
+  const source=deviations(gesture)
+  if(!hasBend(gesture))return {path:clip.path,gain:0}
+  const [co,si]=axes(base)
+  const n=Math.min(maxPoints,Math.max(base.length,gesture.length))
+  let gain=1
+  const points=Array.from({length:n},(_,i)=>{
+    const t=i/(n-1)
+    const anchor=sample(base,t)
+    const [a,b]=sample(source,t)
+    const vector=[(a*co-b*si)/16,(a*si+b*co)/9]
+    for(let j=0;j<2;j++){
+      const d=vector[j]
+      if(Math.abs(d)>1e-9)gain=Math.min(gain,(d>0?8-anchor[j]:-anchor[j])/d)
+    }
+    return {anchor,vector}
+  })
+  gain=clamp(gain)
+  if(gain<1e-5)return {path:clip.path,gain:0}
+  const path=points.map(({anchor,vector},i)=>anchor.map((x,k)=>{
+    if(i===0||i===n-1)return x
+    return clamp(Math.round((x+gain*vector[k])*10000)/10000,0,8)
+  }))
+  return {path,gain}
+}
+function bendNote(gain){
+  if(!gain)return 'No room for this gesture at the edge. Try moving the path inward.'
+  if(gain<.9999)return 'Bend reduced to '+Math.max(1,Math.round(gain*100))+'% to fit the frame. Start and finish stay in place.'
+  return 'Follows this shot’s route. Start and finish stay in place.'
+}
+
+return {deviations,hasBend,bend,bendNote}
+})()
+
+OB["language"]=(()=>{
+const { validScope }=OB["patterns"]
+const { bend, hasBend }=OB["gesture"]
+const { fields, fieldNames, clipKeys, shared, clamp, validValue, tell, copy, same, makeClip }=OB["domain"]
+
+// A small total language. Programs contain data only. They cannot run arbitrary code.
+const scales=['size','seconds','light']
+const pairs={
+  action:['Stay','Cross left','Cross right','Dive','Rise','Float'],
+  lens:['Close','Pull out','Push in','Pan right','Pan left','Wide'],
+  curve:['Straight','Flow','Steps','Linger','Rush'],
+  cut:['Dissolve','Cut','Fade through black']
+}
+const learnable=clipKeys.filter(k=>k!=='caption')
+const maxOps=48
+function invert(k,v){
+  const labels=fields[k]
+  return (pairs[k]||[...labels].reverse())[labels.indexOf(v)]
+}
+function legal(op) {
+  if(!op||typeof op!=='object'||!learnable.includes(op.key))return false
+  const {how,key,value}=op
+  switch(how) {
+    case 'set':return validValue(key,value)
+    case 'bend':return key==='path'&&validValue('path',value)&&hasBend(value)
+    case 'step':return scales.includes(key)&&Number.isInteger(value)&&Math.abs(value)<fields[key].length&&value!==0
+    case 'invert':return scales.includes(key)||Object.hasOwn(pairs,key)
+    case 'reflect':
+    case 'upend':
+    case 'rewind':return key==='path'
+    default:return false
+  }
+}
+function validWord(w) {
+  return !!w&&typeof w.name==='string'&&w.name.trim().length>0&&w.name.length<=36&&Array.isArray(w.ops)&&w.ops.length>0&&w.ops.length<=maxOps&&w.ops.every(legal)&&(w.scope===undefined||validScope(w.scope))
+}
+function interpret(op,current){
+  const {key,how,value}=op
+  const items=fields[key]
+  switch(how) {
+    case 'set':return copy(value)
+    case 'step':return items[clamp(items.indexOf(current)+value,0,items.length-1)]
+    case 'invert':return invert(key,current)
+    case 'reflect':return current.map(([x,y])=>[8-x,y])
+    case 'upend':return current.map(([x,y])=>[x,8-y])
+    case 'rewind':return [...current].reverse()
+    default:throw new Error('Unknown operation')
+  }
+}
+function explain(op) {
+  const {key,how,value}=op
+  const name=fieldNames[key]
+  if(how==='bend')return 'Add a bend · '+value.length+' points'
+  if(how==='set')return name+' → '+tell({[key]:value},key)
+  if(how==='step')return name+' '+(value>0?'up ':'down ')+Math.abs(value)+' step'+(Math.abs(value)===1?'':'s')
+  if(how==='invert')return 'Reverse '+name.toLowerCase()
+  return {reflect:'Reflect path left to right',upend:'Reflect path top to bottom',rewind:'Run path backwards'}[how]
+}
+function describeWord(word) {
+  return word.ops.map(explain).join(' · ')
+}
+function applyWord(word,clip,kind='film',locks=[]) {
+  const result=copy(clip), skipped=[],gains=[]
+  for(const op of word.ops){
+    if(locks.includes(op.key)||(kind==='message'&&!shared.includes(op.key))){
+      skipped.push(op.key)
+      continue
+    }
+    if(op.how==='bend'){
+      const {path,gain}=bend(result,op.value,kind)
+      gains.push(gain)
+      result.path=path
+    }else result[op.key]=interpret(op,result[op.key])
+  }
+  return {result,skipped:[...new Set(skipped)],gains}
+}
+
+// Enumerate a version space per changed field. The full version space is their
+// Cartesian product. Factoring it avoids expanding combinations of independent edits.
+function candidates(key,from,to) {
+  const ops=[{key,how:'set',value:copy(to)}]
+  if(scales.includes(key)){
+    const labels=fields[key]
+    // A full-range clamped displacement is identical to a constant.
+    const step=labels.indexOf(to)-labels.indexOf(from)
+    if(Math.abs(step)<labels.length-1)ops.push({key,how:'step',value:step})
+  }
+  if(scales.includes(key)||Object.hasOwn(pairs,key))ops.push({key,how:'invert'})
+  if(key==='path')for(const how of ['reflect','upend','rewind'])ops.push({key,how})
+  return ops.filter(op=>same(interpret(op,from),to))
+}
+function induce(from,to,keys=learnable){
+  return keys.filter(k=>learnable.includes(k)&&!same(from[k],to[k])).map(k=>candidates(k,from[k],to[k]))
+}
+function hypotheses(groups){
+  return groups.length?groups.reduce((n,ops)=>n*ops.length,1):0
+}
+function refine(groups,from,to,observed=null) {
+  // A probe supplies evidence about only the queried field. Other differences
+  // in the illustrated example are not evidence of a change of intent.
+  return groups.map(ops=>!observed||ops[0]?.key===observed
+    ? ops.filter(op=>same(interpret(op,from[op.key]),to[op.key]))
+    : ops)
+}
+// The next example is chosen for maximal entropy of possible answers. Alternatives
+// are equiprobable. The question changes one property, never the actual artwork.
+function probe(groups,context) {
+  let best=null
+  for(const ops of groups){
+    if(ops.length<2)continue
+    const key=ops[0].key
+    const domain=key==='path'?[[[1,1],[2,6],[6,3]],[[4,4],[1,1]],[],[[7,5],[6,4],[5,2]]]:fields[key]
+    for(const value of domain){
+      const outcomes=[]
+      for(const op of ops){
+        const result=interpret(op,value)
+        let cell=outcomes.find(o=>same(o.result,result))
+        if(!cell){cell={result,ops:[]};outcomes.push(cell)}
+        cell.ops.push(op)
+      }
+      if(outcomes.length<2)continue
+      const gain=outcomes.reduce((bits,row)=>{
+        const p=row.ops.length/ops.length
+        return bits-p*Math.log2(p)
+      },0)
+      if(!best||gain>best.gain){
+        const start={...copy(context),[key]:value}
+        best={key,start,gain,outcomes:outcomes.map(o=>({...o,end:{...start,[key]:o.result}}))}
+      }
+    }
+  }
+  return best
+}
+function program(groups,exact=false) {
+  if(!groups.length||groups.some(group=>!group.length))return null
+  if(!exact&&groups.some(group=>group.length!==1))return null
+  const chosen=groups.map(group=>exact?group.find(op=>op.how==='set')||group[0]:group[0])
+  return copy(chosen)
+}
+
+// Repeated edit pairs can identify rules even when each example is ambiguous.
+// Search only recent contiguous suffixes ending at the most recent kept edit.
+function discover(history) {
+  const h=history.slice(-24)
+  if(h.length<2)return null
+  let best=null
+  for(let depth=1;depth<=Math.min(5,Math.floor(h.length/2));depth++){
+    const first=h.length-depth
+    const recent=h.slice(first)
+    if(recent.some((e,i)=>i>0&&!same(e.from,recent[i-1].to)))continue
+    const from=recent[0].from,to=recent.at(-1).to
+    const groups=induce(from,to)
+    if(!groups.length)continue
+    const keys=groups.map(g=>g[0].key)
+    for(let end=first;end>0;end--){
+      for(let len=1;len<=Math.min(end,5);len++){
+        const past=h.slice(end-len,end)
+        if(past.some((e,i)=>i>0&&!same(e.from,past[i-1].to)))continue
+        const a=past[0].from,b=past.at(-1).to
+        if(!same(keys,induce(a,b).map(g=>g[0].key)))continue
+        const narrower=refine(groups,a,b)
+        if(!narrower.every(s=>s.length))continue
+        const score=keys.length*4+Number(hypotheses(narrower)<hypotheses(groups))
+        if(!best||score>best.score)best={score,groups:narrower,from,to}
+      }
+    }
+  }
+  return best
+}
+
+// A demonstration trace never contains the director's message or caption.
+function example(from,to) {
+  const clean=c=>makeClip({...copy(c),caption:''})
+  return {from:clean(from),to:clean(to)}
+}
+function compose(a,b) {
+  const ops=[]
+  for(const op of [...a.ops,...b.ops]){
+    // Setting a field erases any dependence on earlier changes to that field.
+    if(op.how==='set'){
+      for(let i=ops.length-1;i>=0;i--)if(ops[i].key===op.key)ops.splice(i,1)
+    }
+    ops.push(copy(op))
+  }
+  return ops
+}
+function wordTitle(ops,index) {
+  const title=ops.some(x=>x.key==='path')?'Flight':ops.some(x=>x.key==='light')?'Light':ops.some(x=>x.key==='seconds')?'Beat':'Turn'
+  return title+' '+(index+1)
+}
+
+return {learnable,maxOps,invert,legal,validWord,interpret,explain,describeWord,applyWord,induce,hypotheses,refine,probe,program,discover,example,compose,wordTitle}
+})()
+
+OB["sets"]=(()=>{
+// One supervision question labels one item. Exact predicates are supplied by
+// the host, grouped by their effects on this collection, never by personal data.
+const {check}=OB["review"]
+
+function partitions(rows,rules,labels={}) {
+  const unique=new Map()
+  const known=new Set(rows.map(row=>row.id))
+  check(Object.keys(labels).every(id=>known.has(id)&&typeof labels[id]==='boolean'),'Unexpected example.')
+  for(const r of rules){
+    const mask=rows.map((row,i)=>!!r.includes(row,i))
+    if(!rows.every((row,i)=>!Object.hasOwn(labels,row.id)||labels[row.id]===mask[i]))continue
+    const key=mask.map(Number).join('')
+    if(!unique.has(key))unique.set(key,{mask,names:[],ids:[]})
+    unique.get(key).names.push(r.name)
+    unique.get(key).ids.push(r.id)
+  }
+  return [...unique.values()]
+}
+function nextQuestion(rows,groups){
+  if(groups.length<2)return null
+  let best=null
+  for(let i=0;i<rows.length;i++){
+    const yes=groups.reduce((n,g)=>n+Number(g.mask[i]),0)
+    const no=groups.length-yes
+    if(!yes||!no)continue
+    // Uniform prior over distinct outcome sets. Maximizing the smaller side
+    // minimizes the worst remaining ambiguity after an error-free answer.
+    const score=Math.min(yes,no)
+    if(!best||score>best.score)best={id:rows[i].id,index:i,yes,no,score}
+  }
+  return best
+}
+function resolveSet(rows,rules,labels) {
+  const groups=partitions(rows,rules,labels)
+  const q=nextQuestion(rows,groups)
+  const subset=groups.length===1?rows.filter((r,i)=>groups[0].mask[i]):rows.filter(r=>labels[r.id])
+  return {remaining:groups.length,question:q,selected:subset.map(r=>r.id),names:groups.length===1?groups[0].names:[],ids:groups.length===1?groups[0].ids:[]}
+}
+
+return {partitions,nextQuestion,resolveSet}
+})()
+
+OB["timeline"]=(()=>{
+const { patternNames,portableScope }=OB["patterns"]
+const { check,contract,digest,review,prepare,request,decide,validatePlan,pending,formats }=OB["review"]
+const {applyWord,validWord}=OB["language"]
+const {validProject,copy,same,clipKeys,describe}=OB["domain"]
+const {resolveSet}=OB["sets"]
+
+const shotId=i=>'S'+String(i+1).padStart(3,'0')
+function scopeRules(anchor,index,kind='film'){
+  const rules=[]
+  const add=(id,includes)=>rules.push({id,name:patternNames[id],includes})
+  add('all',()=>true)
+  add('anchor',r=>r.i===index)
+  add('after',r=>r.i>=index)
+  add('before',r=>r.i<=index)
+  add('second',r=>(r.i-index)%2===0)
+  add('third',r=>(r.i-index)%3===0)
+  add('near',r=>Math.abs(r.i-index)<=1)
+  const fields=kind==='film'?['actor','place','weather','palette','action','size','light','lens','curve','cut','seconds']:['palette','action','size','light','lens','curve','cut','seconds']
+  for(const key of fields)add(key,r=>r.clip[key]===anchor[key])
+  if(kind==='film'){
+    add('either',r=>r.clip.actor===anchor.actor||r.clip.place===anchor.place)
+    add('both',r=>r.clip.actor===anchor.actor&&r.clip.place===anchor.place)
+  }
+  add('pace',r=>(r.clip.seconds>=5)===(anchor.seconds>=5))
+  return rules
+}
+function scopeLesson(project,index,labels={},prior){
+  const rows=project.clips.map((clip,i)=>({id:shotId(i),i,clip}))
+  check(project.clips[index],'There is no anchor here.')
+  check(prior===undefined||portableScope(prior,project.kind),'This pattern depends on unavailable details. Teach a new one here.')
+  const rules=scopeRules(project.clips[index],index,project.kind).filter(r=>!prior||prior.includes(r.id))
+  return resolveSet(rows,rules,{...labels,[shotId(index)]:true})
+}
+function shotLabel(project,i) {
+  const c=project.clips[i]
+  return (project.kind==='film'?'Shot ':'Card ')+(i+1)+(project.kind==='film'?' · '+c.actor+' · '+c.place:'')+' · '+c.seconds+' s'
+}
+// Agent requests offer only two values for each eligible item. No captions,
+// project titles, user-defined move names, project IDs, paths or bytes leave.
+async function timelinePolicy(project,word,locks,selected){
+  check(validProject(project)&&validWord(word)&&locks.every(k=>clipKeys.includes(k)),'Invalid edit context.')
+  const clips=project.clips.map((c,i)=>{
+    if(!selected.includes(shotId(i)))return copy(c)
+    return applyWord(word,c,project.kind,locks).result
+  })
+  const rows=clips.map((next,i)=>{
+    const frozen=same(project.clips[i],next)
+    return {id:shotId(i),label:shotLabel(project,i),expected:frozen?'Keep':'Use',allowed:frozen?['Keep']:['Keep','Use']}
+  })
+  const base=await digest(JSON.stringify([project.kind,project.clips,word.ops,[...locks].sort(),clips]))
+  return {policy:await contract('direct-shots.1',base,rows),clips}
+}
+async function batch(project,word,locks,selected,proposal=null){
+  const input=copy(project),op=copy(word),guard=[...locks],ids=[...selected]
+  const {policy,clips}=await timelinePolicy(input,op,guard,ids)
+  const compared=review(policy,proposal??undefined)
+  return {input,word:op,locks:guard,selected:ids,clips,compared}
+}
+function playback(job){
+  return {...job.input,clips:job.input.clips.map((c,i)=>job.compared.rows[i].chosen==='Use'?job.clips[i]:c)}
+}
+function changeBatch(job,id,value){
+  return {...job,compared:decide(job.compared,id,value)}
+}
+function batchProposal(job,packet){
+  return {...job,compared:review(job.compared.policy,packet)}
+}
+function changes(job){
+  return job.compared.rows.filter(r=>r.chosen==='Use').length
+}
+async function finalBatch(job){
+  check(changes(job)>0,'Select at least one change first.')
+  return prepare(job.compared)
+}
+async function commitBatch(book,job,plan,live=()=>true){
+  const active=book.s.active
+  const base=book.s
+  const {policy,clips}=await timelinePolicy(book.project,job.word,book.s.locks,job.selected)
+  const confirmed=await validatePlan(policy,plan)
+  const current=await finalBatch(job)
+  check(current.effect===confirmed.effect,'This choice changed. Review again.')
+  check(book.s===base&&book.status!=='conflict'&&same(book.project,job.input)&&same(book.s.locks,job.locks),'Project changed during review.')
+  if(book.storage)check(book.storage.getItem('onebutton.studio.v1')===book.written,'A newer version is open. Save a separate copy first.')
+  const before=book.project
+  const after=copy(before)
+  const affected=[]
+  for(const [i,row] of confirmed.choices.entries()){
+    if(row.value==='Keep')continue
+    const change=clips[i]
+    check([...job.locks,'caption'].every(k=>same(change[k],before.clips[i][k])),'Protected details changed.')
+    after.clips[i]=change
+    affected.push({id:row.id,fields:clipKeys.filter(k=>!same(change[k],before.clips[i][k]))})
+  }
+  check(same(after,playback(job)),'Approved timeline differs from preview.')
+  check(live(),'Edit cancelled.')
+  const changed=book.change(job.word.name+' across '+affected.length+' shots',s=>{
+    s.projects[active]=after
+    s.demonstration=null
+    s.seed++
+  })
+  check(changed&&same(book.project,after),'The editor did not apply this plan.')
+  return {format:formats.receipt,domain:confirmed.domain,effect:confirmed.effect,affected,save:book.status}
+}
+
+return {shotId,scopeRules,scopeLesson,shotLabel,timelinePolicy,batch,playback,changeBatch,batchProposal,changes,finalBatch,commitBatch}
 })()
 
 OB["archive"]=(()=>{
@@ -1747,6 +2198,7 @@ class Exclusions {
     this.rules=copy(rules)
   }
   ensureCurrent(){
+    check(this.status!=='protected','Cannot verify saved exclusions. Reopen the studio or use a separate practice session.')
     if(this.store)check(this.store.getItem(rulesKey)===this.raw,'File rules changed in another window. Review with the current rules.')
   }
 }
@@ -1825,8 +2277,25 @@ class Desk{
     this.replace(this.undo.pop(),false)
     return true
   }
-  localRequest(){return request(this.current.policy)}
+  get unprotectedOmissions(){
+    return this.comparison.rows.filter(row=>row.chosen==='Omit'&&row.allowed.length>1).map(row=>row.id)
+  }
+  protectOmissions(){
+    const pref=copy(this.pref)
+    pref.held.push(...this.unprotectedOmissions)
+    return this.changeRules(pref)
+  }
+  checkExchange(){
+    this.exclusions.ensureCurrent()
+    check(!this.unresolved.length,'Finish the current review first.')
+    check(!this.unprotectedOmissions.length,'Protect individual omissions before sharing a new request.')
+  }
+  localRequest(){
+    this.checkExchange()
+    return request(this.current.policy)
+  }
   loadProposal(raw){
+    this.checkExchange()
     const packet=typeof raw==='string'?parsePacket(raw):raw
     const comparison=review(this.current.policy,packet)
     this.replace({...this.current,comparison,external:true})
@@ -1847,10 +2316,12 @@ class Desk{
     await this.changeRules(pref)
   }
   async addRule(rule,persistent){
+    const generation=this.generation
     check(fileRule(rule),'Invalid rule.')
     const pref=copy(this.pref)
     if(!pref.rules.some(r=>same(r,rule)))pref.rules.push(rule)
     const state=await filePolicy(this.meta,pref)
+    check(generation===this.generation,'Rule change cancelled.')
     if(persistent&&!this.exclusions.rules.some(r=>same(r,rule))){
       this.exclusions.update([...this.exclusions.rules,rule])
     }
@@ -1858,9 +2329,11 @@ class Desk{
     if(persistent)this.undo=[]
   }
   async removeRule(rule){
+    const generation=this.generation
     const pref=copy(this.pref)
     pref.rules=pref.rules.filter(r=>!same(r,rule))
     const state=await filePolicy(this.meta,pref)
+    check(generation===this.generation,'Rule change cancelled.')
     const pinned=this.exclusions.rules.some(r=>same(r,rule))
     if(pinned)this.exclusions.update(this.exclusions.rules.filter(r=>!same(r,rule)))
     this.replace(newReview(state),!pinned)
@@ -1895,192 +2368,6 @@ function bytes(n){
 }
 
 return {Exclusions,demoSources,examplePlanner,Desk,bytes}
-})()
-
-OB["language"]=(()=>{
-const { fields, fieldNames, clipKeys, shared, clamp, validValue, tell, copy, same, makeClip }=OB["domain"]
-
-// A small total language. Programs contain data only. They cannot run arbitrary code.
-const scales=['size','seconds','light']
-const pairs={
-  action:['Stay','Cross left','Cross right','Dive','Rise','Float'],
-  lens:['Close','Pull out','Push in','Pan right','Pan left','Wide'],
-  curve:['Straight','Flow','Steps','Linger','Rush'],
-  cut:['Dissolve','Cut','Fade through black']
-}
-const learnable=clipKeys.filter(k=>k!=='caption')
-const maxOps=48
-function invert(k,v){
-  const labels=fields[k]
-  return (pairs[k]||[...labels].reverse())[labels.indexOf(v)]
-}
-function legal(op) {
-  if(!op||typeof op!=='object'||!learnable.includes(op.key))return false
-  const {how,key,value}=op
-  switch(how) {
-    case 'set':return validValue(key,value)
-    case 'step':return scales.includes(key)&&Number.isInteger(value)&&Math.abs(value)<fields[key].length&&value!==0
-    case 'invert':return scales.includes(key)||Object.hasOwn(pairs,key)
-    case 'reflect':
-    case 'upend':
-    case 'rewind':return key==='path'
-    default:return false
-  }
-}
-function validWord(w) {
-  return !!w&&typeof w.name==='string'&&w.name.trim().length>0&&w.name.length<=36&&Array.isArray(w.ops)&&w.ops.length>0&&w.ops.length<=maxOps&&w.ops.every(legal)
-}
-function interpret(op,current){
-  const {key,how,value}=op
-  const items=fields[key]
-  switch(how) {
-    case 'set':return copy(value)
-    case 'step':return items[clamp(items.indexOf(current)+value,0,items.length-1)]
-    case 'invert':return invert(key,current)
-    case 'reflect':return current.map(([x,y])=>[8-x,y])
-    case 'upend':return current.map(([x,y])=>[x,8-y])
-    case 'rewind':return [...current].reverse()
-    default:throw new Error('Unknown operation')
-  }
-}
-function explain(op) {
-  const {key,how,value}=op
-  const name=fieldNames[key]
-  if(how==='set')return name+' → '+tell({[key]:value},key)
-  if(how==='step')return name+' '+(value>0?'up ':'down ')+Math.abs(value)+' step'+(Math.abs(value)===1?'':'s')
-  if(how==='invert')return 'Reverse '+name.toLowerCase()
-  return {reflect:'Reflect path left to right',upend:'Reflect path top to bottom',rewind:'Run path backwards'}[how]
-}
-function describeWord(word) {
-  return word.ops.map(explain).join(' · ')
-}
-function applyWord(word,clip,kind='film',locks=[]) {
-  const result=copy(clip), skipped=[]
-  for(const op of word.ops){
-    if(locks.includes(op.key)||(kind==='message'&&!shared.includes(op.key))){
-      skipped.push(op.key)
-      continue
-    }
-    result[op.key]=interpret(op,result[op.key])
-  }
-  return {result,skipped:[...new Set(skipped)]}
-}
-
-// Enumerate a version space per changed field. The full version space is their
-// Cartesian product. Factoring it avoids expanding combinations of independent edits.
-function candidates(key,from,to) {
-  const ops=[{key,how:'set',value:copy(to)}]
-  if(scales.includes(key)){
-    const labels=fields[key]
-    // A full-range clamped displacement is identical to a constant.
-    const step=labels.indexOf(to)-labels.indexOf(from)
-    if(Math.abs(step)<labels.length-1)ops.push({key,how:'step',value:step})
-  }
-  if(scales.includes(key)||Object.hasOwn(pairs,key))ops.push({key,how:'invert'})
-  if(key==='path')for(const how of ['reflect','upend','rewind'])ops.push({key,how})
-  return ops.filter(op=>same(interpret(op,from),to))
-}
-function induce(from,to,keys=learnable){
-  return keys.filter(k=>learnable.includes(k)&&!same(from[k],to[k])).map(k=>candidates(k,from[k],to[k]))
-}
-function hypotheses(groups){
-  return groups.length?groups.reduce((n,ops)=>n*ops.length,1):0
-}
-function refine(groups,from,to,observed=null) {
-  // A probe supplies evidence about only the queried field. Other differences
-  // in the illustrated example are not evidence of a change of intent.
-  return groups.map(ops=>!observed||ops[0]?.key===observed
-    ? ops.filter(op=>same(interpret(op,from[op.key]),to[op.key]))
-    : ops)
-}
-// The next example is chosen for maximal entropy of possible answers. Alternatives
-// are equiprobable. The question changes one property, never the actual artwork.
-function probe(groups,context) {
-  let best=null
-  for(const ops of groups){
-    if(ops.length<2)continue
-    const key=ops[0].key
-    const domain=key==='path'?[[[1,1],[2,6],[6,3]],[[4,4],[1,1]],[],[[7,5],[6,4],[5,2]]]:fields[key]
-    for(const value of domain){
-      const outcomes=[]
-      for(const op of ops){
-        const result=interpret(op,value)
-        let cell=outcomes.find(o=>same(o.result,result))
-        if(!cell){cell={result,ops:[]};outcomes.push(cell)}
-        cell.ops.push(op)
-      }
-      if(outcomes.length<2)continue
-      const gain=outcomes.reduce((bits,row)=>{
-        const p=row.ops.length/ops.length
-        return bits-p*Math.log2(p)
-      },0)
-      if(!best||gain>best.gain){
-        const start={...copy(context),[key]:value}
-        best={key,start,gain,outcomes:outcomes.map(o=>({...o,end:{...start,[key]:o.result}}))}
-      }
-    }
-  }
-  return best
-}
-function program(groups,exact=false) {
-  if(!groups.length||groups.some(group=>!group.length))return null
-  if(!exact&&groups.some(group=>group.length!==1))return null
-  const chosen=groups.map(group=>exact?group.find(op=>op.how==='set')||group[0]:group[0])
-  return copy(chosen)
-}
-
-// Repeated edit pairs can identify rules even when each example is ambiguous.
-// Search only recent contiguous suffixes ending at the most recent kept edit.
-function discover(history) {
-  const h=history.slice(-24)
-  if(h.length<2)return null
-  let best=null
-  for(let depth=1;depth<=Math.min(5,Math.floor(h.length/2));depth++){
-    const first=h.length-depth
-    const recent=h.slice(first)
-    if(recent.some((e,i)=>i>0&&!same(e.from,recent[i-1].to)))continue
-    const from=recent[0].from,to=recent.at(-1).to
-    const groups=induce(from,to)
-    if(!groups.length)continue
-    const keys=groups.map(g=>g[0].key)
-    for(let end=first;end>0;end--){
-      for(let len=1;len<=Math.min(end,5);len++){
-        const past=h.slice(end-len,end)
-        if(past.some((e,i)=>i>0&&!same(e.from,past[i-1].to)))continue
-        const a=past[0].from,b=past.at(-1).to
-        if(!same(keys,induce(a,b).map(g=>g[0].key)))continue
-        const narrower=refine(groups,a,b)
-        if(!narrower.every(s=>s.length))continue
-        const score=keys.length*4+Number(hypotheses(narrower)<hypotheses(groups))
-        if(!best||score>best.score)best={score,groups:narrower,from,to}
-      }
-    }
-  }
-  return best
-}
-
-// A demonstration trace never contains the director's message or caption.
-function example(from,to) {
-  const clean=c=>makeClip({...copy(c),caption:''})
-  return {from:clean(from),to:clean(to)}
-}
-function compose(a,b) {
-  const ops=[]
-  for(const op of [...a.ops,...b.ops]){
-    // Setting a field erases any dependence on earlier changes to that field.
-    if(op.how==='set'){
-      for(let i=ops.length-1;i>=0;i--)if(ops[i].key===op.key)ops.splice(i,1)
-    }
-    ops.push(copy(op))
-  }
-  return ops
-}
-function wordTitle(ops,index) {
-  const title=ops.some(x=>x.key==='path')?'Flight':ops.some(x=>x.key==='light')?'Light':ops.some(x=>x.key==='seconds')?'Beat':'Turn'
-  return title+' '+(index+1)
-}
-
-return {learnable,maxOps,invert,legal,validWord,interpret,explain,describeWord,applyWord,induce,hypotheses,refine,probe,program,discover,example,compose,wordTitle}
 })()
 
 OB["net"]=(()=>{
@@ -2250,7 +2537,7 @@ function cleanProject(raw){
 }
 function cleanWord(raw){
   if(!validWord(raw))throw Error('The move has unknown instructions.')
-  return {name:raw.name,ops:raw.ops.map(o=>['set','step'].includes(o.how)?{key:o.key,how:o.how,value:copy(o.value)}:{key:o.key,how:o.how})}
+  return {name:raw.name,...(raw.scope?{scope:copy(raw.scope)}:{}),ops:raw.ops.map(o=>['set','step','bend'].includes(o.how)?{key:o.key,how:o.how,value:copy(o.value)}:{key:o.key,how:o.how})}
 }
 function validState(s) {
   return !!s&&Array.isArray(s.projects)&&s.projects.length>0&&s.projects.length<=maxProjects&&s.projects.every(validProject)&&
@@ -2859,6 +3146,155 @@ const icons={place:'Mountain',actor:'Fish',palette:'Palette',weather:'CloudMoon'
 return {option,menu,plural,shortening,icons}
 })()
 
+OB["batch-menu"]=(()=>{
+const {patternNames,portableScope}=OB["patterns"]
+const { menu,option:o,plural,shortening }=OB["items"]
+const { same,describe,secondsOf,clockText }=OB["domain"]
+const { applyWord }=OB["language"]
+const { request,pending }=OB["review"]
+const { scopeLesson,shotId,shotLabel,batch,changeBatch,changes,playback,finalBatch,commitBatch }=OB["timeline"]
+
+function batchMenu(e,f){
+  const b=e.book,p=b.project,idx=b.s.index
+  const all=p.clips.map((_,i)=>shotId(i))
+  const item=e.type
+  const timeline=p.kind==='film'?'film':'message'
+  const operation=(job,task,next)=>e.effect('desk-work',{job,task,next,editorOnly:true})
+  const prepare=ids=>operation('Preparing the preview',()=>batch(p,f.word,b.s.locks,ids),value=>e.go('batch',{value}))
+  const label=i=>shotLabel(p,i)
+  const manual=(word,selected)=>o('positions','Choose exact positions',()=>e.go('positions',{word,selected:[...selected],offset:0}),'ListChecks')
+  const go=(id,name,icon,hint='')=>o(id,name,()=>e.go(id,{value:f.value}),icon,hint)
+  const show=value=>{e.show('batch',{value})}
+  const cancel=o('cancel','Cancel',()=>e.home('Timeline unchanged'),'X')
+  switch(f.id){
+    case 'scope':{
+      const match=all.filter((_,i)=>p.kind==='film'?p.clips[i].actor===b.clip.actor:p.clips[i].palette===b.clip.palette)
+      return menu('Where does it belong?','Try “'+f.word.name+'” across this '+timeline+'. You can review every change and undo them together.',[
+        portableScope(f.word.scope,p.kind)&&o('saved','Try saved pattern',()=>e.go('scope-lesson',{word:f.word,labels:{},prior:f.word.scope}),'Bookmark',plural(f.word.scope.length,'rule')),
+        o('every','Every '+item,()=>prepare(all),'GalleryHorizontalEnd',String(all.length)),
+        o('match',p.kind==='film'?'Same subject':'Same palette',()=>prepare(match),'Fish',String(match.length)),
+        o('alternate','Every other '+item,()=>prepare(all.filter((_,i)=>(i-idx)%2===0)),'Shuffle'),
+        o('scope-lesson','Learn from examples',()=>e.go('scope-lesson',{word:f.word,labels:{}}),'BrainCircuit','Ask me where'),
+        manual(f.word,[shotId(idx)])
+      ])
+    }
+    case 'scope-lesson':{
+      const {remaining,question:q,selected,names,ids}=scopeLesson(p,idx,f.labels,f.prior)
+      if(!q)return menu(remaining?'A pattern fits':'Keep your examples',remaining?
+        (names.length===1?names[0]:names.length+' rules agree here')+' · '+plural(selected.length,item)+'. Review or correct the positions.':
+        'No pattern explains every answer. Only positions you marked yes are selected.',[
+          o('ready','Review selection',()=>prepare(selected),'Check',plural(selected.length,item)),
+          ids.length&&!same(ids,f.word.scope)&&o('save-pattern','Remember where',()=>e.go('pin-scope',{word:f.word,ids,selected}),'Bookmark',plural(ids.length,'rule')),
+          p.clips.length>1&&o('counterexample','One position is wrong',()=>e.go('counterexample',{word:f.word,selected,labels:f.labels}),'Undo2','Teach a correction'),
+          manual(f.word,selected),
+          cancel
+        ])
+      const start=p.clips[q.index],result=applyWord(f.word,start,p.kind,b.s.locks).result
+      const answer=flag=>e.go('scope-lesson',{word:f.word,prior:f.prior,labels:{...f.labels,[q.id]:flag}})
+      return menu('Use it here too?',label(q.index)+'. '+remaining+' patterns still fit. The original timeline stays in place.',[
+        o('yes','Yes, include it',()=>answer(true),'Check'),
+        o('no','No, leave it alone',()=>answer(false),'X'),
+        o('example','Watch example',()=>e.effect('clip',{clip:result,kind:p.kind}),'Play'),
+        o('before',f.before?'Show change':'See original',()=>{f.before=!f.before},'Columns2'),
+        o('finish','Use only my examples',()=>prepare(selected),'ListChecks')
+      ],{clip:f.before?start:result,caption:f.before?'Original':'Test example'})
+    }
+    case 'counterexample':{
+      return menu('Which one is wrong?','Choose one position to reverse that answer and look for a different pattern. To change the starting position, use exact positions.',[
+        ...all.filter(id=>id!==shotId(idx)).map(id=>{
+          const i=all.indexOf(id),selected=f.selected.includes(id)
+          return o('fix-'+id,label(i),()=>{
+            e.go('scope-lesson',{word:f.word,labels:{...f.labels,[id]:!selected}})
+          },'Undo2',selected?'Leave it out':'Include it',p.clips[i])
+        })
+      ])
+    }
+    case 'pin-scope':{
+      const note=f.ids.length>1?'Keep the possibilities together. Ask me again if they lead to different choices.':'This pattern follows the selected position in future projects.'
+      return menu('Remember where?',note,[
+        o('pin','Save pattern & review',()=>{
+          b.change('save pattern',s=>{
+            const w=s.words.find(w=>w.name===f.word.name)
+            if(!w)throw Error('Save this move before adding a pattern.')
+            w.scope=[...f.ids]
+          })
+          prepare(f.selected)
+        },'Bookmark'),
+        o('names','Show rules',()=>e.go('pattern-names',{ids:f.ids}),'ListChecks',String(f.ids.length)),
+        o('cancel-pin','Keep this project only',()=>prepare(f.selected),'Check')
+      ])
+    }
+    case 'pattern-names':return menu('Rules that agree','No shot contents are stored in a pattern.',f.ids.map(id=>o(id,patternNames[id],()=>e.back(),'Check')))
+    case 'positions':{
+      const count=f.selected.length
+      const entries=all.slice(f.offset,f.offset+4).map((id,k)=>{
+        const i=f.offset+k, on=f.selected.includes(id)
+        return o('toggle-'+id,label(i),()=>{
+          f.selected=on?f.selected.filter(x=>x!==id):[...f.selected,id]
+        },on?'Check':'Plus',on?'Included':'Left alone',p.clips[i])
+      })
+      return menu('Exact positions',plural(count,item)+' selected. Toggle any position to include it or leave it alone.',[
+        ...entries,
+        all.length>4&&o('more-positions','More positions',()=>{f.offset=f.offset+4>=all.length?0:f.offset+4},'ArrowRight',(Math.floor(f.offset/4)+1)+' of '+Math.ceil(all.length/4)),
+        count&&o('ready','Review selection',()=>prepare(f.selected),'CheckCheck'),
+        o('clear-set',count?'Clear selection':'Select all',()=>{f.selected=count?[]:[...all]},'Scan')
+      ],{all:true})
+    }
+    case 'batch':{
+      const job=f.value, count=changes(job), waiting=pending(job.compared)
+      const result=playback(job)
+      const first=job.compared.rows.findIndex(r=>r.chosen==='Use')
+      const status=waiting.length?plural(waiting.length,'difference')+' to resolve.':
+        count?plural(count,item)+' would change · '+clockText(secondsOf(p))+' to '+clockText(secondsOf(result))+'.':
+        'This move has no effect here. Check locks or choose another scope.'
+      return menu('Across this '+timeline,status,[
+        waiting.length?go('batch-resolve','Review differences','Columns2'):count&&o('watch','Watch entire preview',()=>e.effect('batch-play',{project:result}),'Play'),
+        count&&!waiting.length&&o('confirm','Review & apply',()=>operation('Checking this edit',()=>finalBatch(job),plan=>e.go('batch-confirm',{plan,value:job})),'Check',plural(count,'change')),
+        go('batch-rows','Inspect or skip','ListChecks'),
+        manual(job.word,job.compared.rows.filter(row=>row.chosen==='Use').map(r=>r.id)),
+        go('batch-agent','Agent proposals','Sparkles'),
+        cancel
+      ],{clip:first>=0?result.clips[first]:b.clip,caption:first>=0?'Preview · '+item+' '+(first+1):'No changes'})
+    }
+    case 'batch-confirm':return menu('Apply '+f.value.word.name+'?',plural(changes(f.value),item)+' will change together. One Undo restores them. Review ID '+f.plan.effect.slice(0,10)+'.',[
+      o('back-review','Back to preview',()=>e.back(),'ArrowLeft'),
+      o('commit','Apply together',()=>operation('Applying reviewed changes',live=>commitBatch(b,f.value,f.plan,live),r=>{
+        e.batchReceipt=r
+        e.home('Changed '+plural(r.affected.length,item)+' · '+r.effect.slice(0,10))
+      }),'CheckCheck')
+    ],{noBack:true})
+    case 'batch-rows':return menu('Inspect the timeline','Select a position to compare the two versions.',f.value.compared.rows.map((r,i)=>
+      o(r.id,label(i),()=>e.go('batch-row',{value:f.value,index:i}),'Film',r.allowed.length===1?'Protected':r.chosen||'Review',p.clips[i])))
+    case 'batch-resolve':
+    case 'batch-row':{
+      const job=f.value
+      const i=f.id==='batch-resolve'?job.compared.rows.findIndex(r=>r.chosen===null):f.index
+      if(i<0)return menu('Ready','All differences resolved.',[o('done','See result',()=>show(job),'Check')])
+      const row=job.compared.rows[i],after=job.clips[i]
+      const manual=choice=>{
+        const updated=changeBatch(job,row.id,choice)
+        if(f.id==='batch-resolve'&&pending(updated.compared).length)e.replace('batch-resolve',{value:updated})
+        else show(updated)
+      }
+      const note=f.id==='batch-resolve'?'The planner suggests skipping this '+item+'.':
+        row.allowed.length<2?'Outside your scope, locked or unchanged.':shortening(describe(p.clips[i],after).join(' · '),130)
+      return menu(label(i),note,[
+        row.allowed.length>1&&o('use','Use move',()=>manual('Use'),'Check'),
+        row.allowed.length>1&&o('skip','Keep original',()=>manual('Keep'),'X'),
+        o('preview','Play changed '+item,()=>e.effect('clip',{clip:after,kind:p.kind}),'Play'),
+        o('before',f.before?'Show change':'See original',()=>{f.before=!f.before},'Columns2')
+      ],{clip:f.before?p.clips[i]:after,caption:f.before?'Original':'Preview'})
+    }
+    case 'batch-agent':return menu('Review a planner','Share only the eligible positions, subjects, worlds and durations. A planner can suggest skipping a position. Opening a proposal resets manual choices.',[
+      o('request','Save request',()=>e.effect('desk-download',{title:'Request',file:{name:'Timeline.request.json',blob:new Blob([JSON.stringify(request(f.value.compared.policy),null,2)],{type:'application/json'})}}),'Download'),
+      o('read','Open proposal',()=>e.effect('timeline-proposal',{value:f.value}),'FolderOpen','System picker')
+    ])
+  }
+}
+
+return {batchMenu}
+})()
+
 OB["file-menu"]=(()=>{
 const {same,copy}=OB["domain"]
 const {option:o,menu,plural,shortening}=OB["items"]
@@ -2884,7 +3320,7 @@ function fileMenu(e,f){
     o('choose-files','Choose files',chooseFiles,'FolderOpen','System picker'),
     o('sample','Try six sample files',sample,'PanelsLeftBottom','Practice locally')
   ]
-  const risk=d.exclusions.status==='protected'?'Saved exclusions could not be read. Check every file before export.':''
+  const risk=d.exclusions.status==='protected'?'Saved exclusions could not be read. Reopen the studio or use Practice.':''
   if(f.id==='desk-busy')return page(f.job,'No files will be changed.',[
     o('stop','Cancel',()=>e.effect('desk-cancel'),'X')
   ],{noBack:true,busy:true})
@@ -2966,7 +3402,15 @@ function fileMenu(e,f){
       o('no','Keep rule',()=>e.back(),'Lock'),
       o('remove','Remove rule',()=>update('Removing rule',()=>d.removeRule(f.rule),'Rule removed'),'LockOpen')
     ],{noBack:true})
-    case 'desk-agent':return page('Agent proposals','Loading a plan replaces earlier routing choices. All your exclusions remain in force.',[
+    case 'desk-agent':
+      if(remaining)return page('Review in progress','Resolve or discard the current proposal before opening another.',[
+        open('desk-compare','Resolve differences','Columns2',String(remaining))
+      ])
+      if(d.unprotectedOmissions.length)return page('Protect omitted names?','To keep omitted names private, lock them before a new request. Earlier routing choices will reset.',[
+        o('protect-omissions','Protect omitted names',()=>update('Updating exclusions',()=>d.protectOmissions(),'Omitted names protected'),'Lock',String(d.unprotectedOmissions.length)),
+        back
+      ])
+      return page('Agent proposals','Loading a plan replaces earlier routing choices. All your exclusions remain in force.',[
       o('example','Try a local proposal',()=>{d.loadProposal(examplePlanner(d.localRequest()));ready('Example proposal checked against your rules')},'Sparkles','No network'),
       open('desk-request','Export a request','FileJson','Open names included'),
       o('load-proposal','Open a proposal',()=>e.effect('desk-proposal'),'FolderOpen','JSON file'),
@@ -3002,8 +3446,8 @@ function fileMenu(e,f){
       if(!d.result)return page('Check the list again','The previous package is no longer active.',[back],{noBack:true})
       const value=d.result
       return page('Package ready',value.name+' · '+bytes(value.blob.size),[
-        o('save-zip','Download ZIP',()=>get('ZIP',value),'Download'),
-        o('save-receipt','Save receipt',()=>get('Receipt',json(value.name+'.receipt.json',value.receipt)),'FileJson','Includes output names'),
+        o('save-zip','Download ZIP',()=>{d.exclusions.ensureCurrent();get('ZIP',value)},'Download'),
+        o('save-receipt','Save receipt',()=>{d.exclusions.ensureCurrent();get('Receipt',json(value.name+'.receipt.json',value.receipt))},'FileJson','Includes output names'),
         o('withdraw','Discard built copy',()=>{d.result=null;d.plan=null;ready('Discarded the in-memory ZIP. Downloads stay on your device.')},'Eraser'),
         back
       ],{noBack:true,proof:value.receipt.effect})
@@ -3015,6 +3459,7 @@ return {fileMenu}
 })()
 
 OB["moves"]=(()=>{
+const { hasBend,bend,bendNote }=OB["gesture"]
 const { fieldNames, maxPoints, maxWords, tell, same, copy, clamp, makeClip, shared, describe }=OB["domain"]
 const { induce, hypotheses, program, probe, refine, discover, compose, applyWord, explain, maxOps, wordTitle, describeWord }=OB["language"]
 const { uniqueName }=OB["book"]
@@ -3077,17 +3522,18 @@ function moveMenu(e,f) {
     case 'word':{
       const word=words[f.index]
       if(!word)return menu('Move unavailable','Return to the library.',[])
-      const {result,skipped}=applyWord(word,c,p.kind,s.locks)
+      const {result,skipped,gains}=applyWord(word,c,p.kind,s.locks)
       const changed=describe(c,result)
-      const note=skipped.length?'Skipped '+skipped.map(k=>fieldNames[k].toLowerCase()).join(', ')+'.':shortening(describeWord(word),118)
+      const note=skipped.length?'Skipped '+skipped.map(k=>fieldNames[k].toLowerCase()).join(', ')+'.':gains.length?bendNote(Math.min(...gains)):shortening(describeWord(word),118)
       return menu(word.name,note,[
         changed.length&&o('apply','Use this move',()=>{b.use(word);e.home('Used '+word.name)},'Check',plural(changed.length,'change')),
         o('preview-play','Watch preview',()=>e.effect('clip',{clip:result,kind:p.kind}),'Play'),
+        p.clips.length>1&&o('scope','Across the project',()=>e.go('scope',{word}),'Clapperboard','Preview set'),
         o('instructions','See instructions',()=>e.go('rules',{word}),'ListChecks'),
         words.length&&o('join','Compose moves',()=>e.go('join',{word}),'Combine'),
         o('manage','Manage move',()=>e.go('manage-word',{index:f.index}),'Settings2'),
         skipped.length&&o('locks','Check locks',()=>e.go('locks'),'Lock')
-      ],{clip:result,caption:changed.length?'Preview':'No effect here'})
+      ],{all:true,clip:result,caption:changed.length?'Preview':'No effect here'})
     }
     case 'rules':return menu(f.word.name,'These instructions run in order.',f.word.ops.map((op,i)=>o('op-'+i,explain(op),()=>e.back(),'Check')))
     case 'manage-word':{
@@ -3102,6 +3548,11 @@ function moveMenu(e,f) {
           e.home('Saved name')
         }),'PencilLine'),
         o('export','Save move file',()=>e.effect('word',{word:w}),'Download'),
+        w.scope&&o('patterns','Saved pattern',()=>e.go('pattern-names',{ids:w.scope}),'ListChecks'),
+        w.scope&&o('clear-pattern','Remove pattern',()=>{
+          b.change('remove pattern',z=>{delete z.words[f.index].scope})
+          e.home('Pattern removed. The move is still available.')
+        },'Eraser'),
         o('forget','Forget move',()=>e.confirm('Forget '+w.name+'?','Already edited projects will keep their appearance.','Forget move',()=>{
           b.change('forget move',z=>{z.words.splice(f.index,1);z.usage=z.usage.filter(u=>u.name!==w.name)})
           e.home('Move removed')
@@ -3128,9 +3579,20 @@ function moveMenu(e,f) {
     }
     case 'origins':return menu('Starting point','This replaces the path you are drawing.',
       ['Top left','Top','Top right','Left','Centre','Right','Bottom left','Bottom','Bottom right'].map((label,j)=>o('origin-'+j,label,()=>{e.back();f.set([[1+(j%3)*3,1+Math.floor(j/3)*3]])},'Locate')))
+    case 'gesture':{
+      const gesture={key:'path',how:'bend',value:copy(f.path)}
+      const {path,gain}=bend(c,f.path,p.kind)
+      const clip={...c,path}
+      return menu('Borrow the bend',bendNote(gain),[
+        gain&&o('watch','Watch on this route',()=>e.effect('clip',{clip,kind:p.kind}),'Play'),
+        words.length<maxWords&&o('save','Teach this gesture',()=>practiceWord(e,[gesture],clip,'Each use adds your bend to a different route.'),'BrainCircuit'),
+        gain&&o('apply','Use on this shot',()=>{b.edit(clip,'add gesture');e.home('Gesture applied')},'Check')
+      ],{clip,path:path.length?path:null,caption:'Test the bend'})
+    }
     case 'path-result':return menu('Your path',plural(f.clip.path.length,'point')+'. Timing follows the shot rhythm.',[
       o('play','Watch path',()=>e.effect('clip',{clip:f.clip,kind:p.kind}),'Play'),
       o('keep','Use this path',()=>{b.edit(f.clip,'draw path');e.home('Path applied. Open My moves to teach it.')} ,'Check'),
+      hasBend(f.clip.path)&&o('gesture','Borrow the bend',()=>e.go('gesture',{path:f.clip.path}),'Spline','Keep other routes'),
       words.length<maxWords&&o('teach','Save as a move',()=>practiceWord(e,[{key:'path',how:'set',value:f.clip.path}],f.clip,'This saves the path without changing the shot.'),'BookOpen')
     ],{clip:f.clip,caption:'Preview',backLabel:'Keep drawing'})
     case 'transform':{
@@ -3467,6 +3929,9 @@ const lessons=[
   ['Draw a path','In My moves choose Draw a path. The dot begins in the centre. Choose directions or repeat a point to linger. Try the path, then use it or save a move. A custom path overrides simple movement.'],
   ['Make a message','Choose More, then Messages. Pick a phrase or spell your own words. Preview a move on the card. Only Show or speak can speak a message as an output. Spoken scanning can read labels including phrases if enabled.'],
   ['Keep your work','A local save belongs to this browser and device. Undo and redo last until reload. Export an editable project and each move you want to keep. The file picker and download prompts belong to your device.'],
+  ['Borrow a bend','Draw a path that dips or turns. Choose Try this path, then Borrow the bend. Save the gesture. The next shot keeps its route endpoints while the gesture adds a bend in its direction of travel.'],
+  ['Where a move applies','Choose a saved move, then Across the project and Learn from examples. Answer for the other positions, correct a mistake, or set exact positions yourself. Remember where keeps possible patterns for another project.'],
+  ['Make a handoff','Open File desk from More. Try the sample files. An agent proposal can offer changes. You can reject each one. Rules exclude files before a request is made. Check each file before you build and download a separate ZIP.'],
   ['Give the film away','Export a film as a standalone player or video. The player includes only this project and its art. No project list, predictions, other messages or preferences travel with it.']
 ]
 function studioMenu(e,f){
@@ -3516,8 +3981,9 @@ function studioMenu(e,f){
       o('project','Editable project',()=>e.effect('project'),'FileJson','JSON'),
       o('still','Still image',()=>e.effect('still'),'Image','PNG · 1920 × 1080'),
       o('rig','3D motion track',()=>e.effect('rig'),'Box','Blender · GLB'),
-      o('captions','Captions',()=>e.effect('captions'),'Captions','WebVTT')
-    ])
+      o('captions','Captions',()=>e.effect('captions'),'Captions','WebVTT'),
+      e.batchReceipt&&o('change-receipt','Last batch receipt',()=>e.effect('desk-download',{title:'Receipt',file:{name:'Timeline.receipt.json',blob:new Blob([JSON.stringify(e.batchReceipt,null,2)],{type:'application/json'})}}),'FileJson','Historical')
+    ],{all:true})
     case 'file-ready':return menu('Ready to save',f.file.name,[
       o('save','Download now',()=>e.effect('save',f.file),'Download'),
       o('finish','Done',()=>e.home(),'Check')
@@ -3584,6 +4050,7 @@ const { resetSelection, cleanProject }=OB["book"]
 const { orderedValues, imagine, defy, wordChoice }=OB["ideas"]
 const { option:o, menu, plural, icons, shortening }=OB["items"]
 const { Desk }=OB["desk"]
+const { batchMenu }=OB["batch-menu"]
 const { fileMenu }=OB["file-menu"]
 const { moveMenu }=OB["moves"]
 const { textMenu, typeText }=OB["writer"]
@@ -3698,6 +4165,7 @@ class Editor {
         },entry.icon,i?'Current':'Previous',entry.thumb)),
         o('cancel','Cancel',()=>this.back(),'X')
       ],{noBack:true,desk:f.desk,clip:f.clip,kind:f.kind,draft:f.draft,path:f.path,clarifying:true})
+      case 'edit-busy':return menu(f.job,'You can stop before this finishes.',[o('stop','Cancel',()=>this.effect('desk-cancel'),'X')],{noBack:true})
       case 'home': {
         const choices=message?[
           go('phrases','Choose a phrase','MessagesSquare'),
@@ -3832,7 +4300,7 @@ class Editor {
       }
       case 'confirm':return menu(f.title,f.note,[o('cancel','Cancel',()=>this.back(),'X'),o('confirm',f.label,f.yes,f.icon)],{noBack:true})
       default: {
-        const page=fileMenu(this,f)||moveMenu(this,f)||textMenu(this,f)||studioMenu(this,f)
+        const page=batchMenu(this,f)||fileMenu(this,f)||moveMenu(this,f)||textMenu(this,f)||studioMenu(this,f)
         if(!page)throw Error('Unknown page '+f.id)
         return page
       }
@@ -3992,7 +4460,7 @@ function replace(node,...kids){
   node.replaceChildren(...kids.filter(Boolean))
 }
 function plot(path){
-  const graph=svgEl('svg',{viewBox:'0 0 1600 900',role:'img','aria-label':'Path with '+plural(path.length,'point')+'. Last column '+(path.at(-1)[0]+1)+', row '+(path.at(-1)[1]+1)})
+  const graph=svgEl('svg',{viewBox:'0 0 1600 900',role:'img','aria-label':'Path with '+plural(path.length,'point')+'. Last column '+Number((path.at(-1)[0]+1).toFixed(2))+', row '+Number((path.at(-1)[1]+1).toFixed(2))})
   const xy=([x,y])=>[32+192*x,26+106*y]
   for(let y=0;y<9;y++)for(let x=0;x<9;x++){
     const [cx,cy]=xy([x,y])
@@ -4321,6 +4789,8 @@ return {score,rehearsal,replayFrame}
 })()
 
 OB["app"]=(()=>{
+const { batchProposal }=OB["timeline"]
+const { parsePacket }=OB["review"]
 const { demoSources }=OB["desk"]
 const { projectFiles }=OB["parcel"]
 const { Book, parseImport }=OB["book"]
@@ -4376,6 +4846,7 @@ function mount(){
   function onError(err){
     console.error(err)
     if(showing)closeScreen(false)
+    if(view.v?.desk){editor.go('desk-error',{note:err?.message||String(err)});refresh();return}
     editor.go('error',{note:err?.message||String(err)})
     refresh()
   }
@@ -4447,6 +4918,10 @@ function mount(){
       }
       if(scan.running)rest('ready')
       if(action==='choose'){act(arg);return}
+      if(['desk-busy','edit-busy'].includes(editor.route.id)){
+        deskTask++
+        editor.desk.generation++
+      }
       if(action==='visit') {book.visit(arg);editor.home()}
       else if(action==='visit-shot')editor.select(arg)
       else if(action==='undo'||action==='redo')editor.undo(action==='redo')
@@ -4502,7 +4977,7 @@ function mount(){
   }
   function watch(type,info) {
     const demo=type==='demo'?rehearsal():null
-    const project=type==='play'?book.project:{clips:[info.clip||book.clip],kind:info.kind||book.kind}
+    const project=type==='batch-play'?info.project:type==='play'?book.project:{clips:[info.clip||book.clip],kind:info.kind||book.kind}
     const length=demo?demo.duration:secondsOf(project)
     openScreen(type)
     if(type==='show'){
@@ -4548,14 +5023,15 @@ function mount(){
       refresh()
     }catch(error){if(showing===token)onError(error)}
   }
-  let fileMode='select'
+  let fileMode='select',timelineJob=null
   let deskTask=0
-  function deskWork({job,task,next}){
+  function deskWork({job,task,next,editorOnly=false}){
     const token=++deskTask
-    editor.go('desk-busy',{job})
+    editor.go(editorOnly?'edit-busy':'desk-busy',{job})
     const busy=editor.route
     refresh()
-    Promise.resolve().then(task).then(value=>{
+    const live=()=>token===deskTask&&editor.route===busy
+    Promise.resolve().then(()=>live()?task(live):undefined).then(value=>{
       if(token!==deskTask||editor.route!==busy)return
       editor.back()
       if(next)next(value)
@@ -4563,7 +5039,7 @@ function mount(){
       refresh({focus:true})
     }).catch(err=>{
       if(token!==deskTask||editor.route!==busy)return
-      editor.replace('desk-error',{note:err.message})
+      editor.replace(editorOnly?'error':'desk-error',{note:err.message})
       refresh()
     })
   }
@@ -4571,11 +5047,18 @@ function mount(){
     const files=Array.from($('desk-input').files)
     $('desk-input').value=''
     if(!files.length)return
-    if(fileMode==='proposal'){
-      deskWork({job:'Checking proposal',task:async()=>{
+    if(fileMode==='timeline'){
+      const job=timelineJob
+      timelineJob=null
+      deskWork({job:'Checking timeline proposal',editorOnly:true,task:async()=>{
+        if(files[0].size>1048576)throw Error('Select a proposal under 1 MiB.')
+        return batchProposal(job,parsePacket(await files[0].text()))
+      },next:value=>editor.show('batch',{value})})
+    }else if(fileMode==='proposal'){
+      deskWork({job:'Checking proposal',task:async live=>{
         if(files[0].size>1048576)throw Error('Select a proposal under 1 MiB.')
         const raw=await files[0].text()
-        editor.desk.loadProposal(raw)
+        if(live())editor.desk.loadProposal(raw)
       }})
     }else deskWork({job:'Checking files',task:()=>editor.desk.start(files)})
   }
@@ -4594,13 +5077,15 @@ function mount(){
         return
       }
       case 'desk-download':download(data.file);editor.notify(data.title+' download requested');return
+      case 'timeline-proposal':
+        timelineJob=data.value
       case 'desk-proposal':
       case 'desk-select':{
         rest()
-        fileMode=action==='desk-proposal'?'proposal':'select'
+        fileMode=action==='timeline-proposal'?'timeline':action==='desk-proposal'?'proposal':'select'
         const input=$('desk-input')
         input.multiple=fileMode==='select'
-        input.accept=fileMode==='proposal'?'.json,application/json':''
+        input.accept=fileMode!=='select'?'.json,application/json':''
         input.value=''
         input.click()
         return
@@ -4608,6 +5093,7 @@ function mount(){
       case 'rest':rest();return
       case 'direct':rest('ready');return
       case 'demo':
+      case 'batch-play':
       case 'play':
       case 'show':
       case 'clip':watch(action,data);return
@@ -4667,7 +5153,10 @@ function mount(){
       event.preventDefault()
       if(showing)closeScreen(false)
       else if(scan.running||book.prefs.click){book.configure('click',false);rest('ready')}
-      else {editor.back();refresh({focus:true})}
+      else {
+        if(['desk-busy','edit-busy'].includes(editor.route.id)){deskTask++;editor.desk.generation++}
+        editor.back();refresh({focus:true})
+      }
       return
     }
     if(![' ','Enter','1','F13'].includes(event.key))return
@@ -4699,7 +5188,7 @@ function mount(){
   window.addEventListener('blur',lost)
   document.addEventListener('visibilitychange',()=>{if(document.hidden)lost()})
   window.addEventListener('storage',ev=>{
-    if(ev.key==='onebutton.studio.v1'&&ev.newValue!==book.written){
+    if(!book.trial&&ev.key==='onebutton.studio.v1'&&ev.newValue!==book.written){
       book.status='conflict'
       book.storage=null
       view.head()

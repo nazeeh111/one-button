@@ -27,7 +27,7 @@
 .file-extra{grid-column:1/-1}
 .file-list .file-foot{margin-top:10px}
 #desk-panel>.file-foot{margin-top:auto}
-body.in-desk #top #title{pointer-events:none}
+body.in-desk #top #title{pointer-events:none;color:white}
 body.in-desk #title svg{display:none}
 body.in-desk #monitor, body.in-desk #sequence,body.in-desk #toolbar{display:none}
 @media(max-width:900px){

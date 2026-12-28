@@ -22,7 +22,7 @@ export function fileMenu(e,f){
     o('choose-files','Choose files',chooseFiles,'FolderOpen','System picker'),
     o('sample','Try six sample files',sample,'PanelsLeftBottom','Practice locally')
   ]
-  const risk=d.exclusions.status==='protected'?'Saved exclusions could not be read. Check every file before export.':''
+  const risk=d.exclusions.status==='protected'?'Saved exclusions could not be read. Reopen the studio or use Practice.':''
   if(f.id==='desk-busy')return page(f.job,'No files will be changed.',[
     o('stop','Cancel',()=>e.effect('desk-cancel'),'X')
   ],{noBack:true,busy:true})
@@ -104,7 +104,15 @@ export function fileMenu(e,f){
       o('no','Keep rule',()=>e.back(),'Lock'),
       o('remove','Remove rule',()=>update('Removing rule',()=>d.removeRule(f.rule),'Rule removed'),'LockOpen')
     ],{noBack:true})
-    case 'desk-agent':return page('Agent proposals','Loading a plan replaces earlier routing choices. All your exclusions remain in force.',[
+    case 'desk-agent':
+      if(remaining)return page('Review in progress','Resolve or discard the current proposal before opening another.',[
+        open('desk-compare','Resolve differences','Columns2',String(remaining))
+      ])
+      if(d.unprotectedOmissions.length)return page('Protect omitted names?','To keep omitted names private, lock them before a new request. Earlier routing choices will reset.',[
+        o('protect-omissions','Protect omitted names',()=>update('Updating exclusions',()=>d.protectOmissions(),'Omitted names protected'),'Lock',String(d.unprotectedOmissions.length)),
+        back
+      ])
+      return page('Agent proposals','Loading a plan replaces earlier routing choices. All your exclusions remain in force.',[
       o('example','Try a local proposal',()=>{d.loadProposal(examplePlanner(d.localRequest()));ready('Example proposal checked against your rules')},'Sparkles','No network'),
       open('desk-request','Export a request','FileJson','Open names included'),
       o('load-proposal','Open a proposal',()=>e.effect('desk-proposal'),'FolderOpen','JSON file'),
@@ -140,8 +148,8 @@ export function fileMenu(e,f){
       if(!d.result)return page('Check the list again','The previous package is no longer active.',[back],{noBack:true})
       const value=d.result
       return page('Package ready',value.name+' · '+bytes(value.blob.size),[
-        o('save-zip','Download ZIP',()=>get('ZIP',value),'Download'),
-        o('save-receipt','Save receipt',()=>get('Receipt',json(value.name+'.receipt.json',value.receipt)),'FileJson','Includes output names'),
+        o('save-zip','Download ZIP',()=>{d.exclusions.ensureCurrent();get('ZIP',value)},'Download'),
+        o('save-receipt','Save receipt',()=>{d.exclusions.ensureCurrent();get('Receipt',json(value.name+'.receipt.json',value.receipt))},'FileJson','Includes output names'),
         o('withdraw','Discard built copy',()=>{d.result=null;d.plan=null;ready('Discarded the in-memory ZIP. Downloads stay on your device.')},'Eraser'),
         back
       ],{noBack:true,proof:value.receipt.effect})

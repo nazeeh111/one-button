@@ -90,7 +90,7 @@ export function blank(kind='film',n=1) {
   return {kind,title:(kind==='film'?'Film ':'Message ')+n,clips:[makeClip(kind==='film'?{actor:'None',place:'Fjords',weather:'Clear'}:{size:'Medium',action:'Stay',weather:'Clear',place:'Orbit',actor:'None'})]}
 }
 export function validValue(k,v) {
-  if(k==='path') return Array.isArray(v)&&v.length<=maxPoints&&v.every(pair=>Array.isArray(pair)&&pair.length===2&&pair.every(n=>Number.isInteger(n)&&n>=0&&n<=8))
+  if(k==='path') return Array.isArray(v)&&v.length<=maxPoints&&v.every(pair=>Array.isArray(pair)&&pair.length===2&&pair.every(n=>Number.isFinite(n)&&n>=0&&n<=8))
   if(k==='caption') return typeof v==='string'&&v.length<=maxText
   return Object.hasOwn(fields,k)&&fields[k].includes(v)
 }

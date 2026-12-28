@@ -1,3 +1,5 @@
+import { batchProposal } from '../protocol/timeline.js'
+import { parsePacket } from '../protocol/review.js'
 import { demoSources } from './desk.js'
 import { projectFiles } from './parcel.js'
 import { Book, parseImport } from './book.js'
@@ -53,6 +55,7 @@ export function mount(){
   function onError(err){
     console.error(err)
     if(showing)closeScreen(false)
+    if(view.v?.desk){editor.go('desk-error',{note:err?.message||String(err)});refresh();return}
     editor.go('error',{note:err?.message||String(err)})
     refresh()
   }
@@ -124,6 +127,10 @@ export function mount(){
       }
       if(scan.running)rest('ready')
       if(action==='choose'){act(arg);return}
+      if(['desk-busy','edit-busy'].includes(editor.route.id)){
+        deskTask++
+        editor.desk.generation++
+      }
       if(action==='visit') {book.visit(arg);editor.home()}
       else if(action==='visit-shot')editor.select(arg)
       else if(action==='undo'||action==='redo')editor.undo(action==='redo')
@@ -179,7 +186,7 @@ export function mount(){
   }
   function watch(type,info) {
     const demo=type==='demo'?rehearsal():null
-    const project=type==='play'?book.project:{clips:[info.clip||book.clip],kind:info.kind||book.kind}
+    const project=type==='batch-play'?info.project:type==='play'?book.project:{clips:[info.clip||book.clip],kind:info.kind||book.kind}
     const length=demo?demo.duration:secondsOf(project)
     openScreen(type)
     if(type==='show'){
@@ -225,14 +232,15 @@ export function mount(){
       refresh()
     }catch(error){if(showing===token)onError(error)}
   }
-  let fileMode='select'
+  let fileMode='select',timelineJob=null
   let deskTask=0
-  function deskWork({job,task,next}){
+  function deskWork({job,task,next,editorOnly=false}){
     const token=++deskTask
-    editor.go('desk-busy',{job})
+    editor.go(editorOnly?'edit-busy':'desk-busy',{job})
     const busy=editor.route
     refresh()
-    Promise.resolve().then(task).then(value=>{
+    const live=()=>token===deskTask&&editor.route===busy
+    Promise.resolve().then(()=>live()?task(live):undefined).then(value=>{
       if(token!==deskTask||editor.route!==busy)return
       editor.back()
       if(next)next(value)
@@ -240,7 +248,7 @@ export function mount(){
       refresh({focus:true})
     }).catch(err=>{
       if(token!==deskTask||editor.route!==busy)return
-      editor.replace('desk-error',{note:err.message})
+      editor.replace(editorOnly?'error':'desk-error',{note:err.message})
       refresh()
     })
   }
@@ -248,11 +256,18 @@ export function mount(){
     const files=Array.from($('desk-input').files)
     $('desk-input').value=''
     if(!files.length)return
-    if(fileMode==='proposal'){
-      deskWork({job:'Checking proposal',task:async()=>{
+    if(fileMode==='timeline'){
+      const job=timelineJob
+      timelineJob=null
+      deskWork({job:'Checking timeline proposal',editorOnly:true,task:async()=>{
+        if(files[0].size>1048576)throw Error('Select a proposal under 1 MiB.')
+        return batchProposal(job,parsePacket(await files[0].text()))
+      },next:value=>editor.show('batch',{value})})
+    }else if(fileMode==='proposal'){
+      deskWork({job:'Checking proposal',task:async live=>{
         if(files[0].size>1048576)throw Error('Select a proposal under 1 MiB.')
         const raw=await files[0].text()
-        editor.desk.loadProposal(raw)
+        if(live())editor.desk.loadProposal(raw)
       }})
     }else deskWork({job:'Checking files',task:()=>editor.desk.start(files)})
   }
@@ -271,13 +286,15 @@ export function mount(){
         return
       }
       case 'desk-download':download(data.file);editor.notify(data.title+' download requested');return
+      case 'timeline-proposal':
+        timelineJob=data.value
       case 'desk-proposal':
       case 'desk-select':{
         rest()
-        fileMode=action==='desk-proposal'?'proposal':'select'
+        fileMode=action==='timeline-proposal'?'timeline':action==='desk-proposal'?'proposal':'select'
         const input=$('desk-input')
         input.multiple=fileMode==='select'
-        input.accept=fileMode==='proposal'?'.json,application/json':''
+        input.accept=fileMode!=='select'?'.json,application/json':''
         input.value=''
         input.click()
         return
@@ -285,6 +302,7 @@ export function mount(){
       case 'rest':rest();return
       case 'direct':rest('ready');return
       case 'demo':
+      case 'batch-play':
       case 'play':
       case 'show':
       case 'clip':watch(action,data);return
@@ -344,7 +362,10 @@ export function mount(){
       event.preventDefault()
       if(showing)closeScreen(false)
       else if(scan.running||book.prefs.click){book.configure('click',false);rest('ready')}
-      else {editor.back();refresh({focus:true})}
+      else {
+        if(['desk-busy','edit-busy'].includes(editor.route.id)){deskTask++;editor.desk.generation++}
+        editor.back();refresh({focus:true})
+      }
       return
     }
     if(![' ','Enter','1','F13'].includes(event.key))return
@@ -376,7 +397,7 @@ export function mount(){
   window.addEventListener('blur',lost)
   document.addEventListener('visibilitychange',()=>{if(document.hidden)lost()})
   window.addEventListener('storage',ev=>{
-    if(ev.key==='onebutton.studio.v1'&&ev.newValue!==book.written){
+    if(!book.trial&&ev.key==='onebutton.studio.v1'&&ev.newValue!==book.written){
       book.status='conflict'
       book.storage=null
       view.head()

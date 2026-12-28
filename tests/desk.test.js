@@ -78,3 +78,23 @@ test('the live switch menus close all disagreements before a package is offered'
   e.run('undo-desk')
   assert.equal(e.desk.unresolved.length,1)
 })
+
+test('a new request never discloses a previously omitted filename',async()=>{
+  const d=new Desk()
+  await d.start(demoSources())
+  d.correct('F004','Omit')
+  assert.throws(()=>d.localRequest(),/Protect/)
+  await d.protectOmissions()
+  assert.doesNotMatch(JSON.stringify(d.localRequest()),/04-notes/)
+})
+test('unknown or concurrently updated exclusions stop review and disclosure',async()=>{
+  let raw='{'
+  const failed=new Desk({getItem:()=>raw})
+  await assert.rejects(failed.start(demoSources()),/Cannot verify/)
+  raw=null
+  const d=new Desk({getItem:()=>raw})
+  await d.start(demoSources())
+  raw='{"version":1,"rules":[]}'
+  assert.throws(()=>d.localRequest())
+  await assert.rejects(d.preview())
+})

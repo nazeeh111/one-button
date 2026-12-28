@@ -1,0 +1,77 @@
+{
+  "seed": 954321,
+  "replicates": 96,
+  "results": [
+    {
+      "size": 6,
+      "type": "pattern",
+      "n": 96,
+      "lowerBound": 3.4008,
+      "adaptive": 3.4271,
+      "ordered": 3.5729,
+      "exact": 96,
+      "toggles": 0,
+      "orderedToggles": 0
+    },
+    {
+      "size": 6,
+      "type": "free",
+      "n": 96,
+      "adaptive": 3.25,
+      "ordered": 3.125,
+      "exact": 31,
+      "toggles": 0.8333,
+      "orderedToggles": 0.8958
+    },
+    {
+      "size": 12,
+      "type": "pattern",
+      "n": 96,
+      "lowerBound": 4.0748,
+      "adaptive": 4.1563,
+      "ordered": 4.9063,
+      "exact": 96,
+      "toggles": 0,
+      "orderedToggles": 0
+    },
+    {
+      "size": 12,
+      "type": "free",
+      "n": 96,
+      "adaptive": 3.9688,
+      "ordered": 3.4479,
+      "exact": 1,
+      "toggles": 3.7083,
+      "orderedToggles": 3.7188
+    },
+    {
+      "size": 24,
+      "type": "pattern",
+      "n": 96,
+      "lowerBound": 4.2848,
+      "adaptive": 4.2917,
+      "ordered": 5.1458,
+      "exact": 96,
+      "toggles": 0,
+      "orderedToggles": 0
+    },
+    {
+      "size": 24,
+      "type": "free",
+      "n": 96,
+      "adaptive": 4.2396,
+      "ordered": 3.6563,
+      "exact": 0,
+      "toggles": 9.3646,
+      "orderedToggles": 9.3646
+    }
+  ],
+  "review": {
+    "proposals": 16,
+    "states": 256,
+    "refused": 175,
+    "completed": 81,
+    "unapproved": 0,
+    "lockChanges": 0
+  }
+}

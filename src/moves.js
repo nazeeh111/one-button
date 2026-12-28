@@ -1,3 +1,4 @@
+import { hasBend,bend,bendNote } from './gesture.js'
 import { fieldNames, maxPoints, maxWords, tell, same, copy, clamp, makeClip, shared, describe } from './domain.js'
 import { induce, hypotheses, program, probe, refine, discover, compose, applyWord, explain, maxOps, wordTitle, describeWord } from './language.js'
 import { uniqueName } from './book.js'
@@ -60,17 +61,18 @@ export function moveMenu(e,f) {
     case 'word':{
       const word=words[f.index]
       if(!word)return menu('Move unavailable','Return to the library.',[])
-      const {result,skipped}=applyWord(word,c,p.kind,s.locks)
+      const {result,skipped,gains}=applyWord(word,c,p.kind,s.locks)
       const changed=describe(c,result)
-      const note=skipped.length?'Skipped '+skipped.map(k=>fieldNames[k].toLowerCase()).join(', ')+'.':shortening(describeWord(word),118)
+      const note=skipped.length?'Skipped '+skipped.map(k=>fieldNames[k].toLowerCase()).join(', ')+'.':gains.length?bendNote(Math.min(...gains)):shortening(describeWord(word),118)
       return menu(word.name,note,[
         changed.length&&o('apply','Use this move',()=>{b.use(word);e.home('Used '+word.name)},'Check',plural(changed.length,'change')),
         o('preview-play','Watch preview',()=>e.effect('clip',{clip:result,kind:p.kind}),'Play'),
+        p.clips.length>1&&o('scope','Across the project',()=>e.go('scope',{word}),'Clapperboard','Preview set'),
         o('instructions','See instructions',()=>e.go('rules',{word}),'ListChecks'),
         words.length&&o('join','Compose moves',()=>e.go('join',{word}),'Combine'),
         o('manage','Manage move',()=>e.go('manage-word',{index:f.index}),'Settings2'),
         skipped.length&&o('locks','Check locks',()=>e.go('locks'),'Lock')
-      ],{clip:result,caption:changed.length?'Preview':'No effect here'})
+      ],{all:true,clip:result,caption:changed.length?'Preview':'No effect here'})
     }
     case 'rules':return menu(f.word.name,'These instructions run in order.',f.word.ops.map((op,i)=>o('op-'+i,explain(op),()=>e.back(),'Check')))
     case 'manage-word':{
@@ -85,6 +87,11 @@ export function moveMenu(e,f) {
           e.home('Saved name')
         }),'PencilLine'),
         o('export','Save move file',()=>e.effect('word',{word:w}),'Download'),
+        w.scope&&o('patterns','Saved pattern',()=>e.go('pattern-names',{ids:w.scope}),'ListChecks'),
+        w.scope&&o('clear-pattern','Remove pattern',()=>{
+          b.change('remove pattern',z=>{delete z.words[f.index].scope})
+          e.home('Pattern removed. The move is still available.')
+        },'Eraser'),
         o('forget','Forget move',()=>e.confirm('Forget '+w.name+'?','Already edited projects will keep their appearance.','Forget move',()=>{
           b.change('forget move',z=>{z.words.splice(f.index,1);z.usage=z.usage.filter(u=>u.name!==w.name)})
           e.home('Move removed')
@@ -111,9 +118,20 @@ export function moveMenu(e,f) {
     }
     case 'origins':return menu('Starting point','This replaces the path you are drawing.',
       ['Top left','Top','Top right','Left','Centre','Right','Bottom left','Bottom','Bottom right'].map((label,j)=>o('origin-'+j,label,()=>{e.back();f.set([[1+(j%3)*3,1+Math.floor(j/3)*3]])},'Locate')))
+    case 'gesture':{
+      const gesture={key:'path',how:'bend',value:copy(f.path)}
+      const {path,gain}=bend(c,f.path,p.kind)
+      const clip={...c,path}
+      return menu('Borrow the bend',bendNote(gain),[
+        gain&&o('watch','Watch on this route',()=>e.effect('clip',{clip,kind:p.kind}),'Play'),
+        words.length<maxWords&&o('save','Teach this gesture',()=>practiceWord(e,[gesture],clip,'Each use adds your bend to a different route.'),'BrainCircuit'),
+        gain&&o('apply','Use on this shot',()=>{b.edit(clip,'add gesture');e.home('Gesture applied')},'Check')
+      ],{clip,path:path.length?path:null,caption:'Test the bend'})
+    }
     case 'path-result':return menu('Your path',plural(f.clip.path.length,'point')+'. Timing follows the shot rhythm.',[
       o('play','Watch path',()=>e.effect('clip',{clip:f.clip,kind:p.kind}),'Play'),
       o('keep','Use this path',()=>{b.edit(f.clip,'draw path');e.home('Path applied. Open My moves to teach it.')} ,'Check'),
+      hasBend(f.clip.path)&&o('gesture','Borrow the bend',()=>e.go('gesture',{path:f.clip.path}),'Spline','Keep other routes'),
       words.length<maxWords&&o('teach','Save as a move',()=>practiceWord(e,[{key:'path',how:'set',value:f.clip.path}],f.clip,'This saves the path without changing the shot.'),'BookOpen')
     ],{clip:f.clip,caption:'Preview',backLabel:'Keep drawing'})
     case 'transform':{

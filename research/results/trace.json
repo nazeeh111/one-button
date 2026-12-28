@@ -695,7 +695,7 @@
     },
     {
       "slot": 2,
-      "count": 8,
+      "count": 9,
       "id": "message",
       "menu": "studio",
       "ms": 360200
@@ -2125,7 +2125,7 @@
     },
     {
       "slot": 2,
-      "count": 8,
+      "count": 9,
       "id": "message",
       "menu": "studio",
       "ms": 322875
@@ -3156,7 +3156,7 @@
     },
     {
       "slot": 0,
-      "count": 7,
+      "count": 8,
       "id": "apply",
       "menu": "word",
       "ms": 130250
@@ -3394,7 +3394,7 @@
     },
     {
       "slot": 0,
-      "count": 7,
+      "count": 8,
       "id": "apply",
       "menu": "word",
       "ms": 253075
@@ -3541,7 +3541,7 @@
     },
     {
       "slot": 2,
-      "count": 8,
+      "count": 9,
       "id": "message",
       "menu": "studio",
       "ms": 347175
@@ -3807,7 +3807,7 @@
     },
     {
       "slot": 0,
-      "count": 7,
+      "count": 8,
       "id": "apply",
       "menu": "word",
       "ms": 511000
@@ -3912,7 +3912,7 @@
     },
     {
       "slot": 0,
-      "count": 7,
+      "count": 8,
       "id": "apply",
       "menu": "word",
       "ms": 570475
@@ -4143,7 +4143,7 @@
     },
     {
       "slot": 0,
-      "count": 7,
+      "count": 8,
       "id": "apply",
       "menu": "word",
       "ms": 712650
@@ -4411,7 +4411,7 @@
     },
     {
       "slot": 0,
-      "count": 7,
+      "count": 8,
       "id": "apply",
       "menu": "word",
       "ms": 81650
@@ -4446,7 +4446,7 @@
     },
     {
       "slot": 0,
-      "count": 7,
+      "count": 8,
       "id": "apply",
       "menu": "word",
       "ms": 95925
@@ -4481,7 +4481,7 @@
     },
     {
       "slot": 0,
-      "count": 7,
+      "count": 8,
       "id": "apply",
       "menu": "word",
       "ms": 111800
@@ -4516,7 +4516,7 @@
     },
     {
       "slot": 0,
-      "count": 7,
+      "count": 8,
       "id": "apply",
       "menu": "word",
       "ms": 129275
@@ -4551,7 +4551,7 @@
     },
     {
       "slot": 0,
-      "count": 7,
+      "count": 8,
       "id": "apply",
       "menu": "word",
       "ms": 148350
@@ -4565,7 +4565,7 @@
     },
     {
       "slot": 2,
-      "count": 8,
+      "count": 9,
       "id": "message",
       "menu": "studio",
       "ms": 165650
@@ -4579,7 +4579,7 @@
     },
     {
       "slot": 0,
-      "count": 7,
+      "count": 8,
       "id": "apply",
       "menu": "word",
       "ms": 167900
@@ -4614,7 +4614,7 @@
     },
     {
       "slot": 0,
-      "count": 7,
+      "count": 8,
       "id": "apply",
       "menu": "word",
       "ms": 185375
@@ -4649,7 +4649,7 @@
     },
     {
       "slot": 0,
-      "count": 7,
+      "count": 8,
       "id": "apply",
       "menu": "word",
       "ms": 204450
@@ -4684,7 +4684,7 @@
     },
     {
       "slot": 0,
-      "count": 7,
+      "count": 8,
       "id": "apply",
       "menu": "word",
       "ms": 225125
@@ -4719,7 +4719,7 @@
     },
     {
       "slot": 0,
-      "count": 7,
+      "count": 8,
       "id": "apply",
       "menu": "word",
       "ms": 247400
@@ -4754,7 +4754,7 @@
     },
     {
       "slot": 0,
-      "count": 7,
+      "count": 8,
       "id": "apply",
       "menu": "word",
       "ms": 271275

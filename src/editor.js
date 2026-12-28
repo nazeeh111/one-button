@@ -3,6 +3,7 @@ import { resetSelection, cleanProject } from './book.js'
 import { orderedValues, imagine, defy, wordChoice } from './ideas.js'
 import { option as o, menu, plural, icons, shortening } from './items.js'
 import { Desk } from './desk.js'
+import { batchMenu } from './batch-menu.js'
 import { fileMenu } from './file-menu.js'
 import { moveMenu } from './moves.js'
 import { textMenu, typeText } from './writer.js'
@@ -117,6 +118,7 @@ export class Editor {
         },entry.icon,i?'Current':'Previous',entry.thumb)),
         o('cancel','Cancel',()=>this.back(),'X')
       ],{noBack:true,desk:f.desk,clip:f.clip,kind:f.kind,draft:f.draft,path:f.path,clarifying:true})
+      case 'edit-busy':return menu(f.job,'You can stop before this finishes.',[o('stop','Cancel',()=>this.effect('desk-cancel'),'X')],{noBack:true})
       case 'home': {
         const choices=message?[
           go('phrases','Choose a phrase','MessagesSquare'),
@@ -251,7 +253,7 @@ export class Editor {
       }
       case 'confirm':return menu(f.title,f.note,[o('cancel','Cancel',()=>this.back(),'X'),o('confirm',f.label,f.yes,f.icon)],{noBack:true})
       default: {
-        const page=fileMenu(this,f)||moveMenu(this,f)||textMenu(this,f)||studioMenu(this,f)
+        const page=batchMenu(this,f)||fileMenu(this,f)||moveMenu(this,f)||textMenu(this,f)||studioMenu(this,f)
         if(!page)throw Error('Unknown page '+f.id)
         return page
       }

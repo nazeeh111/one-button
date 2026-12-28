@@ -24,7 +24,7 @@ export function cleanProject(raw){
 }
 export function cleanWord(raw){
   if(!validWord(raw))throw Error('The move has unknown instructions.')
-  return {name:raw.name,ops:raw.ops.map(o=>['set','step'].includes(o.how)?{key:o.key,how:o.how,value:copy(o.value)}:{key:o.key,how:o.how})}
+  return {name:raw.name,...(raw.scope?{scope:copy(raw.scope)}:{}),ops:raw.ops.map(o=>['set','step','bend'].includes(o.how)?{key:o.key,how:o.how,value:copy(o.value)}:{key:o.key,how:o.how})}
 }
 export function validState(s) {
   return !!s&&Array.isArray(s.projects)&&s.projects.length>0&&s.projects.length<=maxProjects&&s.projects.every(validProject)&&

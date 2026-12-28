@@ -231,6 +231,23 @@ try{
   writeFileSync(out+'project.zip',new Uint8Array(await desk.files[2].blob.arrayBuffer()))
   writeFileSync(out+'project.receipt.json',JSON.stringify(media))
   report.filmFiles=media.files.map(f=>f.path)
+  await desk.choose('done')
+  await desk.choose('back')
+  for(const id of ['words','draw','up','right','down','right','finish','gesture','save','name-0','quick','scope','match']){
+    await desk.choose(id)
+  }
+  await settled()
+  assert.equal(desk.$('#menu-title').textContent,'Across this film')
+  assert.match(desk.$('#explain').textContent,/4 shots would change/)
+  await desk.choose('confirm')
+  await settled()
+  await desk.choose('commit')
+  await settled()
+  assert.match(desk.$('#explain').textContent,/Changed 4 shots/)
+  await desk.choose('undo')
+  assert.match(desk.$('#explain').textContent,/Undid Undertow/)
+  report.batch='A drawn bend was transferred to all four matching shots in one transaction, then undone.'
+
   desk.close()
   report.standalone=true
   assert.deepEqual(report.errors,[])
