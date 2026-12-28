@@ -1,0 +1,4763 @@
+{
+  "fixed": [
+    {
+      "slot": 1,
+      "count": 7,
+      "id": "edit",
+      "menu": "home",
+      "ms": 3050
+    },
+    {
+      "slot": 0,
+      "count": 8,
+      "id": "look",
+      "menu": "edit",
+      "ms": 4175
+    },
+    {
+      "slot": 4,
+      "count": 8,
+      "id": "field-light",
+      "menu": "look",
+      "ms": 12025
+    },
+    {
+      "slot": 2,
+      "count": 6,
+      "id": "set-Bright",
+      "menu": "values",
+      "ms": 16675
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "keep",
+      "menu": "preview",
+      "ms": 17800
+    },
+    {
+      "slot": 1,
+      "count": 8,
+      "id": "edit",
+      "menu": "home",
+      "ms": 20850
+    },
+    {
+      "slot": 1,
+      "count": 8,
+      "id": "movement",
+      "menu": "edit",
+      "ms": 23900
+    },
+    {
+      "slot": 2,
+      "count": 7,
+      "id": "field-lens",
+      "menu": "movement",
+      "ms": 28550
+    },
+    {
+      "slot": 1,
+      "count": 7,
+      "id": "set-Push in",
+      "menu": "values",
+      "ms": 31600
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "keep",
+      "menu": "preview",
+      "ms": 32725
+    },
+    {
+      "slot": 1,
+      "count": 8,
+      "id": "edit",
+      "menu": "home",
+      "ms": 35775
+    },
+    {
+      "slot": 2,
+      "count": 8,
+      "id": "time",
+      "menu": "edit",
+      "ms": 40425
+    },
+    {
+      "slot": 0,
+      "count": 5,
+      "id": "field-seconds",
+      "menu": "time",
+      "ms": 41550
+    },
+    {
+      "slot": 5,
+      "count": 8,
+      "id": "next",
+      "menu": "values",
+      "ms": 51000
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "set-8",
+      "menu": "values",
+      "ms": 52125
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "keep",
+      "menu": "preview",
+      "ms": 53250
+    },
+    {
+      "slot": 2,
+      "count": 8,
+      "id": "timeline",
+      "menu": "home",
+      "ms": 57900
+    },
+    {
+      "slot": 0,
+      "count": 8,
+      "id": "jump",
+      "menu": "timeline",
+      "ms": 59025
+    },
+    {
+      "slot": 1,
+      "count": 8,
+      "id": "clip-1",
+      "menu": "jump",
+      "ms": 62075
+    },
+    {
+      "slot": 1,
+      "count": 8,
+      "id": "edit",
+      "menu": "home",
+      "ms": 65125
+    },
+    {
+      "slot": 0,
+      "count": 8,
+      "id": "look",
+      "menu": "edit",
+      "ms": 66250
+    },
+    {
+      "slot": 4,
+      "count": 8,
+      "id": "field-light",
+      "menu": "look",
+      "ms": 74100
+    },
+    {
+      "slot": 1,
+      "count": 6,
+      "id": "set-Low",
+      "menu": "values",
+      "ms": 77150
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "keep",
+      "menu": "preview",
+      "ms": 78275
+    },
+    {
+      "slot": 1,
+      "count": 8,
+      "id": "edit",
+      "menu": "home",
+      "ms": 81325
+    },
+    {
+      "slot": 1,
+      "count": 8,
+      "id": "movement",
+      "menu": "edit",
+      "ms": 84375
+    },
+    {
+      "slot": 2,
+      "count": 7,
+      "id": "field-lens",
+      "menu": "movement",
+      "ms": 89025
+    },
+    {
+      "slot": 1,
+      "count": 7,
+      "id": "set-Pull out",
+      "menu": "values",
+      "ms": 92075
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "keep",
+      "menu": "preview",
+      "ms": 93200
+    },
+    {
+      "slot": 1,
+      "count": 8,
+      "id": "edit",
+      "menu": "home",
+      "ms": 96250
+    },
+    {
+      "slot": 2,
+      "count": 8,
+      "id": "time",
+      "menu": "edit",
+      "ms": 100900
+    },
+    {
+      "slot": 0,
+      "count": 5,
+      "id": "field-seconds",
+      "menu": "time",
+      "ms": 102025
+    },
+    {
+      "slot": 2,
+      "count": 8,
+      "id": "set-3",
+      "menu": "values",
+      "ms": 106675
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "keep",
+      "menu": "preview",
+      "ms": 107800
+    },
+    {
+      "slot": 2,
+      "count": 8,
+      "id": "timeline",
+      "menu": "home",
+      "ms": 112450
+    },
+    {
+      "slot": 0,
+      "count": 8,
+      "id": "jump",
+      "menu": "timeline",
+      "ms": 113575
+    },
+    {
+      "slot": 2,
+      "count": 8,
+      "id": "clip-2",
+      "menu": "jump",
+      "ms": 118225
+    },
+    {
+      "slot": 1,
+      "count": 8,
+      "id": "edit",
+      "menu": "home",
+      "ms": 121275
+    },
+    {
+      "slot": 0,
+      "count": 8,
+      "id": "look",
+      "menu": "edit",
+      "ms": 122400
+    },
+    {
+      "slot": 4,
+      "count": 8,
+      "id": "field-light",
+      "menu": "look",
+      "ms": 130250
+    },
+    {
+      "slot": 1,
+      "count": 6,
+      "id": "set-Low",
+      "menu": "values",
+      "ms": 133300
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "keep",
+      "menu": "preview",
+      "ms": 134425
+    },
+    {
+      "slot": 1,
+      "count": 8,
+      "id": "edit",
+      "menu": "home",
+      "ms": 137475
+    },
+    {
+      "slot": 1,
+      "count": 8,
+      "id": "movement",
+      "menu": "edit",
+      "ms": 140525
+    },
+    {
+      "slot": 2,
+      "count": 7,
+      "id": "field-lens",
+      "menu": "movement",
+      "ms": 145175
+    },
+    {
+      "slot": 1,
+      "count": 7,
+      "id": "set-Push in",
+      "menu": "values",
+      "ms": 148225
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "keep",
+      "menu": "preview",
+      "ms": 149350
+    },
+    {
+      "slot": 1,
+      "count": 8,
+      "id": "edit",
+      "menu": "home",
+      "ms": 152400
+    },
+    {
+      "slot": 2,
+      "count": 8,
+      "id": "time",
+      "menu": "edit",
+      "ms": 157050
+    },
+    {
+      "slot": 0,
+      "count": 5,
+      "id": "field-seconds",
+      "menu": "time",
+      "ms": 158175
+    },
+    {
+      "slot": 3,
+      "count": 8,
+      "id": "set-4",
+      "menu": "values",
+      "ms": 164425
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "keep",
+      "menu": "preview",
+      "ms": 165550
+    },
+    {
+      "slot": 2,
+      "count": 8,
+      "id": "timeline",
+      "menu": "home",
+      "ms": 170200
+    },
+    {
+      "slot": 0,
+      "count": 8,
+      "id": "jump",
+      "menu": "timeline",
+      "ms": 171325
+    },
+    {
+      "slot": 3,
+      "count": 8,
+      "id": "clip-3",
+      "menu": "jump",
+      "ms": 177575
+    },
+    {
+      "slot": 1,
+      "count": 8,
+      "id": "edit",
+      "menu": "home",
+      "ms": 180625
+    },
+    {
+      "slot": 0,
+      "count": 8,
+      "id": "look",
+      "menu": "edit",
+      "ms": 181750
+    },
+    {
+      "slot": 4,
+      "count": 8,
+      "id": "field-light",
+      "menu": "look",
+      "ms": 189600
+    },
+    {
+      "slot": 3,
+      "count": 6,
+      "id": "set-Radiant",
+      "menu": "values",
+      "ms": 195850
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "keep",
+      "menu": "preview",
+      "ms": 196975
+    },
+    {
+      "slot": 1,
+      "count": 8,
+      "id": "edit",
+      "menu": "home",
+      "ms": 200025
+    },
+    {
+      "slot": 1,
+      "count": 8,
+      "id": "movement",
+      "menu": "edit",
+      "ms": 203075
+    },
+    {
+      "slot": 2,
+      "count": 7,
+      "id": "field-lens",
+      "menu": "movement",
+      "ms": 207725
+    },
+    {
+      "slot": 3,
+      "count": 7,
+      "id": "set-Pan right",
+      "menu": "values",
+      "ms": 213975
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "keep",
+      "menu": "preview",
+      "ms": 215100
+    },
+    {
+      "slot": 1,
+      "count": 8,
+      "id": "edit",
+      "menu": "home",
+      "ms": 218150
+    },
+    {
+      "slot": 2,
+      "count": 8,
+      "id": "time",
+      "menu": "edit",
+      "ms": 222800
+    },
+    {
+      "slot": 0,
+      "count": 5,
+      "id": "field-seconds",
+      "menu": "time",
+      "ms": 223925
+    },
+    {
+      "slot": 5,
+      "count": 8,
+      "id": "next",
+      "menu": "values",
+      "ms": 233375
+    },
+    {
+      "slot": 2,
+      "count": 6,
+      "id": "set-12",
+      "menu": "values",
+      "ms": 238025
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "keep",
+      "menu": "preview",
+      "ms": 239150
+    },
+    {
+      "slot": 2,
+      "count": 8,
+      "id": "timeline",
+      "menu": "home",
+      "ms": 243800
+    },
+    {
+      "slot": 0,
+      "count": 8,
+      "id": "jump",
+      "menu": "timeline",
+      "ms": 244925
+    },
+    {
+      "slot": 4,
+      "count": 8,
+      "id": "clip-4",
+      "menu": "jump",
+      "ms": 252775
+    },
+    {
+      "slot": 1,
+      "count": 8,
+      "id": "edit",
+      "menu": "home",
+      "ms": 255825
+    },
+    {
+      "slot": 0,
+      "count": 8,
+      "id": "look",
+      "menu": "edit",
+      "ms": 256950
+    },
+    {
+      "slot": 4,
+      "count": 8,
+      "id": "field-light",
+      "menu": "look",
+      "ms": 264800
+    },
+    {
+      "slot": 2,
+      "count": 6,
+      "id": "set-Bright",
+      "menu": "values",
+      "ms": 269450
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "keep",
+      "menu": "preview",
+      "ms": 270575
+    },
+    {
+      "slot": 1,
+      "count": 8,
+      "id": "edit",
+      "menu": "home",
+      "ms": 273625
+    },
+    {
+      "slot": 1,
+      "count": 8,
+      "id": "movement",
+      "menu": "edit",
+      "ms": 276675
+    },
+    {
+      "slot": 2,
+      "count": 7,
+      "id": "field-lens",
+      "menu": "movement",
+      "ms": 281325
+    },
+    {
+      "slot": 4,
+      "count": 7,
+      "id": "set-Close",
+      "menu": "values",
+      "ms": 289175
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "keep",
+      "menu": "preview",
+      "ms": 290300
+    },
+    {
+      "slot": 1,
+      "count": 8,
+      "id": "edit",
+      "menu": "home",
+      "ms": 293350
+    },
+    {
+      "slot": 2,
+      "count": 8,
+      "id": "time",
+      "menu": "edit",
+      "ms": 298000
+    },
+    {
+      "slot": 0,
+      "count": 5,
+      "id": "field-seconds",
+      "menu": "time",
+      "ms": 299125
+    },
+    {
+      "slot": 5,
+      "count": 8,
+      "id": "next",
+      "menu": "values",
+      "ms": 308575
+    },
+    {
+      "slot": 2,
+      "count": 6,
+      "id": "set-12",
+      "menu": "values",
+      "ms": 313225
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "keep",
+      "menu": "preview",
+      "ms": 314350
+    },
+    {
+      "slot": 2,
+      "count": 8,
+      "id": "timeline",
+      "menu": "home",
+      "ms": 319000
+    },
+    {
+      "slot": 0,
+      "count": 8,
+      "id": "jump",
+      "menu": "timeline",
+      "ms": 320125
+    },
+    {
+      "slot": 5,
+      "count": 8,
+      "id": "clip-5",
+      "menu": "jump",
+      "ms": 329575
+    },
+    {
+      "slot": 1,
+      "count": 8,
+      "id": "edit",
+      "menu": "home",
+      "ms": 332625
+    },
+    {
+      "slot": 1,
+      "count": 8,
+      "id": "movement",
+      "menu": "edit",
+      "ms": 335675
+    },
+    {
+      "slot": 2,
+      "count": 7,
+      "id": "field-lens",
+      "menu": "movement",
+      "ms": 340325
+    },
+    {
+      "slot": 1,
+      "count": 7,
+      "id": "set-Push in",
+      "menu": "values",
+      "ms": 343375
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "keep",
+      "menu": "preview",
+      "ms": 344500
+    },
+    {
+      "slot": 6,
+      "count": 8,
+      "id": "studio",
+      "menu": "home",
+      "ms": 355550
+    },
+    {
+      "slot": 2,
+      "count": 8,
+      "id": "message",
+      "menu": "studio",
+      "ms": 360200
+    },
+    {
+      "slot": 4,
+      "count": 9,
+      "id": "edit",
+      "menu": "home",
+      "ms": 368050
+    },
+    {
+      "slot": 0,
+      "count": 7,
+      "id": "look",
+      "menu": "edit",
+      "ms": 369175
+    },
+    {
+      "slot": 2,
+      "count": 5,
+      "id": "field-light",
+      "menu": "look",
+      "ms": 373825
+    },
+    {
+      "slot": 1,
+      "count": 6,
+      "id": "set-Low",
+      "menu": "values",
+      "ms": 376875
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "keep",
+      "menu": "preview",
+      "ms": 378000
+    },
+    {
+      "slot": 4,
+      "count": 9,
+      "id": "edit",
+      "menu": "home",
+      "ms": 385850
+    },
+    {
+      "slot": 1,
+      "count": 7,
+      "id": "movement",
+      "menu": "edit",
+      "ms": 388900
+    },
+    {
+      "slot": 2,
+      "count": 7,
+      "id": "field-lens",
+      "menu": "movement",
+      "ms": 393550
+    },
+    {
+      "slot": 3,
+      "count": 7,
+      "id": "set-Pan right",
+      "menu": "values",
+      "ms": 399800
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "keep",
+      "menu": "preview",
+      "ms": 400925
+    },
+    {
+      "slot": 4,
+      "count": 9,
+      "id": "edit",
+      "menu": "home",
+      "ms": 408775
+    },
+    {
+      "slot": 2,
+      "count": 7,
+      "id": "time",
+      "menu": "edit",
+      "ms": 413425
+    },
+    {
+      "slot": 0,
+      "count": 5,
+      "id": "field-seconds",
+      "menu": "time",
+      "ms": 414550
+    },
+    {
+      "slot": 2,
+      "count": 8,
+      "id": "set-3",
+      "menu": "values",
+      "ms": 419200
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "keep",
+      "menu": "preview",
+      "ms": 420325
+    },
+    {
+      "slot": 5,
+      "count": 9,
+      "id": "timeline",
+      "menu": "home",
+      "ms": 429775
+    },
+    {
+      "slot": 0,
+      "count": 7,
+      "id": "jump",
+      "menu": "timeline",
+      "ms": 430900
+    },
+    {
+      "slot": 1,
+      "count": 8,
+      "id": "clip-1",
+      "menu": "jump",
+      "ms": 433950
+    },
+    {
+      "slot": 4,
+      "count": 9,
+      "id": "edit",
+      "menu": "home",
+      "ms": 441800
+    },
+    {
+      "slot": 0,
+      "count": 7,
+      "id": "look",
+      "menu": "edit",
+      "ms": 442925
+    },
+    {
+      "slot": 2,
+      "count": 5,
+      "id": "field-light",
+      "menu": "look",
+      "ms": 447575
+    },
+    {
+      "slot": 3,
+      "count": 6,
+      "id": "set-Radiant",
+      "menu": "values",
+      "ms": 453825
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "keep",
+      "menu": "preview",
+      "ms": 454950
+    },
+    {
+      "slot": 4,
+      "count": 9,
+      "id": "edit",
+      "menu": "home",
+      "ms": 462800
+    },
+    {
+      "slot": 1,
+      "count": 7,
+      "id": "movement",
+      "menu": "edit",
+      "ms": 465850
+    },
+    {
+      "slot": 2,
+      "count": 7,
+      "id": "field-lens",
+      "menu": "movement",
+      "ms": 470500
+    },
+    {
+      "slot": 3,
+      "count": 7,
+      "id": "set-Pan right",
+      "menu": "values",
+      "ms": 476750
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "keep",
+      "menu": "preview",
+      "ms": 477875
+    },
+    {
+      "slot": 4,
+      "count": 9,
+      "id": "edit",
+      "menu": "home",
+      "ms": 485725
+    },
+    {
+      "slot": 2,
+      "count": 7,
+      "id": "time",
+      "menu": "edit",
+      "ms": 490375
+    },
+    {
+      "slot": 0,
+      "count": 5,
+      "id": "field-seconds",
+      "menu": "time",
+      "ms": 491500
+    },
+    {
+      "slot": 0,
+      "count": 8,
+      "id": "set-1",
+      "menu": "values",
+      "ms": 492625
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "keep",
+      "menu": "preview",
+      "ms": 493750
+    },
+    {
+      "slot": 5,
+      "count": 9,
+      "id": "timeline",
+      "menu": "home",
+      "ms": 503200
+    },
+    {
+      "slot": 0,
+      "count": 7,
+      "id": "jump",
+      "menu": "timeline",
+      "ms": 504325
+    },
+    {
+      "slot": 2,
+      "count": 8,
+      "id": "clip-2",
+      "menu": "jump",
+      "ms": 508975
+    },
+    {
+      "slot": 4,
+      "count": 9,
+      "id": "edit",
+      "menu": "home",
+      "ms": 516825
+    },
+    {
+      "slot": 0,
+      "count": 7,
+      "id": "look",
+      "menu": "edit",
+      "ms": 517950
+    },
+    {
+      "slot": 2,
+      "count": 5,
+      "id": "field-light",
+      "menu": "look",
+      "ms": 522600
+    },
+    {
+      "slot": 2,
+      "count": 6,
+      "id": "set-Bright",
+      "menu": "values",
+      "ms": 527250
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "keep",
+      "menu": "preview",
+      "ms": 528375
+    },
+    {
+      "slot": 4,
+      "count": 9,
+      "id": "edit",
+      "menu": "home",
+      "ms": 536225
+    },
+    {
+      "slot": 1,
+      "count": 7,
+      "id": "movement",
+      "menu": "edit",
+      "ms": 539275
+    },
+    {
+      "slot": 2,
+      "count": 7,
+      "id": "field-lens",
+      "menu": "movement",
+      "ms": 543925
+    },
+    {
+      "slot": 3,
+      "count": 7,
+      "id": "set-Pan left",
+      "menu": "values",
+      "ms": 550175
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "keep",
+      "menu": "preview",
+      "ms": 551300
+    },
+    {
+      "slot": 4,
+      "count": 9,
+      "id": "edit",
+      "menu": "home",
+      "ms": 559150
+    },
+    {
+      "slot": 2,
+      "count": 7,
+      "id": "time",
+      "menu": "edit",
+      "ms": 563800
+    },
+    {
+      "slot": 0,
+      "count": 5,
+      "id": "field-seconds",
+      "menu": "time",
+      "ms": 564925
+    },
+    {
+      "slot": 0,
+      "count": 8,
+      "id": "set-1",
+      "menu": "values",
+      "ms": 566050
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "keep",
+      "menu": "preview",
+      "ms": 567175
+    },
+    {
+      "slot": 5,
+      "count": 9,
+      "id": "timeline",
+      "menu": "home",
+      "ms": 576625
+    },
+    {
+      "slot": 0,
+      "count": 7,
+      "id": "jump",
+      "menu": "timeline",
+      "ms": 577750
+    },
+    {
+      "slot": 3,
+      "count": 8,
+      "id": "clip-3",
+      "menu": "jump",
+      "ms": 584000
+    },
+    {
+      "slot": 4,
+      "count": 9,
+      "id": "edit",
+      "menu": "home",
+      "ms": 591850
+    },
+    {
+      "slot": 0,
+      "count": 7,
+      "id": "look",
+      "menu": "edit",
+      "ms": 592975
+    },
+    {
+      "slot": 2,
+      "count": 5,
+      "id": "field-light",
+      "menu": "look",
+      "ms": 597625
+    },
+    {
+      "slot": 1,
+      "count": 6,
+      "id": "set-Low",
+      "menu": "values",
+      "ms": 600675
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "keep",
+      "menu": "preview",
+      "ms": 601800
+    },
+    {
+      "slot": 4,
+      "count": 9,
+      "id": "edit",
+      "menu": "home",
+      "ms": 609650
+    },
+    {
+      "slot": 1,
+      "count": 7,
+      "id": "movement",
+      "menu": "edit",
+      "ms": 612700
+    },
+    {
+      "slot": 2,
+      "count": 7,
+      "id": "field-lens",
+      "menu": "movement",
+      "ms": 617350
+    },
+    {
+      "slot": 1,
+      "count": 7,
+      "id": "set-Push in",
+      "menu": "values",
+      "ms": 620400
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "keep",
+      "menu": "preview",
+      "ms": 621525
+    },
+    {
+      "slot": 4,
+      "count": 9,
+      "id": "edit",
+      "menu": "home",
+      "ms": 629375
+    },
+    {
+      "slot": 2,
+      "count": 7,
+      "id": "time",
+      "menu": "edit",
+      "ms": 634025
+    },
+    {
+      "slot": 0,
+      "count": 5,
+      "id": "field-seconds",
+      "menu": "time",
+      "ms": 635150
+    },
+    {
+      "slot": 2,
+      "count": 8,
+      "id": "set-3",
+      "menu": "values",
+      "ms": 639800
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "keep",
+      "menu": "preview",
+      "ms": 640925
+    },
+    {
+      "slot": 5,
+      "count": 9,
+      "id": "timeline",
+      "menu": "home",
+      "ms": 650375
+    },
+    {
+      "slot": 0,
+      "count": 7,
+      "id": "jump",
+      "menu": "timeline",
+      "ms": 651500
+    },
+    {
+      "slot": 4,
+      "count": 8,
+      "id": "clip-4",
+      "menu": "jump",
+      "ms": 659350
+    },
+    {
+      "slot": 4,
+      "count": 9,
+      "id": "edit",
+      "menu": "home",
+      "ms": 667200
+    },
+    {
+      "slot": 0,
+      "count": 7,
+      "id": "look",
+      "menu": "edit",
+      "ms": 668325
+    },
+    {
+      "slot": 2,
+      "count": 5,
+      "id": "field-light",
+      "menu": "look",
+      "ms": 672975
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "set-Shadow",
+      "menu": "values",
+      "ms": 674100
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "keep",
+      "menu": "preview",
+      "ms": 675225
+    },
+    {
+      "slot": 4,
+      "count": 9,
+      "id": "edit",
+      "menu": "home",
+      "ms": 683075
+    },
+    {
+      "slot": 1,
+      "count": 7,
+      "id": "movement",
+      "menu": "edit",
+      "ms": 686125
+    },
+    {
+      "slot": 2,
+      "count": 7,
+      "id": "field-lens",
+      "menu": "movement",
+      "ms": 690775
+    },
+    {
+      "slot": 3,
+      "count": 7,
+      "id": "set-Pan left",
+      "menu": "values",
+      "ms": 697025
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "keep",
+      "menu": "preview",
+      "ms": 698150
+    },
+    {
+      "slot": 4,
+      "count": 9,
+      "id": "edit",
+      "menu": "home",
+      "ms": 706000
+    },
+    {
+      "slot": 2,
+      "count": 7,
+      "id": "time",
+      "menu": "edit",
+      "ms": 710650
+    },
+    {
+      "slot": 0,
+      "count": 5,
+      "id": "field-seconds",
+      "menu": "time",
+      "ms": 711775
+    },
+    {
+      "slot": 0,
+      "count": 8,
+      "id": "set-1",
+      "menu": "values",
+      "ms": 712900
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "keep",
+      "menu": "preview",
+      "ms": 714025
+    },
+    {
+      "slot": 5,
+      "count": 9,
+      "id": "timeline",
+      "menu": "home",
+      "ms": 723475
+    },
+    {
+      "slot": 0,
+      "count": 7,
+      "id": "jump",
+      "menu": "timeline",
+      "ms": 724600
+    },
+    {
+      "slot": 5,
+      "count": 8,
+      "id": "clip-5",
+      "menu": "jump",
+      "ms": 734050
+    },
+    {
+      "slot": 4,
+      "count": 9,
+      "id": "edit",
+      "menu": "home",
+      "ms": 741900
+    },
+    {
+      "slot": 0,
+      "count": 7,
+      "id": "look",
+      "menu": "edit",
+      "ms": 743025
+    },
+    {
+      "slot": 2,
+      "count": 5,
+      "id": "field-light",
+      "menu": "look",
+      "ms": 747675
+    },
+    {
+      "slot": 2,
+      "count": 6,
+      "id": "set-Bright",
+      "menu": "values",
+      "ms": 752325
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "keep",
+      "menu": "preview",
+      "ms": 753450
+    },
+    {
+      "slot": 4,
+      "count": 9,
+      "id": "edit",
+      "menu": "home",
+      "ms": 761300
+    },
+    {
+      "slot": 1,
+      "count": 7,
+      "id": "movement",
+      "menu": "edit",
+      "ms": 764350
+    },
+    {
+      "slot": 2,
+      "count": 7,
+      "id": "field-lens",
+      "menu": "movement",
+      "ms": 769000
+    },
+    {
+      "slot": 4,
+      "count": 7,
+      "id": "set-Close",
+      "menu": "values",
+      "ms": 776850
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "keep",
+      "menu": "preview",
+      "ms": 777975
+    },
+    {
+      "slot": 4,
+      "count": 9,
+      "id": "edit",
+      "menu": "home",
+      "ms": 785825
+    },
+    {
+      "slot": 2,
+      "count": 7,
+      "id": "time",
+      "menu": "edit",
+      "ms": 790475
+    },
+    {
+      "slot": 0,
+      "count": 5,
+      "id": "field-seconds",
+      "menu": "time",
+      "ms": 791600
+    },
+    {
+      "slot": 4,
+      "count": 8,
+      "id": "set-6",
+      "menu": "values",
+      "ms": 799450
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "keep",
+      "menu": "preview",
+      "ms": 800575
+    }
+  ],
+  "ranked": [
+    {
+      "slot": 1,
+      "count": 7,
+      "id": "edit",
+      "menu": "home",
+      "ms": 3050
+    },
+    {
+      "slot": 0,
+      "count": 8,
+      "id": "look",
+      "menu": "edit",
+      "ms": 4175
+    },
+    {
+      "slot": 4,
+      "count": 8,
+      "id": "field-light",
+      "menu": "look",
+      "ms": 12025
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "set-Bright",
+      "menu": "values",
+      "ms": 13150
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "keep",
+      "menu": "preview",
+      "ms": 14275
+    },
+    {
+      "slot": 1,
+      "count": 8,
+      "id": "edit",
+      "menu": "home",
+      "ms": 17325
+    },
+    {
+      "slot": 1,
+      "count": 8,
+      "id": "movement",
+      "menu": "edit",
+      "ms": 20375
+    },
+    {
+      "slot": 2,
+      "count": 7,
+      "id": "field-lens",
+      "menu": "movement",
+      "ms": 25025
+    },
+    {
+      "slot": 1,
+      "count": 7,
+      "id": "set-Push in",
+      "menu": "values",
+      "ms": 28075
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "keep",
+      "menu": "preview",
+      "ms": 29200
+    },
+    {
+      "slot": 1,
+      "count": 8,
+      "id": "edit",
+      "menu": "home",
+      "ms": 32250
+    },
+    {
+      "slot": 2,
+      "count": 8,
+      "id": "time",
+      "menu": "edit",
+      "ms": 36900
+    },
+    {
+      "slot": 0,
+      "count": 5,
+      "id": "field-seconds",
+      "menu": "time",
+      "ms": 38025
+    },
+    {
+      "slot": 4,
+      "count": 8,
+      "id": "set-8",
+      "menu": "values",
+      "ms": 45875
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "keep",
+      "menu": "preview",
+      "ms": 47000
+    },
+    {
+      "slot": 2,
+      "count": 8,
+      "id": "timeline",
+      "menu": "home",
+      "ms": 51650
+    },
+    {
+      "slot": 0,
+      "count": 8,
+      "id": "jump",
+      "menu": "timeline",
+      "ms": 52775
+    },
+    {
+      "slot": 1,
+      "count": 8,
+      "id": "clip-1",
+      "menu": "jump",
+      "ms": 55825
+    },
+    {
+      "slot": 1,
+      "count": 8,
+      "id": "edit",
+      "menu": "home",
+      "ms": 58875
+    },
+    {
+      "slot": 0,
+      "count": 8,
+      "id": "look",
+      "menu": "edit",
+      "ms": 60000
+    },
+    {
+      "slot": 4,
+      "count": 8,
+      "id": "field-light",
+      "menu": "look",
+      "ms": 67850
+    },
+    {
+      "slot": 1,
+      "count": 6,
+      "id": "set-Low",
+      "menu": "values",
+      "ms": 70900
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "keep",
+      "menu": "preview",
+      "ms": 72025
+    },
+    {
+      "slot": 1,
+      "count": 8,
+      "id": "edit",
+      "menu": "home",
+      "ms": 75075
+    },
+    {
+      "slot": 1,
+      "count": 8,
+      "id": "movement",
+      "menu": "edit",
+      "ms": 78125
+    },
+    {
+      "slot": 2,
+      "count": 7,
+      "id": "field-lens",
+      "menu": "movement",
+      "ms": 82775
+    },
+    {
+      "slot": 0,
+      "count": 7,
+      "id": "set-Pull out",
+      "menu": "values",
+      "ms": 83900
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "keep",
+      "menu": "preview",
+      "ms": 85025
+    },
+    {
+      "slot": 1,
+      "count": 8,
+      "id": "edit",
+      "menu": "home",
+      "ms": 88075
+    },
+    {
+      "slot": 2,
+      "count": 8,
+      "id": "time",
+      "menu": "edit",
+      "ms": 92725
+    },
+    {
+      "slot": 0,
+      "count": 5,
+      "id": "field-seconds",
+      "menu": "time",
+      "ms": 93850
+    },
+    {
+      "slot": 1,
+      "count": 8,
+      "id": "set-3",
+      "menu": "values",
+      "ms": 96900
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "keep",
+      "menu": "preview",
+      "ms": 98025
+    },
+    {
+      "slot": 2,
+      "count": 8,
+      "id": "timeline",
+      "menu": "home",
+      "ms": 102675
+    },
+    {
+      "slot": 0,
+      "count": 8,
+      "id": "jump",
+      "menu": "timeline",
+      "ms": 103800
+    },
+    {
+      "slot": 2,
+      "count": 8,
+      "id": "clip-2",
+      "menu": "jump",
+      "ms": 108450
+    },
+    {
+      "slot": 1,
+      "count": 8,
+      "id": "edit",
+      "menu": "home",
+      "ms": 111500
+    },
+    {
+      "slot": 0,
+      "count": 8,
+      "id": "look",
+      "menu": "edit",
+      "ms": 112625
+    },
+    {
+      "slot": 4,
+      "count": 8,
+      "id": "field-light",
+      "menu": "look",
+      "ms": 120475
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "set-Low",
+      "menu": "values",
+      "ms": 121600
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "keep",
+      "menu": "preview",
+      "ms": 122725
+    },
+    {
+      "slot": 1,
+      "count": 8,
+      "id": "edit",
+      "menu": "home",
+      "ms": 125775
+    },
+    {
+      "slot": 1,
+      "count": 8,
+      "id": "movement",
+      "menu": "edit",
+      "ms": 128825
+    },
+    {
+      "slot": 2,
+      "count": 7,
+      "id": "field-lens",
+      "menu": "movement",
+      "ms": 133475
+    },
+    {
+      "slot": 0,
+      "count": 7,
+      "id": "set-Push in",
+      "menu": "values",
+      "ms": 134600
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "keep",
+      "menu": "preview",
+      "ms": 135725
+    },
+    {
+      "slot": 1,
+      "count": 8,
+      "id": "edit",
+      "menu": "home",
+      "ms": 138775
+    },
+    {
+      "slot": 2,
+      "count": 8,
+      "id": "time",
+      "menu": "edit",
+      "ms": 143425
+    },
+    {
+      "slot": 0,
+      "count": 5,
+      "id": "field-seconds",
+      "menu": "time",
+      "ms": 144550
+    },
+    {
+      "slot": 2,
+      "count": 8,
+      "id": "set-4",
+      "menu": "values",
+      "ms": 149200
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "keep",
+      "menu": "preview",
+      "ms": 150325
+    },
+    {
+      "slot": 2,
+      "count": 8,
+      "id": "timeline",
+      "menu": "home",
+      "ms": 154975
+    },
+    {
+      "slot": 0,
+      "count": 8,
+      "id": "jump",
+      "menu": "timeline",
+      "ms": 156100
+    },
+    {
+      "slot": 3,
+      "count": 8,
+      "id": "clip-3",
+      "menu": "jump",
+      "ms": 162350
+    },
+    {
+      "slot": 1,
+      "count": 8,
+      "id": "edit",
+      "menu": "home",
+      "ms": 165400
+    },
+    {
+      "slot": 0,
+      "count": 8,
+      "id": "look",
+      "menu": "edit",
+      "ms": 166525
+    },
+    {
+      "slot": 4,
+      "count": 8,
+      "id": "field-light",
+      "menu": "look",
+      "ms": 174375
+    },
+    {
+      "slot": 2,
+      "count": 6,
+      "id": "set-Radiant",
+      "menu": "values",
+      "ms": 179025
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "keep",
+      "menu": "preview",
+      "ms": 180150
+    },
+    {
+      "slot": 1,
+      "count": 8,
+      "id": "edit",
+      "menu": "home",
+      "ms": 183200
+    },
+    {
+      "slot": 1,
+      "count": 8,
+      "id": "movement",
+      "menu": "edit",
+      "ms": 186250
+    },
+    {
+      "slot": 2,
+      "count": 7,
+      "id": "field-lens",
+      "menu": "movement",
+      "ms": 190900
+    },
+    {
+      "slot": 0,
+      "count": 7,
+      "id": "set-Pan right",
+      "menu": "values",
+      "ms": 192025
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "keep",
+      "menu": "preview",
+      "ms": 193150
+    },
+    {
+      "slot": 1,
+      "count": 8,
+      "id": "edit",
+      "menu": "home",
+      "ms": 196200
+    },
+    {
+      "slot": 2,
+      "count": 8,
+      "id": "time",
+      "menu": "edit",
+      "ms": 200850
+    },
+    {
+      "slot": 0,
+      "count": 5,
+      "id": "field-seconds",
+      "menu": "time",
+      "ms": 201975
+    },
+    {
+      "slot": 5,
+      "count": 8,
+      "id": "next",
+      "menu": "values",
+      "ms": 211425
+    },
+    {
+      "slot": 1,
+      "count": 6,
+      "id": "set-12",
+      "menu": "values",
+      "ms": 214475
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "keep",
+      "menu": "preview",
+      "ms": 215600
+    },
+    {
+      "slot": 2,
+      "count": 8,
+      "id": "timeline",
+      "menu": "home",
+      "ms": 220250
+    },
+    {
+      "slot": 0,
+      "count": 8,
+      "id": "jump",
+      "menu": "timeline",
+      "ms": 221375
+    },
+    {
+      "slot": 4,
+      "count": 8,
+      "id": "clip-4",
+      "menu": "jump",
+      "ms": 229225
+    },
+    {
+      "slot": 1,
+      "count": 8,
+      "id": "edit",
+      "menu": "home",
+      "ms": 232275
+    },
+    {
+      "slot": 0,
+      "count": 8,
+      "id": "look",
+      "menu": "edit",
+      "ms": 233400
+    },
+    {
+      "slot": 4,
+      "count": 8,
+      "id": "field-light",
+      "menu": "look",
+      "ms": 241250
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "set-Bright",
+      "menu": "values",
+      "ms": 242375
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "keep",
+      "menu": "preview",
+      "ms": 243500
+    },
+    {
+      "slot": 1,
+      "count": 8,
+      "id": "edit",
+      "menu": "home",
+      "ms": 246550
+    },
+    {
+      "slot": 1,
+      "count": 8,
+      "id": "movement",
+      "menu": "edit",
+      "ms": 249600
+    },
+    {
+      "slot": 2,
+      "count": 7,
+      "id": "field-lens",
+      "menu": "movement",
+      "ms": 254250
+    },
+    {
+      "slot": 1,
+      "count": 7,
+      "id": "set-Close",
+      "menu": "values",
+      "ms": 257300
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "keep",
+      "menu": "preview",
+      "ms": 258425
+    },
+    {
+      "slot": 1,
+      "count": 8,
+      "id": "edit",
+      "menu": "home",
+      "ms": 261475
+    },
+    {
+      "slot": 2,
+      "count": 8,
+      "id": "time",
+      "menu": "edit",
+      "ms": 266125
+    },
+    {
+      "slot": 0,
+      "count": 5,
+      "id": "field-seconds",
+      "menu": "time",
+      "ms": 267250
+    },
+    {
+      "slot": 5,
+      "count": 8,
+      "id": "next",
+      "menu": "values",
+      "ms": 276700
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "set-12",
+      "menu": "values",
+      "ms": 277825
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "keep",
+      "menu": "preview",
+      "ms": 278950
+    },
+    {
+      "slot": 2,
+      "count": 8,
+      "id": "timeline",
+      "menu": "home",
+      "ms": 283600
+    },
+    {
+      "slot": 0,
+      "count": 8,
+      "id": "jump",
+      "menu": "timeline",
+      "ms": 284725
+    },
+    {
+      "slot": 5,
+      "count": 8,
+      "id": "clip-5",
+      "menu": "jump",
+      "ms": 294175
+    },
+    {
+      "slot": 1,
+      "count": 8,
+      "id": "edit",
+      "menu": "home",
+      "ms": 297225
+    },
+    {
+      "slot": 1,
+      "count": 8,
+      "id": "movement",
+      "menu": "edit",
+      "ms": 300275
+    },
+    {
+      "slot": 2,
+      "count": 7,
+      "id": "field-lens",
+      "menu": "movement",
+      "ms": 304925
+    },
+    {
+      "slot": 0,
+      "count": 7,
+      "id": "set-Push in",
+      "menu": "values",
+      "ms": 306050
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "keep",
+      "menu": "preview",
+      "ms": 307175
+    },
+    {
+      "slot": 6,
+      "count": 8,
+      "id": "studio",
+      "menu": "home",
+      "ms": 318225
+    },
+    {
+      "slot": 2,
+      "count": 8,
+      "id": "message",
+      "menu": "studio",
+      "ms": 322875
+    },
+    {
+      "slot": 4,
+      "count": 9,
+      "id": "edit",
+      "menu": "home",
+      "ms": 330725
+    },
+    {
+      "slot": 0,
+      "count": 7,
+      "id": "look",
+      "menu": "edit",
+      "ms": 331850
+    },
+    {
+      "slot": 2,
+      "count": 5,
+      "id": "field-light",
+      "menu": "look",
+      "ms": 336500
+    },
+    {
+      "slot": 1,
+      "count": 6,
+      "id": "set-Low",
+      "menu": "values",
+      "ms": 339550
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "keep",
+      "menu": "preview",
+      "ms": 340675
+    },
+    {
+      "slot": 4,
+      "count": 9,
+      "id": "edit",
+      "menu": "home",
+      "ms": 348525
+    },
+    {
+      "slot": 1,
+      "count": 7,
+      "id": "movement",
+      "menu": "edit",
+      "ms": 351575
+    },
+    {
+      "slot": 2,
+      "count": 7,
+      "id": "field-lens",
+      "menu": "movement",
+      "ms": 356225
+    },
+    {
+      "slot": 3,
+      "count": 7,
+      "id": "set-Pan right",
+      "menu": "values",
+      "ms": 362475
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "keep",
+      "menu": "preview",
+      "ms": 363600
+    },
+    {
+      "slot": 4,
+      "count": 9,
+      "id": "edit",
+      "menu": "home",
+      "ms": 371450
+    },
+    {
+      "slot": 2,
+      "count": 7,
+      "id": "time",
+      "menu": "edit",
+      "ms": 376100
+    },
+    {
+      "slot": 0,
+      "count": 5,
+      "id": "field-seconds",
+      "menu": "time",
+      "ms": 377225
+    },
+    {
+      "slot": 2,
+      "count": 8,
+      "id": "set-3",
+      "menu": "values",
+      "ms": 381875
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "keep",
+      "menu": "preview",
+      "ms": 383000
+    },
+    {
+      "slot": 5,
+      "count": 9,
+      "id": "timeline",
+      "menu": "home",
+      "ms": 392450
+    },
+    {
+      "slot": 0,
+      "count": 7,
+      "id": "jump",
+      "menu": "timeline",
+      "ms": 393575
+    },
+    {
+      "slot": 1,
+      "count": 8,
+      "id": "clip-1",
+      "menu": "jump",
+      "ms": 396625
+    },
+    {
+      "slot": 4,
+      "count": 9,
+      "id": "edit",
+      "menu": "home",
+      "ms": 404475
+    },
+    {
+      "slot": 0,
+      "count": 7,
+      "id": "look",
+      "menu": "edit",
+      "ms": 405600
+    },
+    {
+      "slot": 2,
+      "count": 5,
+      "id": "field-light",
+      "menu": "look",
+      "ms": 410250
+    },
+    {
+      "slot": 3,
+      "count": 6,
+      "id": "set-Radiant",
+      "menu": "values",
+      "ms": 416500
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "keep",
+      "menu": "preview",
+      "ms": 417625
+    },
+    {
+      "slot": 4,
+      "count": 9,
+      "id": "edit",
+      "menu": "home",
+      "ms": 425475
+    },
+    {
+      "slot": 1,
+      "count": 7,
+      "id": "movement",
+      "menu": "edit",
+      "ms": 428525
+    },
+    {
+      "slot": 2,
+      "count": 7,
+      "id": "field-lens",
+      "menu": "movement",
+      "ms": 433175
+    },
+    {
+      "slot": 3,
+      "count": 7,
+      "id": "set-Pan right",
+      "menu": "values",
+      "ms": 439425
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "keep",
+      "menu": "preview",
+      "ms": 440550
+    },
+    {
+      "slot": 4,
+      "count": 9,
+      "id": "edit",
+      "menu": "home",
+      "ms": 448400
+    },
+    {
+      "slot": 2,
+      "count": 7,
+      "id": "time",
+      "menu": "edit",
+      "ms": 453050
+    },
+    {
+      "slot": 0,
+      "count": 5,
+      "id": "field-seconds",
+      "menu": "time",
+      "ms": 454175
+    },
+    {
+      "slot": 0,
+      "count": 8,
+      "id": "set-1",
+      "menu": "values",
+      "ms": 455300
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "keep",
+      "menu": "preview",
+      "ms": 456425
+    },
+    {
+      "slot": 5,
+      "count": 9,
+      "id": "timeline",
+      "menu": "home",
+      "ms": 465875
+    },
+    {
+      "slot": 0,
+      "count": 7,
+      "id": "jump",
+      "menu": "timeline",
+      "ms": 467000
+    },
+    {
+      "slot": 2,
+      "count": 8,
+      "id": "clip-2",
+      "menu": "jump",
+      "ms": 471650
+    },
+    {
+      "slot": 4,
+      "count": 9,
+      "id": "edit",
+      "menu": "home",
+      "ms": 479500
+    },
+    {
+      "slot": 0,
+      "count": 7,
+      "id": "look",
+      "menu": "edit",
+      "ms": 480625
+    },
+    {
+      "slot": 2,
+      "count": 5,
+      "id": "field-light",
+      "menu": "look",
+      "ms": 485275
+    },
+    {
+      "slot": 2,
+      "count": 6,
+      "id": "set-Bright",
+      "menu": "values",
+      "ms": 489925
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "keep",
+      "menu": "preview",
+      "ms": 491050
+    },
+    {
+      "slot": 4,
+      "count": 9,
+      "id": "edit",
+      "menu": "home",
+      "ms": 498900
+    },
+    {
+      "slot": 1,
+      "count": 7,
+      "id": "movement",
+      "menu": "edit",
+      "ms": 501950
+    },
+    {
+      "slot": 2,
+      "count": 7,
+      "id": "field-lens",
+      "menu": "movement",
+      "ms": 506600
+    },
+    {
+      "slot": 3,
+      "count": 7,
+      "id": "set-Pan left",
+      "menu": "values",
+      "ms": 512850
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "keep",
+      "menu": "preview",
+      "ms": 513975
+    },
+    {
+      "slot": 4,
+      "count": 9,
+      "id": "edit",
+      "menu": "home",
+      "ms": 521825
+    },
+    {
+      "slot": 2,
+      "count": 7,
+      "id": "time",
+      "menu": "edit",
+      "ms": 526475
+    },
+    {
+      "slot": 0,
+      "count": 5,
+      "id": "field-seconds",
+      "menu": "time",
+      "ms": 527600
+    },
+    {
+      "slot": 0,
+      "count": 8,
+      "id": "set-1",
+      "menu": "values",
+      "ms": 528725
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "keep",
+      "menu": "preview",
+      "ms": 529850
+    },
+    {
+      "slot": 5,
+      "count": 9,
+      "id": "timeline",
+      "menu": "home",
+      "ms": 539300
+    },
+    {
+      "slot": 0,
+      "count": 7,
+      "id": "jump",
+      "menu": "timeline",
+      "ms": 540425
+    },
+    {
+      "slot": 3,
+      "count": 8,
+      "id": "clip-3",
+      "menu": "jump",
+      "ms": 546675
+    },
+    {
+      "slot": 4,
+      "count": 9,
+      "id": "edit",
+      "menu": "home",
+      "ms": 554525
+    },
+    {
+      "slot": 0,
+      "count": 7,
+      "id": "look",
+      "menu": "edit",
+      "ms": 555650
+    },
+    {
+      "slot": 2,
+      "count": 5,
+      "id": "field-light",
+      "menu": "look",
+      "ms": 560300
+    },
+    {
+      "slot": 1,
+      "count": 6,
+      "id": "set-Low",
+      "menu": "values",
+      "ms": 563350
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "keep",
+      "menu": "preview",
+      "ms": 564475
+    },
+    {
+      "slot": 4,
+      "count": 9,
+      "id": "edit",
+      "menu": "home",
+      "ms": 572325
+    },
+    {
+      "slot": 1,
+      "count": 7,
+      "id": "movement",
+      "menu": "edit",
+      "ms": 575375
+    },
+    {
+      "slot": 2,
+      "count": 7,
+      "id": "field-lens",
+      "menu": "movement",
+      "ms": 580025
+    },
+    {
+      "slot": 1,
+      "count": 7,
+      "id": "set-Push in",
+      "menu": "values",
+      "ms": 583075
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "keep",
+      "menu": "preview",
+      "ms": 584200
+    },
+    {
+      "slot": 4,
+      "count": 9,
+      "id": "edit",
+      "menu": "home",
+      "ms": 592050
+    },
+    {
+      "slot": 2,
+      "count": 7,
+      "id": "time",
+      "menu": "edit",
+      "ms": 596700
+    },
+    {
+      "slot": 0,
+      "count": 5,
+      "id": "field-seconds",
+      "menu": "time",
+      "ms": 597825
+    },
+    {
+      "slot": 2,
+      "count": 8,
+      "id": "set-3",
+      "menu": "values",
+      "ms": 602475
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "keep",
+      "menu": "preview",
+      "ms": 603600
+    },
+    {
+      "slot": 5,
+      "count": 9,
+      "id": "timeline",
+      "menu": "home",
+      "ms": 613050
+    },
+    {
+      "slot": 0,
+      "count": 7,
+      "id": "jump",
+      "menu": "timeline",
+      "ms": 614175
+    },
+    {
+      "slot": 4,
+      "count": 8,
+      "id": "clip-4",
+      "menu": "jump",
+      "ms": 622025
+    },
+    {
+      "slot": 4,
+      "count": 9,
+      "id": "edit",
+      "menu": "home",
+      "ms": 629875
+    },
+    {
+      "slot": 0,
+      "count": 7,
+      "id": "look",
+      "menu": "edit",
+      "ms": 631000
+    },
+    {
+      "slot": 2,
+      "count": 5,
+      "id": "field-light",
+      "menu": "look",
+      "ms": 635650
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "set-Shadow",
+      "menu": "values",
+      "ms": 636775
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "keep",
+      "menu": "preview",
+      "ms": 637900
+    },
+    {
+      "slot": 4,
+      "count": 9,
+      "id": "edit",
+      "menu": "home",
+      "ms": 645750
+    },
+    {
+      "slot": 1,
+      "count": 7,
+      "id": "movement",
+      "menu": "edit",
+      "ms": 648800
+    },
+    {
+      "slot": 2,
+      "count": 7,
+      "id": "field-lens",
+      "menu": "movement",
+      "ms": 653450
+    },
+    {
+      "slot": 3,
+      "count": 7,
+      "id": "set-Pan left",
+      "menu": "values",
+      "ms": 659700
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "keep",
+      "menu": "preview",
+      "ms": 660825
+    },
+    {
+      "slot": 4,
+      "count": 9,
+      "id": "edit",
+      "menu": "home",
+      "ms": 668675
+    },
+    {
+      "slot": 2,
+      "count": 7,
+      "id": "time",
+      "menu": "edit",
+      "ms": 673325
+    },
+    {
+      "slot": 0,
+      "count": 5,
+      "id": "field-seconds",
+      "menu": "time",
+      "ms": 674450
+    },
+    {
+      "slot": 0,
+      "count": 8,
+      "id": "set-1",
+      "menu": "values",
+      "ms": 675575
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "keep",
+      "menu": "preview",
+      "ms": 676700
+    },
+    {
+      "slot": 5,
+      "count": 9,
+      "id": "timeline",
+      "menu": "home",
+      "ms": 686150
+    },
+    {
+      "slot": 0,
+      "count": 7,
+      "id": "jump",
+      "menu": "timeline",
+      "ms": 687275
+    },
+    {
+      "slot": 5,
+      "count": 8,
+      "id": "clip-5",
+      "menu": "jump",
+      "ms": 696725
+    },
+    {
+      "slot": 4,
+      "count": 9,
+      "id": "edit",
+      "menu": "home",
+      "ms": 704575
+    },
+    {
+      "slot": 0,
+      "count": 7,
+      "id": "look",
+      "menu": "edit",
+      "ms": 705700
+    },
+    {
+      "slot": 2,
+      "count": 5,
+      "id": "field-light",
+      "menu": "look",
+      "ms": 710350
+    },
+    {
+      "slot": 2,
+      "count": 6,
+      "id": "set-Bright",
+      "menu": "values",
+      "ms": 715000
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "keep",
+      "menu": "preview",
+      "ms": 716125
+    },
+    {
+      "slot": 4,
+      "count": 9,
+      "id": "edit",
+      "menu": "home",
+      "ms": 723975
+    },
+    {
+      "slot": 1,
+      "count": 7,
+      "id": "movement",
+      "menu": "edit",
+      "ms": 727025
+    },
+    {
+      "slot": 2,
+      "count": 7,
+      "id": "field-lens",
+      "menu": "movement",
+      "ms": 731675
+    },
+    {
+      "slot": 4,
+      "count": 7,
+      "id": "set-Close",
+      "menu": "values",
+      "ms": 739525
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "keep",
+      "menu": "preview",
+      "ms": 740650
+    },
+    {
+      "slot": 4,
+      "count": 9,
+      "id": "edit",
+      "menu": "home",
+      "ms": 748500
+    },
+    {
+      "slot": 2,
+      "count": 7,
+      "id": "time",
+      "menu": "edit",
+      "ms": 753150
+    },
+    {
+      "slot": 0,
+      "count": 5,
+      "id": "field-seconds",
+      "menu": "time",
+      "ms": 754275
+    },
+    {
+      "slot": 4,
+      "count": 8,
+      "id": "set-6",
+      "menu": "values",
+      "ms": 762125
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "keep",
+      "menu": "preview",
+      "ms": 763250
+    }
+  ],
+  "preset": [
+    {
+      "slot": 1,
+      "count": 7,
+      "id": "edit",
+      "menu": "home",
+      "ms": 3050
+    },
+    {
+      "slot": 0,
+      "count": 8,
+      "id": "look",
+      "menu": "edit",
+      "ms": 4175
+    },
+    {
+      "slot": 4,
+      "count": 8,
+      "id": "field-light",
+      "menu": "look",
+      "ms": 12025
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "set-Bright",
+      "menu": "values",
+      "ms": 13150
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "keep",
+      "menu": "preview",
+      "ms": 14275
+    },
+    {
+      "slot": 1,
+      "count": 8,
+      "id": "edit",
+      "menu": "home",
+      "ms": 17325
+    },
+    {
+      "slot": 1,
+      "count": 8,
+      "id": "movement",
+      "menu": "edit",
+      "ms": 20375
+    },
+    {
+      "slot": 2,
+      "count": 7,
+      "id": "field-lens",
+      "menu": "movement",
+      "ms": 25025
+    },
+    {
+      "slot": 1,
+      "count": 7,
+      "id": "set-Push in",
+      "menu": "values",
+      "ms": 28075
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "keep",
+      "menu": "preview",
+      "ms": 29200
+    },
+    {
+      "slot": 1,
+      "count": 8,
+      "id": "edit",
+      "menu": "home",
+      "ms": 32250
+    },
+    {
+      "slot": 2,
+      "count": 8,
+      "id": "time",
+      "menu": "edit",
+      "ms": 36900
+    },
+    {
+      "slot": 0,
+      "count": 5,
+      "id": "field-seconds",
+      "menu": "time",
+      "ms": 38025
+    },
+    {
+      "slot": 4,
+      "count": 8,
+      "id": "set-8",
+      "menu": "values",
+      "ms": 45875
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "keep",
+      "menu": "preview",
+      "ms": 47000
+    },
+    {
+      "slot": 3,
+      "count": 8,
+      "id": "words",
+      "menu": "home",
+      "ms": 53250
+    },
+    {
+      "slot": 0,
+      "count": 7,
+      "id": "teach",
+      "menu": "words",
+      "ms": 54375
+    },
+    {
+      "slot": 3,
+      "count": 7,
+      "id": "exact",
+      "menu": "lesson",
+      "ms": 60625
+    },
+    {
+      "slot": 0,
+      "count": 8,
+      "id": "suggested",
+      "menu": "name",
+      "ms": 61750
+    },
+    {
+      "slot": 2,
+      "count": 8,
+      "id": "timeline",
+      "menu": "home",
+      "ms": 66400
+    },
+    {
+      "slot": 0,
+      "count": 8,
+      "id": "jump",
+      "menu": "timeline",
+      "ms": 67525
+    },
+    {
+      "slot": 1,
+      "count": 8,
+      "id": "clip-1",
+      "menu": "jump",
+      "ms": 70575
+    },
+    {
+      "slot": 1,
+      "count": 8,
+      "id": "edit",
+      "menu": "home",
+      "ms": 73625
+    },
+    {
+      "slot": 0,
+      "count": 8,
+      "id": "look",
+      "menu": "edit",
+      "ms": 74750
+    },
+    {
+      "slot": 4,
+      "count": 8,
+      "id": "field-light",
+      "menu": "look",
+      "ms": 82600
+    },
+    {
+      "slot": 1,
+      "count": 6,
+      "id": "set-Low",
+      "menu": "values",
+      "ms": 85650
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "keep",
+      "menu": "preview",
+      "ms": 86775
+    },
+    {
+      "slot": 2,
+      "count": 9,
+      "id": "edit",
+      "menu": "home",
+      "ms": 91425
+    },
+    {
+      "slot": 1,
+      "count": 8,
+      "id": "movement",
+      "menu": "edit",
+      "ms": 94475
+    },
+    {
+      "slot": 2,
+      "count": 7,
+      "id": "field-lens",
+      "menu": "movement",
+      "ms": 99125
+    },
+    {
+      "slot": 0,
+      "count": 7,
+      "id": "set-Pull out",
+      "menu": "values",
+      "ms": 100250
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "keep",
+      "menu": "preview",
+      "ms": 101375
+    },
+    {
+      "slot": 2,
+      "count": 9,
+      "id": "edit",
+      "menu": "home",
+      "ms": 106025
+    },
+    {
+      "slot": 2,
+      "count": 8,
+      "id": "time",
+      "menu": "edit",
+      "ms": 110675
+    },
+    {
+      "slot": 0,
+      "count": 5,
+      "id": "field-seconds",
+      "menu": "time",
+      "ms": 111800
+    },
+    {
+      "slot": 1,
+      "count": 8,
+      "id": "set-3",
+      "menu": "values",
+      "ms": 114850
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "keep",
+      "menu": "preview",
+      "ms": 115975
+    },
+    {
+      "slot": 3,
+      "count": 9,
+      "id": "timeline",
+      "menu": "home",
+      "ms": 122225
+    },
+    {
+      "slot": 0,
+      "count": 8,
+      "id": "jump",
+      "menu": "timeline",
+      "ms": 123350
+    },
+    {
+      "slot": 2,
+      "count": 8,
+      "id": "clip-2",
+      "menu": "jump",
+      "ms": 128000
+    },
+    {
+      "slot": 0,
+      "count": 9,
+      "id": "quick",
+      "menu": "home",
+      "ms": 129125
+    },
+    {
+      "slot": 0,
+      "count": 7,
+      "id": "apply",
+      "menu": "word",
+      "ms": 130250
+    },
+    {
+      "slot": 1,
+      "count": 8,
+      "id": "edit",
+      "menu": "home",
+      "ms": 133300
+    },
+    {
+      "slot": 0,
+      "count": 8,
+      "id": "look",
+      "menu": "edit",
+      "ms": 134425
+    },
+    {
+      "slot": 4,
+      "count": 8,
+      "id": "field-light",
+      "menu": "look",
+      "ms": 142275
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "set-Low",
+      "menu": "values",
+      "ms": 143400
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "keep",
+      "menu": "preview",
+      "ms": 144525
+    },
+    {
+      "slot": 2,
+      "count": 9,
+      "id": "edit",
+      "menu": "home",
+      "ms": 149175
+    },
+    {
+      "slot": 2,
+      "count": 8,
+      "id": "time",
+      "menu": "edit",
+      "ms": 153825
+    },
+    {
+      "slot": 0,
+      "count": 5,
+      "id": "field-seconds",
+      "menu": "time",
+      "ms": 154950
+    },
+    {
+      "slot": 3,
+      "count": 8,
+      "id": "set-4",
+      "menu": "values",
+      "ms": 161200
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "keep",
+      "menu": "preview",
+      "ms": 162325
+    },
+    {
+      "slot": 3,
+      "count": 9,
+      "id": "timeline",
+      "menu": "home",
+      "ms": 168575
+    },
+    {
+      "slot": 0,
+      "count": 8,
+      "id": "jump",
+      "menu": "timeline",
+      "ms": 169700
+    },
+    {
+      "slot": 3,
+      "count": 8,
+      "id": "clip-3",
+      "menu": "jump",
+      "ms": 175950
+    },
+    {
+      "slot": 2,
+      "count": 9,
+      "id": "edit",
+      "menu": "home",
+      "ms": 180600
+    },
+    {
+      "slot": 0,
+      "count": 8,
+      "id": "look",
+      "menu": "edit",
+      "ms": 181725
+    },
+    {
+      "slot": 4,
+      "count": 8,
+      "id": "field-light",
+      "menu": "look",
+      "ms": 189575
+    },
+    {
+      "slot": 2,
+      "count": 6,
+      "id": "set-Radiant",
+      "menu": "values",
+      "ms": 194225
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "keep",
+      "menu": "preview",
+      "ms": 195350
+    },
+    {
+      "slot": 2,
+      "count": 9,
+      "id": "edit",
+      "menu": "home",
+      "ms": 200000
+    },
+    {
+      "slot": 1,
+      "count": 8,
+      "id": "movement",
+      "menu": "edit",
+      "ms": 203050
+    },
+    {
+      "slot": 2,
+      "count": 7,
+      "id": "field-lens",
+      "menu": "movement",
+      "ms": 207700
+    },
+    {
+      "slot": 0,
+      "count": 7,
+      "id": "set-Pan right",
+      "menu": "values",
+      "ms": 208825
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "keep",
+      "menu": "preview",
+      "ms": 209950
+    },
+    {
+      "slot": 2,
+      "count": 9,
+      "id": "edit",
+      "menu": "home",
+      "ms": 214600
+    },
+    {
+      "slot": 2,
+      "count": 8,
+      "id": "time",
+      "menu": "edit",
+      "ms": 219250
+    },
+    {
+      "slot": 0,
+      "count": 5,
+      "id": "field-seconds",
+      "menu": "time",
+      "ms": 220375
+    },
+    {
+      "slot": 5,
+      "count": 8,
+      "id": "next",
+      "menu": "values",
+      "ms": 229825
+    },
+    {
+      "slot": 2,
+      "count": 6,
+      "id": "set-12",
+      "menu": "values",
+      "ms": 234475
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "keep",
+      "menu": "preview",
+      "ms": 235600
+    },
+    {
+      "slot": 3,
+      "count": 9,
+      "id": "timeline",
+      "menu": "home",
+      "ms": 241850
+    },
+    {
+      "slot": 0,
+      "count": 8,
+      "id": "jump",
+      "menu": "timeline",
+      "ms": 242975
+    },
+    {
+      "slot": 4,
+      "count": 8,
+      "id": "clip-4",
+      "menu": "jump",
+      "ms": 250825
+    },
+    {
+      "slot": 0,
+      "count": 9,
+      "id": "quick",
+      "menu": "home",
+      "ms": 251950
+    },
+    {
+      "slot": 0,
+      "count": 7,
+      "id": "apply",
+      "menu": "word",
+      "ms": 253075
+    },
+    {
+      "slot": 1,
+      "count": 8,
+      "id": "edit",
+      "menu": "home",
+      "ms": 256125
+    },
+    {
+      "slot": 1,
+      "count": 8,
+      "id": "movement",
+      "menu": "edit",
+      "ms": 259175
+    },
+    {
+      "slot": 2,
+      "count": 7,
+      "id": "field-lens",
+      "menu": "movement",
+      "ms": 263825
+    },
+    {
+      "slot": 4,
+      "count": 7,
+      "id": "set-Close",
+      "menu": "values",
+      "ms": 271675
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "keep",
+      "menu": "preview",
+      "ms": 272800
+    },
+    {
+      "slot": 2,
+      "count": 9,
+      "id": "edit",
+      "menu": "home",
+      "ms": 277450
+    },
+    {
+      "slot": 2,
+      "count": 8,
+      "id": "time",
+      "menu": "edit",
+      "ms": 282100
+    },
+    {
+      "slot": 0,
+      "count": 5,
+      "id": "field-seconds",
+      "menu": "time",
+      "ms": 283225
+    },
+    {
+      "slot": 5,
+      "count": 8,
+      "id": "next",
+      "menu": "values",
+      "ms": 292675
+    },
+    {
+      "slot": 2,
+      "count": 6,
+      "id": "set-12",
+      "menu": "values",
+      "ms": 297325
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "keep",
+      "menu": "preview",
+      "ms": 298450
+    },
+    {
+      "slot": 3,
+      "count": 9,
+      "id": "timeline",
+      "menu": "home",
+      "ms": 304700
+    },
+    {
+      "slot": 0,
+      "count": 8,
+      "id": "jump",
+      "menu": "timeline",
+      "ms": 305825
+    },
+    {
+      "slot": 5,
+      "count": 8,
+      "id": "clip-5",
+      "menu": "jump",
+      "ms": 315275
+    },
+    {
+      "slot": 2,
+      "count": 9,
+      "id": "edit",
+      "menu": "home",
+      "ms": 319925
+    },
+    {
+      "slot": 1,
+      "count": 8,
+      "id": "movement",
+      "menu": "edit",
+      "ms": 322975
+    },
+    {
+      "slot": 2,
+      "count": 7,
+      "id": "field-lens",
+      "menu": "movement",
+      "ms": 327625
+    },
+    {
+      "slot": 0,
+      "count": 7,
+      "id": "set-Push in",
+      "menu": "values",
+      "ms": 328750
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "keep",
+      "menu": "preview",
+      "ms": 329875
+    },
+    {
+      "slot": 7,
+      "count": 9,
+      "id": "studio",
+      "menu": "home",
+      "ms": 342525
+    },
+    {
+      "slot": 2,
+      "count": 8,
+      "id": "message",
+      "menu": "studio",
+      "ms": 347175
+    },
+    {
+      "slot": 5,
+      "count": 10,
+      "id": "edit",
+      "menu": "home",
+      "ms": 356625
+    },
+    {
+      "slot": 0,
+      "count": 7,
+      "id": "look",
+      "menu": "edit",
+      "ms": 357750
+    },
+    {
+      "slot": 2,
+      "count": 5,
+      "id": "field-light",
+      "menu": "look",
+      "ms": 362400
+    },
+    {
+      "slot": 1,
+      "count": 6,
+      "id": "set-Low",
+      "menu": "values",
+      "ms": 365450
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "keep",
+      "menu": "preview",
+      "ms": 366575
+    },
+    {
+      "slot": 5,
+      "count": 10,
+      "id": "edit",
+      "menu": "home",
+      "ms": 376025
+    },
+    {
+      "slot": 1,
+      "count": 7,
+      "id": "movement",
+      "menu": "edit",
+      "ms": 379075
+    },
+    {
+      "slot": 2,
+      "count": 7,
+      "id": "field-lens",
+      "menu": "movement",
+      "ms": 383725
+    },
+    {
+      "slot": 3,
+      "count": 7,
+      "id": "set-Pan right",
+      "menu": "values",
+      "ms": 389975
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "keep",
+      "menu": "preview",
+      "ms": 391100
+    },
+    {
+      "slot": 5,
+      "count": 10,
+      "id": "edit",
+      "menu": "home",
+      "ms": 400550
+    },
+    {
+      "slot": 2,
+      "count": 7,
+      "id": "time",
+      "menu": "edit",
+      "ms": 405200
+    },
+    {
+      "slot": 0,
+      "count": 5,
+      "id": "field-seconds",
+      "menu": "time",
+      "ms": 406325
+    },
+    {
+      "slot": 2,
+      "count": 8,
+      "id": "set-3",
+      "menu": "values",
+      "ms": 410975
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "keep",
+      "menu": "preview",
+      "ms": 412100
+    },
+    {
+      "slot": 6,
+      "count": 10,
+      "id": "timeline",
+      "menu": "home",
+      "ms": 423150
+    },
+    {
+      "slot": 0,
+      "count": 7,
+      "id": "jump",
+      "menu": "timeline",
+      "ms": 424275
+    },
+    {
+      "slot": 1,
+      "count": 8,
+      "id": "clip-1",
+      "menu": "jump",
+      "ms": 427325
+    },
+    {
+      "slot": 5,
+      "count": 10,
+      "id": "edit",
+      "menu": "home",
+      "ms": 436775
+    },
+    {
+      "slot": 0,
+      "count": 7,
+      "id": "look",
+      "menu": "edit",
+      "ms": 437900
+    },
+    {
+      "slot": 2,
+      "count": 5,
+      "id": "field-light",
+      "menu": "look",
+      "ms": 442550
+    },
+    {
+      "slot": 3,
+      "count": 6,
+      "id": "set-Radiant",
+      "menu": "values",
+      "ms": 448800
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "keep",
+      "menu": "preview",
+      "ms": 449925
+    },
+    {
+      "slot": 5,
+      "count": 10,
+      "id": "edit",
+      "menu": "home",
+      "ms": 459375
+    },
+    {
+      "slot": 1,
+      "count": 7,
+      "id": "movement",
+      "menu": "edit",
+      "ms": 462425
+    },
+    {
+      "slot": 2,
+      "count": 7,
+      "id": "field-lens",
+      "menu": "movement",
+      "ms": 467075
+    },
+    {
+      "slot": 3,
+      "count": 7,
+      "id": "set-Pan right",
+      "menu": "values",
+      "ms": 473325
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "keep",
+      "menu": "preview",
+      "ms": 474450
+    },
+    {
+      "slot": 5,
+      "count": 10,
+      "id": "edit",
+      "menu": "home",
+      "ms": 483900
+    },
+    {
+      "slot": 2,
+      "count": 7,
+      "id": "time",
+      "menu": "edit",
+      "ms": 488550
+    },
+    {
+      "slot": 0,
+      "count": 5,
+      "id": "field-seconds",
+      "menu": "time",
+      "ms": 489675
+    },
+    {
+      "slot": 0,
+      "count": 8,
+      "id": "set-1",
+      "menu": "values",
+      "ms": 490800
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "keep",
+      "menu": "preview",
+      "ms": 491925
+    },
+    {
+      "slot": 6,
+      "count": 10,
+      "id": "timeline",
+      "menu": "home",
+      "ms": 502975
+    },
+    {
+      "slot": 0,
+      "count": 7,
+      "id": "jump",
+      "menu": "timeline",
+      "ms": 504100
+    },
+    {
+      "slot": 2,
+      "count": 8,
+      "id": "clip-2",
+      "menu": "jump",
+      "ms": 508750
+    },
+    {
+      "slot": 0,
+      "count": 10,
+      "id": "quick",
+      "menu": "home",
+      "ms": 509875
+    },
+    {
+      "slot": 0,
+      "count": 7,
+      "id": "apply",
+      "menu": "word",
+      "ms": 511000
+    },
+    {
+      "slot": 4,
+      "count": 9,
+      "id": "edit",
+      "menu": "home",
+      "ms": 518850
+    },
+    {
+      "slot": 1,
+      "count": 7,
+      "id": "movement",
+      "menu": "edit",
+      "ms": 521900
+    },
+    {
+      "slot": 2,
+      "count": 7,
+      "id": "field-lens",
+      "menu": "movement",
+      "ms": 526550
+    },
+    {
+      "slot": 2,
+      "count": 7,
+      "id": "set-Pan left",
+      "menu": "values",
+      "ms": 531200
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "keep",
+      "menu": "preview",
+      "ms": 532325
+    },
+    {
+      "slot": 5,
+      "count": 10,
+      "id": "edit",
+      "menu": "home",
+      "ms": 541775
+    },
+    {
+      "slot": 2,
+      "count": 7,
+      "id": "time",
+      "menu": "edit",
+      "ms": 546425
+    },
+    {
+      "slot": 0,
+      "count": 5,
+      "id": "field-seconds",
+      "menu": "time",
+      "ms": 547550
+    },
+    {
+      "slot": 0,
+      "count": 8,
+      "id": "set-1",
+      "menu": "values",
+      "ms": 548675
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "keep",
+      "menu": "preview",
+      "ms": 549800
+    },
+    {
+      "slot": 6,
+      "count": 10,
+      "id": "timeline",
+      "menu": "home",
+      "ms": 560850
+    },
+    {
+      "slot": 0,
+      "count": 7,
+      "id": "jump",
+      "menu": "timeline",
+      "ms": 561975
+    },
+    {
+      "slot": 3,
+      "count": 8,
+      "id": "clip-3",
+      "menu": "jump",
+      "ms": 568225
+    },
+    {
+      "slot": 0,
+      "count": 10,
+      "id": "quick",
+      "menu": "home",
+      "ms": 569350
+    },
+    {
+      "slot": 0,
+      "count": 7,
+      "id": "apply",
+      "menu": "word",
+      "ms": 570475
+    },
+    {
+      "slot": 4,
+      "count": 9,
+      "id": "edit",
+      "menu": "home",
+      "ms": 578325
+    },
+    {
+      "slot": 0,
+      "count": 7,
+      "id": "look",
+      "menu": "edit",
+      "ms": 579450
+    },
+    {
+      "slot": 2,
+      "count": 5,
+      "id": "field-light",
+      "menu": "look",
+      "ms": 584100
+    },
+    {
+      "slot": 1,
+      "count": 6,
+      "id": "set-Low",
+      "menu": "values",
+      "ms": 587150
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "keep",
+      "menu": "preview",
+      "ms": 588275
+    },
+    {
+      "slot": 5,
+      "count": 10,
+      "id": "edit",
+      "menu": "home",
+      "ms": 597725
+    },
+    {
+      "slot": 2,
+      "count": 7,
+      "id": "time",
+      "menu": "edit",
+      "ms": 602375
+    },
+    {
+      "slot": 0,
+      "count": 5,
+      "id": "field-seconds",
+      "menu": "time",
+      "ms": 603500
+    },
+    {
+      "slot": 2,
+      "count": 8,
+      "id": "set-3",
+      "menu": "values",
+      "ms": 608150
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "keep",
+      "menu": "preview",
+      "ms": 609275
+    },
+    {
+      "slot": 6,
+      "count": 10,
+      "id": "timeline",
+      "menu": "home",
+      "ms": 620325
+    },
+    {
+      "slot": 0,
+      "count": 7,
+      "id": "jump",
+      "menu": "timeline",
+      "ms": 621450
+    },
+    {
+      "slot": 4,
+      "count": 8,
+      "id": "clip-4",
+      "menu": "jump",
+      "ms": 629300
+    },
+    {
+      "slot": 5,
+      "count": 10,
+      "id": "edit",
+      "menu": "home",
+      "ms": 638750
+    },
+    {
+      "slot": 0,
+      "count": 7,
+      "id": "look",
+      "menu": "edit",
+      "ms": 639875
+    },
+    {
+      "slot": 2,
+      "count": 5,
+      "id": "field-light",
+      "menu": "look",
+      "ms": 644525
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "set-Shadow",
+      "menu": "values",
+      "ms": 645650
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "keep",
+      "menu": "preview",
+      "ms": 646775
+    },
+    {
+      "slot": 5,
+      "count": 10,
+      "id": "edit",
+      "menu": "home",
+      "ms": 656225
+    },
+    {
+      "slot": 1,
+      "count": 7,
+      "id": "movement",
+      "menu": "edit",
+      "ms": 659275
+    },
+    {
+      "slot": 2,
+      "count": 7,
+      "id": "field-lens",
+      "menu": "movement",
+      "ms": 663925
+    },
+    {
+      "slot": 3,
+      "count": 7,
+      "id": "set-Pan left",
+      "menu": "values",
+      "ms": 670175
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "keep",
+      "menu": "preview",
+      "ms": 671300
+    },
+    {
+      "slot": 5,
+      "count": 10,
+      "id": "edit",
+      "menu": "home",
+      "ms": 680750
+    },
+    {
+      "slot": 2,
+      "count": 7,
+      "id": "time",
+      "menu": "edit",
+      "ms": 685400
+    },
+    {
+      "slot": 0,
+      "count": 5,
+      "id": "field-seconds",
+      "menu": "time",
+      "ms": 686525
+    },
+    {
+      "slot": 0,
+      "count": 8,
+      "id": "set-1",
+      "menu": "values",
+      "ms": 687650
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "keep",
+      "menu": "preview",
+      "ms": 688775
+    },
+    {
+      "slot": 6,
+      "count": 10,
+      "id": "timeline",
+      "menu": "home",
+      "ms": 699825
+    },
+    {
+      "slot": 0,
+      "count": 7,
+      "id": "jump",
+      "menu": "timeline",
+      "ms": 700950
+    },
+    {
+      "slot": 5,
+      "count": 8,
+      "id": "clip-5",
+      "menu": "jump",
+      "ms": 710400
+    },
+    {
+      "slot": 0,
+      "count": 10,
+      "id": "quick",
+      "menu": "home",
+      "ms": 711525
+    },
+    {
+      "slot": 0,
+      "count": 7,
+      "id": "apply",
+      "menu": "word",
+      "ms": 712650
+    },
+    {
+      "slot": 4,
+      "count": 9,
+      "id": "edit",
+      "menu": "home",
+      "ms": 720500
+    },
+    {
+      "slot": 1,
+      "count": 7,
+      "id": "movement",
+      "menu": "edit",
+      "ms": 723550
+    },
+    {
+      "slot": 2,
+      "count": 7,
+      "id": "field-lens",
+      "menu": "movement",
+      "ms": 728200
+    },
+    {
+      "slot": 4,
+      "count": 7,
+      "id": "set-Close",
+      "menu": "values",
+      "ms": 736050
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "keep",
+      "menu": "preview",
+      "ms": 737175
+    },
+    {
+      "slot": 5,
+      "count": 10,
+      "id": "edit",
+      "menu": "home",
+      "ms": 746625
+    },
+    {
+      "slot": 2,
+      "count": 7,
+      "id": "time",
+      "menu": "edit",
+      "ms": 751275
+    },
+    {
+      "slot": 0,
+      "count": 5,
+      "id": "field-seconds",
+      "menu": "time",
+      "ms": 752400
+    },
+    {
+      "slot": 5,
+      "count": 8,
+      "id": "next",
+      "menu": "values",
+      "ms": 761850
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "set-6",
+      "menu": "values",
+      "ms": 762975
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "keep",
+      "menu": "preview",
+      "ms": 764100
+    }
+  ],
+  "induced": [
+    {
+      "slot": 1,
+      "count": 7,
+      "id": "edit",
+      "menu": "home",
+      "ms": 3050
+    },
+    {
+      "slot": 0,
+      "count": 8,
+      "id": "look",
+      "menu": "edit",
+      "ms": 4175
+    },
+    {
+      "slot": 4,
+      "count": 8,
+      "id": "field-light",
+      "menu": "look",
+      "ms": 12025
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "set-Bright",
+      "menu": "values",
+      "ms": 13150
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "keep",
+      "menu": "preview",
+      "ms": 14275
+    },
+    {
+      "slot": 1,
+      "count": 8,
+      "id": "edit",
+      "menu": "home",
+      "ms": 17325
+    },
+    {
+      "slot": 1,
+      "count": 8,
+      "id": "movement",
+      "menu": "edit",
+      "ms": 20375
+    },
+    {
+      "slot": 2,
+      "count": 7,
+      "id": "field-lens",
+      "menu": "movement",
+      "ms": 25025
+    },
+    {
+      "slot": 1,
+      "count": 7,
+      "id": "set-Push in",
+      "menu": "values",
+      "ms": 28075
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "keep",
+      "menu": "preview",
+      "ms": 29200
+    },
+    {
+      "slot": 1,
+      "count": 8,
+      "id": "edit",
+      "menu": "home",
+      "ms": 32250
+    },
+    {
+      "slot": 2,
+      "count": 8,
+      "id": "time",
+      "menu": "edit",
+      "ms": 36900
+    },
+    {
+      "slot": 0,
+      "count": 5,
+      "id": "field-seconds",
+      "menu": "time",
+      "ms": 38025
+    },
+    {
+      "slot": 4,
+      "count": 8,
+      "id": "set-8",
+      "menu": "values",
+      "ms": 45875
+    },
+    {
+      "slot": 0,
+      "count": 6,
+      "id": "keep",
+      "menu": "preview",
+      "ms": 47000
+    },
+    {
+      "slot": 3,
+      "count": 8,
+      "id": "words",
+      "menu": "home",
+      "ms": 53250
+    },
+    {
+      "slot": 0,
+      "count": 7,
+      "id": "teach",
+      "menu": "words",
+      "ms": 54375
+    },
+    {
+      "slot": 2,
+      "count": 7,
+      "id": "answer-2",
+      "menu": "lesson",
+      "ms": 59025
+    },
+    {
+      "slot": 2,
+      "count": 7,
+      "id": "answer-2",
+      "menu": "lesson",
+      "ms": 63675
+    },
+    {
+      "slot": 1,
+      "count": 6,
+      "id": "answer-1",
+      "menu": "lesson",
+      "ms": 66725
+    },
+    {
+      "slot": 0,
+      "count": 4,
+      "id": "save",
+      "menu": "lesson",
+      "ms": 67850
+    },
+    {
+      "slot": 0,
+      "count": 8,
+      "id": "suggested",
+      "menu": "name",
+      "ms": 68975
+    },
+    {
+      "slot": 3,
+      "count": 9,
+      "id": "timeline",
+      "menu": "home",
+      "ms": 75225
+    },
+    {
+      "slot": 0,
+      "count": 8,
+      "id": "jump",
+      "menu": "timeline",
+      "ms": 76350
+    },
+    {
+      "slot": 1,
+      "count": 8,
+      "id": "clip-1",
+      "menu": "jump",
+      "ms": 79400
+    },
+    {
+      "slot": 0,
+      "count": 9,
+      "id": "quick",
+      "menu": "home",
+      "ms": 80525
+    },
+    {
+      "slot": 0,
+      "count": 7,
+      "id": "apply",
+      "menu": "word",
+      "ms": 81650
+    },
+    {
+      "slot": 3,
+      "count": 9,
+      "id": "timeline",
+      "menu": "home",
+      "ms": 87900
+    },
+    {
+      "slot": 0,
+      "count": 8,
+      "id": "jump",
+      "menu": "timeline",
+      "ms": 89025
+    },
+    {
+      "slot": 2,
+      "count": 8,
+      "id": "clip-2",
+      "menu": "jump",
+      "ms": 93675
+    },
+    {
+      "slot": 0,
+      "count": 9,
+      "id": "quick",
+      "menu": "home",
+      "ms": 94800
+    },
+    {
+      "slot": 0,
+      "count": 7,
+      "id": "apply",
+      "menu": "word",
+      "ms": 95925
+    },
+    {
+      "slot": 3,
+      "count": 9,
+      "id": "timeline",
+      "menu": "home",
+      "ms": 102175
+    },
+    {
+      "slot": 0,
+      "count": 8,
+      "id": "jump",
+      "menu": "timeline",
+      "ms": 103300
+    },
+    {
+      "slot": 3,
+      "count": 8,
+      "id": "clip-3",
+      "menu": "jump",
+      "ms": 109550
+    },
+    {
+      "slot": 0,
+      "count": 9,
+      "id": "quick",
+      "menu": "home",
+      "ms": 110675
+    },
+    {
+      "slot": 0,
+      "count": 7,
+      "id": "apply",
+      "menu": "word",
+      "ms": 111800
+    },
+    {
+      "slot": 3,
+      "count": 9,
+      "id": "timeline",
+      "menu": "home",
+      "ms": 118050
+    },
+    {
+      "slot": 0,
+      "count": 8,
+      "id": "jump",
+      "menu": "timeline",
+      "ms": 119175
+    },
+    {
+      "slot": 4,
+      "count": 8,
+      "id": "clip-4",
+      "menu": "jump",
+      "ms": 127025
+    },
+    {
+      "slot": 0,
+      "count": 9,
+      "id": "quick",
+      "menu": "home",
+      "ms": 128150
+    },
+    {
+      "slot": 0,
+      "count": 7,
+      "id": "apply",
+      "menu": "word",
+      "ms": 129275
+    },
+    {
+      "slot": 3,
+      "count": 9,
+      "id": "timeline",
+      "menu": "home",
+      "ms": 135525
+    },
+    {
+      "slot": 0,
+      "count": 8,
+      "id": "jump",
+      "menu": "timeline",
+      "ms": 136650
+    },
+    {
+      "slot": 5,
+      "count": 8,
+      "id": "clip-5",
+      "menu": "jump",
+      "ms": 146100
+    },
+    {
+      "slot": 0,
+      "count": 9,
+      "id": "quick",
+      "menu": "home",
+      "ms": 147225
+    },
+    {
+      "slot": 0,
+      "count": 7,
+      "id": "apply",
+      "menu": "word",
+      "ms": 148350
+    },
+    {
+      "slot": 7,
+      "count": 9,
+      "id": "studio",
+      "menu": "home",
+      "ms": 161000
+    },
+    {
+      "slot": 2,
+      "count": 8,
+      "id": "message",
+      "menu": "studio",
+      "ms": 165650
+    },
+    {
+      "slot": 0,
+      "count": 10,
+      "id": "quick",
+      "menu": "home",
+      "ms": 166775
+    },
+    {
+      "slot": 0,
+      "count": 7,
+      "id": "apply",
+      "menu": "word",
+      "ms": 167900
+    },
+    {
+      "slot": 6,
+      "count": 10,
+      "id": "timeline",
+      "menu": "home",
+      "ms": 178950
+    },
+    {
+      "slot": 0,
+      "count": 7,
+      "id": "jump",
+      "menu": "timeline",
+      "ms": 180075
+    },
+    {
+      "slot": 1,
+      "count": 8,
+      "id": "clip-1",
+      "menu": "jump",
+      "ms": 183125
+    },
+    {
+      "slot": 0,
+      "count": 10,
+      "id": "quick",
+      "menu": "home",
+      "ms": 184250
+    },
+    {
+      "slot": 0,
+      "count": 7,
+      "id": "apply",
+      "menu": "word",
+      "ms": 185375
+    },
+    {
+      "slot": 6,
+      "count": 10,
+      "id": "timeline",
+      "menu": "home",
+      "ms": 196425
+    },
+    {
+      "slot": 0,
+      "count": 7,
+      "id": "jump",
+      "menu": "timeline",
+      "ms": 197550
+    },
+    {
+      "slot": 2,
+      "count": 8,
+      "id": "clip-2",
+      "menu": "jump",
+      "ms": 202200
+    },
+    {
+      "slot": 0,
+      "count": 10,
+      "id": "quick",
+      "menu": "home",
+      "ms": 203325
+    },
+    {
+      "slot": 0,
+      "count": 7,
+      "id": "apply",
+      "menu": "word",
+      "ms": 204450
+    },
+    {
+      "slot": 6,
+      "count": 10,
+      "id": "timeline",
+      "menu": "home",
+      "ms": 215500
+    },
+    {
+      "slot": 0,
+      "count": 7,
+      "id": "jump",
+      "menu": "timeline",
+      "ms": 216625
+    },
+    {
+      "slot": 3,
+      "count": 8,
+      "id": "clip-3",
+      "menu": "jump",
+      "ms": 222875
+    },
+    {
+      "slot": 0,
+      "count": 10,
+      "id": "quick",
+      "menu": "home",
+      "ms": 224000
+    },
+    {
+      "slot": 0,
+      "count": 7,
+      "id": "apply",
+      "menu": "word",
+      "ms": 225125
+    },
+    {
+      "slot": 6,
+      "count": 10,
+      "id": "timeline",
+      "menu": "home",
+      "ms": 236175
+    },
+    {
+      "slot": 0,
+      "count": 7,
+      "id": "jump",
+      "menu": "timeline",
+      "ms": 237300
+    },
+    {
+      "slot": 4,
+      "count": 8,
+      "id": "clip-4",
+      "menu": "jump",
+      "ms": 245150
+    },
+    {
+      "slot": 0,
+      "count": 10,
+      "id": "quick",
+      "menu": "home",
+      "ms": 246275
+    },
+    {
+      "slot": 0,
+      "count": 7,
+      "id": "apply",
+      "menu": "word",
+      "ms": 247400
+    },
+    {
+      "slot": 6,
+      "count": 10,
+      "id": "timeline",
+      "menu": "home",
+      "ms": 258450
+    },
+    {
+      "slot": 0,
+      "count": 7,
+      "id": "jump",
+      "menu": "timeline",
+      "ms": 259575
+    },
+    {
+      "slot": 5,
+      "count": 8,
+      "id": "clip-5",
+      "menu": "jump",
+      "ms": 269025
+    },
+    {
+      "slot": 0,
+      "count": 10,
+      "id": "quick",
+      "menu": "home",
+      "ms": 270150
+    },
+    {
+      "slot": 0,
+      "count": 7,
+      "id": "apply",
+      "menu": "word",
+      "ms": 271275
+    }
+  ]
+}

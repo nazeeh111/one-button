@@ -1,0 +1,1201 @@
+{
+  "simulationOnly": true,
+  "seeds": 32,
+  "studySeed": 286311,
+  "tasksPerSession": 12,
+  "bootstrapReplicates": 3000,
+  "completed": 512,
+  "arms": {
+    "absolute": {
+      "fixed": {
+        "presses": 190.25,
+        "ms": 722667.9688,
+        "questions": 0,
+        "instruction": 0,
+        "applied": 0,
+        "partial": 0,
+        "repairs": 0,
+        "cumulative": [
+          16.4688,
+          32.3438,
+          48.4063,
+          64.9375,
+          80.0625,
+          95.6563,
+          110.7188,
+          126.7188,
+          142.9688,
+          158.4063,
+          174.3438,
+          190.25
+        ]
+      },
+      "ranked": {
+        "presses": 188.625,
+        "ms": 699903.9063,
+        "questions": 0,
+        "instruction": 0,
+        "applied": 0,
+        "partial": 0,
+        "repairs": 0,
+        "cumulative": [
+          16,
+          31.7188,
+          47.5313,
+          63.9063,
+          78.8125,
+          94.0313,
+          109.0938,
+          125.0938,
+          141.3438,
+          156.7813,
+          172.7188,
+          188.625
+        ]
+      },
+      "preset": {
+        "presses": 73.8125,
+        "ms": 244475.7813,
+        "questions": 0,
+        "instruction": 4,
+        "applied": 10.9063,
+        "partial": 0,
+        "repairs": 0,
+        "cumulative": [
+          20,
+          24.9375,
+          29.9375,
+          34.9375,
+          39.9375,
+          44.875,
+          48.875,
+          53.875,
+          58.875,
+          63.875,
+          68.875,
+          73.8125
+        ]
+      },
+      "induced": {
+        "presses": 76.8125,
+        "ms": 242725.7813,
+        "questions": 3,
+        "instruction": 7,
+        "applied": 10.9063,
+        "partial": 0,
+        "repairs": 0,
+        "cumulative": [
+          23,
+          27.9375,
+          32.9375,
+          37.9375,
+          42.9375,
+          47.875,
+          51.875,
+          56.875,
+          61.875,
+          66.875,
+          71.875,
+          76.8125
+        ]
+      }
+    },
+    "relative": {
+      "fixed": {
+        "presses": 195.2813,
+        "ms": 751550.7813,
+        "questions": 0,
+        "instruction": 0,
+        "applied": 0,
+        "partial": 0,
+        "repairs": 0,
+        "cumulative": [
+          16.4688,
+          33,
+          48.9375,
+          64.7813,
+          80.7188,
+          96.4688,
+          111.9375,
+          128.4688,
+          145.25,
+          161.5625,
+          178.2188,
+          195.2813
+        ]
+      },
+      "ranked": {
+        "presses": 194.8438,
+        "ms": 736874.2188,
+        "questions": 0,
+        "instruction": 0,
+        "applied": 0,
+        "partial": 0,
+        "repairs": 0,
+        "cumulative": [
+          16,
+          32.5625,
+          48.625,
+          64.3438,
+          80.3125,
+          96.0313,
+          111.5,
+          128.0313,
+          144.8125,
+          161.125,
+          177.7813,
+          194.8438
+        ]
+      },
+      "preset": {
+        "presses": 184.3125,
+        "ms": 734932.8125,
+        "questions": 0,
+        "instruction": 4,
+        "applied": 3.5313,
+        "partial": 3.5,
+        "repairs": 6.2188,
+        "cumulative": [
+          20,
+          35,
+          49.875,
+          64.5625,
+          79.875,
+          93.7813,
+          107.4688,
+          123,
+          138.625,
+          153.625,
+          168.5313,
+          184.3125
+        ]
+      },
+      "induced": {
+        "presses": 76.8125,
+        "ms": 267600.7813,
+        "questions": 3,
+        "instruction": 7,
+        "applied": 10.9063,
+        "partial": 0,
+        "repairs": 0,
+        "cumulative": [
+          23,
+          28,
+          32.9375,
+          37.9375,
+          42.875,
+          47.8125,
+          51.8125,
+          56.8125,
+          61.8125,
+          66.8125,
+          71.8125,
+          76.8125
+        ]
+      }
+    },
+    "shift": {
+      "fixed": {
+        "presses": 190.9688,
+        "ms": 724925,
+        "questions": 0,
+        "instruction": 0,
+        "applied": 0,
+        "partial": 0,
+        "repairs": 0,
+        "cumulative": [
+          16.4688,
+          33,
+          48.9375,
+          64.7813,
+          80.7188,
+          96.4688,
+          110.7813,
+          127.0938,
+          143.375,
+          159.0938,
+          174.6563,
+          190.9688
+        ]
+      },
+      "ranked": {
+        "presses": 190.5313,
+        "ms": 710248.4375,
+        "questions": 0,
+        "instruction": 0,
+        "applied": 0,
+        "partial": 0,
+        "repairs": 0,
+        "cumulative": [
+          16,
+          32.5625,
+          48.625,
+          64.3438,
+          80.3125,
+          96.0313,
+          110.3438,
+          126.6563,
+          142.9375,
+          158.6563,
+          174.2188,
+          190.5313
+        ]
+      },
+      "preset": {
+        "presses": 188.2813,
+        "ms": 757174.2188,
+        "questions": 0,
+        "instruction": 4,
+        "applied": 1.5,
+        "partial": 1.5,
+        "repairs": 2.5625,
+        "cumulative": [
+          20,
+          35,
+          49.875,
+          64.5625,
+          79.875,
+          93.7813,
+          108.0938,
+          124.4063,
+          140.6875,
+          156.4063,
+          171.9688,
+          188.2813
+        ]
+      },
+      "induced": {
+        "presses": 137.9063,
+        "ms": 548487.5,
+        "questions": 3,
+        "instruction": 7,
+        "applied": 6.1563,
+        "partial": 1.25,
+        "repairs": 2.3125,
+        "cumulative": [
+          23,
+          28,
+          32.9375,
+          37.9375,
+          42.875,
+          47.8125,
+          61.125,
+          76.7813,
+          92.5938,
+          107.5,
+          122.5,
+          137.9063
+        ]
+      }
+    },
+    "independent": {
+      "fixed": {
+        "presses": 217.0313,
+        "ms": 830111.7188,
+        "questions": 0,
+        "instruction": 0,
+        "applied": 0,
+        "partial": 0,
+        "repairs": 0,
+        "cumulative": [
+          16.4688,
+          34.875,
+          53.1563,
+          71.4375,
+          89.6563,
+          108.0625,
+          125.4063,
+          143.75,
+          162.0938,
+          180.4375,
+          198.7188,
+          217.0313
+        ]
+      },
+      "ranked": {
+        "presses": 216.4688,
+        "ms": 825971.0938,
+        "questions": 0,
+        "instruction": 0,
+        "applied": 0,
+        "partial": 0,
+        "repairs": 0,
+        "cumulative": [
+          16,
+          34.3125,
+          52.5938,
+          70.9375,
+          89.1563,
+          107.5,
+          124.8438,
+          143.1875,
+          161.5313,
+          179.875,
+          198.1563,
+          216.4688
+        ]
+      },
+      "preset": {
+        "presses": 201.5938,
+        "ms": 802351.5625,
+        "questions": 0,
+        "instruction": 4,
+        "applied": 4.625,
+        "partial": 4.5625,
+        "repairs": 8.375,
+        "cumulative": [
+          20,
+          36.2813,
+          53.4063,
+          70.4688,
+          86.4688,
+          102.6875,
+          118.8125,
+          135.375,
+          151.1875,
+          168.4063,
+          185.2188,
+          201.5938
+        ]
+      },
+      "induced": {
+        "presses": 201.3125,
+        "ms": 800430.4688,
+        "questions": 3,
+        "instruction": 7,
+        "applied": 5.4063,
+        "partial": 5.3438,
+        "repairs": 9.7188,
+        "cumulative": [
+          23,
+          39,
+          54.9063,
+          71.2188,
+          86.7188,
+          103.7813,
+          118.75,
+          135.375,
+          151.7813,
+          168.3125,
+          185.0625,
+          201.3125
+        ]
+      }
+    }
+  },
+  "paired": {
+    "absolute": {
+      "fixedMinusInduced": {
+        "presses": {
+          "mean": 113.4375,
+          "lo": 108.875,
+          "hi": 118.0625
+        },
+        "seconds": {
+          "mean": 479.9422,
+          "lo": 458.9195,
+          "hi": 501.6336
+        },
+        "wins": 32,
+        "ties": 0
+      },
+      "rankedMinusInduced": {
+        "presses": {
+          "mean": 111.8125,
+          "lo": 107.6563,
+          "hi": 116
+        },
+        "seconds": {
+          "mean": 457.1781,
+          "lo": 437.9398,
+          "hi": 477.0344
+        },
+        "wins": 32,
+        "ties": 0
+      },
+      "presetMinusInduced": {
+        "presses": {
+          "mean": -3,
+          "lo": -3,
+          "hi": -3
+        },
+        "seconds": {
+          "mean": 1.75,
+          "lo": 1.75,
+          "hi": 1.75
+        },
+        "wins": 0,
+        "ties": 0
+      }
+    },
+    "relative": {
+      "fixedMinusInduced": {
+        "presses": {
+          "mean": 118.4688,
+          "lo": 114.3125,
+          "hi": 122.5313
+        },
+        "seconds": {
+          "mean": 483.95,
+          "lo": 462.3594,
+          "hi": 506.1531
+        },
+        "wins": 32,
+        "ties": 0
+      },
+      "rankedMinusInduced": {
+        "presses": {
+          "mean": 118.0313,
+          "lo": 114,
+          "hi": 121.9375
+        },
+        "seconds": {
+          "mean": 469.2734,
+          "lo": 451.3867,
+          "hi": 486.9047
+        },
+        "wins": 32,
+        "ties": 0
+      },
+      "presetMinusInduced": {
+        "presses": {
+          "mean": 107.5,
+          "lo": 103.6563,
+          "hi": 111.2813
+        },
+        "seconds": {
+          "mean": 467.332,
+          "lo": 448.6156,
+          "hi": 486.1375
+        },
+        "wins": 32,
+        "ties": 0
+      }
+    },
+    "shift": {
+      "fixedMinusInduced": {
+        "presses": {
+          "mean": 53.0625,
+          "lo": 50.125,
+          "hi": 56.0625
+        },
+        "seconds": {
+          "mean": 176.4375,
+          "lo": 162.4758,
+          "hi": 190.75
+        },
+        "wins": 32,
+        "ties": 0
+      },
+      "rankedMinusInduced": {
+        "presses": {
+          "mean": 52.625,
+          "lo": 49.6875,
+          "hi": 55.5625
+        },
+        "seconds": {
+          "mean": 161.7609,
+          "lo": 149.8023,
+          "hi": 173.8836
+        },
+        "wins": 32,
+        "ties": 0
+      },
+      "presetMinusInduced": {
+        "presses": {
+          "mean": 50.375,
+          "lo": 47.1563,
+          "hi": 53.6875
+        },
+        "seconds": {
+          "mean": 208.6867,
+          "lo": 194.8961,
+          "hi": 222.8398
+        },
+        "wins": 32,
+        "ties": 0
+      }
+    },
+    "independent": {
+      "fixedMinusInduced": {
+        "presses": {
+          "mean": 15.7188,
+          "lo": 12.9688,
+          "hi": 18.5625
+        },
+        "seconds": {
+          "mean": 29.6813,
+          "lo": 15.2047,
+          "hi": 44.8844
+        },
+        "wins": 32,
+        "ties": 0
+      },
+      "rankedMinusInduced": {
+        "presses": {
+          "mean": 15.1563,
+          "lo": 12.4063,
+          "hi": 18.0313
+        },
+        "seconds": {
+          "mean": 25.5406,
+          "lo": 11.2336,
+          "hi": 40.6594
+        },
+        "wins": 32,
+        "ties": 0
+      },
+      "presetMinusInduced": {
+        "presses": {
+          "mean": 0.2813,
+          "lo": -3.6875,
+          "hi": 4.5625
+        },
+        "seconds": {
+          "mean": 1.9211,
+          "lo": -18.0422,
+          "hi": 23.6594
+        },
+        "wins": 13,
+        "ties": 1
+      }
+    }
+  },
+  "sensitivity": {
+    "profiles": {
+      "steady": {
+        "meanMs": 380,
+        "sdMs": 110,
+        "skip": 0.015,
+        "drift": 0
+      },
+      "variable": {
+        "meanMs": 870,
+        "sdMs": 390,
+        "skip": 0.08,
+        "drift": 0
+      },
+      "slowing": {
+        "meanMs": 500,
+        "sdMs": 240,
+        "skip": 0.05,
+        "drift": 1100
+      }
+    },
+    "results": [
+      {
+        "label": "steady",
+        "step": 800,
+        "policy": "fixed",
+        "choices": 25265,
+        "wrong": 1,
+        "milliseconds": 64041589,
+        "missed": 2061,
+        "wakes": 128,
+        "bounces": 4616,
+        "extraSelections": 0,
+        "errorPercent": 0.004
+      },
+      {
+        "label": "steady",
+        "step": 1600,
+        "policy": "fixed",
+        "choices": 25265,
+        "wrong": 0,
+        "milliseconds": 106517589,
+        "missed": 2061,
+        "wakes": 128,
+        "bounces": 4616,
+        "extraSelections": 0,
+        "errorPercent": 0
+      },
+      {
+        "label": "steady",
+        "step": 3000,
+        "policy": "fixed",
+        "choices": 25265,
+        "wrong": 0,
+        "milliseconds": 180850589,
+        "missed": 2061,
+        "wakes": 128,
+        "bounces": 4616,
+        "extraSelections": 0,
+        "errorPercent": 0
+      },
+      {
+        "label": "variable",
+        "step": 800,
+        "policy": "fixed",
+        "choices": 25265,
+        "wrong": 9789,
+        "milliseconds": 82476639,
+        "missed": 2881,
+        "wakes": 146,
+        "bounces": 4550,
+        "extraSelections": 0,
+        "errorPercent": 38.7453
+      },
+      {
+        "label": "variable",
+        "step": 1600,
+        "policy": "fixed",
+        "choices": 25265,
+        "wrong": 455,
+        "milliseconds": 130228639,
+        "missed": 2881,
+        "wakes": 146,
+        "bounces": 4550,
+        "extraSelections": 0,
+        "errorPercent": 1.8009
+      },
+      {
+        "label": "variable",
+        "step": 3000,
+        "policy": "fixed",
+        "choices": 25265,
+        "wrong": 0,
+        "milliseconds": 213794639,
+        "missed": 2881,
+        "wakes": 146,
+        "bounces": 4550,
+        "extraSelections": 0,
+        "errorPercent": 0
+      },
+      {
+        "label": "slowing",
+        "step": 800,
+        "policy": "fixed",
+        "choices": 25265,
+        "wrong": 13088,
+        "milliseconds": 78446364,
+        "missed": 1557,
+        "wakes": 133,
+        "bounces": 4569,
+        "extraSelections": 0,
+        "errorPercent": 51.8029
+      },
+      {
+        "label": "slowing",
+        "step": 1600,
+        "policy": "fixed",
+        "choices": 25265,
+        "wrong": 1369,
+        "milliseconds": 118891964,
+        "missed": 1557,
+        "wakes": 133,
+        "bounces": 4569,
+        "extraSelections": 0,
+        "errorPercent": 5.4186
+      },
+      {
+        "label": "slowing",
+        "step": 3000,
+        "policy": "fixed",
+        "choices": 25265,
+        "wrong": 0,
+        "milliseconds": 189671764,
+        "missed": 1557,
+        "wakes": 133,
+        "bounces": 4569,
+        "extraSelections": 0,
+        "errorPercent": 0
+      },
+      {
+        "label": "steady",
+        "step": 800,
+        "policy": "ranked",
+        "choices": 25167,
+        "wrong": 3,
+        "milliseconds": 62919893,
+        "missed": 2052,
+        "wakes": 128,
+        "bounces": 4568,
+        "extraSelections": 0,
+        "errorPercent": 0.0119
+      },
+      {
+        "label": "steady",
+        "step": 1600,
+        "policy": "ranked",
+        "choices": 25167,
+        "wrong": 0,
+        "milliseconds": 104580693,
+        "missed": 2052,
+        "wakes": 128,
+        "bounces": 4568,
+        "extraSelections": 0,
+        "errorPercent": 0
+      },
+      {
+        "label": "steady",
+        "step": 3000,
+        "policy": "ranked",
+        "choices": 25167,
+        "wrong": 0,
+        "milliseconds": 177487093,
+        "missed": 2052,
+        "wakes": 128,
+        "bounces": 4568,
+        "extraSelections": 0,
+        "errorPercent": 0
+      },
+      {
+        "label": "variable",
+        "step": 800,
+        "policy": "ranked",
+        "choices": 25167,
+        "wrong": 9516,
+        "milliseconds": 81006425,
+        "missed": 2825,
+        "wakes": 144,
+        "bounces": 4553,
+        "extraSelections": 0,
+        "errorPercent": 37.8114
+      },
+      {
+        "label": "variable",
+        "step": 1600,
+        "policy": "ranked",
+        "choices": 25167,
+        "wrong": 474,
+        "milliseconds": 127726425,
+        "missed": 2825,
+        "wakes": 144,
+        "bounces": 4553,
+        "extraSelections": 0,
+        "errorPercent": 1.8834
+      },
+      {
+        "label": "variable",
+        "step": 3000,
+        "policy": "ranked",
+        "choices": 25167,
+        "wrong": 0,
+        "milliseconds": 209486425,
+        "missed": 2825,
+        "wakes": 144,
+        "bounces": 4553,
+        "extraSelections": 0,
+        "errorPercent": 0
+      },
+      {
+        "label": "slowing",
+        "step": 800,
+        "policy": "ranked",
+        "choices": 25167,
+        "wrong": 12856,
+        "milliseconds": 77385637,
+        "missed": 1567,
+        "wakes": 132,
+        "bounces": 4561,
+        "extraSelections": 0,
+        "errorPercent": 51.0828
+      },
+      {
+        "label": "slowing",
+        "step": 1600,
+        "policy": "ranked",
+        "choices": 25167,
+        "wrong": 1362,
+        "milliseconds": 117152837,
+        "missed": 1567,
+        "wakes": 132,
+        "bounces": 4561,
+        "extraSelections": 0,
+        "errorPercent": 5.4118
+      },
+      {
+        "label": "slowing",
+        "step": 3000,
+        "policy": "ranked",
+        "choices": 25167,
+        "wrong": 0,
+        "milliseconds": 186745437,
+        "missed": 1567,
+        "wakes": 132,
+        "bounces": 4561,
+        "extraSelections": 0,
+        "errorPercent": 0
+      },
+      {
+        "label": "steady",
+        "step": 800,
+        "policy": "preset",
+        "choices": 20608,
+        "wrong": 0,
+        "milliseconds": 54292244,
+        "missed": 1841,
+        "wakes": 128,
+        "bounces": 3734,
+        "extraSelections": 0,
+        "errorPercent": 0
+      },
+      {
+        "label": "steady",
+        "step": 1600,
+        "policy": "preset",
+        "choices": 20608,
+        "wrong": 0,
+        "milliseconds": 91537844,
+        "missed": 1841,
+        "wakes": 128,
+        "bounces": 3734,
+        "extraSelections": 0,
+        "errorPercent": 0
+      },
+      {
+        "label": "steady",
+        "step": 3000,
+        "policy": "preset",
+        "choices": 20608,
+        "wrong": 0,
+        "milliseconds": 156717644,
+        "missed": 1841,
+        "wakes": 128,
+        "bounces": 3734,
+        "extraSelections": 0,
+        "errorPercent": 0
+      },
+      {
+        "label": "variable",
+        "step": 800,
+        "policy": "preset",
+        "choices": 20608,
+        "wrong": 7508,
+        "milliseconds": 68874391,
+        "missed": 2429,
+        "wakes": 142,
+        "bounces": 3657,
+        "extraSelections": 0,
+        "errorPercent": 36.4325
+      },
+      {
+        "label": "variable",
+        "step": 1600,
+        "policy": "preset",
+        "choices": 20608,
+        "wrong": 379,
+        "milliseconds": 109974391,
+        "missed": 2429,
+        "wakes": 142,
+        "bounces": 3657,
+        "extraSelections": 0,
+        "errorPercent": 1.8391
+      },
+      {
+        "label": "variable",
+        "step": 3000,
+        "policy": "preset",
+        "choices": 20608,
+        "wrong": 0,
+        "milliseconds": 181899391,
+        "missed": 2429,
+        "wakes": 142,
+        "bounces": 3657,
+        "extraSelections": 0,
+        "errorPercent": 0
+      },
+      {
+        "label": "slowing",
+        "step": 800,
+        "policy": "preset",
+        "choices": 20608,
+        "wrong": 10054,
+        "milliseconds": 64962581,
+        "missed": 1296,
+        "wakes": 132,
+        "bounces": 3734,
+        "extraSelections": 0,
+        "errorPercent": 48.7869
+      },
+      {
+        "label": "slowing",
+        "step": 1600,
+        "policy": "preset",
+        "choices": 20608,
+        "wrong": 1035,
+        "milliseconds": 99590581,
+        "missed": 1296,
+        "wakes": 132,
+        "bounces": 3734,
+        "extraSelections": 0,
+        "errorPercent": 5.0223
+      },
+      {
+        "label": "slowing",
+        "step": 3000,
+        "policy": "preset",
+        "choices": 20608,
+        "wrong": 0,
+        "milliseconds": 160189581,
+        "missed": 1296,
+        "wakes": 132,
+        "bounces": 3734,
+        "extraSelections": 0,
+        "errorPercent": 0
+      },
+      {
+        "label": "steady",
+        "step": 800,
+        "policy": "induced",
+        "choices": 15643,
+        "wrong": 1,
+        "milliseconds": 41296077,
+        "missed": 1594,
+        "wakes": 128,
+        "bounces": 2786,
+        "extraSelections": 0,
+        "errorPercent": 0.0064
+      },
+      {
+        "label": "steady",
+        "step": 1600,
+        "policy": "induced",
+        "choices": 15643,
+        "wrong": 0,
+        "milliseconds": 69968077,
+        "missed": 1594,
+        "wakes": 128,
+        "bounces": 2786,
+        "extraSelections": 0,
+        "errorPercent": 0
+      },
+      {
+        "label": "steady",
+        "step": 3000,
+        "policy": "induced",
+        "choices": 15643,
+        "wrong": 0,
+        "milliseconds": 120144077,
+        "missed": 1594,
+        "wakes": 128,
+        "bounces": 2786,
+        "extraSelections": 0,
+        "errorPercent": 0
+      },
+      {
+        "label": "variable",
+        "step": 800,
+        "policy": "induced",
+        "choices": 15643,
+        "wrong": 5316,
+        "milliseconds": 51455216,
+        "missed": 1892,
+        "wakes": 140,
+        "bounces": 2761,
+        "extraSelections": 0,
+        "errorPercent": 33.9833
+      },
+      {
+        "label": "variable",
+        "step": 1600,
+        "policy": "induced",
+        "choices": 15643,
+        "wrong": 265,
+        "milliseconds": 82233616,
+        "missed": 1892,
+        "wakes": 140,
+        "bounces": 2761,
+        "extraSelections": 0,
+        "errorPercent": 1.694
+      },
+      {
+        "label": "variable",
+        "step": 3000,
+        "policy": "induced",
+        "choices": 15643,
+        "wrong": 0,
+        "milliseconds": 136095816,
+        "missed": 1892,
+        "wakes": 140,
+        "bounces": 2761,
+        "extraSelections": 0,
+        "errorPercent": 0
+      },
+      {
+        "label": "slowing",
+        "step": 800,
+        "policy": "induced",
+        "choices": 15643,
+        "wrong": 7252,
+        "milliseconds": 48072080,
+        "missed": 1001,
+        "wakes": 132,
+        "bounces": 2821,
+        "extraSelections": 0,
+        "errorPercent": 46.3594
+      },
+      {
+        "label": "slowing",
+        "step": 1600,
+        "policy": "induced",
+        "choices": 15643,
+        "wrong": 710,
+        "milliseconds": 73548880,
+        "missed": 1001,
+        "wakes": 132,
+        "bounces": 2821,
+        "extraSelections": 0,
+        "errorPercent": 4.5388
+      },
+      {
+        "label": "slowing",
+        "step": 3000,
+        "policy": "induced",
+        "choices": 15643,
+        "wrong": 0,
+        "milliseconds": 118133280,
+        "missed": 1001,
+        "wakes": 132,
+        "bounces": 2821,
+        "extraSelections": 0,
+        "errorPercent": 0
+      }
+    ]
+  },
+  "replay": {
+    "presses": 31,
+    "menuTimeMs": 116725,
+    "illustratedDurationSeconds": 57.75
+  },
+  "semantics": {
+    "count": {
+      "demonstrations": 438,
+      "ambiguous": 132,
+      "programs": 582,
+      "queries": 276,
+      "maxQueries": 1,
+      "transfers": 3610,
+      "exactMatches": 2786,
+      "inducedMatches": 3610,
+      "ambiguousTransfers": 1732,
+      "ambiguousExact": 908,
+      "worstResidual": 0
+    },
+    "byField": {
+      "place": {
+        "programs": 56,
+        "transfers": 392,
+        "questions": 0,
+        "exactMatches": 392,
+        "inducedMatches": 392
+      },
+      "actor": {
+        "programs": 56,
+        "transfers": 392,
+        "questions": 0,
+        "exactMatches": 392,
+        "inducedMatches": 392
+      },
+      "palette": {
+        "programs": 56,
+        "transfers": 392,
+        "questions": 0,
+        "exactMatches": 392,
+        "inducedMatches": 392
+      },
+      "weather": {
+        "programs": 30,
+        "transfers": 150,
+        "questions": 0,
+        "exactMatches": 150,
+        "inducedMatches": 150
+      },
+      "action": {
+        "programs": 36,
+        "transfers": 180,
+        "questions": 12,
+        "exactMatches": 150,
+        "inducedMatches": 180
+      },
+      "size": {
+        "programs": 42,
+        "transfers": 168,
+        "questions": 42,
+        "exactMatches": 92,
+        "inducedMatches": 168
+      },
+      "light": {
+        "programs": 42,
+        "transfers": 168,
+        "questions": 42,
+        "exactMatches": 92,
+        "inducedMatches": 168
+      },
+      "lens": {
+        "programs": 36,
+        "transfers": 180,
+        "questions": 12,
+        "exactMatches": 150,
+        "inducedMatches": 180
+      },
+      "seconds": {
+        "programs": 150,
+        "transfers": 1200,
+        "questions": 150,
+        "exactMatches": 632,
+        "inducedMatches": 1200
+      },
+      "curve": {
+        "programs": 24,
+        "transfers": 96,
+        "questions": 8,
+        "exactMatches": 80,
+        "inducedMatches": 96
+      },
+      "cut": {
+        "programs": 8,
+        "transfers": 16,
+        "questions": 4,
+        "exactMatches": 12,
+        "inducedMatches": 16
+      },
+      "path": {
+        "programs": 46,
+        "transfers": 276,
+        "questions": 6,
+        "exactMatches": 252,
+        "inducedMatches": 276
+      }
+    }
+  },
+  "customPaths": {
+    "cases": 1080,
+    "questions": 216,
+    "unchanged": 0
+  },
+  "corrections": {
+    "total": 18,
+    "recovered": 18,
+    "overruled": 18,
+    "undoPresses": 18
+  },
+  "ideas": {
+    "sourceShots": 240,
+    "duplicates": 0,
+    "violations": 0,
+    "protectedDetails": 3840,
+    "means": {
+      "Continue": {
+        "n": 240,
+        "changedOfNine": 6.258333333333334,
+        "continuationCostBitsPerEditableField": 1.1794407904368507
+      },
+      "Contrast": {
+        "n": 240,
+        "changedOfNine": 8.579166666666667,
+        "continuationCostBitsPerEditableField": 3.648259374415171
+      },
+      "Dream": {
+        "n": 240,
+        "changedOfNine": 8.1125,
+        "continuationCostBitsPerEditableField": 4.2241660326602775
+      },
+      "Defy": {
+        "n": 240,
+        "changedOfNine": 9,
+        "continuationCostBitsPerEditableField": 6.062636957968178
+      }
+    }
+  }
+}

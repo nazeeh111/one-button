@@ -17,7 +17,10 @@ const w=Number(process.env.WIDTH||(isDemo?1280:1920))
 if(!Number.isInteger(w)||w<320||w>3840||w%32)throw Error('WIDTH must be a multiple of 32 between 320 and 3840.')
 const fps=24
 const duration=isDemo?show.duration:secondsOf(project)
-const frames=Math.round(duration*fps)
+const totalFrames=Math.round(duration*fps)
+const first=Number(process.env.FIRST_FRAME||0)
+const frames=Number(process.env.FRAME_COUNT||totalFrames-first)
+if(!Number.isInteger(first)||!Number.isInteger(frames)||first<0||frames<1||first+frames>totalFrames)throw Error('Invalid frame range')
 mkdirSync('dist',{recursive:true})
 const out=process.argv.find(a=>a.endsWith('.mp4'))||('dist/'+(isDemo?'switch-replay':'when-the-sea-looked-up')+'.mp4')
 if(existsSync(out))throw Error('Choose an unused output path: '+out)
@@ -34,7 +37,7 @@ child.stdin.on('error',err=>{console.error(err.message);process.exitCode=1})
 console.log('Rendering',out,frames,'frames')
 for(let i=0;i<frames;i++){
   if(child.exitCode!==null||child.stdin.destroyed)throw Error('Encoder stopped early')
-  const t=i/fps
+  const t=(first+i)/fps
   if(show)replayFrame(ctx,draw,show,t)
   else draw.film(project,t)
   if(!child.stdin.write(Buffer.from(canvas.data())))await once(child.stdin,'drain')
