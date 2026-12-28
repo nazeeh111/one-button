@@ -47,6 +47,7 @@
           <div id="transport"></div>
           <div id="shot-summary"></div>
         </section>
+        <section id="desk-panel" aria-label="File preview" hidden></section>
         <section id="deck" aria-labelledby="menu-title">
           <div class="intro">
             <div class="deck-heading">
@@ -79,6 +80,7 @@
   <button id="leave" type="button">Press to return</button>
 </section>
 <div id="live" class="sr" role="status" aria-live="polite" aria-atomic="true"></div>
+<input type="file" id="desk-input" hidden multiple>
 <input type="file" accept=".json,application/json" hidden id="file">
 <script id="engine">%%ENGINE%%</script>
 <script>%%STUDIO%%</script>

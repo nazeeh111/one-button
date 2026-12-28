@@ -1,3 +1,4 @@
+import { deskView } from './desk-view.js'
 import { symbols } from '../assets/icons.js'
 import { makeRenderer } from './render.js'
 import { surface } from './export.js'
@@ -100,6 +101,8 @@ export class View {
   head(){
     const {book:b,route}=this.editor, p=b.project, control=this.control
     replace($('title'),el('span','',p.title),icon('ChevronDown',16))
+    $('title').disabled=!!this.v.desk
+    if(this.v.desk)replace($('title'),el('span','','File desk'))
     const status={ready:'On this device',saved:'Saved locally',temporary:'Session only',conflict:'Newer copy found',protected:'Save protected'}[b.status]
     replace($('saved'),icon(b.status==='saved'?'Check':'Laptop',16),el('span','',status))
     const warnings={
@@ -107,6 +110,7 @@ export class View {
       conflict:'Another tab has a newer save. Export this project, then reopen the studio.',
       protected:'The existing save could not be read. It has not been changed. Export your work before closing.'
     }
+    if(b.trial){warnings.temporary='Practice session. Everything here resets when you close the page.'}
     $('warning').hidden=!warnings[b.status]
     $('warning').textContent=warnings[b.status]||''
     const undo=button('Undo2','Undo',()=>control('undo'),'icon-only undo')
@@ -116,13 +120,14 @@ export class View {
     const exportButton=button('Download','Export',()=>control('export'),'outline')
     exportButton.setAttribute('aria-label','Export')
     replace($('toolbar'),undo,redo,exportButton)
+    if(this.v.desk)replace($('saved'),icon('Laptop',16),el('span','','Session only'))
     const key=JSON.stringify([b.s.active,b.s.projects.map(p=>[p.title,p.clips[0]]),route.id,b.s.words.length])
     if(key===this.navKey)return
     this.navKey=key
-    const current=['projects','words','settings','help'].includes(route.id)?route.id:p.kind
+    const current=this.v.desk?'desk':['projects','words','settings','help'].includes(route.id)?route.id:p.kind
     const nav=(id,name,label)=>mark(button(name,label,()=>control(id),'nav-link'),current===id)
     replace($('links'),nav('film','Clapperboard','Film studio'),nav('message','MessageSquare','Messages'),
-      nav('words','Spline','My moves'),nav('projects','FolderOpen','Projects'))
+      nav('words','Spline','My moves'),nav('desk','Folder','File desk'),nav('projects','FolderOpen','Projects'))
     const list=b.s.projects.map((p,i)=>[p,i]).reverse()
     const recents=list.slice(0,4).map(([p,i])=>{
       const n=mark(button('',p.title,()=>control('visit',i),'recent-item'),i===b.s.active)
@@ -210,9 +215,15 @@ export class View {
     this.v=v
     document.body.classList.toggle('large',b.prefs.large)
     document.body.classList.toggle('still',b.prefs.still)
+    document.body.classList.toggle('in-desk',!!v.desk)
     this.head()
-    this.monitor(v)
-    this.timeline()
+    $('desk-panel').hidden=!v.desk
+    if(v.desk)deskView($('desk-panel'),v,e)
+    else {
+      $('desk-panel').replaceChildren()
+      this.monitor(v)
+      this.timeline()
+    }
     $('menu-title').textContent=v.title
     $('explain').textContent=e.flash||v.note
     $('deck-home').hidden=e.route.id==='home'

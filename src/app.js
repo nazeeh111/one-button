@@ -1,3 +1,5 @@
+import { demoSources } from './desk.js'
+import { projectFiles } from './parcel.js'
 import { Book, parseImport } from './book.js'
 import { Editor } from './editor.js'
 import { View, $ } from './view.js'
@@ -39,7 +41,8 @@ function tickSound() {
 }
 export function mount(){
   const q=new URLSearchParams(location.search)
-  const book=new Book(getStorage())
+  const book=new Book(q.has('trial')?null:getStorage())
+  book.trial=q.has('trial')
   if(q.get('switch')==='click')book.prefs.click=true
   const scan=new SwitchScan(book.prefs)
   const editor=new Editor(book,effect)
@@ -222,8 +225,63 @@ export function mount(){
       refresh()
     }catch(error){if(showing===token)onError(error)}
   }
+  let fileMode='select'
+  let deskTask=0
+  function deskWork({job,task,next}){
+    const token=++deskTask
+    editor.go('desk-busy',{job})
+    const busy=editor.route
+    refresh()
+    Promise.resolve().then(task).then(value=>{
+      if(token!==deskTask||editor.route!==busy)return
+      editor.back()
+      if(next)next(value)
+      else editor.show('desk')
+      refresh({focus:true})
+    }).catch(err=>{
+      if(token!==deskTask||editor.route!==busy)return
+      editor.replace('desk-error',{note:err.message})
+      refresh()
+    })
+  }
+  $('desk-input').onchange=()=>{
+    const files=Array.from($('desk-input').files)
+    $('desk-input').value=''
+    if(!files.length)return
+    if(fileMode==='proposal'){
+      deskWork({job:'Checking proposal',task:async()=>{
+        if(files[0].size>1048576)throw Error('Select a proposal under 1 MiB.')
+        const raw=await files[0].text()
+        editor.desk.loadProposal(raw)
+      }})
+    }else deskWork({job:'Checking files',task:()=>editor.desk.start(files)})
+  }
   function effect(action,data={}) {
     switch(action){
+      case 'desk-work':deskWork(data);return
+      case 'desk-cancel':deskTask++;editor.desk.generation++;editor.back();return
+      case 'desk-sample':deskWork({job:'Preparing example',task:()=>editor.desk.start(demoSources(),'Sample files')});return
+      case 'desk-film':{
+        const captured={project:structuredClone(book.project),s:{index:book.s.index},clip:structuredClone(book.clip),kind:book.kind}
+        const epoch=deskTask+1
+        deskWork({job:'Preparing project files',task:async()=>{
+          const sources=await projectFiles(captured)
+          if(epoch===deskTask)await editor.desk.start(sources,'Project files')
+        }})
+        return
+      }
+      case 'desk-download':download(data.file);editor.notify(data.title+' download requested');return
+      case 'desk-proposal':
+      case 'desk-select':{
+        rest()
+        fileMode=action==='desk-proposal'?'proposal':'select'
+        const input=$('desk-input')
+        input.multiple=fileMode==='select'
+        input.accept=fileMode==='proposal'?'.json,application/json':''
+        input.value=''
+        input.click()
+        return
+      }
       case 'rest':rest();return
       case 'direct':rest('ready');return
       case 'demo':
@@ -299,7 +357,7 @@ export function mount(){
   document.addEventListener('keyup',event=>{if(lastKey===event.code)lastKey=null},true)
   document.addEventListener('pointerdown',()=>{keyboard=false},true)
   document.addEventListener('click',event=>{
-    if(event.target===$('file')||event.target instanceof HTMLAnchorElement)return
+    if(event.target===$('desk-input')||event.target===$('file')||event.target instanceof HTMLAnchorElement)return
     if(book.prefs.click&&!keyboard){
       event.preventDefault()
       event.stopImmediatePropagation()
@@ -340,6 +398,7 @@ export function mount(){
     view.pictures.clear()
     if(!showing&&!scan.running)refresh()
   })
-  if(q.has('demo'))editor.go('help')
-  if(q.has('demo'))refresh()
+  if(q.has('practice')){editor.show('practice',{round:0,good:0});refresh()}
+  else if(q.has('desk')){editor.show('desk');refresh()}
+  else if(q.has('demo')){editor.go('help');refresh()}
 }

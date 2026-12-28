@@ -2,6 +2,8 @@ import { fields, fieldNames, tell, copy, same, describe, maxClips, clipKeys, sha
 import { resetSelection, cleanProject } from './book.js'
 import { orderedValues, imagine, defy, wordChoice } from './ideas.js'
 import { option as o, menu, plural, icons, shortening } from './items.js'
+import { Desk } from './desk.js'
+import { fileMenu } from './file-menu.js'
 import { moveMenu } from './moves.js'
 import { textMenu, typeText } from './writer.js'
 import { studioMenu } from './studio.js'
@@ -9,6 +11,7 @@ import { studioMenu } from './studio.js'
 export class Editor {
   constructor(book,onEffect=()=>{}){
     this.book=book
+    this.desk=new Desk(book.storage)
     this.effect=onEffect
     this.stack=[{id:'home'}]
     this.round=0
@@ -69,7 +72,7 @@ export class Editor {
   }
   clarify(current,previous,index){
     const choices=[current.items[previous],current.items[index]]
-    this.go('clarify',{choices,clip:current.clip,kind:current.kind,draft:current.draft,path:current.path})
+    this.go('clarify',{choices,desk:current.desk,clip:current.clip,kind:current.kind,draft:current.draft,path:current.path})
   }
   run(id){
     const v=this.view()
@@ -113,7 +116,7 @@ export class Editor {
           entry.run()
         },entry.icon,i?'Current':'Previous',entry.thumb)),
         o('cancel','Cancel',()=>this.back(),'X')
-      ],{noBack:true,clip:f.clip,kind:f.kind,draft:f.draft,path:f.path,clarifying:true})
+      ],{noBack:true,desk:f.desk,clip:f.clip,kind:f.kind,draft:f.draft,path:f.path,clarifying:true})
       case 'home': {
         const choices=message?[
           go('phrases','Choose a phrase','MessagesSquare'),
@@ -138,7 +141,7 @@ export class Editor {
         undo,redo,go('projects','Projects','FolderOpen'),
         message?o('to-film','Film studio',()=>{const i=s.projects.findIndex(a=>a.kind==='film');if(i>=0)b.visit(i);else b.create('film');this.home()},'Film')
           :o('message','Messages',()=>this.openMessage(),'MessageSquare'),
-        go('export','Export','Download'),go('settings','Switch setup','Settings2'),go('help','How to use','CircleHelp')
+        go('export','Export','Download'),go('desk','File desk','FolderOpen'),go('settings','Switch setup','Settings2'),go('help','How to use','CircleHelp')
       ],{all:true})
       case 'explore':return menu('Explore ideas','Try a different direction. Your timeline stays intact until you keep one.',[
         go('ideas','Reimagine this shot','Sparkles','Preview first',{batch:0,append:false}),
@@ -248,7 +251,7 @@ export class Editor {
       }
       case 'confirm':return menu(f.title,f.note,[o('cancel','Cancel',()=>this.back(),'X'),o('confirm',f.label,f.yes,f.icon)],{noBack:true})
       default: {
-        const page=moveMenu(this,f)||textMenu(this,f)||studioMenu(this,f)
+        const page=fileMenu(this,f)||moveMenu(this,f)||textMenu(this,f)||studioMenu(this,f)
         if(!page)throw Error('Unknown page '+f.id)
         return page
       }
