@@ -1426,8 +1426,12 @@ function induce(from,to,keys=learnable){
 function hypotheses(groups){
   return groups.length?groups.reduce((n,ops)=>n*ops.length,1):0
 }
-function refine(groups,from,to) {
-  return groups.map(ops=>ops.filter(op=>same(interpret(op,from[op.key]),to[op.key])))
+function refine(groups,from,to,observed=null) {
+  // A probe supplies evidence about only the queried field. Other differences
+  // in the illustrated example are not evidence of a change of intent.
+  return groups.map(ops=>!observed||ops[0]?.key===observed
+    ? ops.filter(op=>same(interpret(op,from[op.key]),to[op.key]))
+    : ops)
 }
 // The next example is chosen for maximal entropy of possible answers. Alternatives
 // are equiprobable. The question changes one property, never the actual artwork.
@@ -2050,7 +2054,7 @@ function moveMenu(e,f) {
       const begin=tell(q.start,q.key)
       const title=fieldNames[q.key]
       const answer=(outcome)=>{
-        const g=refine(groups,q.start,outcome.end)
+        const g=refine(groups,q.start,outcome.end,q.key)
         e.go('lesson',{groups:g,from,to})
       }
       return menu('What did you mean?',title+' starts at '+begin+'. What should it become? '+plural(n,'possible rule')+'.',[

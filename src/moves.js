@@ -142,7 +142,7 @@ export function moveMenu(e,f) {
       const begin=tell(q.start,q.key)
       const title=fieldNames[q.key]
       const answer=(outcome)=>{
-        const g=refine(groups,q.start,outcome.end)
+        const g=refine(groups,q.start,outcome.end,q.key)
         e.go('lesson',{groups:g,from,to})
       }
       return menu('What did you mean?',title+' starts at '+begin+'. What should it become? '+plural(n,'possible rule')+'.',[

@@ -86,8 +86,12 @@ export function induce(from,to,keys=learnable){
 export function hypotheses(groups){
   return groups.length?groups.reduce((n,ops)=>n*ops.length,1):0
 }
-export function refine(groups,from,to) {
-  return groups.map(ops=>ops.filter(op=>same(interpret(op,from[op.key]),to[op.key])))
+export function refine(groups,from,to,observed=null) {
+  // A probe supplies evidence about only the queried field. Other differences
+  // in the illustrated example are not evidence of a change of intent.
+  return groups.map(ops=>!observed||ops[0]?.key===observed
+    ? ops.filter(op=>same(interpret(op,from[op.key]),to[op.key]))
+    : ops)
 }
 // The next example is chosen for maximal entropy of possible answers. Alternatives
 // are equiprobable. The question changes one property, never the actual artwork.
