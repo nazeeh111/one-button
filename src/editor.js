@@ -67,6 +67,10 @@ export class Editor {
     else b.visit(found)
     this.home()
   }
+  clarify(current,previous,index){
+    const choices=[current.items[previous],current.items[index]]
+    this.go('clarify',{choices,clip:current.clip,kind:current.kind,draft:current.draft,path:current.path})
+  }
   run(id){
     const v=this.view()
     const target=v.items.find(item=>item.id===id)
@@ -103,6 +107,13 @@ export class Editor {
     const undo=b.canUndo&&o('undo','Undo',()=>this.undo(),'Undo2',shortening(b.undoList.at(-1).label,19))
     const redo=b.canRedo&&o('redo','Redo',()=>this.undo(true),'Redo2',shortening(b.redoList.at(-1).label,19))
     switch(f.id){
+      case 'clarify':return menu('Which one?', 'The highlight just moved. Choose either item or cancel.',[
+        ...f.choices.map((entry,i)=>o(i?'current':'previous',entry.label,()=>{
+          this.back()
+          entry.run()
+        },entry.icon,i?'Current':'Previous',entry.thumb)),
+        o('cancel','Cancel',()=>this.back(),'X')
+      ],{noBack:true,clip:f.clip,kind:f.kind,draft:f.draft,path:f.path,clarifying:true})
       case 'home': {
         const choices=message?[
           go('phrases','Choose a phrase','MessagesSquare'),

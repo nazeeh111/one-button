@@ -1,4 +1,4 @@
-const version='one-button-d1763ef98f1f1f8e'
+const version='one-button-0e5db498aec3317b'
 const root=new URL('./',self.location.href)
 const files=['./','index.html','manifest.webmanifest','mark.svg','film.html']
 const urls=files.map(file=>new URL(file,root).href)

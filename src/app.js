@@ -77,7 +77,7 @@ export function mount(){
     if(showing)return
     view.render()
     if(scan.running){
-      scan.open(view.targets.length,performance.now())
+      scan.open(view.targets.length,performance.now(),!!view.v.clarifying)
       highlight()
       schedule()
     }else if(focus&&keyboard)$('menu-title').focus({preventScroll:true})
@@ -94,10 +94,11 @@ export function mount(){
       if(time-scan.last>=book.prefs.guard){scan.last=time;closeScreen(true)}
       return
     }
-    const pick=scan.pulse(time,view.targets.length,{repeat})
+    const pick=scan.pulse(time,view.targets.length,{repeat,clarifying:!!view.v.clarifying})
     if(pick.type==='ignored')return
     if(document.activeElement instanceof HTMLElement)document.activeElement.blur()
     if(pick.type==='start'){highlight();schedule();return}
+    if(pick.type==='clarify'){editor.clarify(view.v,pick.previous,pick.index);refresh();return}
     act(pick.index)
   }
   function act(i){

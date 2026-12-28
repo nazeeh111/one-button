@@ -63,7 +63,6 @@ export class View {
     this.scan=scan
     this.control=control
     this.art=makeRenderer($('stage'),surface)
-    this.preview=makeRenderer(surface(272,153),surface,2)
     this.pictures=new Map()
     this.targets=[]
     this.lastFrame=''
@@ -260,7 +259,7 @@ export class View {
     const verb=sc.running?'Select choice':sc.phase==='rest'?'Resume scanning':'Start scanning'
     const key=el('kbd','',prefs.click?'Click':'Space')
     replace(pulse,key,el('span','',verb))
-    replace($('timing'),icon('Timer',16),el('span','',preferenceLabel('step',prefs.step)+' per choice'))
+    replace($('timing'),icon('Timer',16),el('span','',preferenceLabel('step',this.v.clarifying?Math.max(prefs.step,2200):prefs.step)+' per choice'))
     replace($('rest'),icon(sc.running?'Pause':'Settings2',16),el('span','',sc.running?'Pause scanning':'Switch setup'))
     if(target){
       const box=target.getBoundingClientRect()

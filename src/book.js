@@ -7,7 +7,7 @@ export const settings={
   step:[1600,2200,3000,4500,6500,9000,12000,800,1100],
   guard:[280,450,700,1000,100,0],
   extra:[650,1200,2200,0],
-  cycles:[3,1,2,5,0],
+  cycles:[3,1,2,5,0],boundary:[0,240,420],
   read:[false,true], large:[false,true], still:[false,true], click:[false,true],
   learn:[true,false], cues:[false,true], personal:[true,false], linear:[false,true]
 }
@@ -83,6 +83,7 @@ export class Book {
       const raw=storage.getItem(storageKey)
       if(raw!==null){
         const data=JSON.parse(raw)
+        if(data?.version===1&&data.prefs&&typeof data.prefs==='object'&&!Object.hasOwn(data.prefs,'boundary'))data.prefs.boundary=0
         if(data.version!==1||!validState(data.state)||!validSettings(data.prefs))throw Error('Unknown data')
         this.s=data.state
         this.prefs=data.prefs

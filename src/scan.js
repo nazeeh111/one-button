@@ -6,7 +6,8 @@ export class SwitchScan {
     this.running=false
     this.phase='ready'
     this.last=-Infinity
-    this.mode='menu'
+    this.clarifying=false
+    this.previous=null
     this.index=0
     this.turns=0
     this.size=0
@@ -14,9 +15,13 @@ export class SwitchScan {
     this.until=Infinity
   }
   span(i=this.index){
-    return this.prefs.step+(i===0?this.prefs.extra:0)
+    const step=this.clarifying?Math.max(2200,this.prefs.step):this.prefs.step
+    const extra=this.clarifying?Math.max(650,this.prefs.extra):this.prefs.extra
+    return step+(i===0?extra:0)
   }
-  open(size,now) {
+  open(size,now,clarifying=false) {
+    this.clarifying=clarifying
+    this.previous=null
     this.size=size
     this.turns=0
     this.place(0,now)
@@ -26,10 +31,10 @@ export class SwitchScan {
     this.start=now
     this.until=now+this.span()
   }
-  begin(size,now) {
+  begin(size,now,clarifying=false) {
     this.running=true
     this.phase='scanning'
-    this.open(size,now)
+    this.open(size,now,clarifying)
   }
   pause(reason='rest') {
     this.running=false
@@ -46,27 +51,32 @@ export class SwitchScan {
       this.pause()
       return true
     }
+    this.previous=this.index
     this.place(next,now)
     return true
   }
-  pulse(now,size,{repeat=false,blocked=false}={}){
+  pulse(now,size,{repeat=false,blocked=false,clarifying=false}={}){
     if(repeat||blocked||now-this.last<this.prefs.guard)return {type:'ignored'}
     this.last=now
     if(!this.running){
-      this.begin(size,now)
+      this.begin(size,now,clarifying)
       return {type:'start'}
     }
     if(this.size!==size||!size) {
       this.open(size,now)
       return {type:'start'}
     }
-    // Select exactly what is still lit, even if the timer has just expired.
+    // Never infer a decision from silence. An optional boundary check asks the
+    // director which of two labels they meant without changing either one.
+    if(!this.clarifying&&this.previous!==null&&now-this.start<this.prefs.boundary){
+      return {type:'clarify',previous:this.previous,index:this.index}
+    }
     return {type:'pick',index:this.index}
   }
 }
 export function preferenceLabel(key,value) {
   if(key==='cycles')return value===0?'Never':value+' round'+(value===1?'':'s')
-  if(key==='guard'||key==='extra')return value?value+' ms':'Off'
+  if(key==='guard'||key==='extra'||key==='boundary')return value?value+' ms':'Off'
   if(key==='step')return value/1000+' s'
   return value?'On':'Off'
 }

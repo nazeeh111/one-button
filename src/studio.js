@@ -4,12 +4,13 @@ import { settings, defaults, resetSelection } from './book.js'
 import { preferenceLabel } from './scan.js'
 
 export const settingNames={
-  step:'Time per choice',guard:'Ignore repeats',extra:'Extra first time',cycles:'Rest after',
+  boundary:'Check late presses',step:'Time per choice',guard:'Ignore repeats',extra:'Extra first time',cycles:'Rest after',
   read:'Read choices aloud',large:'Larger labels',still:'Reduce motion',
   click:'Click anywhere',learn:'Learn preferences',cues:'Tick on each choice',
   personal:'Quick move',linear:'Fixed edit order'
 }
 const guidance={
+  boundary:'Just after a highlight moves, ask which of two options you meant. Adds a slower choice each time this happens.',
   step:'How long each choice stays lit. Returning here is always possible.',
   guard:'Ignore extra pulses arriving soon after a press. Held keys never repeat.',
   extra:'Give the first item more time whenever a new menu opens.',
@@ -92,8 +93,8 @@ export function studioMenu(e,f){
       open('practice','Practice','Target','Nothing is edited',{round:0,good:0})
     ])
     case 'timing':return menu('Timing & rest','Set a pace that feels comfortable.',[
-      pref('step'),pref('extra'),pref('guard'),pref('cycles'),
-      o('reset','Reset switch timing',()=>{for(const k of ['step','guard','extra','cycles'])b.configure(k,defaults()[k]);e.back()},'RefreshCw')
+      pref('step'),pref('extra'),pref('guard'),pref('cycles'),pref('boundary'),
+      o('reset','Reset switch timing',()=>{for(const k of ['step','guard','extra','cycles','boundary'])b.configure(k,defaults()[k]);e.back()},'RefreshCw')
     ])
     case 'display':return menu('Voice & display','You can use a local voice, an audible tick or the visual highlight.',[
       pref('read'),pref('cues'),pref('large'),pref('still')

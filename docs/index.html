@@ -140,7 +140,7 @@ button span{min-width:0;overflow-wrap:anywhere}
 #switch-zone{display:grid;gap:9px}
 #pulse{display:flex;min-height:44px;border-radius:var(--pill);padding:8px 16px;gap:10px;background:#fff;color:#0b0b0b;font-weight:600;font-size:var(--choice);line-height:1.25}
 #pulse:hover{background:#e6e6e6}
-#pulse kbd{font:500 12px Inter,system-ui,sans-serif;border:1px solid #999;box-shadow:0 1px #888;padding:3px 8px;border-radius:5px;line-height:1.2}
+#pulse kbd{font:500 12px Inter,system-ui,sans-serif;border:1px solid #999;padding:3px 8px;border-radius:5px;line-height:1.2}
 #pulse.scanning{background:#282828;color:#fff}
 #pulse.scanning kbd{border-color:#aaa}
 .switch-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:28px}
@@ -1673,7 +1673,7 @@ const settings={
   step:[1600,2200,3000,4500,6500,9000,12000,800,1100],
   guard:[280,450,700,1000,100,0],
   extra:[650,1200,2200,0],
-  cycles:[3,1,2,5,0],
+  cycles:[3,1,2,5,0],boundary:[0,240,420],
   read:[false,true], large:[false,true], still:[false,true], click:[false,true],
   learn:[true,false], cues:[false,true], personal:[true,false], linear:[false,true]
 }
@@ -1749,6 +1749,7 @@ class Book {
       const raw=storage.getItem(storageKey)
       if(raw!==null){
         const data=JSON.parse(raw)
+        if(data?.version===1&&data.prefs&&typeof data.prefs==='object'&&!Object.hasOwn(data.prefs,'boundary'))data.prefs.boundary=0
         if(data.version!==1||!validState(data.state)||!validSettings(data.prefs))throw Error('Unknown data')
         this.s=data.state
         this.prefs=data.prefs
@@ -2249,7 +2250,8 @@ class SwitchScan {
     this.running=false
     this.phase='ready'
     this.last=-Infinity
-    this.mode='menu'
+    this.clarifying=false
+    this.previous=null
     this.index=0
     this.turns=0
     this.size=0
@@ -2257,9 +2259,13 @@ class SwitchScan {
     this.until=Infinity
   }
   span(i=this.index){
-    return this.prefs.step+(i===0?this.prefs.extra:0)
+    const step=this.clarifying?Math.max(2200,this.prefs.step):this.prefs.step
+    const extra=this.clarifying?Math.max(650,this.prefs.extra):this.prefs.extra
+    return step+(i===0?extra:0)
   }
-  open(size,now) {
+  open(size,now,clarifying=false) {
+    this.clarifying=clarifying
+    this.previous=null
     this.size=size
     this.turns=0
     this.place(0,now)
@@ -2269,10 +2275,10 @@ class SwitchScan {
     this.start=now
     this.until=now+this.span()
   }
-  begin(size,now) {
+  begin(size,now,clarifying=false) {
     this.running=true
     this.phase='scanning'
-    this.open(size,now)
+    this.open(size,now,clarifying)
   }
   pause(reason='rest') {
     this.running=false
@@ -2289,27 +2295,32 @@ class SwitchScan {
       this.pause()
       return true
     }
+    this.previous=this.index
     this.place(next,now)
     return true
   }
-  pulse(now,size,{repeat=false,blocked=false}={}){
+  pulse(now,size,{repeat=false,blocked=false,clarifying=false}={}){
     if(repeat||blocked||now-this.last<this.prefs.guard)return {type:'ignored'}
     this.last=now
     if(!this.running){
-      this.begin(size,now)
+      this.begin(size,now,clarifying)
       return {type:'start'}
     }
     if(this.size!==size||!size) {
       this.open(size,now)
       return {type:'start'}
     }
-    // Select exactly what is still lit, even if the timer has just expired.
+    // Never infer a decision from silence. An optional boundary check asks the
+    // director which of two labels they meant without changing either one.
+    if(!this.clarifying&&this.previous!==null&&now-this.start<this.prefs.boundary){
+      return {type:'clarify',previous:this.previous,index:this.index}
+    }
     return {type:'pick',index:this.index}
   }
 }
 function preferenceLabel(key,value) {
   if(key==='cycles')return value===0?'Never':value+' round'+(value===1?'':'s')
-  if(key==='guard'||key==='extra')return value?value+' ms':'Off'
+  if(key==='guard'||key==='extra'||key==='boundary')return value?value+' ms':'Off'
   if(key==='step')return value/1000+' s'
   return value?'On':'Off'
 }
@@ -2324,12 +2335,13 @@ const { settings, defaults, resetSelection }=OB.book
 const { preferenceLabel }=OB.scan
 
 const settingNames={
-  step:'Time per choice',guard:'Ignore repeats',extra:'Extra first time',cycles:'Rest after',
+  boundary:'Check late presses',step:'Time per choice',guard:'Ignore repeats',extra:'Extra first time',cycles:'Rest after',
   read:'Read choices aloud',large:'Larger labels',still:'Reduce motion',
   click:'Click anywhere',learn:'Learn preferences',cues:'Tick on each choice',
   personal:'Quick move',linear:'Fixed edit order'
 }
 const guidance={
+  boundary:'Just after a highlight moves, ask which of two options you meant. Adds a slower choice each time this happens.',
   step:'How long each choice stays lit. Returning here is always possible.',
   guard:'Ignore extra pulses arriving soon after a press. Held keys never repeat.',
   extra:'Give the first item more time whenever a new menu opens.',
@@ -2412,8 +2424,8 @@ function studioMenu(e,f){
       open('practice','Practice','Target','Nothing is edited',{round:0,good:0})
     ])
     case 'timing':return menu('Timing & rest','Set a pace that feels comfortable.',[
-      pref('step'),pref('extra'),pref('guard'),pref('cycles'),
-      o('reset','Reset switch timing',()=>{for(const k of ['step','guard','extra','cycles'])b.configure(k,defaults()[k]);e.back()},'RefreshCw')
+      pref('step'),pref('extra'),pref('guard'),pref('cycles'),pref('boundary'),
+      o('reset','Reset switch timing',()=>{for(const k of ['step','guard','extra','cycles','boundary'])b.configure(k,defaults()[k]);e.back()},'RefreshCw')
     ])
     case 'display':return menu('Voice & display','You can use a local voice, an audible tick or the visual highlight.',[
       pref('read'),pref('cues'),pref('large'),pref('still')
@@ -2532,6 +2544,10 @@ class Editor {
     else b.visit(found)
     this.home()
   }
+  clarify(current,previous,index){
+    const choices=[current.items[previous],current.items[index]]
+    this.go('clarify',{choices,clip:current.clip,kind:current.kind,draft:current.draft,path:current.path})
+  }
   run(id){
     const v=this.view()
     const target=v.items.find(item=>item.id===id)
@@ -2568,6 +2584,13 @@ class Editor {
     const undo=b.canUndo&&o('undo','Undo',()=>this.undo(),'Undo2',shortening(b.undoList.at(-1).label,19))
     const redo=b.canRedo&&o('redo','Redo',()=>this.undo(true),'Redo2',shortening(b.redoList.at(-1).label,19))
     switch(f.id){
+      case 'clarify':return menu('Which one?', 'The highlight just moved. Choose either item or cancel.',[
+        ...f.choices.map((entry,i)=>o(i?'current':'previous',entry.label,()=>{
+          this.back()
+          entry.run()
+        },entry.icon,i?'Current':'Previous',entry.thumb)),
+        o('cancel','Cancel',()=>this.back(),'X')
+      ],{noBack:true,clip:f.clip,kind:f.kind,draft:f.draft,path:f.path,clarifying:true})
       case 'home': {
         const choices=message?[
           go('phrases','Choose a phrase','MessagesSquare'),
@@ -3149,7 +3172,6 @@ class View {
     this.scan=scan
     this.control=control
     this.art=makeRenderer($('stage'),surface)
-    this.preview=makeRenderer(surface(272,153),surface,2)
     this.pictures=new Map()
     this.targets=[]
     this.lastFrame=''
@@ -3346,7 +3368,7 @@ class View {
     const verb=sc.running?'Select choice':sc.phase==='rest'?'Resume scanning':'Start scanning'
     const key=el('kbd','',prefs.click?'Click':'Space')
     replace(pulse,key,el('span','',verb))
-    replace($('timing'),icon('Timer',16),el('span','',preferenceLabel('step',prefs.step)+' per choice'))
+    replace($('timing'),icon('Timer',16),el('span','',preferenceLabel('step',this.v.clarifying?Math.max(prefs.step,2200):prefs.step)+' per choice'))
     replace($('rest'),icon(sc.running?'Pause':'Settings2',16),el('span','',sc.running?'Pause scanning':'Switch setup'))
     if(target){
       const box=target.getBoundingClientRect()
@@ -3527,7 +3549,7 @@ function mount(){
     if(showing)return
     view.render()
     if(scan.running){
-      scan.open(view.targets.length,performance.now())
+      scan.open(view.targets.length,performance.now(),!!view.v.clarifying)
       highlight()
       schedule()
     }else if(focus&&keyboard)$('menu-title').focus({preventScroll:true})
@@ -3544,10 +3566,11 @@ function mount(){
       if(time-scan.last>=book.prefs.guard){scan.last=time;closeScreen(true)}
       return
     }
-    const pick=scan.pulse(time,view.targets.length,{repeat})
+    const pick=scan.pulse(time,view.targets.length,{repeat,clarifying:!!view.v.clarifying})
     if(pick.type==='ignored')return
     if(document.activeElement instanceof HTMLElement)document.activeElement.blur()
     if(pick.type==='start'){highlight();schedule();return}
+    if(pick.type==='clarify'){editor.clarify(view.v,pick.previous,pick.index);refresh();return}
     act(pick.index)
   }
   function act(i){
