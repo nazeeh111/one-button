@@ -1,0 +1,9 @@
+work/
+.taste-skill/
+.stackplus-review/
+.DS_Store
+node_modules/
+dist/
+*.log
+*.tmp
+coverage/

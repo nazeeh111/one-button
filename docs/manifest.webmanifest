@@ -1,0 +1,16 @@
+{
+  "name": "One Button Studio",
+  "short_name": "One Button",
+  "icons": [
+    {
+      "src": "mark.svg",
+      "type": "image/svg+xml",
+      "sizes": "any"
+    }
+  ],
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#000000"
+}

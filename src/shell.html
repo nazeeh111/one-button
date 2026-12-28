@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data: blob:; font-src data:; media-src 'self' blob:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<title>One Button · Film studio</title>
+<meta name="description" content="Direct a film and make messages with one switch. Choose a shot, invent a move and teach it to your studio. Works offline.">
+<meta property="og:title" content="One Button · Direct a film with one switch">
+<meta property="og:description" content="Try a complete animated short. Change any shot and teach the studio a new move, one press at a time.">
+<meta property="og:url" content="https://nazeeh111.github.io/one-button/">
+<meta property="og:image" content="https://nazeeh111.github.io/one-button/cover.jpg">
+<meta property="og:image:alt" content="A whale flies through moonlight past a keeper standing beside a lighthouse.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%%FAVICON%%">
+<style id="face">@font-face{font-family:Inter;src:url(data:font/woff2;base64,%%FONT%%) format("woff2");font-weight:100 900;font-display:swap}</style>
+<style>%%STYLE%%</style>
+</head>
+<body>
+<noscript>This studio needs JavaScript to run its switch scanner and draw the film.</noscript>
+<div id="workspace">
+  <aside id="sidebar" aria-label="Studio navigation">
+    <div class="brand">%%LOGO%%<span>One Button</span></div>
+    <nav id="links" aria-label="Workspaces"></nav>
+    <div class="recent" id="recent"></div>
+    <div class="support" id="support"></div>
+  </aside>
+  <main>
+    <header id="top">
+      <button type="button" id="mobile-nav" class="icon-only" aria-label="Open studio menu"></button>
+      <div class="title-group">
+        <h1><button id="title" type="button"></button></h1>
+        <span id="saved"></span>
+      </div>
+      <div id="toolbar"></div>
+    </header>
+    <div id="content">
+      <div id="main-grid">
+        <section id="monitor" aria-label="Film preview">
+          <div id="picture">
+            <canvas id="stage" width="1280" height="720" role="img" aria-label="Your film"></canvas>
+            <div id="preview-tag" hidden></div>
+            <div id="overlay" hidden></div>
+          </div>
+          <div id="transport"></div>
+          <div id="shot-summary"></div>
+        </section>
+        <section id="deck" aria-labelledby="menu-title">
+          <div class="intro">
+            <div class="deck-heading">
+              <h2 id="menu-title" tabindex="-1"></h2>
+              <button id="deck-home" class="icon-only" title="Return to studio" aria-label="Return to studio"></button>
+            </div>
+            <p id="explain"></p>
+          </div>
+          <div id="choices" role="group" aria-labelledby="menu-title"></div>
+          <div id="switch-zone">
+            <button type="button" id="pulse"></button>
+            <div class="switch-actions">
+              <button type="button" id="timing"></button>
+              <button type="button" id="rest"></button>
+            </div>
+          </div>
+        </section>
+      </div>
+      <section id="sequence" aria-labelledby="timeline-label">
+        <div class="reel-title"><h2 id="timeline-label">Timeline</h2><span id="film-count"></span><div id="reel-tools"></div></div>
+        <div id="clips"></div>
+      </section>
+      <div id="warning" role="status" hidden></div>
+    </div>
+  </main>
+</div>
+<section id="cinema" hidden aria-label="Playback">
+  <canvas id="movie" width="1280" height="720" role="img" aria-label="Film playing"></canvas>
+  <div id="screen-note"></div>
+  <button id="leave" type="button">Press to return</button>
+</section>
+<div id="live" class="sr" role="status" aria-live="polite" aria-atomic="true"></div>
+<input type="file" accept=".json,application/json" hidden id="file">
+<script id="engine">%%ENGINE%%</script>
+<script>%%STUDIO%%</script>
+</body>
+</html>

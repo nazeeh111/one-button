@@ -1,0 +1,61 @@
+{
+  "format": "OneButton/film-1",
+  "project": {
+    "title": "Message 1",
+    "kind": "message",
+    "clips": [
+      {
+        "place": "Orbit",
+        "actor": "None",
+        "palette": "Blue hour",
+        "weather": "Clear",
+        "action": "Stay",
+        "size": "Medium",
+        "light": "Soft",
+        "lens": "Wide",
+        "seconds": 5,
+        "curve": "Flow",
+        "cut": "Cut",
+        "path": [
+          [
+            4,
+            4
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            3,
+            3
+          ],
+          [
+            3,
+            3
+          ],
+          [
+            4,
+            3
+          ],
+          [
+            5,
+            3
+          ],
+          [
+            5,
+            4
+          ],
+          [
+            6,
+            4
+          ],
+          [
+            6,
+            3
+          ]
+        ],
+        "caption": "I made this for you."
+      }
+    ]
+  }
+}

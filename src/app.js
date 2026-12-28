@@ -1,0 +1,344 @@
+import { Book, parseImport } from './book.js'
+import { Editor } from './editor.js'
+import { View, $ } from './view.js'
+import { SwitchScan } from './scan.js'
+import { detail, atTime, secondsOf, clockText, clamp } from './domain.js'
+import { makeRenderer } from './render.js'
+import { rehearsal, replayFrame } from './replay.js'
+import { surface, makeFile, download, video } from './export.js'
+
+function getStorage(){
+  try{return window.localStorage}catch{return null}
+}
+function voice(){
+  return window.speechSynthesis?.getVoices().filter(v=>v.localService).sort((a,b)=>Number(b.lang.startsWith('en'))-Number(a.lang.startsWith('en')))[0]
+}
+function speak(text){
+  const local=voice()
+  if(!local)return false
+  window.speechSynthesis.cancel()
+  const line=new SpeechSynthesisUtterance(text)
+  line.voice=local
+  line.lang=local.lang
+  window.speechSynthesis.speak(line)
+  return true
+}
+let audio=null
+function tickSound() {
+  try{
+    audio??=new AudioContext()
+    if(audio.state==='suspended')audio.resume().catch(()=>{})
+    const signal=audio.createBuffer(1,Math.ceil(audio.sampleRate*.026),audio.sampleRate)
+    const d=signal.getChannelData(0)
+    for(let i=0;i<d.length;i++)d[i]=.075*(2*Math.random()-1)*(1-i/d.length)**4
+    const sound=audio.createBufferSource()
+    sound.buffer=signal
+    sound.connect(audio.destination)
+    sound.start()
+  }catch{}
+}
+export function mount(){
+  const q=new URLSearchParams(location.search)
+  const book=new Book(getStorage())
+  if(q.get('switch')==='click')book.prefs.click=true
+  const scan=new SwitchScan(book.prefs)
+  const editor=new Editor(book,effect)
+  const view=new View(editor,scan,control)
+  const screen=$('cinema'),canvas=$('movie'),out=makeRenderer(canvas,surface)
+  let keyboard=false, showing=null, raf=0, lastKey=null, scanRaf=0, saving=false
+  const active=()=>!document.hidden
+  function onError(err){
+    console.error(err)
+    if(showing)closeScreen(false)
+    editor.go('error',{note:err?.message||String(err)})
+    refresh()
+  }
+  function highlight(){
+    view.switchDisplay()
+    if(scan.running){
+      const target=view.v.items[scan.index]
+      if(book.prefs.cues)tickSound()
+      if(book.prefs.read)speak(target.label)
+    }else if(book.prefs.read)window.speechSynthesis?.cancel()
+  }
+  function animateScan(now){
+    scanRaf=0
+    if(!scan.running||showing)return
+    if(scan.tick(now))highlight()
+    if(scan.running){
+      if(!book.prefs.still)view.active?.style.setProperty('--remaining',String(1-scan.progress(now)))
+      scanRaf=requestAnimationFrame(animateScan)
+    }
+  }
+  function schedule(){
+    if(!scanRaf&&scan.running&&!showing)scanRaf=requestAnimationFrame(animateScan)
+  }
+  function refresh({focus=false}={}){
+    if(showing)return
+    view.render()
+    if(scan.running){
+      scan.open(view.targets.length,performance.now())
+      highlight()
+      schedule()
+    }else if(focus&&keyboard)$('menu-title').focus({preventScroll:true})
+  }
+  function rest(reason='rest'){
+    scan.pause(reason)
+    window.speechSynthesis?.cancel()
+    if(!showing)highlight()
+  }
+  function pulse(time=performance.now(),repeat=false){
+    if(!active()||saving||repeat)return
+    keyboard=false
+    if(showing){
+      if(time-scan.last>=book.prefs.guard){scan.last=time;closeScreen(true)}
+      return
+    }
+    const pick=scan.pulse(time,view.targets.length,{repeat})
+    if(pick.type==='ignored')return
+    if(document.activeElement instanceof HTMLElement)document.activeElement.blur()
+    if(pick.type==='start'){highlight();schedule();return}
+    act(pick.index)
+  }
+  function act(i){
+    const option=view.v.items[i]
+    if(!option)return
+    editor.flash=''
+    try{option.run();refresh({focus:true})}catch(err){onError(err)}
+  }
+  function control(action,arg){
+    try{
+      if(showing){
+        if(action==='stop')closeScreen(true)
+        return
+      }
+      if(action==='pulse'){pulse();return}
+      if(action==='rest'){
+        if(scan.running)rest()
+        else{ editor.show('settings');refresh() }
+        return
+      }
+      if(scan.running)rest('ready')
+      if(action==='choose'){act(arg);return}
+      if(action==='visit') {book.visit(arg);editor.home()}
+      else if(action==='visit-shot')editor.select(arg)
+      else if(action==='undo'||action==='redo')editor.undo(action==='redo')
+      else if(action==='message') {
+        if(book.kind==='message')editor.home()
+        else editor.openMessage()
+      }else if(action==='film'){
+        if(book.kind==='film')editor.home()
+        else {
+          const index=book.s.projects.findIndex(p=>p.kind==='film')
+          if(index<0)book.create('film')
+          else book.visit(index)
+          editor.home()
+        }
+      }else if(action==='add'){
+        if(book.kind==='film')editor.show('ideas-add',{append:true,batch:0})
+        else {editor.show('timeline');editor.run('blank')}
+      }else if(action==='watch'||action==='show'){
+        const {clip,kind}=view.v
+        effect(action==='show'?'show':clip?'clip':'play',{clip:clip||book.clip,kind:kind||book.kind})
+      }else if(action==='demo')effect('demo')
+      else if(action==='home')editor.home()
+      else editor.show(action)
+      refresh({focus:true})
+      if(window.innerWidth<=900&&!showing) {
+        const region=['home','visit','visit-shot','film','message'].includes(action)?$('monitor'):$('deck')
+        if(region.getBoundingClientRect().top>window.innerHeight*.7||region.getBoundingClientRect().bottom<0)region.scrollIntoView({block:'start'})
+      }
+    }catch(err){onError(err)}
+  }
+  function closeScreen(resume=true,redraw=true){
+    if(!showing)return
+    const was=showing
+    showing=null
+    cancelAnimationFrame(raf)
+    was.abort?.abort()
+    screen.hidden=true
+    $('workspace').inert=false
+    $('leave').blur()
+    if(resume&&was.returnScan&&active())scan.begin(view.targets.length,performance.now())
+    else scan.pause(was.returnScan?'rest':'ready')
+    if(redraw)refresh({focus:true})
+  }
+  function openScreen(type,label=''){
+    showing={type,returnScan:scan.running}
+    window.speechSynthesis?.cancel()
+    scan.pause('playing')
+    $('workspace').inert=true
+    screen.hidden=false
+    $('leave').textContent=type==='video'?'Cancel export':'Press to return'
+    $('screen-note').textContent=label
+    if(keyboard)$('leave').focus()
+  }
+  function watch(type,info) {
+    const demo=type==='demo'?rehearsal():null
+    const project=type==='play'?book.project:{clips:[info.clip||book.clip],kind:info.kind||book.kind}
+    const length=demo?demo.duration:secondsOf(project)
+    openScreen(type)
+    if(type==='show'){
+      out.frame(info.clip,.49,info.kind)
+      canvas.setAttribute('aria-label',detail(info.clip,info.kind))
+      return
+    }
+    let start=0, last=-1
+    function draw(now){
+      if(!showing||showing.type!==type)return
+      if(!start)start=now
+      const t=(now-start)/1000
+      if(t>=length){closeScreen(true);return}
+      const frame=Math.floor(t*30)
+      if(frame!==last){
+        last=frame
+        if(demo){
+          const row=replayFrame(canvas.getContext('2d'),out,demo,t)
+          canvas.setAttribute('aria-label',row.story+' · '+row.choice)
+        }else{
+          const index=out.film(project,t)
+          const shot=project.clips[index]
+          canvas.setAttribute('aria-label',detail(shot,project.kind))
+          $('screen-note').textContent=clockText(t)+' / '+clockText(length)
+        }
+      }
+      raf=requestAnimationFrame(draw)
+    }
+    raf=requestAnimationFrame(draw)
+  }
+  async function record(){
+    openScreen('video','Preparing video…')
+    const token=showing
+    const controller=new AbortController()
+    token.abort=controller
+    try{
+      const file=await video(book.project,canvas,percent=>{
+        if(showing===token)$('screen-note').textContent='Rendering · '+Math.min(100,Math.round(percent*100))+'%'
+      },controller.signal)
+      if(showing!==token||!file)return
+      closeScreen(true,false)
+      editor.go('file-ready',{file})
+      refresh()
+    }catch(error){if(showing===token)onError(error)}
+  }
+  function effect(action,data={}) {
+    switch(action){
+      case 'rest':rest();return
+      case 'direct':rest('ready');return
+      case 'demo':
+      case 'play':
+      case 'show':
+      case 'clip':watch(action,data);return
+      case 'speak':
+        if(!speak(data.text)){editor.go('error',{note:'No local voice is ready. Use Show full screen or Copy text.'});return}
+        if(scan.running)scan.pause('rest')
+        editor.notify('Speaking. Press to resume scanning.')
+        return
+      case 'voice-check':
+        if(!voice()){
+          book.configure('read',false)
+          editor.go('error',{note:'No local voice found. Voice prompts remain off.'})
+        }
+        return
+      case 'copy':
+        if(!navigator.clipboard?.writeText){editor.go('error',{note:'Clipboard access is unavailable. Show the card full screen instead.'});return}
+        navigator.clipboard.writeText(data.text).then(()=>{editor.notify('Copied exact text');$('explain').textContent=editor.flash},onError)
+        return
+      case 'import':
+        rest()
+        $('file').value=''
+        $('file').click()
+        return
+      case 'save':
+        download(data)
+        editor.home('Download requested')
+        return
+      case 'video':record();return
+      default:
+        saving=true
+        makeFile(action,book,data).then(file=>{
+          saving=false
+          if(!file)throw Error('That file type is unavailable.')
+          editor.go('file-ready',{file})
+          refresh({focus:true})
+        }).catch(err=>{saving=false;onError(err)})
+    }
+  }
+
+  $('file').onchange=async()=>{
+    const file=$('file').files[0]
+    if(!file)return
+    try{
+      if(file.size>800000)throw Error('Choose a One Button file smaller than 800 KB.')
+      editor.go('importing',{packet:parseImport(await file.text())})
+      refresh()
+    }catch(err){onError(err)}
+  }
+  document.addEventListener('keydown',event=>{
+    if(event.isComposing||event.ctrlKey||event.metaKey||event.altKey)return
+    if(event.key==='Tab'){
+      keyboard=true
+      if(scan.running)rest()
+      return
+    }
+    if(event.key==='Escape'){
+      event.preventDefault()
+      if(showing)closeScreen(false)
+      else if(scan.running||book.prefs.click){book.configure('click',false);rest('ready')}
+      else {editor.back();refresh({focus:true})}
+      return
+    }
+    if(![' ','Enter','1','F13'].includes(event.key))return
+    if(!showing&&keyboard&&!scan.running&&event.target instanceof HTMLButtonElement&&['Enter',' '].includes(event.key))return
+    event.preventDefault()
+    if(event.repeat||lastKey===event.code&&event.code)return
+    lastKey=event.code
+    pulse(performance.now())
+  },true)
+  document.addEventListener('keyup',event=>{if(lastKey===event.code)lastKey=null},true)
+  document.addEventListener('pointerdown',()=>{keyboard=false},true)
+  document.addEventListener('click',event=>{
+    if(event.target===$('file')||event.target instanceof HTMLAnchorElement)return
+    if(book.prefs.click&&!keyboard){
+      event.preventDefault()
+      event.stopImmediatePropagation()
+      pulse()
+      return
+    }
+    if(showing&&event.target!==$('leave')){closeScreen(true);return}
+    if(!event.target.closest('button,a,#picture'))pulse()
+  },true)
+  function lost(){
+    lastKey=null
+    if(showing)closeScreen(false)
+    if(scan.running)rest()
+    window.speechSynthesis?.cancel()
+  }
+  window.addEventListener('blur',lost)
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)lost()})
+  window.addEventListener('storage',ev=>{
+    if(ev.key==='onebutton.studio.v1'&&ev.newValue!==book.written){
+      book.status='conflict'
+      book.storage=null
+      view.head()
+    }
+  })
+  if(location.protocol==='https:'){
+    const l=document.createElement('link')
+    l.rel='manifest'
+    l.href='manifest.webmanifest'
+    document.head.append(l)
+    if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})
+  }
+  voice()
+  refresh()
+  document.fonts.ready.then(()=>{
+    view.lastFrame=''
+    view.navKey=''
+    view.projectKey=''
+    view.pictures.clear()
+    if(!showing&&!scan.running)refresh()
+  })
+  if(q.has('demo'))editor.go('help')
+  if(q.has('demo'))refresh()
+}

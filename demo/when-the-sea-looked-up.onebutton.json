@@ -1,0 +1,131 @@
+{
+  "format": "OneButton/film-1",
+  "project": {
+    "title": "When the Sea Looked Up",
+    "kind": "film",
+    "clips": [
+      {
+        "place": "Beacon",
+        "actor": "Sky whale",
+        "palette": "Blue hour",
+        "weather": "Stars",
+        "action": "Float",
+        "size": "Large",
+        "light": "Soft",
+        "lens": "Push in",
+        "seconds": 6,
+        "curve": "Flow",
+        "cut": "Cut",
+        "path": [],
+        "caption": ""
+      },
+      {
+        "place": "Fjords",
+        "actor": "Sailboat",
+        "palette": "Glacier",
+        "weather": "Rain",
+        "action": "Cross right",
+        "size": "Small",
+        "light": "Soft",
+        "lens": "Pan right",
+        "seconds": 4,
+        "curve": "Flow",
+        "cut": "Cut",
+        "path": [],
+        "caption": ""
+      },
+      {
+        "place": "Deep sea",
+        "actor": "Moon jelly",
+        "palette": "Midnight",
+        "weather": "Fireflies",
+        "action": "Rise",
+        "size": "Medium",
+        "light": "Soft",
+        "lens": "Pull out",
+        "seconds": 4,
+        "curve": "Flow",
+        "cut": "Dissolve",
+        "path": [],
+        "caption": ""
+      },
+      {
+        "place": "Deep sea",
+        "actor": "Sky whale",
+        "palette": "Jade",
+        "weather": "Clear",
+        "action": "Rise",
+        "size": "Immense",
+        "light": "Soft",
+        "lens": "Wide",
+        "seconds": 5,
+        "curve": "Flow",
+        "cut": "Cut",
+        "path": [],
+        "caption": ""
+      },
+      {
+        "place": "Orbit",
+        "actor": "Sky whale",
+        "palette": "Rose",
+        "weather": "Meteor shower",
+        "action": "Cross left",
+        "size": "Large",
+        "light": "Soft",
+        "lens": "Pull out",
+        "seconds": 5,
+        "curve": "Flow",
+        "cut": "Dissolve",
+        "path": [],
+        "caption": ""
+      },
+      {
+        "place": "Beacon",
+        "actor": "Red kite",
+        "palette": "Gold",
+        "weather": "Clear",
+        "action": "Rise",
+        "size": "Small",
+        "light": "Soft",
+        "lens": "Pan left",
+        "seconds": 4,
+        "curve": "Flow",
+        "cut": "Cut",
+        "path": [],
+        "caption": ""
+      },
+      {
+        "place": "Beacon",
+        "actor": "Sky whale",
+        "palette": "Blue hour",
+        "weather": "Stars",
+        "action": "Float",
+        "size": "Small",
+        "light": "Bright",
+        "lens": "Pull out",
+        "seconds": 6,
+        "curve": "Flow",
+        "cut": "Dissolve",
+        "path": [
+          [
+            2,
+            3
+          ],
+          [
+            4,
+            2
+          ],
+          [
+            6,
+            2
+          ],
+          [
+            7,
+            1
+          ]
+        ],
+        "caption": ""
+      }
+    ]
+  }
+}

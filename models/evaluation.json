@@ -1,0 +1,67 @@
+{
+  "architecture": {
+    "features": 73,
+    "hidden": 40,
+    "output": 69,
+    "parameters": 5749,
+    "epochs": 11
+  },
+  "trainSeed": 741214,
+  "testSeed": 961871,
+  "trainPairs": 16000,
+  "synthetic": {
+    "pairs": 3200,
+    "fieldAccuracy": 0.5498863636363637,
+    "copyAccuracy": 0.24326704545454544,
+    "lossNats": 1.1371281590288351,
+    "flatLossNats": 1.7943412396390166,
+    "perField": {
+      "place": 0.5115625,
+      "actor": 0.4640625,
+      "palette": 0.54875,
+      "weather": 0.5453125,
+      "action": 0.613125,
+      "size": 0.7628125,
+      "light": 0.6046875,
+      "lens": 0.601875,
+      "seconds": 0.29375,
+      "curve": 0.433125,
+      "cut": 0.6696875
+    }
+  },
+  "starterSanity": {
+    "pairs": 6,
+    "fieldAccuracy": 0.2878787878787879,
+    "copyAccuracy": 0.2878787878787879,
+    "lossNats": 1.9759649974915232,
+    "flatLossNats": 1.794341239639119,
+    "perField": {
+      "place": 0.3333333333333333,
+      "actor": 0.16666666666666666,
+      "palette": 0,
+      "weather": 0.3333333333333333,
+      "action": 0.16666666666666666,
+      "size": 0.5,
+      "light": 0.8333333333333334,
+      "lens": 0,
+      "seconds": 0.3333333333333333,
+      "curve": 0,
+      "cut": 0.5
+    }
+  },
+  "completion": {
+    "corpusMessages": 83,
+    "authoredProbes": [
+      "Please give me time.",
+      "Let me finish.",
+      "Shall we make another film?",
+      "I have a different idea.",
+      "Please wait a little longer.",
+      "What if the day never ended?",
+      "The lamp came home.",
+      "I need to know."
+    ],
+    "top3Hits": 6,
+    "wordStarts": 36
+  }
+}

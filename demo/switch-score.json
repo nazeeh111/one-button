@@ -1,0 +1,220 @@
+{
+  "source": "Scripted targets, simulated switch input. Times use default scanning pace, with no extra thinking time.",
+  "presses": [
+    {
+      "timeMs": 0,
+      "id": "start"
+    },
+    {
+      "timeMs": 6250,
+      "id": "words",
+      "menu": "Director’s chair",
+      "choice": "My moves",
+      "index": 3
+    },
+    {
+      "timeMs": 7375,
+      "id": "draw",
+      "menu": "My moves",
+      "choice": "Draw a path",
+      "index": 0
+    },
+    {
+      "timeMs": 13625,
+      "id": "left",
+      "menu": "Draw a path",
+      "choice": "Left",
+      "index": 3
+    },
+    {
+      "timeMs": 14750,
+      "id": "up",
+      "menu": "Draw a path",
+      "choice": "Up",
+      "index": 0
+    },
+    {
+      "timeMs": 22600,
+      "id": "hold",
+      "menu": "Draw a path",
+      "choice": "Hold here",
+      "index": 4
+    },
+    {
+      "timeMs": 25650,
+      "id": "right",
+      "menu": "Draw a path",
+      "choice": "Right",
+      "index": 1
+    },
+    {
+      "timeMs": 28700,
+      "id": "right",
+      "menu": "Draw a path",
+      "choice": "Right",
+      "index": 1
+    },
+    {
+      "timeMs": 33350,
+      "id": "down",
+      "menu": "Draw a path",
+      "choice": "Down",
+      "index": 2
+    },
+    {
+      "timeMs": 36400,
+      "id": "right",
+      "menu": "Draw a path",
+      "choice": "Right",
+      "index": 1
+    },
+    {
+      "timeMs": 37525,
+      "id": "up",
+      "menu": "Draw a path",
+      "choice": "Up",
+      "index": 0
+    },
+    {
+      "timeMs": 48575,
+      "id": "finish",
+      "menu": "Draw a path",
+      "choice": "Try this path",
+      "index": 6
+    },
+    {
+      "timeMs": 51625,
+      "id": "keep",
+      "menu": "Your path",
+      "choice": "Use this path",
+      "index": 1
+    },
+    {
+      "timeMs": 57875,
+      "id": "words",
+      "menu": "Director’s chair",
+      "choice": "My moves",
+      "index": 3
+    },
+    {
+      "timeMs": 59000,
+      "id": "teach",
+      "menu": "My moves",
+      "choice": "Learn my changes",
+      "index": 0
+    },
+    {
+      "timeMs": 60125,
+      "id": "save",
+      "menu": "I found a rule",
+      "choice": "Name this move",
+      "index": 0
+    },
+    {
+      "timeMs": 63175,
+      "id": "name-0",
+      "menu": "Name your move",
+      "choice": "Undertow",
+      "index": 1
+    },
+    {
+      "timeMs": 67825,
+      "id": "timeline",
+      "menu": "Director’s chair",
+      "choice": "Edit timeline",
+      "index": 2
+    },
+    {
+      "timeMs": 68950,
+      "id": "jump",
+      "menu": "Timeline",
+      "choice": "Choose shot",
+      "index": 0
+    },
+    {
+      "timeMs": 72000,
+      "id": "clip-1",
+      "menu": "Go to shot",
+      "choice": "2 · Fjords",
+      "index": 1
+    },
+    {
+      "timeMs": 73125,
+      "id": "quick",
+      "menu": "Director’s chair",
+      "choice": "Undertow",
+      "index": 0
+    },
+    {
+      "timeMs": 74250,
+      "id": "apply",
+      "menu": "Undertow",
+      "choice": "Use this move",
+      "index": 0
+    },
+    {
+      "timeMs": 83700,
+      "id": "undo",
+      "menu": "Director’s chair",
+      "choice": "Undo",
+      "index": 5
+    },
+    {
+      "timeMs": 96350,
+      "id": "studio",
+      "menu": "Director’s chair",
+      "choice": "More",
+      "index": 7
+    },
+    {
+      "timeMs": 102600,
+      "id": "message",
+      "menu": "Studio",
+      "choice": "Messages",
+      "index": 3
+    },
+    {
+      "timeMs": 105650,
+      "id": "phrases",
+      "menu": "My message",
+      "choice": "Choose a phrase",
+      "index": 1
+    },
+    {
+      "timeMs": 110300,
+      "id": "group-2",
+      "menu": "Choose a phrase",
+      "choice": "Directing",
+      "index": 2
+    },
+    {
+      "timeMs": 113350,
+      "id": "phrase-1",
+      "menu": "Directing",
+      "choice": "I made this for you.",
+      "index": 1
+    },
+    {
+      "timeMs": 114475,
+      "id": "add",
+      "menu": "Use this phrase?",
+      "choice": "Use phrase",
+      "index": 0
+    },
+    {
+      "timeMs": 115600,
+      "id": "quick",
+      "menu": "My message",
+      "choice": "Undertow",
+      "index": 0
+    },
+    {
+      "timeMs": 116725,
+      "id": "apply",
+      "menu": "Undertow",
+      "choice": "Use this move",
+      "index": 0
+    }
+  ],
+  "editedTimeSeconds": 57.75
+}
