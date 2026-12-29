@@ -95,19 +95,26 @@ node host/one-button.js preview --dedupe --omit-token draft --proposal work/offe
 The pending result for F001 has no effect ID. To choose Film for the captions, preview the same request with your local decision.
 
 ```sh
-node host/one-button.js preview --dedupe --omit-token draft --proposal work/offer.json --choose F001=Film -- fixtures/desk/*
+node host/one-button.js preview --out work/hand-off --dedupe --omit-token draft --proposal work/offer.json --choose F001=Film -- fixtures/desk/*
 ```
 
-For the **unchanged example only**, the reviewed effect is `9b931ad9bf7705b542649208a97a2243d66efa8efc83474234904431395ca1dd`. Compare the listed files. If the preview is what you want, pass the full ID to the host. A new preview is required if the inputs differ.
+For the **unchanged example only**, the reviewed effect is `9b931ad9bf7705b542649208a97a2243d66efa8efc83474234904431395ca1dd`. Compare the listed files, absolute paths and operation. The package effect is portable. The required confirmation differs by machine, folder, action and package bytes. Replace `LOCAL_ID` below with the entire **local.confirm** from that preview only if you approve it. Keep the preview private. The planner never receives the destination or the local confirmation.
 
 ```sh
-node host/one-button.js publish --out work/hand-off --confirm 9b931ad9bf7705b542649208a97a2243d66efa8efc83474234904431395ca1dd --dedupe --omit-token draft --proposal work/offer.json --choose F001=Film -- fixtures/desk/*
+node host/one-button.js publish --out work/hand-off --confirm LOCAL_ID --dedupe --omit-token draft --proposal work/offer.json --choose F001=Film -- fixtures/desk/*
 python3 -B scripts/verify_delivery.py work/hand-off/One-Button-9b931ad9bf7705.zip --receipt work/hand-off/One-Button-9b931ad9bf7705.zip.receipt.json --originals fixtures/desk
 ```
 
-The same publish command checks the existing effect before any retry. Replace `publish` with `retract` to retire that exact unchanged archive. The CLI keeps a `.retracted` recovery copy. To publish again, review in a new empty destination. Retraction cannot recall external downloads or other copies. The browser builds in memory. Its **Discard built copy** button clears that in-memory result only.
+The same publish command checks the existing effect before any retry. To retire a copy, obtain a separate preview. Use the new **local.confirm** in place of `RETRACTION_ID` only after checking the action and paths.
 
-### What is and is not covered
+```sh
+node host/one-button.js preview --for retract --out work/hand-off --dedupe --omit-token draft --proposal work/offer.json --choose F001=Film -- fixtures/desk/*
+node host/one-button.js retract --out work/hand-off --confirm RETRACTION_ID --dedupe --omit-token draft --proposal work/offer.json --choose F001=Film -- fixtures/desk/*
+```
+
+The [local adapter](../host/filesystem.js) binds the action, resolved folder, device and directory identifiers, destination names, portable effect and digests of the archive and receipt to this confirmation. It rechecks that binding before acting. The CLI keeps a `.retracted` recovery copy. To publish again, review in a new empty destination. Retraction cannot recall external downloads or other copies. The browser builds in memory. Its **Discard built copy** button clears that in-memory result only.
+
+### Operating limits
 
 - The host handles 1–256 regular files up to 128 MiB total, with portable distinct names. Unknown extensions are omitted. The allowed type table is in [files.js](files.js). The type table is for organization. It does not inspect or sanitize documents. Supported files may contain private metadata, active content or malicious bytes.
 - ZIP output stores byte-for-byte copies and a `CONTENTS.json` inventory. Archive paths come from fixed destinations, host sequence numbers and validated input names. Omissions do not enter the inventory. The Python verifier checks the ZIP against the provided receipt and optionally a directory of originals. It cannot establish the identity of the author of a receipt.

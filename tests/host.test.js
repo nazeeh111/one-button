@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {mkdir,readFile,writeFile,readdir,unlink,symlink} from 'node:fs/promises'
 import {randomUUID} from 'node:crypto'
 import {join} from 'node:path'
-import {examine,publish,retract,inspectDelivery} from '../host/filesystem.js'
+import {examine,publish,retract,inspectDelivery,deliveryPreview} from '../host/filesystem.js'
 import {emptyPolicy} from '../protocol/files.js'
 
 async function sample(t) {
@@ -19,9 +19,15 @@ async function sample(t) {
   t.after(async()=>{
     for(const item of [...paths,...(await outputs()).map(n=>join(folder,n))])await unlink(item)
   })
-  const go=(after)=>publish(paths,folder,pref,plan,plan.effect,after)
-  const undo=(after)=>retract(paths,folder,pref,plan,plan.effect,after)
-  return {paths,folder,go,undo,plan,pref,outputs}
+  const original=await deliveryPreview(paths,folder,pref,plan)
+  assert.equal(original.status,'new package')
+  const go=(after)=>publish(paths,folder,pref,plan,original.confirm,after)
+  let retraction
+  const undo=async(after)=>{
+    retraction??=await deliveryPreview(paths,folder,pref,plan,'retract')
+    return retract(paths,folder,pref,plan,retraction.confirm,after)
+  }
+  return {paths,folder,go,undo,plan,pref,outputs,original}
 }
 for(const stage of ['preflight','published','recorded'])test('reconcile an interruption after '+stage,async t=>{
   const {paths,folder,go,undo,outputs}=await sample(t)
@@ -64,4 +70,24 @@ test('no clobber and no removal of a file edited after export',async t=>{
   await assert.rejects(go(),/overwrite/)
   await assert.rejects(undo(),/overwrite/)
   assert.deepEqual(await readFile(target),edited)
+})
+
+test('a local preview binds the operation, installed folder and exact archive independently of its portable effect',async t=>{
+  const {paths,folder,go,plan,pref,outputs,original}=await sample(t)
+  const elsewhere=await deliveryPreview(paths,'.',pref,plan)
+  assert.equal(original.archiveHash,elsewhere.archiveHash)
+  assert.notEqual(original.confirm,elsewhere.confirm)
+  await assert.rejects(publish(paths,folder,pref,plan,elsewhere.confirm),/confirmed together/)
+  await assert.rejects(publish(paths,folder,pref,plan,plan.effect),/confirmed together/)
+  await assert.rejects(deliveryPreview(paths,folder,pref,plan,'retract'),/Missing receipt/)
+  assert.deepEqual(await outputs(),[])
+  await go()
+  const now=await deliveryPreview(paths,folder,pref,plan)
+  assert.equal(now.status,'already verified')
+  assert.equal(now.confirm,original.confirm)
+  const undo=await deliveryPreview(paths,folder,pref,plan,'retract')
+  assert.notEqual(undo.confirm,original.confirm)
+  await assert.rejects(retract(paths,folder,pref,plan,original.confirm),/confirmed together/)
+  assert.equal((await outputs()).length,2)
+  await retract(paths,folder,pref,plan,undo.confirm)
 })

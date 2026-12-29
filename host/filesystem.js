@@ -95,13 +95,41 @@ async function saveNew(folder,path,bytes,hash){
 function targets(dir,name) {
   return {file:join(dir,name),receipt:join(dir,name+'.receipt.json'),retired:join(dir,name+'.retracted')}
 }
-// A trusted caller must supply the locally confirmed full effect ID and policy.
-// Never treat a proposal as an approval or a receipt as proof of a person.
+// Package identity is portable. A local confirmation must also name the verb,
+// destination, current directory identity, archive and receipt bytes. Keep this
+// private. A planner with the host's privileges could manufacture its own ID.
+async function binding(folder,receipt,action){
+  check(action==='publish'||action==='retract','Expected publish or retract.')
+  const dir=await rootAt(folder)
+  const st=await lstat(dir,{bigint:true})
+  check(st.isDirectory()&&!st.isSymbolicLink(),'The destination changed.')
+  const name='One-Button-'+receipt.effect.slice(0,14)+'.zip'
+  const {file,receipt:side,retired}=targets(dir,name)
+  const receiptHash=await digest(JSON.stringify(receipt,null,2)+'\n')
+  const local=[action,dir,String(st.dev),String(st.ino),file,side,retired,receipt.effect,receipt.sha256,receiptHash]
+  const confirm=await digest(JSON.stringify(['one-button.delivery/1',...local]))
+  return {action,dir,file,receipt:side,retired,archiveHash:receipt.sha256,receiptHash,confirm}
+}
+async function authorize(folder,receipt,action,approved){
+  const {dir,confirm}=await binding(folder,receipt,action)
+  check(validDigest(approved)&&approved===confirm,'This action, package and folder have not been confirmed together.')
+  return dir
+}
+export async function deliveryPreview(paths,folder,pref,plan,action='publish'){
+  const {receipt}=await materialize(await fromDisk(paths),pref,plan)
+  const local=await binding(folder,receipt,action)
+  check(!paths.some(p=>[local.file,local.receipt,local.retired].includes(resolve(p))),'The output collides with a source.')
+  if(action==='retract')return {...local,status:(await inspectDelivery(folder,receipt)).status}
+  check(!await inspectPath(local.retired),'A retracted copy exists. Review in another folder.')
+  const live=await matchesDisk(local.file,receipt.sha256,receipt.bytes)
+  const side=await matchesDisk(local.receipt,local.receiptHash,utf8(JSON.stringify(receipt,null,2)+'\n').length)
+  check(!(side&&!live),'The recorded output is missing. Inspect the folder first.')
+  return {...local,status:live?(side?'already verified':'receipt missing'):'new package'}
+}
 export async function publish(paths,destination,pref,plan,approved,checkpoint=()=>{}){
-  check(validDigest(approved)&&approved===plan?.effect,'This exact result has not been confirmed.')
-  const dir=await rootAt(destination)
   const files=await fromDisk(paths)
   const {blob,name,receipt}=await materialize(files,pref,plan)
+  const dir=await authorize(destination,receipt,'publish',approved)
   const dest=targets(dir,name)
   check(!paths.some(p=>Object.values(dest).includes(resolve(p))),'The output collides with a source.')
   const side=utf8(JSON.stringify(receipt,null,2)+'\n'),sideHash=await digest(side)
@@ -111,8 +139,10 @@ export async function publish(paths,destination,pref,plan,approved,checkpoint=()
   check(!(haveSide&&!haveFile),'The previously recorded output is no longer present. Review again.')
   if(haveFile&&haveSide)return {status:'already verified',name,receipt}
   await checkpoint('preflight')
+  await authorize(destination,receipt,'publish',approved)
   if(!haveFile)await saveNew(dir,dest.file,new Uint8Array(await blob.arrayBuffer()),receipt.sha256)
   await checkpoint('published')
+  await authorize(destination,receipt,'publish',approved)
   if(!haveSide)await saveNew(dir,dest.receipt,side,sideHash)
   await checkpoint('recorded')
   check(await matchesDisk(dest.file,receipt.sha256,receipt.bytes)&&await matchesDisk(dest.receipt,sideHash,side.byteLength),'File or receipt missing at verification.')
@@ -133,14 +163,15 @@ export async function inspectDelivery(folder,receipt){
 // Retraction needs a re-derived receipt, even when the archive was already
 // retracted. It only unlinks a matching exported copy after preserving its inode.
 export async function retract(paths,folder,pref,plan,approved,checkpoint=()=>{}){
-  check(validDigest(approved)&&approved===plan?.effect,'Confirm the exact export before retracting it.')
   const original=await materialize(await fromDisk(paths),pref,plan)
+  await authorize(folder,original.receipt,'retract',approved)
   const {status,name,dir,dest}=await inspectDelivery(folder,original.receipt)
   check(!paths.some(p=>Object.values(dest).includes(resolve(p))),'A selected file is also a result.')
   if(status==='retracted')return {status:'already retracted',name}
   if(status==='published')await link(dest.file,dest.retired)
   await syncDirectory(dir)
   await checkpoint('preserved')
+  await authorize(folder,original.receipt,'retract',approved)
   const a=await lstat(dest.file), b=await lstat(dest.retired)
   check(a.isFile()&&b.isFile()&&a.ino===b.ino&&a.dev===b.dev,'Recovery copy is different. Nothing removed.')
   check(await matchesDisk(dest.file,original.receipt.sha256,original.receipt.bytes),'Output disappeared.')
