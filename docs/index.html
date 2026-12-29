@@ -501,13 +501,15 @@ body.in-desk #monitor, body.in-desk #sequence,body.in-desk #toolbar{display:none
 .house-text h1{font-size:clamp(32px,5.7vw,76px);font-weight:560;letter-spacing:-.056em;line-height:1.08;text-wrap:balance;outline:0}
 .house-text p{font-size:clamp(16px,1.65vw,21px);letter-spacing:-.015em;text-wrap:pretty;color:#f5f5f5;margin-top:12px;max-width:47ch;line-height:1.4;text-shadow:0 1px 4px #000}
 .house-actions{padding-top:20px;flex-wrap:wrap;gap:12px}
-.house-btn{font-size:16px;color:#fff;border-radius:40px;min-height:50px;font-weight:500;background:#1c1c1c;padding:12px 24px}
+.house-btn{position:relative;font-size:16px;color:#fff;border-radius:40px;min-height:50px;font-weight:500;background:#1c1c1c;padding:12px 24px}
 .house-btn:hover{background:#303030}
 .screening:not([data-scene="choice"]) .house-actions .house-btn:first-child{background:#fff;color:#101010;font-weight:600}
 .screening:not([data-scene="choice"]) .house-actions .house-btn:first-child:hover{background:#e9e9e9}
 .house-actions .house-btn:last-child{margin-left:auto;color:#e5e5e5;font-size:14px;background:transparent;border:1px solid #505050;padding-inline:18px}
 .house-actions .house-btn:last-child:hover{background:#242424}
 .screening .house-btn[data-lit="true"]{color:#fff!important;outline-offset:3px;outline:4px solid var(--accent)}
+.house-btn[data-lit="true"]::after{content:"";position:absolute;inset:auto 12px 4px;height:4px;transform:scaleX(var(--remaining,1));transform-origin:left;background:var(--accent);border-radius:4px;pointer-events:none}
+@media(prefers-reduced-motion:reduce){.house-btn[data-lit="true"]::after{display:none}}
 .house-help{margin-top:14px;min-height:45px}
 .house-pulse{min-height:44px;justify-content:flex-start;font-size:15px;color:#f8c58d;padding:0;font-weight:550;white-space:nowrap}
 .house-pulse:hover{text-decoration:underline}
