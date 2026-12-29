@@ -22,8 +22,7 @@ function intersect(n,replies,skip=-1){
   }
   return {value}
 }
-function inspect(s){
-  const {sizes,shown,allowance,replies,counts,width,fixed}=s
+function resolve(sizes,shown,allowance,replies,counts){
   const {conflict}=intersect(sizes.length,replies)
   // If two statements conflict, any feasible vector must discard one of
   // those two. Each surviving branch is just a partially completed vector.
@@ -38,18 +37,24 @@ function inspect(s){
       else open.push(i)
     }else if(counts[i]<=allowance)open.push(i)
   }
+  return {conflict:!!conflict,impossible,open,result:!impossible&&!open.length?[...shown]:null}
+}
+function inspect(s){
+  const {sizes,shown,allowance,replies,counts,width,fixed}=s
+  const evidence=resolve(sizes,shown,allowance,replies,counts)
+  const {open}=evidence
   // On a clean route, unmentioned positions go first. Fill the last
   // partial page with positions that need a second observation.
   const page=fixed?open.filter(i=>i<width*(1+Math.floor(open[0]/width))):
     [...open].sort((a,b)=>counts[a]-counts[b]||a-b).slice(0,width).sort((a,b)=>a-b)
-  return {...s,conflict:!!conflict,impossible,open,page,result:!impossible&&!open.length?[...shown]:null}
+  return {...s,...evidence,page}
 }
 
 // Positions and choices are zero-based. A single allowed choice is fixed.
 // The host keeps the actual effects private and freezes their meanings.
 export function proofread(sizes,initial,{allowance=1,width=3,fixed=false}={}){
   check(Array.isArray(sizes)&&sizes.length>0&&sizes.length<=1024&&
-    Array.from(sizes).every(n=>range(n-1,64)&&Number.isInteger(n))&&vector(sizes,initial),'Invalid proofreading choices.')
+    Array.from(sizes).every(n=>Number.isInteger(n)&&range(n-1,64))&&vector(sizes,initial),'Invalid proofreading choices.')
   check(range(allowance,2)&&Number.isInteger(width)&&width>=1&&width<=8&&typeof fixed==='boolean','Invalid proofreading settings.')
   return inspect({sizes:[...sizes],initial:[...initial],shown:[...initial],allowance,width,fixed,
     counts:Array(sizes.length).fill(0),steps:[],replies:[]})
@@ -86,5 +91,76 @@ export function verifyReading(sizes,initial,proof,options={}){
     s=reply(s,step.correction)
   }
   check(s.result&&equal(s.result,proof.result),'The transcript does not establish this result.')
+  return s.result
+}
+
+// An alternative to group corrections. Each answer reports the full,
+// explicit value of one or two independent binary rows. Null in the initial
+// list is a row fixed by the host. There is no default on missing input.
+const pairFormat='one-button.pairs/1'
+function cycle(items,single){
+  if(single||items.length<2)return items.flatMap(i=>[[i],[i]])
+  const pages=[]
+  // Put disjoint pairs first. A fresh item precedes a familiar one
+  // when an odd-length sequence wraps around.
+  for(const start of [0,1])for(let i=start;i<items.length;i+=2)
+    pages.push([items[i],items[(i+1)%items.length]])
+  return pages
+}
+
+function nextPair(s){
+  const {schedule,steps,shown,sizes,initial,counts,replies}=s
+  let page=schedule[steps.length],result=null,impossible=false
+  if(!page){
+    const evidence=resolve(sizes,shown,1,replies,counts)
+    // Every position now has two statements. The only possible
+    // ambiguity is between the two reports of the same row or pair.
+    page=evidence.open
+    impossible=evidence.impossible
+    if(evidence.result)result=shown.map((v,i)=>initial[i]===null?null:v)
+    check(page.length<=2&&(!page.length||steps.length===schedule.length),'Unexpected tie.')
+  }
+  const choices=[]
+  if(page.length)for(let code=0;code<2**page.length;code++)
+    choices.push(page.map((i,j)=>shown[i]^((code>>j)&1)))
+  return {...s,page,choices,result,impossible}
+}
+
+export function pairs(initial,single=false){
+  check(Array.isArray(initial)&&initial.length>=1&&initial.length<=1024&&
+    Array.from(initial).every(v=>v===null||range(v,2))&&typeof single==='boolean','Invalid pair choices.')
+  const items=initial.map((v,i)=>v===null?-1:i).filter(i=>i>=0)
+  return nextPair({initial:[...initial],single,schedule:cycle(items,single),
+    sizes:initial.map(v=>v===null?1:2),shown:initial.map(v=>v??0),counts:initial.map(()=>0),replies:[],steps:[]})
+}
+
+export function answerPair(s,values){
+  check(s.choices.some(choice=>equal(choice,values)),'Choose an explicit answer for the current items.')
+  const counts=[...s.counts],shown=[...s.shown]
+  const facts=s.page.map((i,j)=>{
+    counts[i]++
+    shown[i]=values[j]
+    return [i,values[j]]
+  })
+  const step={page:[...s.page],values:[...values]}
+  return nextPair({...s,counts,shown,replies:[...s.replies,facts],steps:[...s.steps,step]})
+}
+
+export function pairTranscript(s){
+  check(s.result,'No unique pair result.')
+  return {format:pairFormat,initial:[...s.initial],single:s.single,
+    steps:s.steps.map(r=>({page:[...r.page],values:[...r.values]})),result:[...s.result]}
+}
+
+export function verifyPairs(initial,single,proof){
+  let s=pairs(initial,single)
+  check(record(proof,['format','initial','single','steps','result'])&&proof.format===pairFormat&&
+    equal(initial,proof.initial)&&single===proof.single&&Array.isArray(proof.steps)&&
+    proof.steps.length<=s.schedule.length+1,'Wrong pair context.')
+  for(const step of proof.steps){
+    check(record(step,['page','values'])&&equal(s.page,step.page),'Wrong pair.')
+    s=answerPair(s,step.values)
+  }
+  check(s.result&&equal(s.result,proof.result),'The pair replies do not establish this result.')
   return s.result
 }
