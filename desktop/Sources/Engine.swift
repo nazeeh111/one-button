@@ -1,0 +1,296 @@
+import Foundation
+
+struct Row {
+    let id:String
+    let title:String
+    let symbol:String
+    let detail:String
+    var marker:Box?
+    var cell:Box?
+    var key:String?
+    let run:(Engine)->Void
+    init(_ id:String,_ title:String,_ symbol:String="chevron.right",detail:String="",marker:Box?=nil,cell:Box?=nil,key:String?=nil,_ run:@escaping (Engine)->Void) {
+        self.id=id;self.title=title;self.symbol=symbol;self.detail=detail;self.marker=marker;self.cell=cell;self.key=key;self.run=run
+    }
+}
+
+struct ViewPage {
+    let id:String
+    let title:String
+    let note:String
+    var rows:[Row]
+    var region:Box?
+    var aim:Point?
+    var from:Point?
+    var draft:String?
+    var emphasis:String?
+    var isReview=false
+    var target:Target?
+    init(_ id:String,_ title:String,_ note:String,_ rows:[Row],target:Target?=nil) {
+        self.id=id;self.title=title;self.note=note;self.rows=rows;self.target=target
+    }
+}
+
+enum LocalOperation {
+    case begin(String)
+    case settings
+    case practice
+    case setup
+    case quit
+    case minimize
+    case studio
+    case demo
+}
+
+final class Engine {
+    let port:DesktopPort
+    let profile:Profile
+    let model:CompletionModel?
+    var clock=SwitchClock()
+    var memory=PlanMemory()
+    var next=NextAction()
+    var action:((LocalOperation)->Void)?
+    var display:(()->Void)?
+    var stack=[ViewPage]()
+    var status=""
+    var ticket=0
+    var paused=true
+    var isWorking=false
+    var time:()->Int={Int(ProcessInfo.processInfo.systemUptime*1000)}
+    var lastAction:Receipt?
+    var binding=""
+    var lastApp:String?
+    var recording:[Cue]?
+    var guided:(route:Route,index:Int)?
+    var draft=""
+    var draftHistory=[String]()
+    var upper=false
+    var draftAnchor:Target?
+    var routeStart=false
+    var isPracticing:Bool {port.practice}
+    var current:ViewPage {stack.last ?? ViewPage("idle","One Button","",[])}
+    var context:Target? {current.target}
+    var title:String {current.title}
+    var shown:[Row] { current.rows }
+    var lit:Row? {clock.active && current.rows.indices.contains(clock.index) ? current.rows[clock.index] : nil}
+    var settings:Preferences { profile.settings }
+    var moving:Bool {clock.active}
+    var hotName:String {binding.isEmpty ? "Space" : binding}
+    init(port:DesktopPort,profile:Profile=Profile(at:nil),model:CompletionModel?=nil) {
+        self.port=port; self.profile=profile; self.model=model
+        loadSettings()
+    }
+    func loadSettings(){
+        clock.step=settings.step
+        clock.boundary=settings.late
+        clock.guardMS=settings.debounce
+        memory.policy=settings.learning ? (PlanPolicy(rawValue:settings.mode) ?? .regular) : .regular
+    }
+    func page(_ p:ViewPage,replace:Bool=false,root:Bool=false){
+        if root { stack.removeAll() }
+        if replace && !stack.isEmpty {stack.removeLast()}
+        stack.append(p)
+        ticket+=1
+        if clock.active {clock.start(p.rows.count,now:time())}
+        display?()
+    }
+    func pop(){
+        guard stack.count>1 else {home();return}
+        stack.removeLast()
+        ticket+=1
+        if clock.active {clock.start(shown.count,now:time())}
+        display?()
+    }
+    func backRow(_ label:String="Back")->Row { Row("back",label,"arrow.left"){e in e.pop()} }
+    func homeRow()->Row {Row("home","Home","house"){e in e.home()} }
+    func pauseRow()->Row {Row("rest","Rest","pause.fill"){e in e.rest()} }
+    func rest(_ message:String="Resting. Press once to resume."){
+        paused=true
+        clock.stop()
+        status=message
+        display?()
+    }
+    func invalidate(_ note:String) {
+        isWorking=false
+        guided=nil
+        next.observe(nil)
+        clock.stop()
+        home(note)
+    }
+    func tick(){
+        if clock.tick(time()) {
+            if !clock.active {paused=true;status="Resting. Nothing was selected."}
+            display?()
+        }
+    }
+    func release(){clock.release()}
+    func pulse(){
+        let result=clock.press(shown.count,now:time(),checking:current.id=="late")
+        switch result {
+        case .ignored:break
+        case .wake:paused=false;status="";display?()
+        case .pick(let i):select(i)
+        case let .check(a,b):
+            let choices=[shown[a],shown[b]]
+            var p=ViewPage("late","Which one?","The highlight just moved. Choose the earlier or current item.",[],target:context)
+            p.rows=choices.enumerated().map{(i,v) in
+                Row("late-\(i)",v.title,v.symbol,detail:i==0 ? "Earlier":"Current",marker:v.marker,cell:v.cell){e in
+                    e.stack.removeLast()
+                    v.run(e)
+                }
+            } + [backRow("Neither")]
+            p.region=current.region;p.aim=current.aim;p.from=current.from
+            page(p)
+        }
+    }
+    func select(_ i:Int,direct:Bool=false){
+        guard shown.indices.contains(i) else {return}
+        if direct {clock.stop()}
+        status=""
+        let row=shown[i]
+        row.run(self)
+    }
+    func home(_ note:String=""){
+        isWorking=false
+        routeStart=false
+        let target=port.target()
+        if lastApp != target?.app {next.observe(nil);lastApp=target?.app}
+        var rows=[Row]()
+        if let plan=guided,plan.route.steps.indices.contains(plan.index) {
+            let c=plan.route.steps[plan.index]
+            rows.append(Row("continue",c.label,"arrow.forward.circle.fill",detail:"Step \(plan.index+1) of \(plan.route.steps.count)"){e in e.follow(c)})
+        } else if settings.learning,recording==nil,let prediction=next.prediction {
+            let c=prediction.cue
+            rows.append(Row("guess",c.label,"sparkles",detail:"Suggestion · \(prediction.support)/\(prediction.examples)"){e in e.suggest(c)})
+        }
+        rows += [
+            Row("controls","Controls","square.dashed"){e in e.load(.controls)},
+            Row("type",draft.isEmpty ? "Write":"Resume writing","keyboard",detail:draft.isEmpty ? "":"Draft"){e in e.write()},
+            Row("grid","Point anywhere","scope"){e in e.beginPoint()},
+            Row("keys","Keys & shortcuts","command"){e in e.keys()},
+            Row("switch","Apps & windows","macwindow.on.rectangle"){e in e.apps()},
+            Row("menu","Menus","menubar.rectangle"){e in e.load(.menus)},
+            Row("scroll","Scroll","arrow.up.and.down"){e in e.scroll()},
+            Row("routes",recording != nil ? "Finish teaching" : guided != nil ? "Route options":"My routes","point.3.connected.trianglepath.dotted"){e in e.routes()},
+            Row("settings","Setup","slider.horizontal.3"){e in e.setup()},
+            pauseRow()
+        ]
+        let warning=profile.protected ? "Settings are protected. Existing data is unchanged." : ""
+        let info=recording.map{"Teaching · \($0.count) steps. Text becomes a blank."} ?? "Choose an action. Nothing happens while you wait."
+        let message = !note.isEmpty ? note : !warning.isEmpty ? warning : info
+        page(ViewPage("home",target?.headline ?? "One Button",message,rows,target:target),root:true)
+    }
+    func fresh(_ saved:Target?)->Target? {
+        guard port.trusted,let actual=port.target(),actual.pid>0 else {invalidate("No target. Check access or choose an app.");return nil}
+        guard saved==nil || saved==actual else {invalidate("The target changed. Review it again.");return nil}
+        return actual
+    }
+    func load(_ area:Area){
+        guard let target=fresh(context) else{return}
+        guard !target.secure else {invalidate("Protected field. Choose a different app or leave the field.");return}
+        let prior=clock.active
+        page(ViewPage("loading",area.rawValue,"Reading the available actions.",[
+            Row("stop","Cancel","xmark"){e in e.invalidate("Stopped. Nothing changed.")}
+        ],target:target))
+        let expected=ticket
+        port.read(area,for:target){[weak self] result in
+            guard let e=self,e.ticket==expected,e.current.id=="loading" else{return}
+            guard e.fresh(target) != nil else{return}
+            e.stack.removeLast()
+            guard !result.items.isEmpty else{
+                e.page(ViewPage("empty",area.rawValue,result.note.isEmpty ? "No actions found. Try the pointer or a key." : result.note,[
+                    Row("grid","Point anywhere","scope"){e in e.beginPoint()},
+                    Row("keys","Use keys","command"){e in e.keys()},
+                    e.homeRow()
+                ],target:target))
+                return
+            }
+            var entries=[Row]()
+            for (i,c) in result.items.enumerated() {
+                let id="control-\(i)"
+                entries.append(Row(id,c.label,"rectangle.dashed",detail:c.verb,marker:c.frame,key:c.key){e in
+                    e.preview(.use(c,area),target,learnKey:c.key,learnContext:target.app+"."+area.rawValue)
+                })
+            }
+            if !prior {e.clock.stop()}
+            e.catalog(area.rawValue,entries,context:target.app+"."+area.rawValue,note:result.note,target:target)
+        }
+    }
+
+    func catalog(_ title:String,_ rows:[Row],context:String,note:String="",target:Target?=nil){
+        let tree=memory.layout(context:context,keys:rows.map{$0.key},step:clock.step,extra:clock.extra)
+        branch(title,rows,tree,note,target)
+    }
+    func branch(_ title:String,_ items:[Row],_ tree:AccessPlan,_ note:String,_ target:Target?){
+        var entries=[Row]()
+        for x in tree.isLeaf ? [tree] : tree.children {
+            let first=x.span.lowerBound,last=x.span.upperBound-1
+            if x.isLeaf {entries.append(items[first])}
+            else {
+                let lead=items[first].title,tail=items[last].title
+                let label=String(lead.prefix(13))+" … "+String(tail.prefix(13))
+                let detail="\(first+1)–\(last+1)"
+                entries.append(Row("range-\(first)-\(last)",label,"square.grid.2x2",detail:detail){e in e.branch(title,items,x,note,target)})
+            }
+        }
+        let info=tree.span.count<=5 ? note : "Choose a group. "+note
+        var p=ViewPage("list",title,info.isEmpty ? "Choose one to see its effect.":info,entries+[backRow(),homeRow()],target:target)
+        if tree.span.count<=5 {p.emphasis=String(tree.span.count)+" choices"}
+        page(p)
+    }
+    func preview(_ intent:Intent,_ target:Target,learnKey:String?=nil,learnContext:String?=nil){
+        guard fresh(target) != nil else{return}
+        if target.secure,case .open = intent {} else if target.secure,intent != .key(Stroke("Tab")) && intent != .key(Stroke("Escape")) {
+            invalidate("Protected input. Use Tab, Escape or switch apps.")
+            return
+        }
+        let rows=[
+            Row("cancel","Go back","arrow.left"){e in e.routeStart=false;e.pop()},
+            Row("commit",intent.title,"checkmark.circle.fill"){e in
+                e.execute(intent,target,key:learnKey,context:learnContext)
+            },
+            homeRow(),pauseRow()
+        ]
+        var p=ViewPage("review","Confirm in "+target.headline,intent.note,rows,target:target)
+        p.isReview=true
+        switch intent {
+        case let .mouse(_,point,dest):p.aim=dest ?? point;p.from=dest == nil ? nil:point
+        case let .use(c,_):p.aim=c.frame?.mid
+        case let .text(value):p.draft=value
+        default:break
+        }
+        page(p)
+    }
+    private func execute(_ intent:Intent,_ target:Target,key:String?,context:String?){
+        guard !isWorking,current.id=="review",fresh(target) != nil else{return}
+        isWorking=true
+        let fromGuide=routeStart
+        routeStart=false
+        let keepScanning=clock.active
+        clock.stop()
+        page(ViewPage("busy","Checking "+target.headline,"Checking the current context before acting.",[],target:target))
+        let proof=ticket
+        port.act(intent,at:target) { [weak self] response in
+            guard let e=self,e.ticket==proof,e.isWorking else{return}
+            e.isWorking=false
+            e.lastAction=response
+            let approved=response.accepted
+            if approved {
+                if let context=context {e.memory.note(context:context,key:key)}
+                if e.settings.learning { e.next.observe(Cue(intent)) }
+                if e.recording != nil,let cue=Cue(intent),e.recording!.count<16 {e.recording?.append(cue)}
+                if case .text=intent {e.draft="";e.draftHistory=[];e.draftAnchor=nil;e.upper=false}
+                if fromGuide {e.advanceRoute()}
+            }
+            if keepScanning && approved {e.clock.start(1,now:e.time())}
+            if response.kind == .uncertain {
+                e.guided=nil
+                e.page(ViewPage("uncertain","Check before continuing",response.message,[
+                    e.homeRow(),e.pauseRow()
+                ],target:e.port.target()),root:true)
+            } else {
+                e.home(response.message)
+            }
+        }
+    }
+}
