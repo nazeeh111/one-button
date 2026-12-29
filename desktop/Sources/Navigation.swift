@@ -115,6 +115,9 @@ extension Engine {
             e.pointOptions(region.mid,target:t,from:from)
         })
         rows += [backRow("Wider"),homeRow()]
+        if from != nil || !t.displays.contains(where:{$0.bounds==region}) {
+            rows.append(Row("lines","Lines here","scope"){e in e.lineOptions(region,t,from:from)})
+        }
         var p=ViewPage("grid",from==nil ? "Choose a region":"Drag destination","Narrow the area or use its center.",rows,target:t)
         p.region=region;p.aim=region.mid;p.from=from
         page(p)
@@ -128,6 +131,7 @@ extension Engine {
             }
         }
         rows.append(Row("nudge","Move one point","arrow.up.and.down.and.arrow.left.and.right"){e in e.nudge(point,t)})
+        rows.append(Row("line-drag","Drag by line","move.3d"){e in e.aim(from:point)})
         var p=ViewPage("point","At "+point.label,"The cross marks the exact target.",rows+[backRow(),homeRow()],target:t)
         p.aim=point
         page(p)

@@ -302,6 +302,8 @@ func routes() throws {
         interruptions()
         try routes()
         try testStorage()
+        testAim()
+        try blankSteps()
         testInput()
         testGeometry()
         testPlanner()

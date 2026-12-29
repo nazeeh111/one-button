@@ -190,11 +190,15 @@ struct SwitchClock {
         return true
     }
     enum Pulse: Equatable { case ignored, wake, pick(Int), check(Int,Int) }
-    mutating func press(_ size:Int, now:Int, checking:Bool=false)->Pulse {
-        guard !down else { return .ignored }
+    mutating func accept(now:Int)->Bool {
+        guard !down else{return false}
         down=true
-        guard now-last>=guardMS else { return .ignored }
+        guard now-last>=guardMS else{return false}
         last=now
+        return true
+    }
+    mutating func press(_ size:Int, now:Int, checking:Bool=false)->Pulse {
+        guard accept(now:now) else{return .ignored}
         guard active && count==size && size>0 else { start(size,now:now); return .wake }
         if !checking, let p=previous,p != index, now-since<boundary { return .check(p,index) }
         return .pick(index)

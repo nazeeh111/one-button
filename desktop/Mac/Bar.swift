@@ -92,7 +92,8 @@ final class Bar:Plane {
         if e.moving && !e.shown.isEmpty {
             let upcoming=e.shown[(lit+1)%e.shown.count].title
             status="\(e.hotName) to choose   ·   \(lit+1) / \(e.shown.count)   ·   Next  "+upcoming
-        }else if e.isWorking {status="Waiting for the app"}
+        }else if p.sweep != nil {status=e.hotName+" at the crossing"}
+        else if e.isWorking {status="Waiting for the app"}
         else if !e.status.isEmpty {status=e.status}
         live.stringValue=status
         let current=e.lit.map{"Highlighted. "+$0.title} ?? ""
@@ -165,6 +166,7 @@ final class FloatingPanel:NSPanel {
 final class TargetLayer:Plane {
     var viewPage:ViewPage?
     var selected:Row?
+    var moment=0
     var origin=Point(0,0)
     private func local(_ point:Point)->NSPoint { NSPoint(x:point.x-origin.x,y:point.y-origin.y) }
     private func box(_ b:Box)->NSRect {NSRect(x:b.x-origin.x,y:b.y-origin.y,width:b.w,height:b.h)}
@@ -172,6 +174,22 @@ final class TargetLayer:Plane {
     override func draw(_ rect:NSRect){
         guard let p=viewPage else{return}
         let current=selected
+        if let guide=p.frameGuide {
+            let rect=box(guide).insetBy(dx:2,dy:2)
+            if rect.width>0 && rect.height>0 {
+                Ink.card(rect,.clear,radius:2,edge:Ink.dark,width:4)
+                Ink.card(rect,.clear,radius:2,edge:Ink.amber,width:2)
+            }
+        }
+        if let pass=p.sweep {
+            let r=box(pass.region)
+            let inPass=(0...pass.duration).contains(pass.elapsed(moment))
+            let a=CGFloat(pass.line(moment)-(pass.vertical ? origin.x:origin.y))
+            let start=pass.vertical ? NSPoint(x:a,y:r.minY):NSPoint(x:r.minX,y:a)
+            let end=pass.vertical ? NSPoint(x:a,y:r.maxY):NSPoint(x:r.maxX,y:a)
+            Ink.line(start,end,color:Ink.dark,width:6)
+            Ink.line(start,end,color:inPass ? Ink.amber:.white,width:3)
+        }
         if let region=p.region {
             for (j,r) in p.rows.enumerated() {
                 guard let cell=r.cell else{continue}

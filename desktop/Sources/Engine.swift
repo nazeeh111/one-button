@@ -20,6 +20,8 @@ struct ViewPage {
     let note:String
     var rows:[Row]
     var region:Box?
+    var sweep:Aim?
+    var frameGuide:Box?
     var aim:Point?
     var from:Point?
     var draft:String?
@@ -51,6 +53,8 @@ final class Engine {
     var next=NextAction()
     var action:((LocalOperation)->Void)?
     var display:(()->Void)?
+    var frameDisplay:(()->Void)?
+    var lastFrame=0
     var stack=[ViewPage]()
     var status=""
     var ticket=0
@@ -131,6 +135,7 @@ final class Engine {
     func homeRow()->Row {Row("home","Home","house"){e in e.home()} }
     func pauseRow()->Row {Row("rest","Rest","pause.fill"){e in e.rest()} }
     func rest(_ message:String="Resting. Press once to resume."){
+        if current.sweep != nil {abandonLine("Paused. No pointer action was sent.")}
         paused=true
         clock.stop()
         status=message
@@ -144,6 +149,7 @@ final class Engine {
         home(note)
     }
     func tick(){
+        if current.sweep != nil {lineFrame(time());return}
         if clock.tick(time()) {
             if !clock.active {paused=true;status="Resting. Nothing was selected."}
             display?()
@@ -152,6 +158,7 @@ final class Engine {
     func release(){clock.release()}
     func pulse(){
         guard !isWorking else{return}
+        if let pass=current.sweep {linePress(pass,time());return}
         let result=clock.press(shown.count,now:time(),checking:current.id=="late")
         switch result {
         case .ignored:break
@@ -193,7 +200,8 @@ final class Engine {
         rows += [
             Row("controls","Controls","square.dashed"){e in e.load(.controls)},
             Row("type",draft.isEmpty ? "Write":"Resume writing","keyboard",detail:draft.isEmpty ? "":"Draft"){e in e.write()},
-            Row("grid","Point anywhere","scope"){e in e.beginPoint()},
+            Row("grid","Point by grid","square.grid.3x3"){e in e.beginPoint()},
+            Row("lines","Point by line","scope"){e in e.aim()},
             Row("keys","Keys & shortcuts","command"){e in e.keys()},
             Row("switch","Apps & windows","macwindow.on.rectangle"){e in e.apps()},
             Row("menu","Menus","menubar.rectangle"){e in e.load(.menus)},

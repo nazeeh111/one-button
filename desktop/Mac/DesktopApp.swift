@@ -147,10 +147,23 @@ final class DesktopApp:NSObject,NSApplicationDelegate,NSWindowDelegate {
     func attach(_ port:DesktopPort,profile:Profile){
         bar?.silence();bar?.removeFromSuperview()
         engine?.display=nil
+        engine?.frameDisplay=nil
         engine?.action=nil
         let e=Engine(port:port,profile:profile,model:model)
         engine=e
         e.display={ [weak self] in self?.present() }
+        e.frameDisplay={ [weak self,weak e] in
+            guard let self=self,let e=e else{return}
+            if self.armed {
+                for panel in self.overlays where panel.isVisible {
+                    if let layer=panel.contentView as? TargetLayer {
+                        layer.moment=e.lastFrame;layer.needsDisplay=true
+                    }
+                }
+            } else {
+                self.overlayLocal.moment=e.lastFrame;self.overlayLocal.needsDisplay=true
+            }
+        }
         e.action={ [weak self] op in self?.handle(op) }
         bar=Bar(engine:e)
         bar.onWake={ [weak self] in self?.switchEvent(true);self?.switchEvent(false) }
@@ -305,7 +318,7 @@ final class DesktopApp:NSObject,NSApplicationDelegate,NSWindowDelegate {
                 }
             }
         }
-        if e.moving {e.tick();bar.progress()}
+        if e.moving || e.current.sweep != nil {e.tick();bar.progress()}
     }
     func hideMarks(){ for p in overlays{p.orderOut(nil)} }
     func present(){
@@ -330,6 +343,7 @@ final class DesktopApp:NSObject,NSApplicationDelegate,NSWindowDelegate {
             overlayLocal.frame=viewRect
             overlayLocal.origin=Point(newRect.x,newRect.y)
             overlayLocal.viewPage=engine.current
+            overlayLocal.moment=engine.time()
             overlayLocal.selected=engine.lit
             overlayLocal.needsDisplay=true
             if prior != newRect && engine.context != nil && !hero && ["home","setup"].contains(engine.current.id) {engine.stack[engine.stack.count-1].target=sandbox.target()}
@@ -339,14 +353,14 @@ final class DesktopApp:NSObject,NSApplicationDelegate,NSWindowDelegate {
         let p=engine.current
         let screens=NSScreen.screens
         let aim=engine.lit?.marker?.mid ?? engine.lit?.cell?.mid ?? p.aim
-        let desired=aim ?? p.target?.frame?.mid
+        let desired=aim ?? p.frameGuide?.mid ?? p.target?.frame?.mid
         let active=screens.first{v in desired.map{Geometry.screen(v.frame).contains($0)} ?? false} ?? NSScreen.main ?? screens.first
         guard let screen=active else{return}
         let visible=screen.visibleFrame
         let width=parked ? CGFloat(210):min(1110,visible.width-24)
         let height=bar.height(width:width)
         var top=engine.settings.top
-        if let point=aim {
+        if let point=aim ?? p.frameGuide?.mid {
             let y=Geometry.zero-CGFloat(point.y)
             if y<visible.minY+height+35{top=true}
             if y>visible.maxY-height-35{top=false}
@@ -356,7 +370,7 @@ final class DesktopApp:NSObject,NSApplicationDelegate,NSWindowDelegate {
         bar.refresh(width:width)
         overlay.setFrame(frame,display:true)
         if !overlay.isVisible {overlay.orderFrontRegardless()}
-        if !parked && (p.region != nil || p.aim != nil || engine.lit?.marker != nil) {
+        if !parked && (p.region != nil || p.aim != nil || p.frameGuide != nil || engine.lit?.marker != nil) {
             while overlays.count<screens.count {
                 let panel=FloatingPanel(clickable:false)
                 panel.level=NSWindow.Level(rawValue:overlay.level.rawValue-1)
@@ -368,6 +382,7 @@ final class DesktopApp:NSObject,NSApplicationDelegate,NSWindowDelegate {
                 panel.setFrame(s.frame,display:true)
                 if let content=panel.contentView as? TargetLayer {
                     content.origin=Point(box.x,box.y);content.viewPage=p;content.selected=engine.lit
+                    content.moment=engine.time()
                     content.needsDisplay=true
                 }
                 if !panel.isVisible{panel.orderFrontRegardless()}
