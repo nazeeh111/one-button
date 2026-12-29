@@ -142,6 +142,9 @@ button span{min-width:0;overflow-wrap:anywhere}
 .shot[aria-current]{color:white}
 .shot[aria-current] canvas{outline:2px solid var(--accent);outline-offset:2px}
 .shot .index{position:absolute;top:6px;left:6px;background:#090909;color:#fff;border-radius:4px;font-weight:500;font-size:12px;padding:1px 6px}
+.shot .decision{position:absolute;right:6px;top:6px;background:#090909;color:#fff;border-radius:4px;font-weight:600;font-size:12px;padding:1px 6px}
+.shot[data-proposed="Change"] .decision{background:var(--accent);color:#090909}
+.shot[data-proposed="Check"] .decision{background:white;color:#090909}
 .shot .line{display:flex;align-items:center;justify-content:space-between;font-size:13px;gap:6px}
 .shot .label{text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
 .shot .duration{color:var(--faint);white-space:nowrap;flex:none}

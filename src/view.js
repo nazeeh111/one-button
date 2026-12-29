@@ -153,7 +153,7 @@ export class View {
     if(!overlay.hidden) {
       replace(overlay,v.path?plot(v.path):el('p','',v.draft!==undefined?v.draft+'▏':'Choose a phrase or write your own'))
     }
-    const current=b.s.index
+    const current=v.spot??b.s.index
     const project=b.project
     const seconds=project.clips.slice(0,current).reduce((n,c)=>n+c.seconds,0)
     const time=el('span','time')
@@ -180,12 +180,13 @@ export class View {
   }
   timeline(){
     const b=this.editor.book,p=b.project,control=this.control
-    const key=JSON.stringify([p,b.s.index])
+    const {proposed,spot}=this.v
+    const key=JSON.stringify([p,b.s.index,proposed,spot])
     if(key===this.projectKey)return
     this.projectKey=key
     const rail=$('clips')
     const left=rail.scrollLeft
-    const active=b.s.index
+    const active=spot??b.s.index
     const asCards=p.kind==='message'
     $('timeline-label').textContent=asCards?'Cards':'Timeline'
     $('film-count').textContent=plural(p.clips.length,this.editor.type)+' · '+clockText(secondsOf(p))
@@ -198,10 +199,15 @@ export class View {
       const cap=asCards?shot.caption||'Empty':shot.place
       n.type='button'
       n.title=detail(shot,p.kind)
+      if(proposed){
+        n.dataset.proposed=proposed[i]
+        n.title+='. '+proposed[i]
+      }
       n.setAttribute('aria-label',(i+1)+' · '+n.title)
       const name=el('span','line')
       name.append(el('span','label',cap),el('span','duration',tell(shot,'seconds')))
       n.append(this.image(shot,p.kind),el('span','index',String(i+1).padStart(2,'0')),name)
+      if(proposed)n.append(el('span','decision',proposed[i]))
       n.onclick=()=>control('visit-shot',i)
       return n
     })

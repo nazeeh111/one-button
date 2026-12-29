@@ -205,9 +205,9 @@ export class Book {
     while(titles.includes(blank(kind,i).title))i++
     this.addProject(blank(kind,i))
   }
-  storeWord(name,ops){
+  storeWord(name,ops,scope){
     if(this.s.words.length>=maxWords)throw Error('Save a copy and remove a move to make room.')
-    const word=cleanWord({name:uniqueName(name,this.s.words),ops})
+    const word=cleanWord({name:uniqueName(name,this.s.words),ops,scope})
     this.change('learn move',s=>{s.words.push(word);s.demonstration=null})
     return word
   }

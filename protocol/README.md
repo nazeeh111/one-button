@@ -38,6 +38,32 @@ The packet shapes are illustrated in [request.json](../examples/request.json) an
 
 Names and hashes are not anonymity guarantees. A planner sees the number of open items, their identifiers, local labels and the allowed decisions. Gaps in identifiers can reveal the existence of withheld positions. A basis can be linkable across requests. Limit disclosure even when the underlying bytes are never shared.
 
+## Check the intended scope
+
+A planner can also offer a **prediction** over a finite family of effects. Keep that family in the trusted host. The [witness module](witness.js) treats a prediction solely as advice on question order. Every different allowed outcome remains available. Its output is an inference to inspect. It cannot authorize a plan.
+
+```js
+import { witness, verifyWitness } from './protocol/witness.js'
+
+// A toy host permits all three effects or just one of them.
+const alternatives = ['111', '100', '010', '001']
+const options = { preferred: ['111'], allowance: 1 }
+const answers = []
+let result = witness(alternatives, answers, options)
+while (result.question) {
+  const i = result.question.index
+  // This example simulates someone who wants all three changes.
+  answers.push([i, true])
+  result = witness(alternatives, answers, options)
+}
+if (result.proof && result.proof.allowance === options.allowance)
+  console.log(verifyWitness(alternatives, result.proof)) // '111'
+```
+
+A host exports a [one-button.witness/1 transcript](../examples/selection.witness.json) with the distinct ordered binary alternatives, zero-based [position, boolean] answers, an allowance of 0 or 1 and the unique remaining selection. The limit is 24 alternatives, 256 positions and 48 answers. The film adapter compares actual effects, including protected fields. No filenames or shot content appear in this transcript. Positions and answer patterns can still be private.
+
+For verification, independently regenerate the alternatives and enforce the expected allowance. Reject a stale context. Verify that exactly one supplied outcome has at most that many mismatches. There is no signature or evidence that a real person produced a file. An application must keep the review, hard locks, final authorization and readback steps. **Never substitute this transcript for a plan or a receipt.** If an intended outcome might be outside the host vocabulary, offer direct correction. See [guarantee and counterexamples](../research/WITNESS.md).
+
 ## Host implementation
 
 1. **Measure.** Read only the selected values. Derive a deterministic domain-specific snapshot. Compile all possible effects into finite rows. Use one allowed option for a lock. Inputs must be bounded. Never infer a hard rule merely from a historical choice.

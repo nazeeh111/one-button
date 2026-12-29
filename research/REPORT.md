@@ -119,13 +119,17 @@ The separate [filesystem tests](../tests/host.test.js) interrupt the host before
 
 This design is informed by research on [permission patterns across 18 commercial agents](https://hcirxiv.org/2026.chi-ea.569/), [agent identity and bounded access](https://www.nist.gov/blogs/cybersecurity-insights/design-tenets-agent-identity-management-systems), [approval and resumption across execution layers](https://arxiv.org/abs/2611.19237) and [modeling the cost of excessive approval gates](https://arxiv.org/abs/2606.08919). The latter two are preprints. Their results are not One Button measurements.
 
+## Follow-up · Can the studio find a changed intention?
+
+A [new experiment](WITNESS.md) gives a prediction influence over question order while keeping every possible outcome available. It checks actual effects and offers a mode that tolerates one wrong membership answer. Across 288 new simulated films, this recovered all 576 stable and changed in-language targets and all 3,654 single-error branches of the advised policy. The same mechanism produced an apparently consistent, wrong answer for every one of the 253 out-of-language targets. The filmstrip labels affected positions and the director can change them individually before review.
+
 ## What would change the conclusion?
 
 The learned-rule advantage is most exposed to navigation and recognition costs, changing intent, the richness of competing editors and the assumption that a user knows exactly when a shortcut will help. The next useful comparison would hold target complexity constant and measure wrong final effects, self-initiated corrections, abandonment, elapsed time, physical effort and perceived authorship separately. It would have to include real switches, personally meaningful projects, fatigue over multiple days and participant-directed success criteria. The director must be free to reject the available vocabulary and the task itself. This release contains no participant data.
 
 ## Reproduce
 
-From a clean checkout with Node 24, no package installation is needed for these checks.
+From a clean checkout with Node 24 and Python 3, no package installation is needed for these checks.
 
 ```sh
 node scripts/build.js
@@ -136,6 +140,8 @@ node research/boundary.js --check
 node research/scope.js --check
 node research/transfer.js --check
 node research/revision.js --check
+node research/checks.js --check
+python3 -B scripts/check_witness.py
 ```
 
 The long run repeats the production editor menu choices. Running the experiment scripts without `--check` rewrites the corresponding files under `research/results`. See [model details and training limits](../models/README.md) and [validation instructions](../VALIDATION.md).

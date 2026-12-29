@@ -87,3 +87,55 @@ test('scope imports cannot request unknown rules',()=>{
     assert.equal(validWord({...move,scope}),false)
   }
 })
+
+test('opening an exported move in the editor retains the learned meanings, including ambiguity',()=>{
+  const b=new Book(),e=new Editor(b)
+  const scoped={...move,scope:['actor','place']}
+  e.go('importing',{packet:parseImport(packWord(scoped))})
+  e.run('open')
+  assert.deepEqual(b.s.words,[scoped])
+  e.run('undo')
+  assert.deepEqual(b.s.words,[])
+})
+test('a stale rule, a wrong first answer and explicit review reach the exact new timeline',async()=>{
+  const {e,b,step}=instrument()
+  b.addProject(newProject)
+  b.change('seed',s=>s.words[0].scope=['actor'])
+  const start=copy(b.s)
+  for(const id of ['quick','scope','check-scope','one-slip'])await step(id)
+  const positions=[1,2,4]
+  let answers=0
+  while(e.view().items.some(x=>x.id==='yes')){
+    const q=Number(e.view().title.match(/(\d+)/)[1])
+    const intended=positions.includes(q)
+    await step(intended!==(answers++===0)?'yes':'no')
+    assert.deepEqual(b.s,start)
+    assert.ok(answers<42)
+  }
+  assert.ok(answers>=3)
+  assert.equal(e.view().title,'Check the result')
+  await step('ready')
+  assert.deepEqual(b.s,start)
+  await step('confirm')
+  assert.deepEqual(b.s,start)
+  await step('commit')
+  assert.deepEqual(e.batchReceipt.affected.map(row=>row.id),positions.map(i=>shotId(i-1)))
+  assert.deepEqual(b.s.words[0].scope,['actor'])
+  e.run('undo')
+  assert.deepEqual(b.s,start)
+})
+test('a check never asks about effects that cannot happen and permits undoing an answer',async()=>{
+  const {scopeCheck}=await import('../protocol/timeline.js')
+  const scope=scopeCheck(newProject,0,move,['light'],[],1)
+  assert.equal(scope.question,null)
+  assert.deepEqual(scope.selected,[])
+  assert.equal(scope.ids.length,21)
+  const {b,e,step}=instrument()
+  b.addProject(newProject)
+  for(const id of ['quick','scope','check-scope','quick-check'])await step(id)
+  const title=e.view().title
+  await step('yes')
+  await step('back')
+  assert.equal(e.view().title,title)
+  assert.deepEqual(e.route.answers,[])
+})

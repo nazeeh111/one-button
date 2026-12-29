@@ -3,6 +3,7 @@ import { check,contract,digest,review,prepare,request,decide,validatePlan,pendin
 import {applyWord,validWord} from '../src/language.js'
 import {validProject,copy,same,clipKeys,describe} from '../src/domain.js'
 import {resolveSet} from './sets.js'
+import {witness,verifyWitness} from './witness.js'
 
 export const shotId=i=>'S'+String(i+1).padStart(3,'0')
 export function scopeRules(anchor,index,kind='film'){
@@ -30,6 +31,30 @@ export function scopeLesson(project,index,labels={},prior){
   check(prior===undefined||portableScope(prior,project.kind),'This pattern depends on unavailable details. Teach a new one here.')
   const rules=scopeRules(project.clips[index],index,project.kind).filter(r=>!prior||prior.includes(r.id))
   return resolveSet(rows,rules,{...labels,[shotId(index)]:true})
+}
+// Project each meaning onto *effective* changes. Distinctions between
+// protected or identical outcomes cannot be learnt from this project.
+export function scopeModel(project,index,word,locks){
+  check(validProject(project)&&validWord(word)&&project.clips[index]&&Array.isArray(locks)&&locks.every(k=>clipKeys.includes(k)),'Invalid scope check.')
+  const rules=scopeRules(project.clips[index],index,project.kind)
+  const changed=project.clips.map(c=>!same(c,applyWord(word,c,project.kind,locks).result))
+  const map=new Map()
+  for(const rule of rules){
+    const mask=project.clips.map((clip,i)=>changed[i]&&rule.includes({i,clip})?'1':'0').join('')
+    if(!map.has(mask))map.set(mask,[])
+    map.get(mask).push(rule.id)
+  }
+  const masks=[...map.keys()]
+  const preferred=portableScope(word.scope,project.kind)?masks.filter(m=>map.get(m).some(id=>word.scope.includes(id))):[]
+  return {masks,map,preferred}
+}
+export function scopeCheck(project,index,word,locks,answers,allowance){
+  const {masks,map,preferred}=scopeModel(project,index,word,locks)
+  const state=witness(masks,answers,{allowance,preferred})
+  if(!state.proof)return state
+  const mask=verifyWitness(masks,state.proof)
+  const selected=project.clips.map((_,i)=>shotId(i)).filter((_,i)=>mask[i]==='1')
+  return {...state,selected,ids:map.get(mask)}
 }
 export function shotLabel(project,i) {
   const c=project.clips[i]

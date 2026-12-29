@@ -248,6 +248,30 @@ try{
   assert.match(desk.$('#explain').textContent,/Undid Undertow/)
   report.batch='A drawn bend was transferred to all four matching shots in one transaction, then undone.'
 
+  for(const id of ['quick','scope','check-scope','one-slip'])await desk.choose(id)
+  const expected=intro().clips.map(c=>c.actor==='Sky whale')
+  let answers=0
+  while(desk.$('[data-command=yes]')){
+    const index=Number(desk.$('#menu-title').textContent.match(/[0-9]+/)[0])-1
+    assert.ok(desk.$('#shot-summary strong').textContent.endsWith(String(index+1)))
+    await desk.choose(expected[index]!==(answers++===0)?'yes':'no')
+    assert.ok(answers<42)
+  }
+  assert.equal(desk.$('#menu-title').textContent,'Check the result')
+  assert.deepEqual([...desk.d.querySelectorAll('.shot')].map(b=>b.dataset.proposed==='Change'),expected)
+  await desk.choose('evidence')
+  const answerCheck=await desk.files.at(-1).blob.text()
+  writeFileSync(out+'studio.witness.json',answerCheck)
+  assert.equal(JSON.parse(answerCheck).selected,expected.map(Number).join(''))
+  await desk.choose('ready')
+  await settled()
+  await desk.choose('confirm')
+  await settled()
+  await desk.choose('commit')
+  await settled()
+  assert.match(desk.$('#explain').textContent,/Changed 4 shots/)
+  await desk.choose('undo')
+  report.witness={answers,flip:1,selected:JSON.parse(answerCheck).selected}
   desk.close()
   report.standalone=true
   assert.deepEqual(report.errors,[])

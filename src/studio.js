@@ -34,6 +34,7 @@ export const lessons=[
   ['Keep your work','A local save belongs to this browser and device. Undo and redo last until reload. Export an editable project and each move you want to keep. The file picker and download prompts belong to your device.'],
   ['Borrow a bend','Draw a path that dips or turns. Choose Try this path, then Borrow the bend. Save the gesture. The next shot keeps its route endpoints while the gesture adds a bend in its direction of travel.'],
   ['Where a move applies','Choose a saved move, then Across the project and Learn from examples. Answer for the other positions, correct a mistake, or set exact positions yourself. Remember where keeps possible patterns for another project.'],
+  ['Check a pattern','In Across the project, choose Check my intention. Show which positions to change. Allow one wrong answer can repeat a question. It works only for listed patterns. For free choices, use exact positions.'],
   ['Make a handoff','Open File desk from More. Try the sample files. An agent proposal can offer changes. You can reject each one. Rules exclude files before a request is made. Check each file before you build and download a separate ZIP.'],
   ['Give the film away','Export a film as a standalone player or video. The player includes only this project and its art. No project list, predictions, other messages or preferences travel with it.']
 ]
@@ -73,7 +74,7 @@ export function studioMenu(e,f){
       return menu(project?'Open project?':'Open move?',allowed?'Adds a new copy. Existing work will stay here.':'No space left. Export and remove an item first.',[
         allowed&&o('open',project?project.title:word.name,()=>{
           if(project)b.addProject(project)
-          else b.storeWord(word.name,word.ops)
+          else b.storeWord(word.name,word.ops,word.scope)
           e.home('Opened a copy')
         },'Check')
       ],{clip:project?.clips[0]||b.clip,kind:project?.kind||p.kind,caption:'Import preview',backLabel:'Cancel import'})
