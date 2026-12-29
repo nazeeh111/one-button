@@ -8,7 +8,7 @@ import { fileMenu } from './file-menu.js'
 import { moveMenu } from './moves.js'
 import { textMenu, typeText } from './writer.js'
 import { studioMenu } from './studio.js'
-import {keyboardMenu,leaveBoard} from './keyboard.js'
+import {keyboardMenu,leaveBoard,startBoard} from './keyboard.js'
 
 export class Editor {
   constructor(book,onEffect=()=>{}){
@@ -145,7 +145,8 @@ export class Editor {
         undo,redo,go('projects','Projects','FolderOpen'),
         message?o('to-film','Film studio',()=>{const i=s.projects.findIndex(a=>a.kind==='film');if(i>=0)b.visit(i);else b.create('film');this.home()},'Film')
           :o('message','Messages',()=>this.openMessage(),'MessageSquare'),
-        go('export','Export','Download'),go('desk','File desk','FolderOpen'),go('settings','Switch setup','Settings2'),go('help','How to use','CircleHelp')
+        go('export','Export','Download'),go('desk','File desk','FolderOpen'),go('settings','Switch setup','Settings2'),go('help','How to use','CircleHelp'),
+        o('pad','Write a message',()=>startBoard(this),'Type','Keyboard')
       ],{all:true})
       case 'explore':return menu('Explore ideas','Try a different direction. Your timeline stays intact until you keep one.',[
         go('ideas','Reimagine this shot','Sparkles','Preview first',{batch:0,append:false}),

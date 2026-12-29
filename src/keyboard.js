@@ -1,11 +1,12 @@
-import {alphabetRows,symbolRows,capacityFor,charge,initialCredit,schedule,personalOverlay,distribution} from './spelling.js'
+import {guidedScan} from './order.js'
+import {alphabetRows,symbolRows,capacityFor,charge,initialCredit,schedule,personalOverlay,distribution,slot,runCost} from './spelling.js'
 import {menu,option as o,plural} from './items.js'
 import {blank,makeClip,maxText,maxProjects} from './domain.js'
 
 export function startBoard(e,writer=null,policy=null){
   const {prefs}=e.book
   const w={writer,content:writer?.content||'',limit:writer?.limit||maxText,upper:!!writer?.upper,
-    symbols:false,policy:policy||(prefs.linear?'fixed':'limited'),personal:null,
+    symbols:false,policy:policy||(prefs.linear?'fixed':'joint'),personal:null,
     credit:initialCredit(prefs),pace:prefs.step+'/'+prefs.extra,history:[]}
   e.go('board',{w})
   return w
@@ -35,13 +36,14 @@ function remove(w,whole){
     w.credit=0
   }
 }
-function add(e,w,insert,count,index=-1){
+function add(e,w,insert,count,index=-1,plan=null){
   if(insert.length+w.content.length>w.limit){e.notify('No more space in this draft.');return}
   const {prefs}=e.book
   const before={insert,credit:w.credit,upper:w.upper}
   if(!w.symbols){
-    const next=charge(w.credit,insert,prefs,count,index)
-    if(w.policy==='limited'&&next<0)throw Error('Cannot account for this shortcut.')
+    const actual=plan?(index>=0?slot(index,prefs):plan.costs[insert.toLowerCase()]):0
+    const next=plan?Math.min(60*prefs.step,w.credit+11*runCost(insert,prefs).ms-10*actual):charge(w.credit,insert,prefs,count,index)
+    if((plan||w.policy==='limited')&&!(next>=0))throw Error('Cannot account for this shortcut.')
     w.credit=next
   }
   w.history.push(before)
@@ -68,18 +70,23 @@ function surface(w,rows,extra={}){
   return {keyboard:{text:w.content,limit:w.limit,rows,personal:!!w.personal,policy:w.policy,...extra},draft:w.content}
 }
 export function keyboardMenu(e,f){
-  if(!['board','board-group','board-tools','board-review'].includes(f.id))return null
+  if(!['board','board-group','board-tools','board-style','board-review'].includes(f.id))return null
   const {w}=f,b=e.book,prefs=b.prefs
   const current=prefs.step+'/'+prefs.extra
   if(w.pace!==current){w.pace=current;w.credit=initialCredit(prefs);w.history=[]}
   const rows=(w.symbols?symbolRows:alphabetRows).map(r=>w.upper?r.toUpperCase():r)
-  const right=w.policy==='fixed'?'Fixed rows':w.personal?'Saved phrases on':'Shortcuts on'
+  const guided=!w.symbols&&['joint','order'].includes(w.policy)
+  const styles={fixed:'Fixed order',limited:'Fixed + shortcuts',order:'Guided order',joint:'Guided + shortcuts'}
+  const right=w.personal?'Saved words on':styles[w.policy]
   if(f.id==='board'){
-    const hints=offer(w,prefs),n=hints.length
     const room=w.content.length<w.limit
-    const normal=rows.map((row,i)=>o('row-'+i,[...row].join(' '),()=>e.go('board-group',{w,i,n}),'Type'))
-    const space=o('pad-space','Space',()=>add(e,w,' ',n),'Plus')
-    const keys=[space,...hints.map((s,i)=>o('offer-'+i,s,()=>add(e,w,s,n,i),'Sparkles')), ...normal]
+    const plan=!w.symbols&&room&&['joint','order'].includes(w.policy)?
+      guidedScan(w.content,w.limit-w.content.length,w.upper,prefs,w.personal,w.credit,w.policy):null
+    const hints=plan?plan.hints:offer(w,prefs),n=hints.length
+    const normal=rows.map((row,i)=>o('row-'+i,[...row].join(' '),()=>e.go('board-group',{w,i,n,plan}),'Type'))
+    const space=o('pad-space','Space',()=>add(e,w,' ',n,-1,plan),'Plus')
+    const quick=hints.map((s,i)=>o('offer-'+i,s,()=>add(e,w,s,n,i,plan),'Sparkles'))
+    const keys=plan?[...quick,...plan.order.map(entry=>[space,...normal][entry.row])]:[space,...quick,...normal]
     // Ranked is a research-only comparator with free knowledge of the scan order.
     if(w.policy==='ranked'&&!w.symbols){
       const q=distribution(w.content)
@@ -87,7 +94,7 @@ export function keyboardMenu(e,f){
       keys.sort((a,b)=>mass(b.id)-mass(a.id))
     }
     const multi=last(w).length>1
-    const note=room?'Choose a row, then a letter. A shortcut adds exactly what it shows.':'This draft is full. Finish or delete a character.'
+    const note=room?(guided?'Select a row, then a letter. The small numbers show the order of the scan.':'Choose a row, then a character. A shortcut adds exactly what it shows.'):'This draft is full. Finish or delete a character.'
     return menu(w.writer?.title||'Write a message',note,[
       ...(room?keys:[]),
       w.content.length&&o('erase',multi?'Undo shortcut':'Delete last',()=>remove(w,true),'Delete',multi?last(w):''),
@@ -96,29 +103,38 @@ export function keyboardMenu(e,f){
       room&&o('symbols',w.symbols?'Letters':'Numbers & symbols',()=>{w.symbols=!w.symbols;w.upper=false},'Hash'),
       o('board-tools','Writing options',()=>e.go('board-tools',{w}),'SlidersHorizontal',right),
       o('exit',w.writer?'Return to writer':'Close draft',()=>leaveBoard(e),'ArrowLeft')
-    ],{...surface(w,rows,{hints,room}),all:true,noBack:true})
+    ],{...surface(w,rows,{hints,room,guided}),all:true,noBack:true})
   }
   if(f.id==='board-group'){
     const keys=[...rows[f.i]].map((ch,i)=>o('key-'+i,ch,()=>{
-      add(e,w,ch,f.n)
+      add(e,w,ch,f.n,-1,f.plan)
       e.back()
     },'Type'))
-    if(w.policy==='ranked'&&!w.symbols){
+    if(f.plan){
+      const ranks=f.plan.order.find(entry=>entry.row===f.i+1).columns
+      keys.sort((a,b)=>ranks.indexOf(Number(a.id.slice(4)))-ranks.indexOf(Number(b.id.slice(4))))
+    }else if(w.policy==='ranked'&&!w.symbols){
       const q=distribution(w.content)
       keys.sort((a,b)=>q[b.label.toLowerCase()]-q[a.label.toLowerCase()])
     }
     return menu('Choose a character','Only this row is active. Pick a character or go back to all rows.',keys,
-      {...surface(w,rows,{activeRow:f.i,hints:[],room:true}),all:true,backLabel:'All rows'})
+      {...surface(w,rows,{activeRow:f.i,hints:[],room:true,guided}),all:true,backLabel:'All rows'})
+  }
+  if(f.id==='board-style'){
+    return menu('Scan order','Guided order visits likely keys sooner. Fixed order always runs from the top row down. Shortcuts can offer letters and word endings.',[
+      ...Object.entries(styles).map(([policy,name])=>o('style-'+policy,name,()=>{
+        w.policy=policy
+        if(policy==='fixed')w.personal=null
+        e.back()
+        e.back()
+      },w.policy===policy?'Check':'Circle',w.policy===policy?'Current':''))
+    ],surface(w,null))
   }
   if(f.id==='board-tools'){
     const active=w.policy!=='fixed'
     const phrases=b.s.phrases
     return menu('Writing options','Settings here last for this draft. Saved words may appear on screen and in spoken prompts if you enable them.',[
-      o('mode',active?'Use fixed rows':'Offer shortcuts',()=>{
-        w.policy=active?'fixed':'limited'
-        if(active)w.personal=null
-        e.back()
-      },'SlidersHorizontal'),
+      o('mode','Scan order',()=>e.go('board-style',{w}),'SlidersHorizontal',styles[w.policy]),
       active&&phrases.length&&o('personal',w.personal?'Stop using saved words':'Use my saved words',()=>{
         w.personal=w.personal?null:personalOverlay(phrases)
         e.back()

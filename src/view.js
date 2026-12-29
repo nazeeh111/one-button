@@ -128,7 +128,7 @@ export class View {
     const current=this.v.desk?'desk':['projects','words','settings','help'].includes(route.id)?route.id:p.kind
     const nav=(id,name,label)=>mark(button(name,label,()=>control(id),'nav-link'),current===id)
     replace($('links'),nav('film','Clapperboard','Film studio'),nav('message','MessageSquare','Messages'),
-      nav('words','Spline','My moves'),nav('desk','Folder','File desk'),nav('projects','FolderOpen','Projects'))
+      nav('pad','Type','Keyboard'),nav('words','Spline','My moves'),nav('desk','Folder','File desk'),nav('projects','FolderOpen','Projects'))
     const list=b.s.projects.map((p,i)=>[p,i]).reverse()
     const recents=list.slice(0,4).map(([p,i])=>{
       const n=mark(button('',p.title,()=>control('visit',i),'recent-item'),i===b.s.active)
@@ -279,6 +279,11 @@ export class View {
     const target=this.targets[idx]
     this.active=target
     if(target)target.dataset.lit='true'
+    const nextChoice=$('next-choice')
+    if(nextChoice){
+      const upcoming=sc.running&&idx+1<this.v.items.length?this.v.items[idx+1]:null
+      nextChoice.textContent=upcoming?'Next · '+upcoming.label:'Draft only'
+    }
     const pulse=$('pulse')
     pulse.classList.toggle('scanning',sc.running)
     const verb=sc.running?'Select choice':sc.phase==='rest'?'Resume scanning':'Start scanning'

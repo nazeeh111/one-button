@@ -382,6 +382,21 @@ body.in-desk #monitor, body.in-desk #sequence,body.in-desk #toolbar{display:none
   .writing #deck .choice .hint,.writing #deck .choice .end{display:none}
   .writing #deck #explain{font-size:14px;line-height:1.4}
 }
+#key-panel [data-order]::before{content:attr(data-order);position:absolute;z-index:2;left:9px;top:5px;font-size:12px;color:var(--muted);font-weight:500;font-variant-numeric:tabular-nums;line-height:1.15}
+#key-panel .key-row[data-order]::before{left:7px;top:50%;transform:translateY(-50%);color:#aaa}
+#key-panel .key-letter[data-lit="true"]::before{color:#111}
+#key-panel.guided .key-row{padding-left:24px}
+#key-panel.guided .key-row[data-lit="true"]::before{color:white}
+#key-panel .key-bar [data-order]{padding-left:18px}
+.key-foot .up-next{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:right}
+@media(max-width:540px){
+  #key-panel [data-order]::before{font-size:10px;left:4px;top:3px}
+  #key-panel .key-row[data-order]::before{left:4px;font-size:12px}
+  #key-panel.guided .key-row{padding-left:17px}
+  #key-panel .key-bar [data-order]{padding-left:12px}
+  #key-panel .key-letter.choice{font-size:22px;padding-top:6px}
+  .large #key-panel .key-letter.choice{font-size:27px}
+}
 </style>
 </head>
 <body>
@@ -4378,15 +4393,161 @@ function charge(balance,token,prefs,count,index=-1){
 return {alphabetRows,symbolRows,symbols,slot,plainCost,runCost,personalOverlay,distribution,endings,schedule,initialCredit,capacityFor,charge}
 })()
 
+OB["order"]=(()=>{
+// Optimize one scan with the keyboard printed in its original physical order.
+// Each group is a fixed row. Only the order of the moving highlight can change.
+// A direct shortcut never removes the ordinary route to the same first letter.
+const {alphabetRows,slot,runCost,endings}=OB["spelling"]
+
+const bitCount=n=>{
+  let k=0
+  while(n){n&=n-1;k++}
+  return k
+}
+
+// For a given row, its assigned offers and the cost of reaching the row,
+// schedule the latest column first. The lightest eligible symbol can always
+// trade places with a heavier one without breaking either deadline.
+function arrange(group,variant,base,times,penalty){
+  if(group.single){
+    if(base>group.deadlines[0])return null
+    return {cost:(base+penalty)*group.weights[0],columns:[0]}
+  }
+  const n=group.letters.length
+  const order=Array(n)
+  let free=(1<<n)-1
+  let cost=variant.charge
+  for(let i=n-1;i>=0;i--){
+    const ms=base+times[i]
+    let best=-1
+    for(let j=n-1;j>=0;j--){
+      if((free&(1<<j))&&ms<=group.deadlines[j]&&(best<0||variant.weights[j]<variant.weights[best]))best=j
+    }
+    if(best<0)return null
+    order[i]=best
+    free^=1<<best
+    cost+=(ms+2*penalty)*variant.weights[best]
+  }
+  return {cost,columns:order}
+}
+
+// A row may supply neither, one, or both visible shortcut slots. Different
+// first letters make the modeled masses disjoint. Reserve the ordinary
+// fallback deadline even for the letters covered by an offer.
+function variants(group,times,penalty){
+  const records=[{mask:0,weights:group.weights,charge:0,chosen:[]}]
+  function insert(a,slotNo,b){
+    const choices=[],weights=[...group.weights]
+    let charge=0,mask=0
+    for(const [offer,i] of b?[[a,0],[b,1]]:[[a,slotNo]]){
+      choices[i]=offer.insert
+      weights[offer.index]-=offer.prob
+      charge+=offer.prob*(times[i]+penalty-offer.tail)
+      mask|=1<<i
+    }
+    records.push({mask,weights,charge,chosen:choices})
+  }
+  for(const a of group.options){
+    insert(a,0)
+    insert(a,1)
+    for(const b of group.options)if(a.index!==b.index)insert(a,0,b)
+  }
+  return records
+}
+
+function bestForSlot(group,times,offset,penalty){
+  const table=[null,null,null,null]
+  const cost=times[offset]
+  if(group.latest<cost)return table
+  for(const record of group.variants){
+    const slot=record.mask
+    const res=arrange(group,record,cost,times,penalty)
+    if(res&&(!table[slot]||res.cost<table[slot].cost)){
+      table[slot]={cost:res.cost,columns:res.columns,chosen:record.chosen}
+    }
+  }
+  return table
+}
+
+function optimalScan(rows,probabilities,offers,prefs,credit,maxHints=2){
+  const step=prefs.step
+  const slots=Array.from({length:Math.max(rows.length+2,...rows.map(r=>r.length))},(_,i)=>slot(i,prefs))
+  const groups=rows.map((letters,i)=>{
+    const single=letters.length===1
+    const weights=[...letters].map(c=>probabilities[c])
+    const deadlines=weights.map((_,j)=>(credit+11*(slots[i]+(single?0:slots[j])))/10)
+    const options=offers.filter(o=>letters.includes(o.insert[0])&&!single).map(o=>({...o,index:letters.indexOf(o.insert[0])}))
+    const group={letters,single,weights,deadlines,options,latest:Math.min(...deadlines)}
+    group.variants=maxHints?variants(group,slots,step):[{mask:0,weights,charge:0,chosen:[]}]
+    return group
+  })
+  const full=(1<<groups.length)-1
+  const tables=groups.map(g=>Array.from({length:rows.length+maxHints},(_,j)=>bestForSlot(g,slots,j,step)))
+  let best=null
+  for(let k=0;k<=maxHints;k++){
+    const needed=(1<<k)-1
+    // State = assigned row bitset and the two occupied shortcut bits.
+    const states=Array((full+1)*4).fill(null)
+    states[0]={cost:k?.35*step:0}
+    for(let mask=0;mask<full;mask++){
+      const at=bitCount(mask)+k
+      for(let used=0;used<=needed;used++){
+        const entry=states[mask*4+used]
+        if(!entry)continue
+        for(let i=0;i<groups.length;i++){
+          if(mask&(1<<i))continue
+          const options=tables[i][at]
+          for(let m=0;m<=needed;m++){
+            const route=options[m]
+            if(!route||used&m)continue
+            const key=(mask|(1<<i))*4+(used|m)
+            const cost=entry.cost+route.cost
+            if(!states[key]||cost<states[key].cost)states[key]={cost,row:i,route,prev:entry}
+          }
+        }
+      }
+    }
+    const final=states[full*4+needed]
+    if(!final||best&&final.cost>=best.cost)continue
+    const order=[],hints=[]
+    for(let cur=final;cur.prev;cur=cur.prev){
+      order.unshift({row:cur.row,columns:cur.route.columns})
+      cur.route.chosen.forEach((text,i)=>{hints[i]=text})
+    }
+    const costs={}
+    order.forEach(({row,columns},i)=>{
+      columns.forEach((j,h)=>{costs[rows[row][j]]=slots[k+i]+(columns.length>1?slots[h]:0)})
+    })
+    best={order,hints,costs,cost:final.cost}
+  }
+  if(!best)throw Error('No scan order fits this timing setting.')
+  return best
+}
+
+function guidedScan(text,room,upper,prefs,personal,credit,mode){
+  const {probs,offers}=endings(text,personal,room,upper)
+  const options=offers.map(o=>{
+    const later=runCost(o.insert.slice(1),prefs)
+    return {insert:o.insert.toLowerCase(),prob:o.prob,tail:later.ms+later.presses*prefs.step}
+  })
+  const result=optimalScan([' ',...alphabetRows],probs,options,prefs,credit,mode==='order'?0:2)
+  if(upper)result.hints=result.hints.map(s=>s.toUpperCase())
+  return result
+}
+
+return {optimalScan,guidedScan}
+})()
+
 OB["keyboard"]=(()=>{
-const {alphabetRows,symbolRows,capacityFor,charge,initialCredit,schedule,personalOverlay,distribution}=OB["spelling"]
+const {guidedScan}=OB["order"]
+const {alphabetRows,symbolRows,capacityFor,charge,initialCredit,schedule,personalOverlay,distribution,slot,runCost}=OB["spelling"]
 const {menu,option:o,plural}=OB["items"]
 const {blank,makeClip,maxText,maxProjects}=OB["domain"]
 
 function startBoard(e,writer=null,policy=null){
   const {prefs}=e.book
   const w={writer,content:writer?.content||'',limit:writer?.limit||maxText,upper:!!writer?.upper,
-    symbols:false,policy:policy||(prefs.linear?'fixed':'limited'),personal:null,
+    symbols:false,policy:policy||(prefs.linear?'fixed':'joint'),personal:null,
     credit:initialCredit(prefs),pace:prefs.step+'/'+prefs.extra,history:[]}
   e.go('board',{w})
   return w
@@ -4416,13 +4577,14 @@ function remove(w,whole){
     w.credit=0
   }
 }
-function add(e,w,insert,count,index=-1){
+function add(e,w,insert,count,index=-1,plan=null){
   if(insert.length+w.content.length>w.limit){e.notify('No more space in this draft.');return}
   const {prefs}=e.book
   const before={insert,credit:w.credit,upper:w.upper}
   if(!w.symbols){
-    const next=charge(w.credit,insert,prefs,count,index)
-    if(w.policy==='limited'&&next<0)throw Error('Cannot account for this shortcut.')
+    const actual=plan?(index>=0?slot(index,prefs):plan.costs[insert.toLowerCase()]):0
+    const next=plan?Math.min(60*prefs.step,w.credit+11*runCost(insert,prefs).ms-10*actual):charge(w.credit,insert,prefs,count,index)
+    if((plan||w.policy==='limited')&&!(next>=0))throw Error('Cannot account for this shortcut.')
     w.credit=next
   }
   w.history.push(before)
@@ -4449,18 +4611,23 @@ function surface(w,rows,extra={}){
   return {keyboard:{text:w.content,limit:w.limit,rows,personal:!!w.personal,policy:w.policy,...extra},draft:w.content}
 }
 function keyboardMenu(e,f){
-  if(!['board','board-group','board-tools','board-review'].includes(f.id))return null
+  if(!['board','board-group','board-tools','board-style','board-review'].includes(f.id))return null
   const {w}=f,b=e.book,prefs=b.prefs
   const current=prefs.step+'/'+prefs.extra
   if(w.pace!==current){w.pace=current;w.credit=initialCredit(prefs);w.history=[]}
   const rows=(w.symbols?symbolRows:alphabetRows).map(r=>w.upper?r.toUpperCase():r)
-  const right=w.policy==='fixed'?'Fixed rows':w.personal?'Saved phrases on':'Shortcuts on'
+  const guided=!w.symbols&&['joint','order'].includes(w.policy)
+  const styles={fixed:'Fixed order',limited:'Fixed + shortcuts',order:'Guided order',joint:'Guided + shortcuts'}
+  const right=w.personal?'Saved words on':styles[w.policy]
   if(f.id==='board'){
-    const hints=offer(w,prefs),n=hints.length
     const room=w.content.length<w.limit
-    const normal=rows.map((row,i)=>o('row-'+i,[...row].join(' '),()=>e.go('board-group',{w,i,n}),'Type'))
-    const space=o('pad-space','Space',()=>add(e,w,' ',n),'Plus')
-    const keys=[space,...hints.map((s,i)=>o('offer-'+i,s,()=>add(e,w,s,n,i),'Sparkles')), ...normal]
+    const plan=!w.symbols&&room&&['joint','order'].includes(w.policy)?
+      guidedScan(w.content,w.limit-w.content.length,w.upper,prefs,w.personal,w.credit,w.policy):null
+    const hints=plan?plan.hints:offer(w,prefs),n=hints.length
+    const normal=rows.map((row,i)=>o('row-'+i,[...row].join(' '),()=>e.go('board-group',{w,i,n,plan}),'Type'))
+    const space=o('pad-space','Space',()=>add(e,w,' ',n,-1,plan),'Plus')
+    const quick=hints.map((s,i)=>o('offer-'+i,s,()=>add(e,w,s,n,i,plan),'Sparkles'))
+    const keys=plan?[...quick,...plan.order.map(entry=>[space,...normal][entry.row])]:[space,...quick,...normal]
     // Ranked is a research-only comparator with free knowledge of the scan order.
     if(w.policy==='ranked'&&!w.symbols){
       const q=distribution(w.content)
@@ -4468,7 +4635,7 @@ function keyboardMenu(e,f){
       keys.sort((a,b)=>mass(b.id)-mass(a.id))
     }
     const multi=last(w).length>1
-    const note=room?'Choose a row, then a letter. A shortcut adds exactly what it shows.':'This draft is full. Finish or delete a character.'
+    const note=room?(guided?'Select a row, then a letter. The small numbers show the order of the scan.':'Choose a row, then a character. A shortcut adds exactly what it shows.'):'This draft is full. Finish or delete a character.'
     return menu(w.writer?.title||'Write a message',note,[
       ...(room?keys:[]),
       w.content.length&&o('erase',multi?'Undo shortcut':'Delete last',()=>remove(w,true),'Delete',multi?last(w):''),
@@ -4477,29 +4644,38 @@ function keyboardMenu(e,f){
       room&&o('symbols',w.symbols?'Letters':'Numbers & symbols',()=>{w.symbols=!w.symbols;w.upper=false},'Hash'),
       o('board-tools','Writing options',()=>e.go('board-tools',{w}),'SlidersHorizontal',right),
       o('exit',w.writer?'Return to writer':'Close draft',()=>leaveBoard(e),'ArrowLeft')
-    ],{...surface(w,rows,{hints,room}),all:true,noBack:true})
+    ],{...surface(w,rows,{hints,room,guided}),all:true,noBack:true})
   }
   if(f.id==='board-group'){
     const keys=[...rows[f.i]].map((ch,i)=>o('key-'+i,ch,()=>{
-      add(e,w,ch,f.n)
+      add(e,w,ch,f.n,-1,f.plan)
       e.back()
     },'Type'))
-    if(w.policy==='ranked'&&!w.symbols){
+    if(f.plan){
+      const ranks=f.plan.order.find(entry=>entry.row===f.i+1).columns
+      keys.sort((a,b)=>ranks.indexOf(Number(a.id.slice(4)))-ranks.indexOf(Number(b.id.slice(4))))
+    }else if(w.policy==='ranked'&&!w.symbols){
       const q=distribution(w.content)
       keys.sort((a,b)=>q[b.label.toLowerCase()]-q[a.label.toLowerCase()])
     }
     return menu('Choose a character','Only this row is active. Pick a character or go back to all rows.',keys,
-      {...surface(w,rows,{activeRow:f.i,hints:[],room:true}),all:true,backLabel:'All rows'})
+      {...surface(w,rows,{activeRow:f.i,hints:[],room:true,guided}),all:true,backLabel:'All rows'})
+  }
+  if(f.id==='board-style'){
+    return menu('Scan order','Guided order visits likely keys sooner. Fixed order always runs from the top row down. Shortcuts can offer letters and word endings.',[
+      ...Object.entries(styles).map(([policy,name])=>o('style-'+policy,name,()=>{
+        w.policy=policy
+        if(policy==='fixed')w.personal=null
+        e.back()
+        e.back()
+      },w.policy===policy?'Check':'Circle',w.policy===policy?'Current':''))
+    ],surface(w,null))
   }
   if(f.id==='board-tools'){
     const active=w.policy!=='fixed'
     const phrases=b.s.phrases
     return menu('Writing options','Settings here last for this draft. Saved words may appear on screen and in spoken prompts if you enable them.',[
-      o('mode',active?'Use fixed rows':'Offer shortcuts',()=>{
-        w.policy=active?'fixed':'limited'
-        if(active)w.personal=null
-        e.back()
-      },'SlidersHorizontal'),
+      o('mode','Scan order',()=>e.go('board-style',{w}),'SlidersHorizontal',styles[w.policy]),
       active&&phrases.length&&o('personal',w.personal?'Stop using saved words':'Use my saved words',()=>{
         w.personal=w.personal?null:personalOverlay(phrases)
         e.back()
@@ -4969,7 +5145,7 @@ const { fileMenu }=OB["file-menu"]
 const { moveMenu }=OB["moves"]
 const { textMenu, typeText }=OB["writer"]
 const { studioMenu }=OB["studio"]
-const {keyboardMenu,leaveBoard}=OB["keyboard"]
+const {keyboardMenu,leaveBoard,startBoard}=OB["keyboard"]
 
 class Editor {
   constructor(book,onEffect=()=>{}){
@@ -5106,7 +5282,8 @@ class Editor {
         undo,redo,go('projects','Projects','FolderOpen'),
         message?o('to-film','Film studio',()=>{const i=s.projects.findIndex(a=>a.kind==='film');if(i>=0)b.visit(i);else b.create('film');this.home()},'Film')
           :o('message','Messages',()=>this.openMessage(),'MessageSquare'),
-        go('export','Export','Download'),go('desk','File desk','FolderOpen'),go('settings','Switch setup','Settings2'),go('help','How to use','CircleHelp')
+        go('export','Export','Download'),go('desk','File desk','FolderOpen'),go('settings','Switch setup','Settings2'),go('help','How to use','CircleHelp'),
+        o('pad','Write a message',()=>startBoard(this),'Type','Keyboard')
       ],{all:true})
       case 'explore':return menu('Explore ideas','Try a different direction. Your timeline stays intact until you keep one.',[
         go('ideas','Reimagine this shot','Sparkles','Preview first',{batch:0,append:false}),
@@ -5339,6 +5516,7 @@ function keyView(panel,info,buttons){
     const key=buttons.find(x=>x.dataset.command===id)
     if(!key)return null
     key.classList.add(cls)
+    if(info.guided)key.dataset.order=String(buttons.indexOf(key)+1)
     used.add(key)
     return key
   }
@@ -5350,11 +5528,12 @@ function keyView(panel,info,buttons){
   draft.setAttribute('role','status')
   draft.setAttribute('aria-label','Draft')
   const text=node('p',info.text?'':'empty',info.text||'Your words here')
-  if(info.text)text.append(node('span','insertion'))
+  if(info.text&&info.rows)text.append(node('span','insertion'))
   draft.append(text)
   panel.replaceChildren(header,draft)
   panel.classList.toggle('reading',!info.rows)
-  if(!info.rows)return used
+  panel.classList.toggle('guided',!!info.guided)
+  if(!info.rows){draft.scrollTop=draft.scrollHeight;return used}
   const typing=info.activeRow===undefined
   const top=node('div','key-bar')
   const space=target('pad-space','key-space')
@@ -5392,8 +5571,10 @@ function keyView(panel,info,buttons){
   }
   panel.append(group)
   const foot=node('div','key-foot')
-  foot.append(node('span','',info.personal?'Using saved words':info.policy==='fixed'?'Fixed rows':'Fixed rows · Up to two shortcuts'),
-    node('span','','Draft only'))
+  const mode={joint:'Guided order · Shortcuts',order:'Guided order',limited:'Fixed order · Shortcuts',fixed:'Fixed order'}
+  const next=node('span','up-next','Draft only')
+  next.id='next-choice'
+  foot.append(node('span','',info.personal?'Using saved words':mode[info.policy]),next)
   panel.append(foot)
   draft.scrollTop=draft.scrollHeight
   return used
@@ -5540,7 +5721,7 @@ class View {
     const current=this.v.desk?'desk':['projects','words','settings','help'].includes(route.id)?route.id:p.kind
     const nav=(id,name,label)=>mark(button(name,label,()=>control(id),'nav-link'),current===id)
     replace($('links'),nav('film','Clapperboard','Film studio'),nav('message','MessageSquare','Messages'),
-      nav('words','Spline','My moves'),nav('desk','Folder','File desk'),nav('projects','FolderOpen','Projects'))
+      nav('pad','Type','Keyboard'),nav('words','Spline','My moves'),nav('desk','Folder','File desk'),nav('projects','FolderOpen','Projects'))
     const list=b.s.projects.map((p,i)=>[p,i]).reverse()
     const recents=list.slice(0,4).map(([p,i])=>{
       const n=mark(button('',p.title,()=>control('visit',i),'recent-item'),i===b.s.active)
@@ -5691,6 +5872,11 @@ class View {
     const target=this.targets[idx]
     this.active=target
     if(target)target.dataset.lit='true'
+    const nextChoice=$('next-choice')
+    if(nextChoice){
+      const upcoming=sc.running&&idx+1<this.v.items.length?this.v.items[idx+1]:null
+      nextChoice.textContent=upcoming?'Next · '+upcoming.label:'Draft only'
+    }
     const pulse=$('pulse')
     pulse.classList.toggle('scanning',sc.running)
     const verb=sc.running?'Select choice':sc.phase==='rest'?'Resume scanning':'Start scanning'
@@ -5965,6 +6151,9 @@ function mount(){
       }else if(action==='watch'||action==='show'){
         const {clip,kind}=view.v
         effect(action==='show'?'show':clip?'clip':'play',{clip:clip||book.clip,kind:kind||book.kind})
+      }else if(action==='pad'){
+        editor.home()
+        startBoard(editor)
       }else if(action==='demo')effect('demo')
       else if(action==='home')editor.home()
       else editor.show(action)

@@ -62,3 +62,18 @@
   .writing #deck .choice .hint,.writing #deck .choice .end{display:none}
   .writing #deck #explain{font-size:14px;line-height:1.4}
 }
+#key-panel [data-order]::before{content:attr(data-order);position:absolute;z-index:2;left:9px;top:5px;font-size:12px;color:var(--muted);font-weight:500;font-variant-numeric:tabular-nums;line-height:1.15}
+#key-panel .key-row[data-order]::before{left:7px;top:50%;transform:translateY(-50%);color:#aaa}
+#key-panel .key-letter[data-lit="true"]::before{color:#111}
+#key-panel.guided .key-row{padding-left:24px}
+#key-panel.guided .key-row[data-lit="true"]::before{color:white}
+#key-panel .key-bar [data-order]{padding-left:18px}
+.key-foot .up-next{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:right}
+@media(max-width:540px){
+  #key-panel [data-order]::before{font-size:10px;left:4px;top:3px}
+  #key-panel .key-row[data-order]::before{left:4px;font-size:12px}
+  #key-panel.guided .key-row{padding-left:17px}
+  #key-panel .key-bar [data-order]{padding-left:12px}
+  #key-panel .key-letter.choice{font-size:22px;padding-top:6px}
+  .large #key-panel .key-letter.choice{font-size:27px}
+}

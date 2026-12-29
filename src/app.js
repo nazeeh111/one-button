@@ -165,6 +165,9 @@ export function mount(){
       }else if(action==='watch'||action==='show'){
         const {clip,kind}=view.v
         effect(action==='show'?'show':clip?'clip':'play',{clip:clip||book.clip,kind:kind||book.kind})
+      }else if(action==='pad'){
+        editor.home()
+        startBoard(editor)
       }else if(action==='demo')effect('demo')
       else if(action==='home')editor.home()
       else editor.show(action)

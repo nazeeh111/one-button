@@ -12,6 +12,7 @@ export function keyView(panel,info,buttons){
     const key=buttons.find(x=>x.dataset.command===id)
     if(!key)return null
     key.classList.add(cls)
+    if(info.guided)key.dataset.order=String(buttons.indexOf(key)+1)
     used.add(key)
     return key
   }
@@ -23,11 +24,12 @@ export function keyView(panel,info,buttons){
   draft.setAttribute('role','status')
   draft.setAttribute('aria-label','Draft')
   const text=node('p',info.text?'':'empty',info.text||'Your words here')
-  if(info.text)text.append(node('span','insertion'))
+  if(info.text&&info.rows)text.append(node('span','insertion'))
   draft.append(text)
   panel.replaceChildren(header,draft)
   panel.classList.toggle('reading',!info.rows)
-  if(!info.rows)return used
+  panel.classList.toggle('guided',!!info.guided)
+  if(!info.rows){draft.scrollTop=draft.scrollHeight;return used}
   const typing=info.activeRow===undefined
   const top=node('div','key-bar')
   const space=target('pad-space','key-space')
@@ -65,8 +67,10 @@ export function keyView(panel,info,buttons){
   }
   panel.append(group)
   const foot=node('div','key-foot')
-  foot.append(node('span','',info.personal?'Using saved words':info.policy==='fixed'?'Fixed rows':'Fixed rows · Up to two shortcuts'),
-    node('span','','Draft only'))
+  const mode={joint:'Guided order · Shortcuts',order:'Guided order',limited:'Fixed order · Shortcuts',fixed:'Fixed order'}
+  const next=node('span','up-next','Draft only')
+  next.id='next-choice'
+  foot.append(node('span','',info.personal?'Using saved words':mode[info.policy]),next)
   panel.append(foot)
   draft.scrollTop=draft.scrollHeight
   return used

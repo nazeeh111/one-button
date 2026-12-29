@@ -71,7 +71,7 @@ async function app(html=source,query='') {
   const click=id=>action('[data-command="'+id+'"]')
   const lit=()=>$('[data-lit=true]')?.dataset.command
   async function choose(id){
-    for(let j=0;j<14;j++){
+    for(let j=0;j<24;j++){
       if(lit()===id){
         const here=$('[data-lit=true]')
         const current={id,menu:$('#menu-title').textContent,label:here.textContent,atMs:now+460}
@@ -96,7 +96,44 @@ async function app(html=source,query='') {
   return {w,d,$,action,click,press,advance,event,choose,files,lit,snap,close:()=>w.close()}
 }
 
-try{
+async function keyboardCheck(){
+  const pad=await app(source,'?write')
+  const {w,d,$,press,choose,close}=pad
+  const text=()=>$('.key-draft p').textContent
+  const visible=()=>[...d.querySelectorAll('.key-grid .key-row')].map(row=>row.textContent)
+  assert.deepEqual(visible(),['abcdef','ghijkl','mnopqr','stuvwx','yz.,?!'])
+  assert.equal(w.localStorage.length,0)
+  const count=d.querySelectorAll('#key-panel [data-order]').length
+  assert.ok(count>=6&&count<=8)
+  press()
+  for(const id of ['row-4','key-1','row-0','key-0','erase','row-1','key-2','row-1','key-0','row-4','key-5'])await choose(id)
+  assert.equal(text(),'zig!')
+  assert.deepEqual(visible(),['abcdef','ghijkl','mnopqr','stuvwx','yz.,?!'])
+  await choose('board-tools');await choose('mode');await choose('style-fixed')
+  assert.equal(d.querySelectorAll('#key-panel [data-order]').length,0)
+  assert.equal(text(),'zig!')
+  await choose('done')
+  assert.equal(w.localStorage.length,0)
+  await choose('show')
+  assert.equal($('#cinema').hidden,false)
+  assert.equal($('#movie').getAttribute('aria-label'),'zig!')
+  pad.advance(500);press()
+  await choose('edit')
+  await choose('exit')
+  await choose('cancel')
+  assert.equal(text(),'zig!')
+  assert.equal(w.localStorage.length,0)
+  await choose('done');await choose('card')
+  const data=JSON.parse(w.localStorage.getItem('onebutton.studio.v1'))
+  assert.equal(data.state.projects.at(-1).clips[0].caption,'zig!')
+  assert.equal(data.state.phrases.length,0)
+  report.keyboard='Guided grid, correction, fixed order, full-screen display, cancellation and explicit card save.'
+  close()
+  assert.deepEqual(report.errors,[])
+  console.log('Switch keyboard passed guided and fixed-order input, error repair, exact output and save boundaries.')
+}
+await keyboardCheck()
+if(!process.argv.includes('--keyboard'))try{
   const screen=await app()
   const {w,$,action,press,advance,event,choose,lit,snap}=screen
   assert.equal($('#title').textContent,intro().title)
