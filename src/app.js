@@ -2,7 +2,8 @@ import { batchProposal } from '../protocol/timeline.js'
 import { parsePacket } from '../protocol/review.js'
 import { demoSources } from './desk.js'
 import { projectFiles } from './parcel.js'
-import { Book, parseImport } from './book.js'
+import { Book, parseImport, settings } from './book.js'
+import { paceCards, proposePace } from './pace.js'
 import { Editor } from './editor.js'
 import { View, $ } from './view.js'
 import { SwitchScan } from './scan.js'
@@ -97,7 +98,11 @@ export function mount(){
     if(!active()||saving||repeat)return
     keyboard=false
     if(showing){
-      if(time-scan.last>=book.prefs.guard){scan.last=time;closeScreen(true)}
+      if(time-scan.last>=book.prefs.guard){
+        scan.last=time
+        if(showing.type==='pace')pacePress(time)
+        else closeScreen(true)
+      }
       return
     }
     const pick=scan.pulse(time,view.targets.length,{repeat,clarifying:!!view.v.clarifying})
@@ -168,6 +173,9 @@ export function mount(){
     cancelAnimationFrame(raf)
     was.abort?.abort()
     screen.hidden=true
+    $('pace-card').hidden=true
+    canvas.hidden=false
+    screen.setAttribute('aria-label','Playback')
     $('workspace').inert=false
     $('leave').blur()
     if(resume&&was.returnScan&&active())scan.begin(view.targets.length,performance.now())
@@ -183,6 +191,38 @@ export function mount(){
     $('leave').textContent=type==='video'?'Cancel export':'Press to return'
     $('screen-note').textContent=label
     if(keyboard)$('leave').focus()
+  }
+  function startPace(){
+    openScreen('pace')
+    screen.setAttribute('aria-label','Choose a reading pace')
+    showing.intervals=[]
+    showing.mark=null
+    canvas.hidden=true
+    $('pace-card').hidden=false
+    $('pace-count').textContent='Switch setup'
+    $('pace-label').textContent='Find your pace'
+    $('pace-instruction').textContent='Read five short labels. Press once when you’re ready for the next one. There’s no time limit. Nothing changes until you choose a pace.'
+    $('pace-forward').textContent='Press to begin'
+    $('leave').textContent='Cancel'
+    if(keyboard)$('pace-forward').focus()
+  }
+  function pacePress(time){
+    const s=showing
+    if(s.mark!==null)s.intervals.push(time-s.mark)
+    const n=s.intervals.length
+    if(n===paceCards.length){
+      const choice=proposePace(s.intervals,settings.step,book.prefs.guard)
+      closeScreen(false,false)
+      editor.show('pace-result',choice)
+      refresh()
+      return
+    }
+    s.mark=time
+    $('pace-count').textContent='Label '+(n+1)+' of '+paceCards.length
+    $('pace-label').textContent=paceCards[n]
+    $('pace-instruction').textContent='Take as much time as you want.'
+    $('pace-forward').textContent=n===paceCards.length-1?'Press to finish':'Press when ready'
+    if(book.prefs.read)speak(paceCards[n])
   }
   function watch(type,info) {
     const demo=type==='demo'?rehearsal():null
@@ -299,6 +339,7 @@ export function mount(){
         input.click()
         return
       }
+      case 'pace':startPace();return
       case 'rest':rest();return
       case 'direct':rest('ready');return
       case 'demo':
@@ -369,7 +410,7 @@ export function mount(){
       return
     }
     if(![' ','Enter','1','F13'].includes(event.key))return
-    if(!showing&&keyboard&&!scan.running&&event.target instanceof HTMLButtonElement&&['Enter',' '].includes(event.key))return
+    if(keyboard&&!scan.running&&event.target instanceof HTMLButtonElement&&['Enter',' '].includes(event.key))return
     event.preventDefault()
     if(event.repeat||lastKey===event.code&&event.code)return
     lastKey=event.code
@@ -385,7 +426,11 @@ export function mount(){
       pulse()
       return
     }
-    if(showing&&event.target!==$('leave')){closeScreen(true);return}
+    if(showing&&event.target!==$('leave')){
+      if(showing.type==='pace')pulse()
+      else closeScreen(true)
+      return
+    }
     if(!event.target.closest('button,a,#picture'))pulse()
   },true)
   function lost(){
@@ -419,7 +464,14 @@ export function mount(){
     view.pictures.clear()
     if(!showing&&!scan.running)refresh()
   })
-  if(q.has('practice')){editor.show('practice',{round:0,good:0});refresh()}
+  if(q.has('pace'))startPace()
+  else if(q.has('practice')){editor.show('practice',{round:0,good:0});refresh()}
   else if(q.has('desk')){editor.show('desk');refresh()}
-  else if(q.has('demo')){editor.go('help');refresh()}
+  else if(q.has('demo')){editor.show('demonstration',{word:rehearsal().word});refresh()}
+  else if(q.has('trial')&&q.has('check')){
+    const word=rehearsal().word
+    book.storeWord(word.name,word.ops,['actor'])
+    editor.show('check-scope',{word:book.s.words[0]})
+    refresh()
+  }
 }

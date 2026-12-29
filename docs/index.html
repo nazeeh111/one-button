@@ -169,6 +169,12 @@ button span{min-width:0;overflow-wrap:anywhere}
 #warning{margin:12px 0;color:var(--accent);font-size:15px}
 #cinema{position:fixed;inset:0;background:black;display:grid;place-items:center;z-index:10}
 #movie{max-width:100vw;max-height:100dvh;object-fit:contain}
+#pace-card{margin:auto;text-align:center;max-width:760px;padding:clamp(18px,5vw,52px);overflow-y:auto;max-height:calc(100dvh - 130px)}
+#pace-count{font-size:17px;color:var(--accent);font-weight:600}
+#pace-label{font-weight:600;line-height:1.1;font-size:clamp(32px,6vw,70px);letter-spacing:-.045em;margin:18px 0}
+#pace-instruction{color:var(--muted);font-size:clamp(17px,2vw,22px);line-height:1.5;max-width:520px;margin:0 auto}
+#pace-forward{font-size:18px;padding:15px 24px;color:#101010;background:#fff;border-radius:var(--pill);margin:28px auto 0}
+@media(max-height:500px){#pace-card{padding:8px;max-height:calc(100dvh - 72px)}#pace-label{margin:6px 0;font-size:28px}#pace-forward{margin:8px auto 0;padding:9px 18px}}
 #screen-note,#leave{position:absolute;background:#101010;color:white;border-radius:var(--pill);padding:9px 17px;font-weight:500;font-size:14px;line-height:1.4}
 #screen-note{top:16px;left:16px;max-width:90vw}
 #screen-note:empty{display:none}
@@ -371,6 +377,12 @@ body.in-desk #monitor, body.in-desk #sequence,body.in-desk #toolbar{display:none
 </div>
 <section id="cinema" hidden aria-label="Playback">
   <canvas id="movie" width="1280" height="720" role="img" aria-label="Film playing"></canvas>
+  <div id="pace-card" hidden>
+    <p id="pace-count"></p>
+    <h2 id="pace-label" aria-live="polite" aria-atomic="true"></h2>
+    <p id="pace-instruction"></p>
+    <button type="button" id="pace-forward">Press to begin</button>
+  </div>
   <div id="screen-note"></div>
   <button id="leave" type="button">Press to return</button>
 </section>
@@ -3271,6 +3283,26 @@ async function projectFiles(book){
 return {projectFiles}
 })()
 
+OB["pace"]=(()=>{
+// No deadline. Every press advances one card. Store only a setting if the
+// director explicitly adopts it. This is a starting suggestion, not a test.
+const paceCards=['Explore ideas','Protect details','See the original','Keep this shot','Play the film']
+
+function proposePace(times,steps,guard){
+  if(!Array.isArray(times)||times.length!==paceCards.length||
+      !times.every(t=>Number.isFinite(t)&&t>=0))throw Error('Finish the five cards first.')
+  const sorted=[...times].sort((a,b)=>a-b)
+  // Ignore a single long break. Leave 15% for recognition and at least
+  // 250 ms beyond contact suppression before a second decision.
+  const target=Math.max(guard+250,sorted.at(-2)*1.15)
+  const choices=[...steps].sort((a,b)=>a-b)
+  const step=choices.find(t=>t>=target)??choices.at(-1)
+  return {step,limited:target>step,slower:choices.find(t=>t>step)??null}
+}
+
+return {paceCards,proposePace}
+})()
+
 OB["items"]=(()=>{
 // Both the visual studio and the experiment consume the same finite choices.
 function option(id,label,run,icon='ChevronRight',hint='',thumb=null) {
@@ -4004,6 +4036,7 @@ OB["scan"]=(()=>{
 class SwitchScan {
   constructor(prefs) {
     this.prefs=prefs
+    this.floor=0
     this.running=false
     this.phase='ready'
     this.last=-Infinity
@@ -4016,7 +4049,7 @@ class SwitchScan {
     this.until=Infinity
   }
   span(i=this.index){
-    const step=this.clarifying?Math.max(2200,this.prefs.step):this.prefs.step
+    const step=Math.max(this.floor,this.prefs.step,this.clarifying?2200:0)
     const extra=this.clarifying?Math.max(650,this.prefs.extra):this.prefs.extra
     return step+(i===0?extra:0)
   }
@@ -4090,6 +4123,7 @@ const { intro, copy, clockText, secondsOf, maxProjects, maxWords, same }=OB["dom
 const { option:o, menu, plural, shortening }=OB["items"]
 const { settings, defaults, resetSelection }=OB["book"]
 const { preferenceLabel }=OB["scan"]
+const { applyWord }=OB["language"]
 
 const settingNames={
   boundary:'Check late presses',step:'Time per choice',guard:'Ignore repeats',extra:'Extra first time',cycles:'Rest after',
@@ -4180,11 +4214,38 @@ function studioMenu(e,f){
       o('save','Download now',()=>e.effect('save',f.file),'Download'),
       o('finish','Done',()=>e.home(),'Check')
     ])
-    case 'settings':return menu('Switch setup','Changes apply immediately on this device.',[
-      pref('step'),open('timing','Timing & rest','Timer'),open('display','Voice & display','Volume2'),
+    case 'settings':return menu('Switch setup','Choose your own pace or try the five untimed labels.',[
+      o('pace','Find my pace',()=>e.effect('pace'),'Timer','Five labels'),pref('step'),open('timing','Timing & rest','Timer'),open('display','Voice & display','Volume2'),
       pref('click'),open('learning','Learning & privacy','BrainCircuit'),
       open('practice','Practice','Target','Nothing is edited',{round:0,good:0})
-    ])
+    ],{all:true})
+    case 'pace-result':{
+      const use=step=>{
+        b.configure('step',step)
+        e.home('Now '+preferenceLabel('step',step)+' per choice. Try Practice in Switch setup.')
+      }
+      const note=f.limited?'You took longer than 12 s, our slowest setting.':'This is a starting point, based on your five readings.'
+      return menu('Try '+preferenceLabel('step',f.step)+' per choice?',note+' Press to start scanning. The timing samples are discarded.',[
+        o('use','Use '+preferenceLabel('step',f.step),()=>use(f.step),'Check','Per choice'),
+        f.slower&&o('slower','Give me more time',()=>use(f.slower),'Timer',preferenceLabel('step',f.slower)),
+        o('again','Try five labels again',()=>e.effect('pace'),'RefreshCw'),
+        o('keep','Keep current pace',()=>e.home('Pace unchanged'),'ArrowLeft',preferenceLabel('step',b.prefs.step))
+      ],{noBack:true,floor:Math.max(2200,f.step)})
+    }
+    case 'demonstration':{
+      const {word}=f
+      const {result}=applyWord(word,b.clip,p.kind,b.s.locks)
+      return menu('From whale to words','See a movement drawn, named, undone and used in a message. A simulated switch makes 31 presses. Playback is shortened.',[
+        o('watch','Play the demonstration',()=>e.effect('demo'),'MonitorPlay','58 s'),
+        o('try','Try Undertow here',()=>e.offers(result,'Undertow'),'Spline','Preview'),
+        s.words.length<maxWords&&o('add-word','Add move to library',()=>{
+          const saved=b.storeWord(word.name,word.ops)
+          e.home('Added '+saved.name+' to My moves')
+        },'BookOpen','Undertow'),
+        o('film','Play this project',()=>e.play(),'Play',clockText(secondsOf(p))),
+        o('return','Open the studio',()=>e.home(),'House')
+      ],{noBack:true})
+    }
     case 'timing':return menu('Timing & rest','Set a pace that feels comfortable.',[
       pref('step'),pref('extra'),pref('guard'),pref('cycles'),pref('boundary'),
       o('reset','Reset switch timing',()=>{for(const k of ['step','guard','extra','cycles','boundary'])b.configure(k,defaults()[k]);e.back()},'RefreshCw')
@@ -4214,7 +4275,8 @@ function studioMenu(e,f){
       const target=[1,0,2,1,2,0][f.round%6]
       return menu('Choose '+labels[target],f.round?f.good+' of '+f.round+' matched. You can stop at any time.':'Try selecting the named word. Your work is safe.',[
         ...labels.map((v,i)=>o('target-'+i,v,()=>{f.good+=Number(target===i);f.round++},['Fish','Moon','Sailboat'][i])),
-        pref('step')
+        pref('step'),
+        o('pace','Find my pace',()=>e.effect('pace'),'Timer','Five labels')
       ])
     }
     case 'help':return menu('How to use','All studio actions are in the scanning list.',[
@@ -4828,6 +4890,7 @@ class View {
   render() {
     const e=this.editor,b=e.book,v=e.view()
     this.v=v
+    this.scan.floor=v.floor||0
     document.body.classList.toggle('large',b.prefs.large)
     document.body.classList.toggle('still',b.prefs.still)
     document.body.classList.toggle('in-desk',!!v.desk)
@@ -4885,7 +4948,7 @@ class View {
     const verb=sc.running?'Select choice':sc.phase==='rest'?'Resume scanning':'Start scanning'
     const key=el('kbd','',prefs.click?'Click':'Space')
     replace(pulse,key,el('span','',verb))
-    replace($('timing'),icon('Timer',16),el('span','',preferenceLabel('step',this.v.clarifying?Math.max(prefs.step,2200):prefs.step)+' per choice'))
+    replace($('timing'),icon('Timer',16),el('span','',preferenceLabel('step',Math.max(sc.floor,prefs.step,this.v.clarifying?2200:0))+' per choice'))
     replace($('rest'),icon(sc.running?'Pause':'Settings2',16),el('span','',sc.running?'Pause scanning':'Switch setup'))
     if(target){
       const box=target.getBoundingClientRect()
@@ -4991,7 +5054,8 @@ const { batchProposal }=OB["timeline"]
 const { parsePacket }=OB["review"]
 const { demoSources }=OB["desk"]
 const { projectFiles }=OB["parcel"]
-const { Book, parseImport }=OB["book"]
+const { Book, parseImport, settings }=OB["book"]
+const { paceCards, proposePace }=OB["pace"]
 const { Editor }=OB["editor"]
 const { View, $ }=OB["view"]
 const { SwitchScan }=OB["scan"]
@@ -5086,7 +5150,11 @@ function mount(){
     if(!active()||saving||repeat)return
     keyboard=false
     if(showing){
-      if(time-scan.last>=book.prefs.guard){scan.last=time;closeScreen(true)}
+      if(time-scan.last>=book.prefs.guard){
+        scan.last=time
+        if(showing.type==='pace')pacePress(time)
+        else closeScreen(true)
+      }
       return
     }
     const pick=scan.pulse(time,view.targets.length,{repeat,clarifying:!!view.v.clarifying})
@@ -5157,6 +5225,9 @@ function mount(){
     cancelAnimationFrame(raf)
     was.abort?.abort()
     screen.hidden=true
+    $('pace-card').hidden=true
+    canvas.hidden=false
+    screen.setAttribute('aria-label','Playback')
     $('workspace').inert=false
     $('leave').blur()
     if(resume&&was.returnScan&&active())scan.begin(view.targets.length,performance.now())
@@ -5172,6 +5243,38 @@ function mount(){
     $('leave').textContent=type==='video'?'Cancel export':'Press to return'
     $('screen-note').textContent=label
     if(keyboard)$('leave').focus()
+  }
+  function startPace(){
+    openScreen('pace')
+    screen.setAttribute('aria-label','Choose a reading pace')
+    showing.intervals=[]
+    showing.mark=null
+    canvas.hidden=true
+    $('pace-card').hidden=false
+    $('pace-count').textContent='Switch setup'
+    $('pace-label').textContent='Find your pace'
+    $('pace-instruction').textContent='Read five short labels. Press once when you’re ready for the next one. There’s no time limit. Nothing changes until you choose a pace.'
+    $('pace-forward').textContent='Press to begin'
+    $('leave').textContent='Cancel'
+    if(keyboard)$('pace-forward').focus()
+  }
+  function pacePress(time){
+    const s=showing
+    if(s.mark!==null)s.intervals.push(time-s.mark)
+    const n=s.intervals.length
+    if(n===paceCards.length){
+      const choice=proposePace(s.intervals,settings.step,book.prefs.guard)
+      closeScreen(false,false)
+      editor.show('pace-result',choice)
+      refresh()
+      return
+    }
+    s.mark=time
+    $('pace-count').textContent='Label '+(n+1)+' of '+paceCards.length
+    $('pace-label').textContent=paceCards[n]
+    $('pace-instruction').textContent='Take as much time as you want.'
+    $('pace-forward').textContent=n===paceCards.length-1?'Press to finish':'Press when ready'
+    if(book.prefs.read)speak(paceCards[n])
   }
   function watch(type,info) {
     const demo=type==='demo'?rehearsal():null
@@ -5288,6 +5391,7 @@ function mount(){
         input.click()
         return
       }
+      case 'pace':startPace();return
       case 'rest':rest();return
       case 'direct':rest('ready');return
       case 'demo':
@@ -5358,7 +5462,7 @@ function mount(){
       return
     }
     if(![' ','Enter','1','F13'].includes(event.key))return
-    if(!showing&&keyboard&&!scan.running&&event.target instanceof HTMLButtonElement&&['Enter',' '].includes(event.key))return
+    if(keyboard&&!scan.running&&event.target instanceof HTMLButtonElement&&['Enter',' '].includes(event.key))return
     event.preventDefault()
     if(event.repeat||lastKey===event.code&&event.code)return
     lastKey=event.code
@@ -5374,7 +5478,11 @@ function mount(){
       pulse()
       return
     }
-    if(showing&&event.target!==$('leave')){closeScreen(true);return}
+    if(showing&&event.target!==$('leave')){
+      if(showing.type==='pace')pulse()
+      else closeScreen(true)
+      return
+    }
     if(!event.target.closest('button,a,#picture'))pulse()
   },true)
   function lost(){
@@ -5408,9 +5516,16 @@ function mount(){
     view.pictures.clear()
     if(!showing&&!scan.running)refresh()
   })
-  if(q.has('practice')){editor.show('practice',{round:0,good:0});refresh()}
+  if(q.has('pace'))startPace()
+  else if(q.has('practice')){editor.show('practice',{round:0,good:0});refresh()}
   else if(q.has('desk')){editor.show('desk');refresh()}
-  else if(q.has('demo')){editor.go('help');refresh()}
+  else if(q.has('demo')){editor.show('demonstration',{word:rehearsal().word});refresh()}
+  else if(q.has('trial')&&q.has('check')){
+    const word=rehearsal().word
+    book.storeWord(word.name,word.ops,['actor'])
+    editor.show('check-scope',{word:book.s.words[0]})
+    refresh()
+  }
 }
 
 return {mount}

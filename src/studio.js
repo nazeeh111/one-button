@@ -2,6 +2,7 @@ import { intro, copy, clockText, secondsOf, maxProjects, maxWords, same } from '
 import { option as o, menu, plural, shortening } from './items.js'
 import { settings, defaults, resetSelection } from './book.js'
 import { preferenceLabel } from './scan.js'
+import { applyWord } from './language.js'
 
 export const settingNames={
   boundary:'Check late presses',step:'Time per choice',guard:'Ignore repeats',extra:'Extra first time',cycles:'Rest after',
@@ -92,11 +93,38 @@ export function studioMenu(e,f){
       o('save','Download now',()=>e.effect('save',f.file),'Download'),
       o('finish','Done',()=>e.home(),'Check')
     ])
-    case 'settings':return menu('Switch setup','Changes apply immediately on this device.',[
-      pref('step'),open('timing','Timing & rest','Timer'),open('display','Voice & display','Volume2'),
+    case 'settings':return menu('Switch setup','Choose your own pace or try the five untimed labels.',[
+      o('pace','Find my pace',()=>e.effect('pace'),'Timer','Five labels'),pref('step'),open('timing','Timing & rest','Timer'),open('display','Voice & display','Volume2'),
       pref('click'),open('learning','Learning & privacy','BrainCircuit'),
       open('practice','Practice','Target','Nothing is edited',{round:0,good:0})
-    ])
+    ],{all:true})
+    case 'pace-result':{
+      const use=step=>{
+        b.configure('step',step)
+        e.home('Now '+preferenceLabel('step',step)+' per choice. Try Practice in Switch setup.')
+      }
+      const note=f.limited?'You took longer than 12 s, our slowest setting.':'This is a starting point, based on your five readings.'
+      return menu('Try '+preferenceLabel('step',f.step)+' per choice?',note+' Press to start scanning. The timing samples are discarded.',[
+        o('use','Use '+preferenceLabel('step',f.step),()=>use(f.step),'Check','Per choice'),
+        f.slower&&o('slower','Give me more time',()=>use(f.slower),'Timer',preferenceLabel('step',f.slower)),
+        o('again','Try five labels again',()=>e.effect('pace'),'RefreshCw'),
+        o('keep','Keep current pace',()=>e.home('Pace unchanged'),'ArrowLeft',preferenceLabel('step',b.prefs.step))
+      ],{noBack:true,floor:Math.max(2200,f.step)})
+    }
+    case 'demonstration':{
+      const {word}=f
+      const {result}=applyWord(word,b.clip,p.kind,b.s.locks)
+      return menu('From whale to words','See a movement drawn, named, undone and used in a message. A simulated switch makes 31 presses. Playback is shortened.',[
+        o('watch','Play the demonstration',()=>e.effect('demo'),'MonitorPlay','58 s'),
+        o('try','Try Undertow here',()=>e.offers(result,'Undertow'),'Spline','Preview'),
+        s.words.length<maxWords&&o('add-word','Add move to library',()=>{
+          const saved=b.storeWord(word.name,word.ops)
+          e.home('Added '+saved.name+' to My moves')
+        },'BookOpen','Undertow'),
+        o('film','Play this project',()=>e.play(),'Play',clockText(secondsOf(p))),
+        o('return','Open the studio',()=>e.home(),'House')
+      ],{noBack:true})
+    }
     case 'timing':return menu('Timing & rest','Set a pace that feels comfortable.',[
       pref('step'),pref('extra'),pref('guard'),pref('cycles'),pref('boundary'),
       o('reset','Reset switch timing',()=>{for(const k of ['step','guard','extra','cycles','boundary'])b.configure(k,defaults()[k]);e.back()},'RefreshCw')
@@ -126,7 +154,8 @@ export function studioMenu(e,f){
       const target=[1,0,2,1,2,0][f.round%6]
       return menu('Choose '+labels[target],f.round?f.good+' of '+f.round+' matched. You can stop at any time.':'Try selecting the named word. Your work is safe.',[
         ...labels.map((v,i)=>o('target-'+i,v,()=>{f.good+=Number(target===i);f.round++},['Fish','Moon','Sailboat'][i])),
-        pref('step')
+        pref('step'),
+        o('pace','Find my pace',()=>e.effect('pace'),'Timer','Five labels')
       ])
     }
     case 'help':return menu('How to use','All studio actions are in the scanning list.',[

@@ -219,6 +219,7 @@ export class View {
   render() {
     const e=this.editor,b=e.book,v=e.view()
     this.v=v
+    this.scan.floor=v.floor||0
     document.body.classList.toggle('large',b.prefs.large)
     document.body.classList.toggle('still',b.prefs.still)
     document.body.classList.toggle('in-desk',!!v.desk)
@@ -276,7 +277,7 @@ export class View {
     const verb=sc.running?'Select choice':sc.phase==='rest'?'Resume scanning':'Start scanning'
     const key=el('kbd','',prefs.click?'Click':'Space')
     replace(pulse,key,el('span','',verb))
-    replace($('timing'),icon('Timer',16),el('span','',preferenceLabel('step',this.v.clarifying?Math.max(prefs.step,2200):prefs.step)+' per choice'))
+    replace($('timing'),icon('Timer',16),el('span','',preferenceLabel('step',Math.max(sc.floor,prefs.step,this.v.clarifying?2200:0))+' per choice'))
     replace($('rest'),icon(sc.running?'Pause':'Settings2',16),el('span','',sc.running?'Pause scanning':'Switch setup'))
     if(target){
       const box=target.getBoundingClientRect()

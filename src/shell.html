@@ -76,6 +76,12 @@
 </div>
 <section id="cinema" hidden aria-label="Playback">
   <canvas id="movie" width="1280" height="720" role="img" aria-label="Film playing"></canvas>
+  <div id="pace-card" hidden>
+    <p id="pace-count"></p>
+    <h2 id="pace-label" aria-live="polite" aria-atomic="true"></h2>
+    <p id="pace-instruction"></p>
+    <button type="button" id="pace-forward">Press to begin</button>
+  </div>
   <div id="screen-note"></div>
   <button id="leave" type="button">Press to return</button>
 </section>

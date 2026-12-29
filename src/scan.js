@@ -3,6 +3,7 @@
 export class SwitchScan {
   constructor(prefs) {
     this.prefs=prefs
+    this.floor=0
     this.running=false
     this.phase='ready'
     this.last=-Infinity
@@ -15,7 +16,7 @@ export class SwitchScan {
     this.until=Infinity
   }
   span(i=this.index){
-    const step=this.clarifying?Math.max(2200,this.prefs.step):this.prefs.step
+    const step=Math.max(this.floor,this.prefs.step,this.clarifying?2200:0)
     const extra=this.clarifying?Math.max(650,this.prefs.extra):this.prefs.extra
     return step+(i===0?extra:0)
   }

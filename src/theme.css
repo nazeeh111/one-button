@@ -151,6 +151,12 @@ button span{min-width:0;overflow-wrap:anywhere}
 #warning{margin:12px 0;color:var(--accent);font-size:15px}
 #cinema{position:fixed;inset:0;background:black;display:grid;place-items:center;z-index:10}
 #movie{max-width:100vw;max-height:100dvh;object-fit:contain}
+#pace-card{margin:auto;text-align:center;max-width:760px;padding:clamp(18px,5vw,52px);overflow-y:auto;max-height:calc(100dvh - 130px)}
+#pace-count{font-size:17px;color:var(--accent);font-weight:600}
+#pace-label{font-weight:600;line-height:1.1;font-size:clamp(32px,6vw,70px);letter-spacing:-.045em;margin:18px 0}
+#pace-instruction{color:var(--muted);font-size:clamp(17px,2vw,22px);line-height:1.5;max-width:520px;margin:0 auto}
+#pace-forward{font-size:18px;padding:15px 24px;color:#101010;background:#fff;border-radius:var(--pill);margin:28px auto 0}
+@media(max-height:500px){#pace-card{padding:8px;max-height:calc(100dvh - 72px)}#pace-label{margin:6px 0;font-size:28px}#pace-forward{margin:8px auto 0;padding:9px 18px}}
 #screen-note,#leave{position:absolute;background:#101010;color:white;border-radius:var(--pill);padding:9px 17px;font-weight:500;font-size:14px;line-height:1.4}
 #screen-note{top:16px;left:16px;max-width:90vw}
 #screen-note:empty{display:none}
