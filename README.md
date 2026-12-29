@@ -1,56 +1,68 @@
 # One Button
 
-**Direct a film with a single switch. Teach the studio a movement. Use it to say something.**
+**Direct an animated film with one switch. Draw a line, teach it a meaning and carry it into another project.**
 
-[Open the studio](https://nazeeh111.github.io/one-button/) · [Play the short](https://nazeeh111.github.io/one-button/film.html) · [Click-switch mode](https://nazeeh111.github.io/one-button/?switch=click)
+[Open the studio](https://nazeeh111.github.io/one-button/) · [Find your pace](https://nazeeh111.github.io/one-button/?pace) · [Watch the switch replay](https://nazeeh111.github.io/one-button/?trial&demo) · [Download the offline app](https://github.com/nazeeh111/one-button/releases/download/v0.1.0/One-Button.html)
 
-[![An enormous whale flies in front of the moon. A tiny keeper in a red scarf stands in the lighthouse beam. Open the editable film.](demo/still.jpg)](https://nazeeh111.github.io/one-button/)
+[![Watch When the Sea Looked Up. A keeper on a cliff sees a whale swimming through the moonlit sky.](demo/still.jpg)](https://nazeeh111.github.io/one-button/film.html)
 
-One Button is a local, open-source animation editor and message board. Start with *When the Sea Looked Up*, an editable 34-second film, or make your own. One repeated key or click is enough inside the studio. No account, cloud model, typing, speech input or pointer target is required.
+Press **Space** to start. Press it again when the white frame reaches what you want. A missed choice comes around again. Waiting never means yes. The same key works for every studio control. No typing, speech input, pointing, holds or double presses are required.
 
-This is a research preview. Input experiments use software simulation. No switch users have tested it as part of this project. Keep your existing communication tools available.
+A switch mapped to **Enter**, **1** or **F13** also works. For a switch that sends a mouse click, [start in click-anywhere mode](https://nazeeh111.github.io/one-button/?switch=click). Mouse, touch and keyboard navigation work alongside the switch.
 
-## Try the first cut
+## Start with a question
 
-1. Press **Space** once to start scanning. Press it again when the white outline reaches **Explore ideas**. A missed choice comes around again. Nothing is accepted by waiting.
-2. Choose **Reimagine this shot**. Pick an image, watch the preview, then keep it or go back. **Direct shot** lets you change one detail precisely. **Protect details** keeps selected properties fixed.
-3. Choose **Play film**. One press returns to the editor. **More** opens projects, messages, export and switch settings.
+[![The same hand-drawn line becomes a constellation, the fins of a glowing fish and the folded wings of a butterfly.](demo/three-forms.jpg)](https://nazeeh111.github.io/one-button/?trial&line)
 
-A switch mapped to Enter, 1 or F13 also works. For a mouse-click switch, start with the [click-switch link](https://nazeeh111.github.io/one-button/?switch=click). A person using a mouse or touch screen can choose directly. Tab and Escape provide keyboard access outside scanning.
+[**Remix A Question Takes Wing**](https://nazeeh111.github.io/one-button/?trial&line). Choose **Draw a new line**. Try Up, Right, Down, Down, Left. Choose **Bring it to life → Redraw every figure → Watch entire preview**. Your drawing becomes a constellation, a fish and a pair of wings. Each keeps its movement and place in the story. You can apply the whole edit and undo it in one step.
 
-## Give the machine a new word
+This link opens a temporary session. Export your version to keep it. In the regular studio, open **More → Projects → A Question Takes Wing** to start a copy on this device.
 
-Choose **My moves → Draw a path**. Move the dot, repeat a point to linger, then choose **Try this path → Use this path**. Open **My moves → Learn my changes**. Name the move using a suggestion or the scanning alphabet. Open a different shot and try it there.
+## What else can one movement do?
 
-A move can be more than a saved setting. Going from Small to Large could mean setting Large, going up two steps or reversing the size scale. The studio tries to find another starting point that separates the possibilities. Your answer chooses the rule. You can combine moves, reject a proposal and undo an edit along with its preference update.
+| Try it | What you control |
+|---|---|
+| [Direct a film](https://nazeeh111.github.io/one-button/) | Change a shot, ask for variations or choose **Defy the model**. Protect details, direct timing and camera moves, draw a path and export the cut. |
+| [Teach a move](https://nazeeh111.github.io/one-button/?trial&demo) | Change a subject from small to large. Did you mean “always large” or “two steps bigger”? Show what should happen on another subject. Name the rule and reuse it. |
+| [Check an intention](https://nazeeh111.github.io/one-button/?trial&check) | The studio remembers “same subject”. Try changing your mind to “same world”. Include shots 1, 6 and 7. **Allow one wrong answer** can recover from a slip within the listed patterns. Inspect the result or choose exact positions. |
+| [Make a message](https://nazeeh111.github.io/one-button/) | Choose **More → Messages**. Write with a scanning alphabet or use phrases. Apply your film movement to the words. Show, speak with a local device voice when available, or copy the exact text. |
+| [Review a file handoff](https://nazeeh111.github.io/one-button/?trial&desk) | Try six example files. Keep drafts private, correct a planner and build a separate ZIP with an inventory and a checkable receipt. |
 
-[![The director places a path over the sky. The caption identifies this as a simulated switch replay.](demo/path.jpg)](https://nazeeh111.github.io/one-button/?demo)
+## Take it home
 
-**Watch demo** replays a scripted example with simulated presses and edited timing. The editable [move](demo/undertow.move.json), [message](demo/dedication.onebutton.json) and [switch score](demo/switch-score.json) accompany it. In Messages, moves control the presentation. They cannot rewrite text.
+The [single HTML file](https://github.com/nazeeh111/one-button/releases/download/v0.1.0/One-Button.html) contains the renderer, art, font and both trained models. Open it locally in a current browser. You can also install the web version from a supporting browser. There is no account, telemetry, API key or remote inference service. Browser storage can be cleared or shared with other pages on the same origin. Keep a [private backup](GUIDE.md#keep-a-private-copy).
 
-## Keep a copy
+- [Download the complete source kit](https://github.com/nazeeh111/one-button/releases/download/v0.1.0/one-button-0.1.0.zip) or [get both trained models in JSON](https://github.com/nazeeh111/one-button/releases/download/v0.1.0/one-button-models-0.1.0.json). [Verify the downloads](https://github.com/nazeeh111/one-button/releases/download/v0.1.0/SHA256SUMS).
+- Watch [When the Sea Looked Up](https://nazeeh111.github.io/one-button/film.html) or [A Question Takes Wing](https://nazeeh111.github.io/one-button/line.html). The [release](https://github.com/nazeeh111/one-button/releases/tag/v0.1.0) includes silent MP4s, a switch replay with on-screen explanations and timed captions.
+- [Read the guide](GUIDE.md) for pacing, spelling, drawing, transferring moves, backups and exporting to other software. The operating system controls file pickers, installation and download prompts.
 
-Download [the studio HTML](https://raw.githubusercontent.com/nazeeh111/one-button/main/docs/index.html) with Save As and open the saved file in a current browser. All runtime code, art, font and model weights are inside. The same file is in `docs/index.html` in a source download.
+## For people building agents and operating systems
 
-- Projects save to this browser when storage is available. Private browsing, file origins and storage policies can affect persistence. Other people sharing the browser may see your work.
-- Export each project and any moves you want to keep. The player HTML is self-contained. The video export uses browser encoding support. The GLB contains a motion rig for the selected shot, with a replaceable paper glider. It does not contain the illustrated scene.
-- File selection and download prompts depend on your operating system. Speech uses a browser voice reported as local when available. No message is sent automatically.
+An agent can propose a change. A trusted host decides which effects are possible, withholds protected items, shows disagreements, and checks the exact result again when the person approves it. The [open review protocol](protocol/README.md) has two working adapters, a [Python planner](examples/planner.py), a [local file host](host/one-button.js), interruption tests and a separate [archive verifier](scripts/verify_delivery.py).
 
-## Reproduce
+The [question algorithm](protocol/witness.js) lets a model influence what to ask first while keeping every possible answer available. The host can ask concrete questions until only one listed result fits, even with one wrong response. A transcript cannot grant permission. The host needs an accurate effect model and a separate trust boundary from an untrusted planner. Read the [operating limits](SECURITY.md).
 
-Use Node 22 or later. The editor, model training and core tests need no package installation.
+## What the experiments found
+
+**Simulation only.** No people or switch hardware took part. These tests measure the software under scripted intentions. They cannot establish accessibility, independence, fatigue, usefulness or ease of learning for a person.
+
+- In 32 paired scenarios repeating a relative change over 12 edits, a learned rule averaged **76.8 presses**. An exact preset plus corrections averaged **184.3**. With fixed values, the preset saved three presses. [Explore all 512 simulated sessions](https://nazeeh111.github.io/one-button/results.html).
+- The advised one-slip checker recovered all **3,654** tested single-error paths when the target was in its vocabulary. It proposed a wrong selection for **253 of 253** targets outside that vocabulary. The director can inspect every position and override the selection. [Inspect the proof, counterexamples and transcripts](research/WITNESS.md).
+- The scene model predicted 55.0% of individual fields on a synthetic test. On the six transitions in the original short, it tied copying the prior shot at 28.8%. [See the model card](models/README.md).
+
+[Technical report](research/REPORT.md) · [Raw evidence](research/results/) · [Validation and limitations](VALIDATION.md) · [Contributing](CONTRIBUTING.md)
+
+## Build it
+
+From a clean checkout, use Node 24. The studio, training and core tests require no package installation.
 
 ```sh
 node scripts/build.js
 node --test tests/*.test.js
 node training/train.js --check
-node scripts/serve.js
+node scripts/models.js --check
 ```
 
-Open [the local server](http://127.0.0.1:4186/). To render a silent MP4 with the same drawing functions, install the optional development dependency with `npm install`, put FFmpeg with libx264 on the path and run `node scripts/film.js`. Pass a project JSON file to render your own film. Use `--replay` for the simulated demonstration.
+Open `docs/index.html` or run `npm start` and visit [the local studio](http://127.0.0.1:4186/). Run `npm run check:research` to regenerate the experiments in memory and compare their outputs. With Python 3, `npm run audit` also recomputes published counts and compares model inference across languages.
 
-The [director network](models/director.js) learned from [synthetic pairs](training/director.js). The [completion model](models/completion.js) learned from [83 original phrases](training/phrases.js). [Evaluation output](models/evaluation.json) includes the model's weak performance on the original short. A prediction is an offer. The learned [programs](src/language.js) are explicit and editable through the studio.
-
-## License
-
-[MIT](LICENSE) covers the original code, model weights, training examples, artwork and demonstration files in this repository, except as noted in [Credits](CREDITS.md).
+[MIT](LICENSE) covers the original code, models, training examples, artwork and demonstrations. Bundled fonts and icons retain their [own licenses](CREDITS.md).

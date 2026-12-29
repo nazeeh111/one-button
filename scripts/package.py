@@ -1,0 +1,114 @@
+"""Package a clean commit. No credentials, network calls or untracked source files."""
+import argparse
+import hashlib
+from io import BytesIO
+import json
+from pathlib import Path
+import re
+import subprocess
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
+
+
+def check(ok, reason):
+    if not ok:
+        raise ValueError(reason)
+
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def git(*args):
+    return subprocess.check_output(['git', *args])
+
+
+def put(path, data):
+    if path.exists():
+        check(path.is_file() and not path.is_symlink() and path.read_bytes() == data,
+              'Different output already exists at '+str(path))
+    else:
+        with path.open('xb') as out:
+            out.write(data)
+    check(path.read_bytes() == data, 'Readback mismatch at '+str(path))
+
+
+def checkout():
+    check(not git('status','--porcelain','--untracked-files=normal'), 'Commit all source changes first')
+    head = git('rev-parse','HEAD').decode().strip()
+    allowed = {'assets','demo','docs','examples','fixtures','host','models','protocol','research','scripts','src','tests','training'}
+    top = {'.gitignore','README.md','CREDITS.md','LICENSE','package.json','GUIDE.md','SECURITY.md',
+           'CONTRIBUTING.md','VALIDATION.md','RELEASE.md'}
+    with ZipFile(BytesIO(git('archive','--format=zip',head))) as archive:
+        source = {}
+        for info in archive.infolist():
+            if info.is_dir():
+                continue
+            item = Path(info.filename)
+            check(info.filename in top or item.parts[0] in allowed, 'Check release scope for '+info.filename)
+            check(not item.is_absolute() and '..' not in item.parts and not info.filename.endswith(('.log','.pyc','.tmp')),
+                  'Invalid source path')
+            check(all((not s.startswith('.')) or s in ['.gitignore','.nojekyll'] for s in item.parts), 'Unexpected hidden file')
+            check((info.external_attr >> 16) & 0o170000 != 0o120000, 'No linked files in release')
+            source[info.filename] = archive.read(info)
+    for name in ['README.md','GUIDE.md','VALIDATION.md','docs/index.html','docs/results.html','models/portable.json','LICENSE']:
+        check(name in source,'Missing '+name)
+    return head, source
+
+
+def create_kit(head, source, version):
+    data = BytesIO()
+    root = 'one-button-'+version+'/'
+    body = {**source, 'One-Button.html':source['docs/index.html'], 'REVISION.txt':(head+'\n').encode()}
+    with ZipFile(data, 'w', compression=ZIP_DEFLATED, compresslevel=9) as package:
+        for name in sorted(body):
+            entry = ZipInfo(root+name, date_time=(2026,12,29,0,0,0))
+            entry.create_system = 3
+            entry.external_attr = (0o100644 << 16)
+            package.writestr(entry, body[name], compress_type=ZIP_DEFLATED, compresslevel=9)
+    with ZipFile(data) as package:
+        check(package.testzip() is None and len(package.infolist()) == len(body), 'Invalid source kit')
+        for name, content in body.items():
+            check(package.read(root+name) == content, 'Incorrect file in kit')
+    print('Verified',len(body),'entries for',head)
+    return data.getvalue()
+
+
+def main(args):
+    head,source = checkout()
+    version = json.loads(source['package.json'])['version']
+    check(re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+',version),'Expected a numeric release')
+    dest = Path('dist')
+    dest.mkdir(exist_ok=True)
+    assets = {
+        'One-Button.html':source['docs/index.html'],
+        'one-button-'+version+'.zip':create_kit(head,source,version),
+        'one-button-models-'+version+'.json':source['models/portable.json'],
+        'switch-replay.vtt':source['demo/replay.vtt'],
+    }
+    if not args.kit_only:
+        for name,w,h,n in [('when-the-sea-looked-up.mp4',1920,1080,816),
+                           ('a-question-takes-wing.mp4',1920,1080,528),
+                           ('switch-replay.mp4',1280,720,1386)]:
+            path = dest/name
+            check(path.is_file() and not path.is_symlink(), 'Render '+name+' first')
+            command = ['stack+','media'] if args.stack else []
+            probe = json.loads(subprocess.check_output(command+['ffprobe','-v','error','-show_entries',
+                'stream=codec_name,width,height,nb_frames,duration,r_frame_rate','-of','json',str(path)]))
+            stream, = probe['streams']
+            check(stream['codec_name']=='h264' and stream['r_frame_rate']=='24/1' and
+                  (stream['width'], stream['height'],int(stream['nb_frames']))==(w,h,n)
+                  and abs(float(stream['duration'])-n/24)<.001, 'Unexpected media stream in '+name)
+            subprocess.run(command+['ffmpeg','-nostdin','-xerror','-v','error','-i',str(path),'-f','null','-'],check=True)
+            assets[name]=path.read_bytes()
+    for name,data in assets.items():
+        put(dest/name,data)
+    hashes = ''.join(sha(data)+'  '+name+'\n' for name,data in sorted(assets.items()))
+    put(dest/('SHA256SUMS-kit' if args.kit_only else 'SHA256SUMS'),hashes.encode('ascii'))
+    print(hashes,end='')
+
+
+if __name__=='__main__':
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--stack',action='store_true',help='use Stack+ as the FFmpeg and ffprobe launcher')
+    parser.add_argument('--kit-only',action='store_true',help='prepare application, source and weights without any video dependency')
+    main(parser.parse_args())

@@ -1,7 +1,7 @@
 {
   "name": "one-button-studio",
   "version": "0.1.0",
-  "description": "A switch-operated film studio that learns a director's visual language.",
+  "description": "Direct films, make messages and review proposed changes with one switch.",
   "private": true,
   "type": "module",
   "license": "MIT",
@@ -9,22 +9,29 @@
     "node": "^22.13.0 || >=24.0.0"
   },
   "scripts": {
-    "build": "node scripts/build.js",
+    "build": "node scripts/build.js && node scripts/models.js",
     "start": "node scripts/serve.js",
     "train": "node training/train.js",
     "test": "node --test tests/*.test.js",
     "experiment": "node research/experiment.js",
     "demo": "node scripts/film.js",
-    "check": "npm run build && npm test && npm run experiment -- --check",
+    "check": "npm run build && npm test && node training/train.js --check && node scripts/models.js --check && npm run check:research",
     "test:dom": "node scripts/dom-test.js",
     "test:browser": "node scripts/browser-test.js",
     "test:timing": "node research/boundary.js --check",
     "master": "node scripts/master.js",
-    "desk": "node host/one-button.js"
+    "desk": "node host/one-button.js",
+    "check:research": "node research/experiment.js --check && node research/boundary.js --check && node research/scope.js --check && node research/transfer.js --check && node research/revision.js --check && node research/checks.js --check",
+    "audit": "python3 -B scripts/audit.py && python3 -B scripts/check_witness.py && python3 -B scripts/check_models.py"
   },
   "devDependencies": {
     "@napi-rs/canvas": "0.1.100",
     "jsdom": "29.1.1",
-    "playwright": "1.65.0"
+    "playwright": "1.62.1"
+  },
+  "homepage": "https://nazeeh111.github.io/one-button/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nazeeh111/one-button.git"
   }
 }

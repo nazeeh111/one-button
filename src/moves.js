@@ -147,6 +147,8 @@ export function moveMenu(e,f) {
       }
       const valid=validValue('ink',{style:'Wings',points:path})
       if(!valid)return menu('Add another point','The line needs two different points. Return to the drawing to add one.',[],{backLabel:'Keep drawing'})
+      const style=c.ink?.style||'Wings'
+      const preview={...c,ink:{style,points:copy(path)}}
       return menu('Bring it to life',p.clips.length>1&&eligible.length?'Choose a new form for this shot. Redraw every figure keeps each existing form and replaces its line.':'One drawing, three interpretations. The travel path stays the same.',[
         ...figureStyles.map((style,i)=>{
           const ink={style,points:copy(path)},clip={...c,ink}
@@ -155,7 +157,7 @@ export function moveMenu(e,f) {
         p.clips.length>1&&eligible.length&&o('across','Redraw every figure',across,'Clapperboard','Preview · '+eligible.length),
         o('redraw','Edit the line',()=>e.go('draw',{path:copy(path),asInk:true}),'PencilLine'),
         c.ink&&o('remove','Remove the figure',()=>e.offers(original,'Remove figure'),'Eraser')
-      ])
+      ],{clip:preview,caption:'Your line · '+style})
     }
     case 'ink-try':{
       const ink=f.ink

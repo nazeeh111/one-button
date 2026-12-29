@@ -1,6 +1,6 @@
 import { intro, copy, clockText, secondsOf, maxProjects, maxWords, same } from './domain.js'
 import { option as o, menu, plural, shortening } from './items.js'
-import { settings, defaults, resetSelection } from './book.js'
+import { settings, defaults, resetSelection, additions } from './book.js'
 import { preferenceLabel } from './scan.js'
 import { applyWord } from './language.js'
 import { lineFilm } from './line.js'
@@ -54,6 +54,7 @@ export function studioMenu(e,f){
       room&&o('new-message','New message',()=>add('message'),'MessageSquare'),
       open('project-tools','Manage this project','Settings2'),
       o('import','Open file',()=>e.effect('import'),'Upload','System file picker'),
+      open('backup','Back up library','Download','Private file'),
       room&&o('starter','New starter film',()=>{b.addProject(intro());e.home('Started a fresh copy')},'Clapperboard'),
       room&&o('line-film','A Question Takes Wing',()=>{b.addProject(lineFilm());e.show('line')},'PencilLine','Remix')
     ],{all:true})
@@ -78,7 +79,36 @@ export function studioMenu(e,f){
         e.home('Project removed')
       },'Trash2'),'Trash2')
     ])
+    case 'backup':return menu('Back up this library?',plural(s.projects.length,'project')+', '+plural(s.words.length,'move')+' and '+plural(s.phrases.length,'saved phrase')+'. Includes private messages in readable text. Keep this file private.',[
+      o('cancel','Cancel',()=>e.back(),'ArrowLeft'),
+      o('prepare','Prepare private file',()=>e.effect('library'),'Download','All projects')
+    ],{noBack:true})
+    case 'library-inventory':{
+      const d=f.delta
+      return menu('Items to add','Only these items will be added. No settings will change.',[
+        ...d.projects.map((project,i)=>o('item-p'+i,project.title,()=>e.back(),'Film',project.kind==='film'?'Film':'Message')),
+        ...d.words.map((w,i)=>o('item-w'+i,w.name,()=>e.back(),'Spline','Move')),
+        ...d.phrases.map((v,i)=>o('item-s'+i,v,()=>e.back(),'MessageSquare','Phrase'))
+      ])
+    }
     case 'importing': {
+      if(f.packet.library){
+        const lib=f.packet.library
+        let d
+        try{d=additions(s,lib)}catch(error){return menu('Library unchanged',error.message,[],{backLabel:'Cancel import'})}
+        const count=d.projects.length+d.words.length+d.phrases.length
+        return menu('Add to this library?',count?
+          plural(d.projects.length,'project')+', '+plural(d.words.length,'move')+' and '+plural(d.phrases.length,'saved phrase')+'. Existing items stay. A duplicate move name gets a number.':
+          'These items are already here. Nothing to add.',[
+          count&&o('inventory','Review additions',()=>e.go('library-inventory',{delta:d}),'ListChecks',String(count)),
+          count&&o('merge','Add items',()=>{
+            const current=additions(b.s,lib)
+            if(!same(current,d))throw Error('Library changed. Review again.')
+            b.merge(lib)
+            e.home('Added '+plural(count,'item')+'. Your original project is still open.')
+          },'CheckCheck','Undo available')
+        ],{backLabel:count?'Cancel import':'Back'})
+      }
       const project=f.packet.project, word=f.packet.word
       const allowed=project?room:s.words.length<maxWords
       return menu(project?'Open project?':'Open move?',allowed?'Adds a new copy. Existing work will stay here.':'No space left. Export and remove an item first.',[

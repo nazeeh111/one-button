@@ -1,6 +1,6 @@
 // Only the public, self-contained studio and its own install assets are cached.
 // No project, input file, agent message or export is put into the network cache.
-const version='one-button-84e491cff1019891'
+const version='one-button-f6aa2688f17e9394'
 const root=new URL('./',self.location.href)
 const files=['./','index.html','manifest.webmanifest','mark.svg','film.html','line.html','results.html','mark-192.png','mark-512.png']
 const urls=files.map(file=>new URL(file,root).href)

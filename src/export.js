@@ -1,6 +1,6 @@
 import { secondsOf, clockText, detail, atTime } from './domain.js'
 import { makeRenderer } from './render.js'
-import { packProject, packWord } from './book.js'
+import { packProject, packWord, packLibrary } from './book.js'
 import { rig } from './rig.js'
 import { encode } from './webm.js'
 export function surface(w,h) {
@@ -100,6 +100,7 @@ export async function makeFile(type,b,payload={}) {
   const name=basename(p.title)
   const make=(ext,content,mime='application/json')=>({name:name+ext,blob:new Blob([content],{type:mime})})
   switch(type) {
+    case 'library':return {name:'Private-One-Button.library.json',blob:new Blob([packLibrary(b.s)],{type:'application/json'})}
     case 'project':return make('.onebutton.json',packProject(p))
     case 'word':return {name:basename(payload.word.name)+'.move.json',blob:new Blob([packWord(payload.word)],{type:'application/json'})}
     case 'player':return make('.html',printable(p),'text/html')

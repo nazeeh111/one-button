@@ -1,3 +1,5 @@
+import './evidence.js'
+import './score.js'
 import { Script } from 'node:vm'
 import { readFileSync as read, writeFileSync as write, mkdirSync, copyFileSync } from 'node:fs'
 import { basename, dirname, resolve } from 'node:path'
@@ -35,16 +37,20 @@ const licenses=['LICENSE','assets/Lucide-LICENSE.txt','assets/Inter-OFL.txt'].ma
 const raw=text('src/shell.html').replace('</body>','<script type="application/json" id="licenses">'+JSON.stringify(licenses).replaceAll('<','\\u003c')+'</script></body>')
 const data={FAVICON:encodeURIComponent(logo),FONT:read('assets/InterVariable.woff2').toString('base64'),STYLE:text('src/theme.css')+'\n'+text('src/desk.css'),LOGO:logo,ENGINE:engine,STUDIO:studio}
 const page=raw.replace(/%%([A-Z]+)%%/g,(_,k)=>data[k])
-const key=createHash('sha256').update(page).update(text('src/sw.js')).update(read('assets/mark-192.png')).update(read('assets/mark-512.png')).digest('hex').slice(0,16)
 for(const match of page.matchAll(/<script(?: id="engine")?>([\s\S]*?)<\/script>/g))new Script(match[1])
 write('docs/index.html',page)
 write('docs/.nojekyll','')
 for(const icon of ['mark.svg','mark-192.png','mark-512.png'])copyFileSync('assets/'+icon,'docs/'+icon)
 write('docs/manifest.webmanifest',JSON.stringify({name:'One Button Studio',short_name:'One Button',id:'./',description:'Direct films, make messages and check file handoffs with a single switch.',icons:[{src:'mark-192.png',type:'image/png',sizes:'192x192'},{src:'mark-512.png',type:'image/png',sizes:'512x512'},{src:'mark.svg',type:'image/svg+xml',sizes:'any'}],start_url:'./',scope:'./',display:'standalone',shortcuts:[{name:'Prepare a handoff',url:'./?desk'},{name:'Practice with one switch',url:'./?trial&practice'}],background_color:'#000000',theme_color:'#000000'},null,2)+'\n')
-write('docs/sw.js',text('src/sw.js').replace('BUILD_ID',key))
 write('demo/when-the-sea-looked-up.onebutton.json',packProject(intro())+'\n')
 write('demo/a-question-takes-wing.onebutton.json',packProject(lineFilm())+'\n')
 const face=page.match(/<style id="face">([^<]*)<\/style>/)[1]
 write('docs/film.html',playerMarkup(intro(),engine,face,licenses))
 write('docs/line.html',playerMarkup(lineFilm(),engine,face,licenses))
+const hash=createHash('sha256').update(text('src/sw.js'))
+for(const file of ['index.html','manifest.webmanifest','mark.svg','film.html','line.html','results.html','mark-192.png','mark-512.png']){
+  hash.update(file).update(read('docs/'+file))
+}
+const key=hash.digest('hex').slice(0,16)
+write('docs/sw.js',text('src/sw.js').replace('BUILD_ID',key))
 console.log('One Button',key,page.length+' characters')

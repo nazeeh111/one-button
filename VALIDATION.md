@@ -1,0 +1,90 @@
+# Release checks
+
+One Button 0.1.0 was developed and checked in a single implementation effort. There was **no participant study, switch hardware trial, independent replication by another team, clinical assessment or accessibility certification**. Separate implementations below refer to different code paths. The public release includes the source and data needed to challenge the results.
+
+## Reproduce the release evidence
+
+Use a clean checkout of the release, Node 24 and Python 3. The recorded local versions were Node 24.14.0 and Python 3.14.7. No package installation, model credentials or network access are needed for these commands.
+
+```sh
+node scripts/build.js
+node --test tests/*.test.js
+node training/train.js --check
+node scripts/models.js --check
+npm run check:research
+npm run audit
+python3 -B scripts/links.py
+git diff --exit-code -- docs demo models research/results
+```
+
+The build regenerates the studio, two players, demonstration projects, switch score, captions, install files and research explorer. The model check retrains in memory. The research commands regenerate tables in memory and compare bytes. Run experiments without `--check` only in a separate working tree if you want to replace the published tables.
+
+| Check | Observed result and boundary |
+|---|---|
+| Core tests | 78 passed. Includes stale saves, locks, lesson ambiguity, restoration, single-error search, malformed proposals, interruption recovery and file readback. |
+| Training | Both weight files and evaluation report reproduced. [Diagnostics](models/README.md) include weak performance on the authored film. |
+| Interoperability | A [standard-library Python reader](examples/model.py) matched 6,624 probabilities within 1e-12 and all 91 completion and letter-ranking cases. English examples only. |
+| Study | All six scripts reproduced their published files. A [separate calculation](scripts/audit.py) checked 512 sessions, four full timing traces, 576 scope cases, 4,608 transfer rows, 256 repair cases, film duration and replay presses. |
+| Error checking | [Transcript reader](scripts/check_witness.py) checked 3,456 rows and 12,399 first-error paths across three methods. It exhaustively matched 192 small minimum-length checks. The [failure cases](research/WITNESS.md) include every out-of-language target. |
+| Persistence | A previous version-1 save opened without any write. The state matched the prior data. After deliberately adding a figure, the new state reopened. Unknown versions, malformed data and a newer save in another tab are protected in regression tests. Browser storage is not a transactional database. |
+| Installation | The [test harness](tests/install.test.js) executes the shipped worker against an in-memory offline cache, checks the navigation responses, exclusions, icon sizes and manifest. Actual OS installation, offline browser eviction and device launch after reboot were not measured. |
+
+### Editor tests
+
+With the optional development dependencies installed, run `npm run test:dom`. The release check used locally available jsdom 29.1.1 and @napi-rs/canvas 0.1.100. The harness executes the shipped HTML with real DOM keyboard and click events, an explicitly simulated clock and Skia rendering. It provides simulated files, storage and download capture. It does not measure layout, accessibility-device timing or operating-system dialogs.
+
+The test performed the 31-press replay, created the message, opened a separate player, exercised held keys and focus loss, tested untimed pace choice and cancellation, redrew five figures in the second film, restored a library through a fresh file handler, previewed and reversed batch edits and built two ZIPs. It also injected a wrong answer and exported a [selection check](examples/selection.witness.json).
+
+```sh
+npm run test:dom
+python3 -B scripts/verify_delivery.py work/qa/desk.zip --receipt work/qa/desk.receipt.json --originals fixtures/desk
+python3 -B scripts/verify_delivery.py work/qa/project.zip --receipt work/qa/project.receipt.json
+python3 -B scripts/check_witness.py work/qa/studio.witness.json
+```
+
+Separate browser checks used the actual published site during development. They covered direct controls, Space selection, committing and undoing, File desk downloads, a change of intent with a deliberately incorrect first answer, the five-label setup, the second film's five-position redraw, navigation of the results explorer and a real WebM download. The landing editor was inspected at 390, 768, 1280 and 1440 CSS pixels. These are task samples across builds. They do not establish support on every browser, screen reader or device.
+
+An additional `npm run test:browser` script is supplied for an isolated Playwright run. Its controlled Chromium process could not start in the build environment. It is excluded from the passing test count. The live browser checks above ran separately. The optional test expects a locally installed Chromium browser or an executable path in `CHROME`.
+
+### Media
+
+The silent H.264 deliverables use the studio drawing functions and an offline renderer with FFmpeg 7.1. Each master was checked for frame count, dimensions and duration, decoded in full with FFmpeg configured to stop on errors, and sampled visually. Video byte identity across encoders and platforms is not assumed.
+
+| File | Resolution | Frames at 24 per second | Seconds |
+|---|---|---:|---:|
+| `when-the-sea-looked-up.mp4` | 1920 × 1080 | 816 | 34 |
+| `a-question-takes-wing.mp4` | 1920 × 1080 | 528 | 22 |
+| `switch-replay.mp4` | 1280 × 720 | 1,386 | 57.75 |
+
+To render them from a source checkout, install the optional dependencies, place FFmpeg and ffprobe on the path and use a fresh output folder. The renderer refuses to overwrite an existing master.
+
+```sh
+node scripts/master.js
+node scripts/master.js --line
+node scripts/master.js --replay
+node scripts/film.js my-edited-film.onebutton.json dist/my-edit.mp4
+```
+
+The illustrated replay compresses waiting time. The [score](demo/switch-score.json) uses default timing and an idealized midpoint selection, taking 116.725 seconds before adding reading or viewing delays. A person did not perform the recording.
+
+A one-second WebM exported by the live browser decoded to exactly 24 VP8 frames at 1280 × 720. For an independent container check, feed the studio writer a five-second VP8 file. The two final commands produced the same decoded SHA-256 digest in the release check.
+
+```sh
+mkdir -p work
+ffmpeg -n -i dist/when-the-sea-looked-up.mp4 -t 5 -vf scale=640:360 -c:v libvpx -deadline realtime -cpu-used 7 -g 48 -f ivf work/example.ivf
+node scripts/check-webm.js work/example.ivf work/example.webm
+ffmpeg -v error -i work/example.ivf -f hash -hash sha256 -
+ffmpeg -v error -i work/example.webm -f hash -hash sha256 -
+```
+
+For the GLB test, run `node scripts/check-rig.js work`. Blender 5.1's bundled Python and glTF file reader loaded the result with [this checker](scripts/check_gltf_reader.py). It compared 145 samples for each of translation, rotation, scale and camera translation with tolerances of 1e-6. Pass the installed `io_scene_gltf2` add-on path and the `work` directory to the checker. A full Blender scene import was not verified. The reader test bypasses the GPU and Blender UI.
+
+### File effects
+
+Follow the [CLI guide](protocol/README.md). The sample Python planner left one difference for the host. A deliberate local decision produced an archive with three files. The [Python ZIP reader](scripts/verify_delivery.py) verified member contents against the originals. Using the publication confirmation to retract it was refused. A separately reviewed retraction preserved an identical recovery copy. Tests cover interruptions after preflight, archive publication, receipt publication and recovery-link creation. See [threat assumptions](SECURITY.md).
+
+### Package integrity
+
+A clean Git checkout can generate the application, models and source kit with `python3 -B scripts/package.py --kit-only`. The full command without that flag expects the three MP4s under `dist/`. The source kit has fixed file order and timestamps. The packager compares every member with the committed source. The web page and portable HTML are the same bytes.
+
+Download the release assets into a single folder and run `shasum -a 256 -c SHA256SUMS` on macOS or `sha256sum -c SHA256SUMS` on Linux. A checksum only verifies bytes against that reference. The manifest carries no digital signature.

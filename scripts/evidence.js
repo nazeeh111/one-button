@@ -3,8 +3,9 @@ import {Script} from 'node:vm'
 const read=file=>readFileSync(file,'utf8')
 const {arms}=JSON.parse(read('research/results/summary.json'))
 const transfer=JSON.parse(read('research/results/transfer.json')).arms.filter(r=>r.policy==='carry')
+const verification=JSON.parse(read('research/results/checks.json')).arms.filter(r=>!r.width&&(!r.subset||r.subset==='outside'))
 const values={
-  DATA:JSON.stringify({arms,transfer}),
+  DATA:JSON.stringify({arms,transfer,verification}),
   FONT:readFileSync('assets/InterVariable.woff2').toString('base64'),
   STILL:readFileSync('demo/still.jpg').toString('base64'),
   LOGO:read('assets/mark.svg').trim()

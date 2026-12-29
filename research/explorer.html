@@ -103,10 +103,23 @@ footer a{display:inline-block;margin-right:20px}
 </section>
 <section class="story columns"><div><h2>Carrying a meaning forward</h2><p>Several rules can pick the same shots in one film and different shots in another. Keep all consistent meanings together. Ask only when their outcomes diverge.</p><p>Each simulated director's intended rule was in the vocabulary. Answers were error-free. The count here measures questions, excluding navigation and approvals.</p></div>
 <div><h2>Where it breaks</h2><table><thead><tr><th>Project</th><th>Questions</th><th>Stable</th><th>Changed</th></tr></thead><tbody id="transfer"></tbody></table><p>Exact selections out of 192. Questions are the stable case mean. “Changed” switches rule after the second project. The user can correct any position.</p></div></section>
+<section class="story columns"><div><h2>One wrong answer</h2><p>A prediction can guide the next question while leaving all answers open. Each question is about a single shot. Ask until one selection fits the answers, allowing for one mistake.</p><p id="single"></p><p><a href="./?trial&amp;check">Check a remembered pattern</a></p></div>
+<div><h2>The cost of checking</h2><table><thead><tr><th>Mean answers</th><th>Stable</th><th>Changed</th></tr></thead><tbody id="costs"></tbody></table><p>These means count questions without any wrong answers. The final three methods can recover from one wrong answer inside the available rules. Preview and navigation cost extra.</p><p><a href="https://github.com/nazeeh111/one-button/blob/main/research/WITNESS.md">Read the follow-up and limitations</a></p></div></section>
 </main>
 <footer><a href="https://nazeeh111.github.io/one-button/?trial">Try a private practice session</a><a href="https://github.com/nazeeh111/one-button/tree/main/research/results">Inspect raw data</a><a href="https://github.com/nazeeh111/one-button/blob/main/research/PROTOCOL.md">Simulation protocol</a></footer>
 <script>
 const experiment=%%DATA%%
+const result=(policy,arm,subset)=>experiment.verification.find(r=>r.policy===policy&&r.arm===arm&&r.subset===subset)
+const checked=[result('slip','stable'),result('slip','changed')]
+const misses=result('slip','arbitrary','outside')
+document.querySelector('#single').textContent='With a single flipped answer, the advised method recovered '+checked.reduce((a,r)=>a+r.flips-r.errors,0).toLocaleString('en')+' of '+checked.reduce((a,r)=>a+r.flips,0).toLocaleString('en')+' simulated routes. It missed '+(misses.sessions-misses.exact)+' of '+misses.sessions+' selections outside its vocabulary, even with correct answers.'
+for(const [id,name] of [['fresh','Fresh'],['quick','Quick'],['twice','Ask twice'],['unaided','One slip'],['slip','One slip + advice']]){
+  const tr=document.createElement('tr')
+  for(const text of [name,...['stable','changed'].map(arm=>result(id,arm).mean.toFixed(2))]){
+    const td=document.createElement('td');td.textContent=text;tr.append(td)
+  }
+  document.querySelector('#costs').append(tr)
+}
 const labels=['Fixed menus','Ranked menus','Exact preset','Learned rule']
 const arms=['fixed','ranked','preset','induced']
 const descriptions={

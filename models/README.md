@@ -42,6 +42,16 @@ A demonstration supplies before and after states. Consistent small programs surv
 
 The second layer learns which positions to affect. Multiple explanations can agree on one film. The person can retain those explanations and refine them on the next project. This is a finite vocabulary of relations with a separate arbitrary-position editor. Only explicit decisions can turn a rule into edits. See the [report](../research/REPORT.md) for the severe effect of changed intent and the costs of correction.
 
+## Outside JavaScript
+
+[One JSON file](portable.json) contains the exact rounded matrices, conditional language counts, ordered vocabulary and intention names. Regenerate it with `node scripts/models.js`. Its [Python reader](../examples/model.py) uses only the standard library. Run `python3 -B scripts/check_models.py` to compare predictions from both languages. The release check used 96 scene and mode pairs, covering all 6,624 probabilities, plus 91 English prompts for completion and next-letter ranking. The maximum probability difference was below 1e-12. Both implementations produced identical suggestions on these prompts.
+
+```sh
+echo '{"text":"I made t"}' | python3 -B examples/model.py
+```
+
+The exported weights do not include personal edits. The illustrated subjects and new hand-drawn figures are rendered in code. A figure is a separate optional attribute outside the 11 neural outputs. A lesson can distinguish replacing a whole figure, keeping its outline and changing its form, or using a new line while preserving the original form. Each of the latter two operations skips shots without a figure.
+
 ## Reproducibility
 
 Run `node training/train.js` to regenerate both JavaScript artifacts and [evaluation.json](evaluation.json), then `node scripts/build.js` to embed them in the app. Version the vocabulary and parameters together. Tests ran on Node 24.14.0. Different math libraries can introduce tiny differences, so inspect any failed byte comparison before adopting retrained weights.

@@ -3,6 +3,7 @@ import { validWord, example, applyWord } from './language.js'
 import { feedback } from './ideas.js'
 
 export const storageKey='onebutton.studio.v1'
+export const maxLibraryBytes=8*1024*1024
 export const settings={
   step:[1600,2200,3000,4500,6500,9000,12000,800,1100],
   guard:[280,450,700,1000,100,0],
@@ -55,18 +56,53 @@ export function resetSelection(s,active,index=0) {
   s.demonstration=null
 }
 export function parseImport(str) {
-  if(typeof str!=='string'||str.length>800000)throw Error('Choose a One Button file smaller than 800 KB.')
+  if(typeof str!=='string'||str.length>maxLibraryBytes||new TextEncoder().encode(str).length>maxLibraryBytes)throw Error('Choose a One Button file up to 8 MiB.')
   let packet
   try{ packet=JSON.parse(str) }catch{ throw Error('This is not a JSON file.') }
+  if(packet?.format==='OneButton/library-1')return {library:cleanLibrary(packet)}
+  if(str.length>800000)throw Error('Choose a project or move smaller than 800 KB.')
   if(packet?.format==='OneButton/film-1')return {project:cleanProject(packet.project)}
   if(packet?.format==='OneButton/move-1')return {word:cleanWord(packet.word)}
-  throw Error('Choose a film, message or move exported from One Button.')
+  throw Error('Choose an exported project, move or library.')
 }
 export function packProject(p){
   return JSON.stringify({format:'OneButton/film-1',project:cleanProject(p)},null,2)
 }
 export function packWord(w){
   return JSON.stringify({format:'OneButton/move-1',word:cleanWord(w)},null,2)
+}
+
+function cleanLibrary(value){
+  const {projects,words,phrases}=value||{}
+  if(!Array.isArray(projects)||!projects.length||projects.length>maxProjects||
+     !Array.isArray(words)||words.length>maxWords||new Set(words.map(w=>w?.name)).size!==words.length||
+     !Array.isArray(phrases)||phrases.length>64||!phrases.every(s=>typeof s==='string'&&s.length<=maxText))
+    throw Error('Invalid project, move or phrase list in this library.')
+  return {projects:projects.map(cleanProject),words:words.map(cleanWord),phrases:[...phrases]}
+}
+export function packLibrary(state){
+  const raw=JSON.stringify({format:'OneButton/library-1',...cleanLibrary(state)})
+  if(new TextEncoder().encode(raw).length>maxLibraryBytes)throw Error('Library exceeds 8 MiB. Export projects and moves separately.')
+  return raw
+}
+export function additions(state,library){
+  const contents=cleanLibrary(library)
+  const delta={projects:[],words:[],phrases:[]}
+  for(const p of contents.projects){
+    if(![...state.projects,...delta.projects].some(old=>same(old,p)))delta.projects.push(p)
+  }
+  for(const w of contents.words){
+    const existing=[...state.words,...delta.words]
+    const sameMeaning=old=>same(old.ops,w.ops)&&same(old.scope,w.scope)
+    const existingName=existing.find(old=>old.name===w.name)
+    if(existingName&&sameMeaning(existingName))continue
+    if(existingName&&existing.some(old=>sameMeaning(old)&&old.name.startsWith(w.name.slice(0,31)+' ')&&/^\d+$/.test(old.name.slice(w.name.slice(0,31).length+1))))continue
+    delta.words.push({...w,name:uniqueName(w.name,existing)})
+  }
+  for(const p of contents.phrases)if(!state.phrases.includes(p)&&!delta.phrases.includes(p))delta.phrases.push(p)
+  if(state.projects.length+delta.projects.length>maxProjects||state.words.length+delta.words.length>maxWords||state.phrases.length+delta.phrases.length>64)
+    throw Error('There is not enough space for this library. No items were added. Try a separate browser profile.')
+  return delta
 }
 
 export class Book {
@@ -143,7 +179,7 @@ export class Book {
     let bytes=0
     for(let i=this.undoList.length-1;i>=0;i--){
       bytes+=JSON.stringify(this.undoList[i].s).length
-      if(this.undoList.length-i>50||bytes>4000000){this.undoList.splice(0,i+1);break}
+      if(this.undoList.length-i>50||(bytes>4000000&&i<this.undoList.length-1)){this.undoList.splice(0,i+1);break}
     }
     this.redoList=[]
     this.set(next)
@@ -216,6 +252,14 @@ export class Book {
   }
   use(word){
     return this.edit(applyWord(word,this.clip,this.kind,this.s.locks).result,word.name,{word})
+  }
+  merge(library){
+    const delta=additions(this.s,library)
+    return this.change('library import',s=>{
+      s.projects.push(...delta.projects)
+      s.words.push(...delta.words)
+      s.phrases.push(...delta.phrases)
+    })
   }
   resetLearning(){
     // Forget is deliberately permanent, including historical snapshots.

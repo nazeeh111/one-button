@@ -2,7 +2,7 @@ import { batchProposal } from '../protocol/timeline.js'
 import { parsePacket } from '../protocol/review.js'
 import { demoSources } from './desk.js'
 import { projectFiles } from './parcel.js'
-import { Book, parseImport, settings } from './book.js'
+import { Book, parseImport, settings, maxLibraryBytes } from './book.js'
 import { paceCards, proposePace } from './pace.js'
 import { Editor } from './editor.js'
 import { View, $ } from './view.js'
@@ -388,7 +388,7 @@ export function mount(){
     const file=$('file').files[0]
     if(!file)return
     try{
-      if(file.size>800000)throw Error('Choose a One Button file smaller than 800 KB.')
+      if(file.size>maxLibraryBytes)throw Error('Choose a file up to 8 MiB.')
       editor.go('importing',{packet:parseImport(await file.text())})
       refresh()
     }catch(err){onError(err)}

@@ -1,0 +1,95 @@
+# Directing with one movement
+
+[Open the studio](https://nazeeh111.github.io/one-button/) · [Untimed setup](https://nazeeh111.github.io/one-button/?pace) · [Try scanning without editing](https://nazeeh111.github.io/one-button/?trial&practice)
+
+## First press
+
+Connect a switch that sends Space, Enter, 1 or F13. A [primary-click switch](https://nazeeh111.github.io/one-button/?switch=click) can click anywhere inside the studio. Use the same movement each time.
+
+1. Press to start. Wait for a white outline around the action you want.
+2. Press to select it. The first choice of the next menu gets extra time.
+3. Missed it? Let it come around. After a rest or a focus change, one press restarts scanning. It makes no selection.
+4. **Back** returns one level. **Pause scanning** is at the end. During playback, a press returns to the editor. In the standalone player, a press pauses or resumes.
+5. **Undo** reverses the last committed edit. Find **Redo** under **More**. History is limited to this session.
+
+For direct keyboard navigation, Tab takes focus and stops scanning. Escape stops a preview, pauses scanning, exits click-anywhere mode or backs out of a menu. The toolbar and sidebar provide direct access. The equivalent studio actions are in the scanning list.
+
+## Find a pace
+
+[Find my pace](https://nazeeh111.github.io/one-button/?pace) starts before any timed menu. A [click-switch version](https://nazeeh111.github.io/one-button/?pace&switch=click) is available. Press to begin, read five short labels and press after each one when ready. A long break is fine. Choose the suggestion, a slower pace, another try or your existing speed. Nothing is written before you choose.
+
+The suggestion takes the second longest of five intervals, adds 15% and rounds up to an available setting. It leaves room for the repeat guard and stops at 12 seconds. This is a convenience for getting started, with no clinical interpretation. The samples are discarded. You can set the pace directly in **More → Switch setup**.
+
+| If this happens | Try this |
+|---|---|
+| The frame moves away too soon | Increase **Time per choice** or **Extra first time**. The range is 0.8 to 12 seconds per choice. |
+| One movement produces two contacts | Increase **Ignore repeats**. Held keys never repeat a selection. |
+| A choice often lands just after the highlight moves | Under **Timing & rest**, try **Check late presses**. A second, slower question lets you choose the previous or current item or cancel. |
+| You need a break | Select **Pause scanning** or set **Rest after** to a smaller number of rounds. |
+| The labels are hard to follow | Under **Voice & display**, try larger labels, less motion, a short tick or spoken labels. Spoken labels can read personal phrases aloud. |
+| The order changes are distracting | In **Learning & privacy**, turn on **Fixed edit order** and turn off **Quick move**. |
+
+A local voice must be available for speech. An initial voice list can be empty. Try the setting again once the browser has loaded its voices. Keep your customary communication tools available.
+
+## Make the first film yours
+
+The opening film is editable. **More → Projects → Manage this project → Make a copy** keeps a separate version. **New film** begins with one empty scene. A project can contain up to 60 shots or message cards.
+
+- **Explore ideas** proposes alternatives or a new shot. **Defy the model** samples from low-ranked choices. Rejecting a suggestion leaves preferences alone. **Less like this** teaches an explicit dislike.
+- **Direct shot** opens scene, movement, timing and caption controls. Try an edit, watch it, compare it with the original and choose **Keep changes**. **Protect details** holds chosen values fixed across suggestions and moves. Locks are studio controls. Check them when changing projects.
+- **Edit timeline** lets you change position, repeat a shot, rearrange or remove it. A transition leads into the selected shot.
+- **Play film** runs from the start. A single press brings you back.
+
+### Invent a subject
+
+Open [the five-shot practice film](https://nazeeh111.github.io/one-button/?trial&line). Choose **Draw a new line**. Move the point, undo individual steps, or choose another starting point in **More tools**. After two distinct points choose **Bring it to life**. Choose a form to preview or **Redraw every figure** to keep the forms and replace their line.
+
+In any project open **Direct shot → Motion & camera → Draw a figure**. The figure can fly beside an existing subject. To replace the subject, choose **Make it the only subject** and preview it before committing. Save the figure as a move to bring it into a new story. The line has up to 24 points on a 9 by 9 grid.
+
+### Teach a movement
+
+Open **My moves → Draw a path**. Add points. **Hold here** repeats the current point to linger. **Try this path** lets you watch before committing. A custom path supersedes simple movement. Choose **Borrow the bend** to transfer the path's shape to a new route while preserving its endpoints. The path may be scaled down to fit.
+
+For a multi-step technique, choose **My moves → Start a lesson**. Edit several details of the same shot. Return to **My moves → Learn my changes**. The studio may show a test case. Indicate how it should look or choose **Use the exact changes**. Accept a name or spell your own. A move can carry a shape, a change of scale, lighting, timing, direction and more. Compose it with another move in the library. A move cannot rewrite captions.
+
+A change to a handmade figure can mean replacing the entire figure, preserving its form while changing the line, or preserving the line while changing form. The last two only act where a figure exists.
+
+### Teach where it belongs
+
+Choose a saved move, then **Across the project**. Use **Learn from examples** if you want to teach a pattern. The current position is the starting example. Two different rules can pick the same shots. **Remember where** stores the compatible rules together. A later project can separate them. Saving this pattern is a separate, undoable edit.
+
+If you may have changed your mind, use **Check my intention**. The one-slip mode can repeat a question. It assumes your intention is one of the listed patterns and that at most one Yes or No is wrong. It cannot cover arbitrary selections or mistakes elsewhere in the controls. Look for the Change and Keep labels on the timeline. **Choose exact positions** supports any subset. The preview, final approval and Undo remain available independently of predictions.
+
+## Write a message
+
+Open **More → Messages**. Choose a phrase or select **Write my own**. **Letters** opens fixed groups and **More symbols** includes digits and punctuation. **Capital next** affects one character. A completion adds a suffix and a space. **Delete last** corrects a character. Review the draft and choose **Done**.
+
+A card holds up to 180 UTF-16 code units, usually 180 ordinary English characters. The switch alphabet is English. After writing, **Show or speak** offers full-screen display, a device voice, copying and explicit phrase saving. Nothing is sent to a recipient. Applying a film move can change size, pacing, motion, colour or a handmade mark. The text stays exactly as you chose it.
+
+## Keep a private copy
+
+The regular studio saves to this browser when storage is available. Read the state next to the title. If saving fails or another tab changes the library, export your current work before closing. A trial is temporary. **Back up library** and **Editable project** downloads are readable JSON files.
+
+- To move everything you created, choose **More → Projects → Back up library → Prepare private file → Download now**. The file includes all projects, messages, saved phrases, moves and their saved patterns. Store it privately. Device settings, undo history, learned preference scores, file filters and File desk inputs are excluded.
+- On another computer choose **More → Projects → Open file**. Review additions, then confirm. Existing work stays in place. Duplicate items are skipped. A move with a conflicting name receives a number. Undo reverts the import. The library holds up to 20 projects, 40 moves and 64 saved phrases.
+- To share a single work, choose **More → Export → Editable project**. To share a single move, choose it in **My moves → Use a move**, then **Manage move → Save move file**. To open either file, use **Open file**. A standalone player includes the selected film or message and everything visible inside it.
+
+## Deliver your work
+
+| Export | Result |
+|---|---|
+| Video | Silent browser video. Precise WebM uses 24 frames per second where VP8 encoding is supported. The fallback uses browser recording. Keep this tab active. |
+| Standalone player | A single HTML file with the artwork and this project. Open in a browser. |
+| Editable project | One film or set of cards, including words and drawings. |
+| Still image | A 1920 × 1080 PNG of the selected shot. |
+| 3D motion track | A GLB for a 3D tool. A paper glider follows the route. Parent your model to One Button Motion in Blender. This carries motion and camera data only. |
+| Captions | Timed WebVTT. An empty caption uses the scene description. |
+| Last batch receipt | A record of the latest reviewed timeline edit in this session. It remains a historical record after Undo. |
+
+**More → File desk → Pack this project** prepares the project, one still, captions, a motion track and a shot list. Or choose local files. Review the destinations, omit items, skip duplicate contents and resolve proposed differences. Build a separate ZIP and save the receipt. Output files are never sent automatically. Read the [planner and file guide](protocol/README.md).
+
+## Install and work offline
+
+Use the [downloadable HTML application](https://github.com/nazeeh111/one-button/releases/download/v0.1.0/One-Button.html) for a self-contained local copy. Browser behavior for saved files [varies by origin](https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage). Keep backups, especially before moving or renaming the HTML file.
+
+On the [web version](https://nazeeh111.github.io/one-button/), use [Chrome's web app installation](https://support.google.com/chrome/answer/9658361?co=GENIE.Platform%3DDesktop&hl=en) or [Safari's Add to Dock on supported Macs](https://support.apple.com/en-us/104996). Let the first load finish online, then test opening offline on your device. The web app caches public program files. A new browser profile or installation may start with a separate library. File selection, downloads, device mapping and system installation prompts are outside the studio's scanner.
