@@ -17,6 +17,7 @@ export const sources={
   guide:'https://github.com/nazeeh111/one-button/blob/main/desktop/README.md',
   research:'https://github.com/nazeeh111/one-button/blob/main/desktop/Research/REPORT.md',
   studio:'https://nazeeh111.github.io/one-button/',
+  layer:'https://nazeeh111.github.io/one-button/results.html?control',
   write:'https://nazeeh111.github.io/one-button/?write'
 }
 const grouping=(labels,lo,hi)=>{
@@ -255,7 +256,7 @@ export class Desk {
     if(id==='undo'){this.undo();return}
     if(id==='links'){
       this.screen('links','Open a page','These links leave this temporary practice. Your work here is not saved.',[
-        key('mac','Get the Mac app'),key('guide','Mac guide'),key('research','Research'),key('studio','Film studio'),home])
+        key('mac','Get the Mac app'),key('guide','Mac guide'),key('layer','Try page controls'),key('research','Research'),key('studio','Film studio'),home])
       return
     }
     if(Object.hasOwn(sources,id)||id==='image'){

@@ -1,6 +1,6 @@
 # One Button for Mac
 
-[Try it in a browser](https://nazeeh111.github.io/one-button/desktop.html) · [Reproduce the research](Research/REPORT.md) · [Source](Sources/) · [Releases](https://github.com/nazeeh111/one-button/releases)
+[Try it in a browser](https://nazeeh111.github.io/one-button/desktop.html) · [Reproduce the research](Research/REPORT.md) · [Page controls](Browser/README.md) · [Source](Sources/) · [Releases](https://github.com/nazeeh111/one-button/releases)
 
 **One movement can mean “that one.”** To choose something you can see, follow a ring on the control. Press when the ring closes. To point at something the app can't name, choose a location with a line or a grid. Review the result before the computer acts. A separate scanning menu gives you access to every listed option without having to follow a moving target.
 

@@ -1,0 +1,278 @@
+import {Contact} from '../Web/rings.js'
+import {capturePage,clusters,sameDestination,sections} from './surface.js'
+
+// Runs in a site's own explicitly installed script or the extension's
+// isolated world. No host API, receives no messages and has no storage.
+export function connect(doc,book,css,release=()=>{}){
+  const win=doc.defaultView
+  if(!win||win.top!==win||!doc.body)return
+  const root=doc.createElement('div')
+  const shadow=root.attachShadow({mode:'closed'})
+  const make=(name,parent)=>{const el=doc.createElement(name);parent.append(el);return el}
+  make('style',shadow).textContent=css
+  const canvas=make('canvas',shadow),ctx=canvas.getContext('2d')
+  canvas.setAttribute('aria-hidden','true')
+  const bar=make('aside',shadow)
+  bar.setAttribute('aria-label','One Button page controls')
+  const head=make('header',bar),heading=make('strong',head),state=make('span',head)
+  state.setAttribute('role','status')
+  const note=make('p',bar),strip=make('section',bar)
+  doc.documentElement.append(root)
+  const abort=new AbortController()
+  const now=()=>Math.floor(win.performance.now())
+  const row=(text,fn,marker=null)=>({text,fn,marker})
+  const listen=(el,name,fn)=>el.addEventListener(name,fn,{capture:true,signal:abort.signal})
+  let phase='off',entries=[],focus=-1,started=0,turns=0,down=false,last=-10000
+  let snapshot=null,spots=[],current=null,active=null,offset=0,stamp=0,previous=0,raf=0
+  let speed=1600,slow=1,top=false,version=0,closed=false,buttons=[],locked=false
+  function close(){
+    if(closed)return
+    closed=true
+    abort.abort()
+    win.cancelAnimationFrame(raf)
+    snapshot=null;current=null;active=null;spots=[];entries=[];buttons=[]
+    root.remove();release()
+  }
+  function alive(){
+    if(closed)return false
+    if(!root.isConnected||root.ownerDocument!==doc){close();return false}
+    return true
+  }
+  if(win.getComputedStyle(root).position!=='fixed'||win.getComputedStyle(bar).pointerEvents!=='auto'){
+    close();return
+  }
+  const rowHome=()=>row('Home',()=>home())
+  const rowEnd=()=>row('Release switch',close)
+  function seenWithoutBar(fn){
+    const value=bar.hidden
+    bar.hidden=true
+    try{return fn()}finally{bar.hidden=value}
+  }
+  function plane(){
+    const scale=Math.min(2,win.devicePixelRatio||1)
+    const width=Math.round(win.innerWidth*scale),height=Math.round(win.innerHeight*scale)
+    if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height}
+    ctx.setTransform(scale,0,0,scale,0,0)
+    ctx.clearRect(0,0,win.innerWidth,win.innerHeight)
+  }
+  function loop(x,y,r,w,c){
+    ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.strokeStyle=c;ctx.lineWidth=w;ctx.stroke()
+  }
+  function paint(t){
+    plane()
+    const mark=entries[focus]?.marker||active
+    let up=top
+    if(mark){
+      const [x,y,w,h]=mark.frame
+      for(const [weight,color] of [[7,'#101010'],[3,'#ffbd70']]){
+        ctx.strokeStyle=color;ctx.lineWidth=weight;ctx.strokeRect(x-3,y-3,w+6,h+6)
+      }
+      up=mark.y>win.innerHeight/2
+    }
+    bar.classList.toggle('top',up)
+    if(phase!=='rings'&&phase!=='round')return
+    const group=spots.slice(offset,offset+64)
+    for(let i=0;i<group.length;i++){
+      if(current&&!current.left.includes(i))continue
+      const {x,y}=group[i]
+      const distance=current?(current.codes[i][current.taps.length]-(t-stamp))/current.scale:1200
+      const radius=7+11*Math.max(0,Math.min(1,distance/1200))
+      loop(x,y,7,5,'#0c0c0c');loop(x,y,7,2,'white')
+      loop(x,y,radius,5,'#0c0c0c');loop(x,y,radius,3,'#ffbf72')
+      if(distance<=0)loop(x,y,3,6,'#ffbf72')
+    }
+  }
+  function highlight(){
+    for(let i=0;i<buttons.length;i++) {
+      if(i===focus)buttons[i].setAttribute('aria-current','true')
+      else buttons[i].removeAttribute('aria-current')
+    }
+    state.textContent=focus<0?'Space · Start scanning':'Space · '+entries[focus].text
+    paint(now())
+    if(focus>=0){
+      const b=buttons[focus].getBoundingClientRect(),v=bar.getBoundingClientRect()
+      if(b.bottom>v.bottom||b.top<v.top)bar.scrollTop+=b.top-v.top-8
+    }
+  }
+  function page(type,title,explanation,rows,options={}){
+    const scan=focus>=0
+    phase=type;version++
+    current=null;active=options.mark??null
+    entries=rows;turns=0;started=now()
+    focus=scan?0:-1
+    heading.textContent=title
+    note.textContent=explanation
+    bar.hidden=false;bar.scrollTop=0
+    strip.replaceChildren()
+    strip.style.setProperty('--n',String(Math.min(6,rows.length)))
+    const rendered=version
+    buttons=rows.map(r=>{
+      const b=make('button',strip)
+      b.type='button';b.textContent=r.text
+      b.addEventListener('click',ev=>{
+        if(!ev.isTrusted||rendered!==version||closed||locked)return
+        focus=-1
+        r.fn()
+      })
+      return b
+    })
+    highlight()
+  }
+  function halt(message){
+    focus=-1;current=null
+    home(message)
+  }
+  function home(msg='Choose visible controls or move down the page. Escape releases the switch.'){
+    snapshot=null;spots=[];offset=0
+    page('home','One Button · '+win.location.host,msg,[
+      row('List controls',()=>read(false)),row('Choose by ring',()=>read(true)),
+      row('Page down',()=>scroll(1)),row('Page up',()=>scroll(-1)),
+      row('Pace and position',settings),rowEnd()
+    ])
+  }
+  function scroll(side){
+    const amount=Math.max(80,Math.floor((win.innerHeight-bar.offsetHeight)*.78))
+    win.scrollBy({top:amount*side,behavior:'instant'})
+    home('Page moved. Choose a control or scroll again.')
+  }
+  function settings(){
+    page('settings','Pace and position','Timed rings are optional. Listing always works without motion.',[
+      row('Slower · '+speed/1000+' s',()=>{speed=Math.min(12000,Math.round(speed*1.5));settings()}),
+      row('Faster',()=>{speed=Math.max(800,Math.round(speed*2/3));settings()}),
+      row('Rings · '+(slow===1?'standard':'slower'),()=>{slow=slow===1?2:1;settings()}),
+      row(top?'Move to bottom':'Move to top',()=>{top=!top;settings()}),
+      row('Rest',()=>halt('Resting. Press to resume.')),rowHome()
+    ])
+  }
+  function read(rings){
+    snapshot=seenWithoutBar(()=>capturePage(doc))
+    if(!snapshot.rows.length){halt('No available buttons or links here. Try another part of the page.');return}
+    spots=clusters(snapshot.rows);offset=0
+    if(rings&&spots.length>1)ringsPage()
+    else list(snapshot.rows)
+  }
+  function list(rows){
+    const actions=sections(rows).map(part=>{
+      if(part.length===1){
+        const item=part[0]
+        return row(item.name,()=>review(item),item)
+      }
+      const first=part[0].name.slice(0,18),last=part.at(-1).name.slice(0,18)
+      return row(first+' … '+last+' ('+part.length+')',()=>list(part))
+    })
+    if(rows!==snapshot.rows)actions.push(row('All controls',()=>list(snapshot.rows)))
+    const prefix=snapshot.partial?'Partial result. ':''
+    page('list',rows.length+' visible choices',prefix+'Choose an item to inspect. Pressing a group opens a shorter list.',[...actions,rowHome()])
+  }
+  function ringsPage(){
+    const n=Math.min(64,spots.length-offset)
+    const actions=[]
+    for(const [text,protect] of [['Allow one slip',true],['Quick',false]]) {
+      if(n>=2)actions.push(row(text,()=>begin(new Contact(book,n,{protect,scale:slow}))))
+    }
+    if(n===1)actions.push(row('One marker',()=>list(spots[offset].items)))
+    if(spots.length>64)actions.push(row('Next set',()=>{offset=offset+n<spots.length?offset+n:0;ringsPage()}))
+    page('rings',n+' rings on this page','Watch one ring. Press each time it closes. Wait out a round to stop. Check the result before acting.',[
+      ...actions,row('All controls',()=>list(snapshot.rows)),rowHome(),rowEnd()
+    ])
+  }
+  function begin(contact){
+    if(!snapshot||doc.visibilityState!=='visible'||!doc.hasFocus()){halt('Return to this page and choose again.');return}
+    version++;phase='round';focus=-1;active=null
+    current=contact;bar.hidden=true
+    stamp=previous=now()
+    paint(stamp)
+  }
+  function answer(contact,result){
+    if(result.kind==='more'){begin(contact);return}
+    focus=0
+    if(result.kind==='review'){
+      const group=spots[offset+result.index]
+      if(group.items.length===1)review(group.items[0],contact,result.index)
+      else list(group.items)
+      return
+    }
+    if(result.kind==='none'&&!contact.protect){
+      page('repair','No match','Allow one mistimed press and keep the measurements already made.',[
+        row('Reuse presses',()=>answer(contact,contact.reconsider())),row('All controls',()=>list(snapshot.rows)),rowHome()
+      ])
+    }else halt('Nothing selected. Try the list or another pace.')
+  }
+  const valid=item=>snapshot&&seenWithoutBar(()=>sameDestination(doc,snapshot,item))
+  function review(item,contact=null,proposed=null){
+    if(!valid(item)){halt('The page or control changed. Scan again.');return}
+    const rows=[row('Cancel',()=>home()),row('Activate',()=>apply(item))]
+    if(contact&&!contact.protect)rows.push(row('Wrong ring',()=>answer(contact,contact.reconsider(proposed))))
+    rows.push(row('All controls',()=>list(snapshot.rows)),rowHome(),rowEnd())
+    const description=item.host?'Link to '+item.host+'. Destination and redirects depend on this site.':
+      'This site controls the effect. Activation can change or send data.'
+    page('review','Activate “'+item.name+'”?',description+' Check the outlined control.',rows,{mark:item})
+  }
+  function apply(item){
+    if(locked||phase!=='review'||item!==active||!alive())return
+    locked=true
+    try{
+      if(!valid(item)){halt('No request. The destination changed.');return}
+      phase='submitted';version++
+      // No stored action can be replayed by an event triggered by the page.
+      snapshot=null;active=null;current=null
+      item.element.click()
+      if(alive())halt('Activation requested. Check the page before trying again.')
+    }catch{if(alive())halt('Could not confirm the outcome. Check the page.')}
+    finally{locked=false}
+  }
+  function press(t){
+    if(locked||t-last<280||!alive())return
+    last=t
+    if(phase==='round'){
+      if(t-previous>300){halt('Timing interrupted.');return}
+      const c=current
+      answer(c,c.press(t-stamp))
+    }else if(focus<0){started=t;turns=0;focus=0;highlight()}
+    else entries[focus].fn()
+  }
+  function editable(el){
+    return el?.isContentEditable||el?.matches?.('input,textarea,select,[role="textbox"],[role="searchbox"],[role="combobox"]')
+  }
+  function keyboard(e){
+    if(!e.isTrusted||!alive()||e.isComposing)return
+    if(e.type==='keyup'&&[' ','F13','Enter','1'].includes(e.key))down=false
+    if(e.key==='Escape'&&e.type==='keydown'){e.preventDefault();e.stopImmediatePropagation();close();return}
+    if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||![' ','F13','Enter','1'].includes(e.key))return
+    if(editable(doc.activeElement)||editable(e.target)){close();return}
+    if(e.key==='Enter'&&shadow.activeElement?.matches(':focus-visible'))return
+    e.preventDefault()
+    e.stopImmediatePropagation()
+    if(e.type==='keyup')return
+    if(e.repeat||down)return
+    down=true
+    press(now())
+  }
+  function frame(){
+    if(!alive())return
+    const t=now()
+    if(phase==='round'){
+      if(t-previous>300||t-stamp>current.limit)halt('Timed selection stopped. No request sent.')
+      else {previous=t;paint(t)}
+    }else if(focus>=0&&t-started>=speed+(focus===0?650:0)){
+      started=t;focus=(focus+1)%entries.length
+      if(focus===0&&++turns>=3)focus=-1
+      highlight()
+    }
+    raf=win.requestAnimationFrame(frame)
+  }
+  function changed(){
+    if(!closed&&phase!=='home'&&phase!=='settings')halt('The page moved. Choose again.')
+  }
+  listen(win,'keydown',keyboard)
+  listen(win,'keyup',keyboard)
+  listen(win,'blur',()=>{down=false;halt('Page paused. No selection has been retained.')})
+  listen(doc,'visibilitychange',()=>{if(doc.hidden){down=false;halt('Page paused. Press to start over.')}})
+  listen(win,'resize',changed)
+  listen(win,'scroll',e=>{if(e.target!==root&&e.target!==bar)changed()})
+  listen(win,'pagehide',close)
+  listen(win,'pointerdown',e=>{if(e.isTrusted&&!e.composedPath().includes(root))close()})
+  home()
+  raf=win.requestAnimationFrame(frame)
+  return close
+}

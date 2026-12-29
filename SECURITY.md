@@ -14,6 +14,12 @@ A live navigation key is a temporary direct mapping with no per-press dialog. It
 
 A review is a human check on a requested event. The receiving app decides its meaning. Standard controls can be missing, stale or mislabeled. Points and documents can change between checks. Key events, pointer sequences and OS calls do not form a transaction. Recognized protected input is excluded from ordinary editing, but this is not a password detector. Never use this preview for passwords, privileged prompts, financial decisions, destructive actions or anything requiring guaranteed delivery. Inspect the receiving application before repeating an uncertain request. [Host contract and limits](desktop/HOST.md)
 
+## Page controls
+
+The [page adapter](desktop/Browser/README.md) is optional. It looks at visible action labels, destinations and layout in the current top-level document. It captures reserved key events while active. The Chromium package requests temporary access to a tab on invocation. It has no standing all-sites grant, remote service or telemetry. Other scripts already running on the page may see interactions. Use only on pages you trust.
+
+Rechecking an element cannot detect all changes in the code behind it. A web button can initiate a payment, submission or other consequential effect even if it looks harmless. The overlay is in the same document and may be imitated, altered or covered. The extension has no elevated authorization for a site's operations. It does not fill password fields or bypass browser prompts. Press Escape or invoke the extension action again to stop. The site-hosted example can be opened without an installation.
+
 ## Data on the device
 
 - The web version requests the application and public install files from its host. It contains no analytics endpoint, model service or upload flow. Visiting a website still sends ordinary requests to its host. The downloadable HTML contains all runtime assets.

@@ -1,0 +1,190 @@
+import {test} from 'node:test'
+import {strict as assert} from 'node:assert'
+import {readFileSync} from 'node:fs'
+import {Script} from 'node:vm'
+import {capturePage,clusters,inspectElement,sameDestination,sections} from '../desktop/Browser/surface.js'
+import {connect} from '../desktop/Browser/overlay.js'
+
+const read=path=>readFileSync(path,'utf8')
+const book=JSON.parse(read('desktop/Web/rings.json'))
+
+// Fixture objects implement the few standard DOM properties consumed by the
+// adapter. The tests control time and event delivery. They do not grant browser
+// permissions or substitute for a live render in an actual browser.
+function fixture() {
+  let frame=null,t=0,next=1,front=true
+  const events=new Map(),actions=[]
+  const win={
+    location:{host:'example.invalid'},innerWidth:1200,innerHeight:800,devicePixelRatio:2,scrollX:0,scrollY:0,
+    performance:{now:()=>t},getComputedStyle:()=>({position:'fixed',pointerEvents:'auto'}),
+    requestAnimationFrame:f=>{frame=f;return next++},cancelAnimationFrame:()=>{frame=null},
+    scrollBy:({top})=>{win.scrollY+=top},
+    addEventListener:(type,fn)=>events.set(type,fn)
+  }
+  win.top=win
+  const doc={
+    body:{},defaultView:win,visibilityState:'visible',hasFocus:()=>front,location:{href:'https://example.invalid/test'},
+    querySelectorAll:()=>actions,
+    elementFromPoint:(x,y)=>actions.find(el=>{
+      const b=el.getBoundingClientRect()
+      return el.isConnected&&el.hit&&x>=b.left&&x<b.left+b.width&&y>=b.top&&y<b.top+b.height
+    }),addEventListener:win.addEventListener
+  }
+  let shadow
+  const ctx=new Proxy({},{get:()=>()=>{}})
+  function create(tag){
+    return {tag,ownerDocument:doc,isConnected:true,children:[],attrs:{},listeners:{},hidden:false,textContent:'',
+      attachShadow:()=>{shadow=create('shadow');return shadow},
+      append(el){this.children.push(el)},replaceChildren(){this.children=[]},remove(){this.isConnected=false},
+      classList:{toggle(){}},style:{setProperty(){}},getContext:()=>ctx,
+      setAttribute(key,value){this.attrs[key]=value},removeAttribute(key){delete this.attrs[key]},
+      addEventListener(type,cb){this.listeners[type]=cb},
+      getBoundingClientRect:()=>({top:0,bottom:200}),offsetHeight:130}
+  }
+  doc.documentElement=create('html');doc.createElement=create
+  const add=(name,tag='button',attributes={})=>{
+    const b={left:27+100*(actions.length%8),top:30+62*Math.floor(actions.length/8),width:80,height:42}
+    const el={
+      localName:tag,target:'',ownerDocument:doc,innerText:name,baseURI:doc.location.href,attributes,b,clicks:0,
+      hidden:false,hit:true,isConnected:true,isContentEditable:false,
+      click(){this.clicks++},checkVisibility(){return !this.hidden},
+      getBoundingClientRect(){return {...this.b}},
+      matches(sel){return sel.includes(':disabled')?!!this.disabled:sel.includes('a[href]')},
+      closest(sel){return sel.startsWith('form')?(this.excluded?this:null):this},
+      querySelector(){return this.editorChild||null},getAttribute(k){return this.attributes[k]??null}
+    }
+    actions.push(el)
+    return el
+  }
+  function bar(){return shadow.children.find(el=>el.tag==='aside')}
+  function rows(){return bar().children.at(-1).children}
+  function pick(name,trusted=true) {
+    const row=rows().find(a=>a.textContent===name)
+    assert.ok(row,name+' unavailable in '+rows().map(x=>x.textContent))
+    row.listeners.click({isTrusted:trusted})
+    return row
+  }
+  const wait=ms=>{
+    const until=t+ms
+    while(t<until){t=Math.min(t+25,until);frame?.()}
+  }
+  const send=(key=' ',trusted=true)=>{
+    const evt={key,isTrusted:trusted,preventDefault(){},stopImmediatePropagation(){}}
+    events.get('keydown')({...evt,type:'keydown'})
+    events.get('keyup')({...evt,type:'keyup'})
+  }
+  return {win,doc,events,actions,add,bar,rows,pick,wait,send,blur:()=>{front=false}}
+}
+
+test('the browser adapter sees only visible permitted controls and keeps shape and identity',()=>{
+  const f=fixture()
+  const later=f.add('Later'),earlier=f.add('Earlier'),nav=f.add('Next page','a',{href:'/next'})
+  later.b.top=178
+  f.add('  ').empty=true
+  f.add('From a form').excluded=true
+  f.add('Editor').isContentEditable=true
+  f.add('Contains an input').editorChild=true
+  f.add('Muted').disabled=true
+  f.add('Hidden').hidden=true
+  f.add('Behind a dialog').hit=false
+  f.add('Direction\u202eflip')
+  f.add('Not a page','a',{href:'#link'}).target='other'
+  f.add('Custom URL','a',{href:'custom:unknown'})
+  f.add('Offscreen').b.left=-200
+  const snapshot=capturePage(f.doc)
+  assert.deepEqual(snapshot.rows.map(r=>r.element),[earlier,nav,later])
+  assert.equal(snapshot.rows[1].host,'example.invalid')
+  assert.equal(sameDestination(f.doc,snapshot,snapshot.rows[1]),true)
+  nav.attributes.href='/other'
+  assert.equal(sameDestination(f.doc,snapshot,snapshot.rows[1]),false)
+  earlier.attributes['aria-expanded']='true'
+  assert.equal(sameDestination(f.doc,snapshot,snapshot.rows[0]),false)
+  f.blur()
+  assert.equal(sameDestination(f.doc,snapshot,snapshot.rows[2]),false)
+})
+
+test('a snapshot refuses every stale identity and a fresh element with a duplicate label',()=>{
+  for(const change of ['label','removed','occluded','frame','disabled','location','scroll','focus','viewport','state']){
+    const f=fixture(),original=f.add('Expand'),s=capturePage(f.doc)
+    assert.ok(inspectElement(original,f.doc))
+    switch(change){
+      case 'label':original.innerText='Fold';break
+      case 'removed':original.isConnected=false;f.add('Expand').b=original.b;break
+      case 'occluded':original.hit=false;break
+      case 'frame':original.b.width+=1;break
+      case 'disabled':original.disabled=true;break
+      case 'location':f.doc.location.href+='#changed';break
+      case 'scroll':f.win.scrollY++;break
+      case 'focus':f.blur();break
+      case 'viewport':f.win.innerWidth--;break
+      case 'state':original.attributes['aria-pressed']='true';break
+    }
+    assert.equal(sameDestination(f.doc,s,s.rows[0]),false,change)
+  }
+})
+
+test('a dense screen keeps every control behind a visible mark or the full list',()=>{
+  for(let n=1;n<=256;n++){
+    const rows=Array.from({length:n},(_,i)=>({name:'Item '+i,x:i%17*21,y:Math.floor(i/17)*31}))
+    const spots=clusters(rows)
+    assert.deepEqual(new Set(spots.flatMap(s=>s.items)),new Set(rows))
+    for(const a of spots)for(const b of spots)if(a!==b)assert.ok(Math.hypot(a.x-b.x,a.y-b.y)>=42)
+    const divide=list=>list.length<=1?list:sections(list).flatMap(divide)
+    assert.deepEqual(divide(rows),rows)
+  }
+})
+
+test('unknown page, three contacts, fresh explicit confirmation and one-shot submission',()=>{
+  const f=fixture()
+  for(const name of ['Windward','Reframe','Pin here','Choose a shade','Trace'])f.add(name)
+  const off=connect(f.doc,book,'')
+  f.pick('Choose by ring')
+  f.pick('Quick')
+  assert.equal(f.bar().hidden,true)
+  for(const interval of [1890,4090,1450]){f.wait(interval);f.send()}
+  assert.match(f.bar().children[0].children[0].textContent,/Reframe/)
+  assert.ok(f.actions.every(el=>el.clicks===0))
+  const request=f.pick('Activate',false)
+  assert.equal(f.actions[1].clicks,0)
+  f.pick('Activate')
+  request.listeners.click({isTrusted:true})
+  assert.deepEqual(f.actions.map(e=>e.clicks),[0,1,0,0,0])
+  off()
+  assert.equal(f.doc.documentElement.children[0].isConnected,false)
+})
+
+test('page input respects rejections, timing repair, scrolling, missed frames and detached roots',()=>{
+  const f=fixture()
+  for(const name of ['Shore','Slope','Sky','Sea','Sun'])f.add(name)
+  connect(f.doc,book,'')
+  f.pick('Choose by ring');f.pick('Quick')
+  for(const n of [1890,2110,1450]){f.wait(n);f.send()}
+  assert.match(f.bar().children[0].children[0].textContent,/Sun/)
+  f.pick('Wrong ring')
+  for(let j=3;j<8&&f.bar().hidden;j++) {f.wait(1450+440*book.codes[1][j]);f.send()}
+  assert.match(f.bar().children[0].children[0].textContent,/Slope/)
+  f.actions[1].b.left+=4
+  f.pick('Activate')
+  assert.ok(f.actions.every(el=>el.clicks===0))
+  f.pick('Page down');assert.ok(f.win.scrollY>0)
+  f.pick('Choose by ring');f.pick('Quick');f.wait(8000)
+  assert.ok(!f.bar().hidden&&f.actions.every(el=>el.clicks===0))
+  f.pick('List controls');f.pick('Sky')
+  f.events.get('resize')()
+  assert.ok(!f.rows().some(b=>b.textContent==='Activate'))
+  f.send('Escape')
+  assert.ok(!f.doc.documentElement.children[0].isConnected)
+})
+
+test('extension needs an explicit browser action and includes no all-sites grant or network client',()=>{
+  const manifest=JSON.parse(read('desktop/Browser/manifest.json'))
+  assert.deepEqual(manifest.permissions,['activeTab','scripting'])
+  for(const key of ['host_permissions','content_scripts','externally_connectable','web_accessible_resources'])assert.ok(!(key in manifest))
+  const worker=read('desktop/Browser/worker.js'),code=read('docs/one-button-page.js')
+  new Script(code);new Script(worker)
+  assert.match(worker,/action\.onClicked/)
+  assert.match(worker,/frameIds:\[0\]/)
+  assert.doesNotMatch(worker+code,/\bfetch\(|XMLHttpRequest|WebSocket|localStorage|sessionStorage|\.clipboard|postMessage|sendMessage/)
+  assert.ok(read('docs/results.html').includes(code.trim()))
+  assert.ok(code.includes(JSON.stringify(book)))
+})

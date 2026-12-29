@@ -70,6 +70,20 @@ new Script(appCode)
 const trialVars={FAVICON:data.FAVICON,FONT:data.FONT,MARK:logo,STYLE:text('desktop/Web/trial.css'),SCRIPT:appCode,
   LICENSES:JSON.stringify(licenses).replaceAll('<','\\u003c')}
 write('docs/desktop.html',text('desktop/Web/trial.html').replace(/%%([A-Z]+)%%/g,(_,k)=>trialVars[k]))
+// Run the same optional page controls on the pre-existing results explorer
+// and, with activeTab, on eligible pages in Chromium. Bundle all code locally.
+done.clear()
+const css=JSON.stringify(text('desktop/Browser/overlay.css'))
+const layer="(()=>{\n'use strict'\nconst OB=Object.create(null)\n"+
+  bundle('desktop/Browser/overlay.js')+
+  "\nconst key=Symbol.for('one-button.page.v1')\nif(typeof window[key]==='function'){window[key]();return}\n"+
+  "const release=()=>{delete window[key]}\nconst drop=OB.overlay.connect(document,"+
+   JSON.stringify(contactBook)+","+css+",release)\nif(drop)window[key]=drop\n})()"
+new Script(layer)
+if(/<\/script/i.test(layer))throw Error('Unexpected tag in browser bundle')
+write('docs/one-button-page.js',layer+'\n')
+const explorer=text('docs/results.html').replace('</body>',()=>'<script>if(new URLSearchParams(location.search).has("control")){\n'+layer+'\n}</script></body>')
+write('docs/results.html',explorer)
 const hash=createHash('sha256').update(text('src/sw.js'))
 for(const file of ['index.html','manifest.webmanifest','mark.svg','film.html','line.html','eleven.html','results.html','desktop.html','mark-192.png','mark-512.png']){
   hash.update(file).update(read('docs/'+file))
