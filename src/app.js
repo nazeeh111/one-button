@@ -11,6 +11,7 @@ import { detail, atTime, secondsOf, clockText, clamp } from './domain.js'
 import { makeRenderer } from './render.js'
 import { rehearsal, replayFrame } from './replay.js'
 import { lineFilm } from './line.js'
+import {startBoard} from './keyboard.js'
 import { surface, makeFile, download, video } from './export.js'
 
 function getStorage(){
@@ -128,11 +129,18 @@ export function mount(){
       if(action==='pulse'){pulse();return}
       if(action==='rest'){
         if(scan.running)rest()
+        else if(editor.stack.some(r=>r.id==='board')){editor.go('pref',{key:'step'});refresh()}
         else{ editor.show('settings');refresh() }
         return
       }
       if(scan.running)rest('ready')
       if(action==='choose'){act(arg);return}
+      if(editor.stack.some(r=>r.id==='board')){
+        if(action==='settings')editor.go('pref',{key:'step'})
+        else if(action==='home')editor.back()
+        refresh()
+        return
+      }
       if(['desk-busy','edit-busy'].includes(editor.route.id)){
         deskTask++
         editor.desk.generation++
@@ -465,7 +473,8 @@ export function mount(){
     view.pictures.clear()
     if(!showing&&!scan.running)refresh()
   })
-  if(q.has('pace'))startPace()
+  if(q.has('write')){startBoard(editor);refresh()}
+  else if(q.has('pace'))startPace()
   else if(q.has('practice')){editor.show('practice',{round:0,good:0});refresh()}
   else if(q.has('desk')){editor.show('desk');refresh()}
   else if(q.has('demo')){editor.show('demonstration',{word:rehearsal().word});refresh()}

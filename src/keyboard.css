@@ -1,0 +1,64 @@
+/* The switch moves. Each letter keeps its place. */
+.writing #workspace{display:block}
+.writing #sidebar,.writing #top,.writing #sequence,.writing #monitor{display:none}
+.writing #content{max-width:1340px;padding-top:clamp(18px,5dvh,80px)}
+.writing #main-grid{grid-template-columns:minmax(0,1fr) clamp(306px,28vw,375px)}
+.writing #choices{display:flex;flex-direction:column;flex:0}
+.writing #deck{align-self:stretch}
+.writing #switch-zone{margin-top:auto}
+.writing #deck .choice{min-height:47px;flex:none}
+#key-panel{background:var(--surface);padding:var(--pad);border-radius:var(--radius);display:flex;flex-direction:column;gap:14px;min-width:0;align-self:stretch}
+.key-header,.key-foot{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:14px;gap:10px}
+.key-header .brand{height:34px;color:var(--text);padding:0;font-size:19px}
+.key-header svg{width:29px;height:29px}
+.key-count{font-variant-numeric:tabular-nums}
+.key-draft{display:grid;align-items:center;min-height:clamp(124px,20vh,230px);max-height:330px;overflow-y:auto;flex:1;overflow-wrap:anywhere;white-space:pre-wrap;background:var(--ground);border-radius:14px;padding:clamp(15px,2vw,32px)}
+.key-draft p{font-weight:500;font-size:clamp(25px,2.9vw,40px);letter-spacing:-.025em;line-height:1.32}
+.key-draft p.empty{color:#929292;font-weight:400}
+#key-panel.reading .key-draft{min-height:300px;max-height:none}
+.insertion{display:inline-block;width:.07em;height:1.11em;vertical-align:-.16em;background:var(--accent);margin-left:3px}
+.key-bar{display:flex;align-items:stretch;gap:8px;min-height:56px}
+.key-bar .choice{justify-content:center;align-items:center;font-size:21px;gap:6px;min-width:0;flex:1;padding:8px}
+.key-bar .key-space{background:var(--raised);flex:0 0 29%;font-size:18px}
+.key-offer .add{color:var(--accent);font-weight:400}
+.key-hint{flex:1;display:flex;align-items:center;justify-content:center;font-size:15px;color:var(--muted);text-align:center}
+.key-grid{display:grid;gap:8px}
+.key-row,.key-row.choice{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;padding:0;background:none;min-height:0}
+.key-cap,.key-letter.choice{border-radius:10px;background:#232323;color:var(--text);display:flex;justify-content:center;align-items:center;min-width:0;min-height:clamp(48px,7.35vh,76px);font-weight:500;font-size:clamp(23px,2.25vw,34px);padding:4px}
+.key-row.choice:hover .key-cap{background:#303030}
+.key-row.muted-row .key-cap{color:#989898;background:#171717}
+.key-row[data-lit="true"] .key-cap,.active-row .key-letter{color:var(--accent)}
+.key-row.active-row .key-letter[data-lit="true"]{background:white!important;color:#0a0a0a!important}
+.key-row[data-lit="true"]{outline-offset:1px}
+.key-row.choice::after{z-index:1}
+.key-foot{font-size:13px}
+.large .key-cap,.large .key-letter.choice{font-size:34px}
+@media(max-width:900px){
+  .writing #content{padding:12px}
+  .writing #main-grid{grid-template-columns:1fr}
+  #key-panel{padding:15px;gap:10px}
+  .writing #choices{display:grid;grid-template-columns:1fr 1fr}
+  .writing #choices .choice:last-child:nth-child(odd){grid-column:1/-1}
+  .writing #deck{padding:15px;gap:10px}
+  .key-draft{min-height:96px;max-height:175px}
+  .key-grid{gap:6px}
+  .key-bar{min-height:46px}
+  .key-cap,.key-letter.choice{min-height:49px}
+  .key-row,.key-row.choice{gap:6px}
+  .key-foot{font-size:12px}
+}
+@media(max-width:540px){
+  .writing #main-grid{gap:9px}
+  .writing #content{padding:8px}
+  #key-panel,.writing #deck{padding:12px;gap:9px}
+  .key-header .brand{font-size:17px;height:25px}
+  .key-header svg{width:23px;height:23px}
+  .key-draft{min-height:85px;padding:13px}
+  .key-bar .choice{font-size:17px}
+  .key-hint{font-size:14px}
+  .key-grid,.key-bar,.key-row,.key-row.choice{gap:5px}
+  .key-cap,.key-letter.choice{min-height:44px;border-radius:7px}
+  .writing #deck .choice{padding-inline:9px;min-height:44px}
+  .writing #deck .choice .hint,.writing #deck .choice .end{display:none}
+  .writing #deck #explain{font-size:14px;line-height:1.4}
+}

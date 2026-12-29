@@ -1,4 +1,5 @@
 import { deskView } from './desk-view.js'
+import { keyView } from './key-view.js'
 import { symbols } from '../assets/icons.js'
 import { makeRenderer } from './render.js'
 import { surface } from './export.js'
@@ -223,17 +224,22 @@ export class View {
     document.body.classList.toggle('large',b.prefs.large)
     document.body.classList.toggle('still',b.prefs.still)
     document.body.classList.toggle('in-desk',!!v.desk)
+    const pad=e.stack.find(entry=>entry.id==='board')?.w
+    const typing=!!pad
+    document.body.classList.toggle('writing',typing)
+    $('key-panel').hidden=!typing
+    if(!typing)$('key-panel').replaceChildren()
     this.head()
     $('desk-panel').hidden=!v.desk
     if(v.desk)deskView($('desk-panel'),v,e)
-    else {
+    else if(!typing){
       $('desk-panel').replaceChildren()
       this.monitor(v)
       this.timeline()
     }
     $('menu-title').textContent=v.title
     $('explain').textContent=e.flash||v.note
-    $('deck-home').hidden=e.route.id==='home'
+    $('deck-home').hidden=typing||e.route.id==='home'
     const controls=v.items.map((a,i)=>{
       if(a.id==='rest')return $('rest')
       const n=el('button','choice')
@@ -262,7 +268,8 @@ export class View {
     this.targets=controls
     $('choices').classList.toggle('has-images',v.items.some(a=>a.thumb))
     $('choices').classList.toggle('has-hints',v.items.some(a=>a.hint))
-    replace($('choices'),...controls.slice(0,-1))
+    const onPad=typing?keyView($('key-panel'),v.keyboard||{text:pad.content,limit:pad.limit,rows:null},controls):new Set()
+    replace($('choices'),...controls.slice(0,-1).filter(n=>!onPad.has(n)))
     this.switchDisplay()
   }
   switchDisplay(){

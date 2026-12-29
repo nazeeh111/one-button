@@ -25,6 +25,10 @@
   "display": "standalone",
   "shortcuts": [
     {
+      "name": "Write a message",
+      "url": "./?write"
+    },
+    {
       "name": "Prepare a handoff",
       "url": "./?desk"
     },

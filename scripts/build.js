@@ -35,13 +35,13 @@ const engine="'use strict'\nconst OB=Object.create(null)\n"+bundle('src/render.j
 const studio=bundle('src/app.js')+'\nOB.app.mount()'
 const licenses=['LICENSE','assets/Lucide-LICENSE.txt','assets/Inter-OFL.txt'].map(text).join('\n\n')
 const raw=text('src/shell.html').replace('</body>','<script type="application/json" id="licenses">'+JSON.stringify(licenses).replaceAll('<','\\u003c')+'</script></body>')
-const data={FAVICON:encodeURIComponent(logo),FONT:read('assets/InterVariable.woff2').toString('base64'),STYLE:text('src/theme.css')+'\n'+text('src/desk.css'),LOGO:logo,ENGINE:engine,STUDIO:studio}
+const data={FAVICON:encodeURIComponent(logo),FONT:read('assets/InterVariable.woff2').toString('base64'),STYLE:text('src/theme.css')+'\n'+text('src/desk.css')+'\n'+text('src/keyboard.css'),LOGO:logo,ENGINE:engine,STUDIO:studio}
 const page=raw.replace(/%%([A-Z]+)%%/g,(_,k)=>data[k])
 for(const match of page.matchAll(/<script(?: id="engine")?>([\s\S]*?)<\/script>/g))new Script(match[1])
 write('docs/index.html',page)
 write('docs/.nojekyll','')
 for(const icon of ['mark.svg','mark-192.png','mark-512.png'])copyFileSync('assets/'+icon,'docs/'+icon)
-write('docs/manifest.webmanifest',JSON.stringify({name:'One Button Studio',short_name:'One Button',id:'./',description:'Direct films, make messages and check file handoffs with a single switch.',icons:[{src:'mark-192.png',type:'image/png',sizes:'192x192'},{src:'mark-512.png',type:'image/png',sizes:'512x512'},{src:'mark.svg',type:'image/svg+xml',sizes:'any'}],start_url:'./',scope:'./',display:'standalone',shortcuts:[{name:'Prepare a handoff',url:'./?desk'},{name:'Practice with one switch',url:'./?trial&practice'}],background_color:'#000000',theme_color:'#000000'},null,2)+'\n')
+write('docs/manifest.webmanifest',JSON.stringify({name:'One Button Studio',short_name:'One Button',id:'./',description:'Direct films, make messages and check file handoffs with a single switch.',icons:[{src:'mark-192.png',type:'image/png',sizes:'192x192'},{src:'mark-512.png',type:'image/png',sizes:'512x512'},{src:'mark.svg',type:'image/svg+xml',sizes:'any'}],start_url:'./',scope:'./',display:'standalone',shortcuts:[{name:'Write a message',url:'./?write'},{name:'Prepare a handoff',url:'./?desk'},{name:'Practice with one switch',url:'./?trial&practice'}],background_color:'#000000',theme_color:'#000000'},null,2)+'\n')
 write('demo/when-the-sea-looked-up.onebutton.json',packProject(intro())+'\n')
 write('demo/a-question-takes-wing.onebutton.json',packProject(lineFilm())+'\n')
 const face=page.match(/<style id="face">([^<]*)<\/style>/)[1]

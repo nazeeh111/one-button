@@ -2,6 +2,7 @@ import { copy, maxText } from './domain.js'
 import { option as o, menu, plural, shortening } from './items.js'
 import { guesses, nextLetters } from './letters.js'
 import { completion } from '../models/completion.js'
+import {startBoard} from './keyboard.js'
 
 export const phraseBoard={
   'In conversation':['Yes.','No.','Please wait.','I am still thinking.','Please ask me again.','That was a mistake.','I want to finish my thought.','I changed my mind.','Please give me more time.','Thank you for listening.'],
@@ -68,7 +69,8 @@ export function textMenu(e,f){
       room&&suggested.length&&choice('predict','Complete word',()=>e.go('completion',{writer:f,suggested}),'Lightbulb',shortening(suggested.map(g=>g.label).join(' · '),28)),
       room&&choice('case',f.upper?'Lowercase':'Capital next',()=>{f.upper=!f.upper},'CaseSensitive'),
       choice('done','Done',()=>f.commit(v),'Check'),
-      v.length&&choice('clear','Clear draft',()=>e.confirm('Clear draft?','Only this draft will be erased.','Clear draft',()=>{f.content='';e.back()}),'Eraser')
+      v.length&&choice('clear','Clear draft',()=>e.confirm('Clear draft?','Only this draft will be erased.','Clear draft',()=>{f.content='';e.back()}),'Eraser'),
+      choice('keyboard','Open keyboard',()=>startBoard(e,f),'Type','Scan by row')
     ],{all:true,draft:v,clip:previewText(b,v),caption:'Draft',backLabel:'Discard draft'})
   }
   if(f.id==='completion')return menu('Complete word','Adds only the remaining letters and a space.',f.suggested.map((g,i)=>o('complete-'+i,g.label,()=>{typeText(e,f.writer,g.append);e.back()},'Plus')),{draft:f.writer.content})

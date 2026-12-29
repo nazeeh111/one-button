@@ -317,6 +317,71 @@ body.in-desk #monitor, body.in-desk #sequence,body.in-desk #toolbar{display:none
   .file-head h2{font-size:17px}
   .file-list h3{padding-bottom:8px}
 }
+
+/* The switch moves. Each letter keeps its place. */
+.writing #workspace{display:block}
+.writing #sidebar,.writing #top,.writing #sequence,.writing #monitor{display:none}
+.writing #content{max-width:1340px;padding-top:clamp(18px,5dvh,80px)}
+.writing #main-grid{grid-template-columns:minmax(0,1fr) clamp(306px,28vw,375px)}
+.writing #choices{display:flex;flex-direction:column;flex:0}
+.writing #deck{align-self:stretch}
+.writing #switch-zone{margin-top:auto}
+.writing #deck .choice{min-height:47px;flex:none}
+#key-panel{background:var(--surface);padding:var(--pad);border-radius:var(--radius);display:flex;flex-direction:column;gap:14px;min-width:0;align-self:stretch}
+.key-header,.key-foot{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:14px;gap:10px}
+.key-header .brand{height:34px;color:var(--text);padding:0;font-size:19px}
+.key-header svg{width:29px;height:29px}
+.key-count{font-variant-numeric:tabular-nums}
+.key-draft{display:grid;align-items:center;min-height:clamp(124px,20vh,230px);max-height:330px;overflow-y:auto;flex:1;overflow-wrap:anywhere;white-space:pre-wrap;background:var(--ground);border-radius:14px;padding:clamp(15px,2vw,32px)}
+.key-draft p{font-weight:500;font-size:clamp(25px,2.9vw,40px);letter-spacing:-.025em;line-height:1.32}
+.key-draft p.empty{color:#929292;font-weight:400}
+#key-panel.reading .key-draft{min-height:300px;max-height:none}
+.insertion{display:inline-block;width:.07em;height:1.11em;vertical-align:-.16em;background:var(--accent);margin-left:3px}
+.key-bar{display:flex;align-items:stretch;gap:8px;min-height:56px}
+.key-bar .choice{justify-content:center;align-items:center;font-size:21px;gap:6px;min-width:0;flex:1;padding:8px}
+.key-bar .key-space{background:var(--raised);flex:0 0 29%;font-size:18px}
+.key-offer .add{color:var(--accent);font-weight:400}
+.key-hint{flex:1;display:flex;align-items:center;justify-content:center;font-size:15px;color:var(--muted);text-align:center}
+.key-grid{display:grid;gap:8px}
+.key-row,.key-row.choice{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;padding:0;background:none;min-height:0}
+.key-cap,.key-letter.choice{border-radius:10px;background:#232323;color:var(--text);display:flex;justify-content:center;align-items:center;min-width:0;min-height:clamp(48px,7.35vh,76px);font-weight:500;font-size:clamp(23px,2.25vw,34px);padding:4px}
+.key-row.choice:hover .key-cap{background:#303030}
+.key-row.muted-row .key-cap{color:#989898;background:#171717}
+.key-row[data-lit="true"] .key-cap,.active-row .key-letter{color:var(--accent)}
+.key-row.active-row .key-letter[data-lit="true"]{background:white!important;color:#0a0a0a!important}
+.key-row[data-lit="true"]{outline-offset:1px}
+.key-row.choice::after{z-index:1}
+.key-foot{font-size:13px}
+.large .key-cap,.large .key-letter.choice{font-size:34px}
+@media(max-width:900px){
+  .writing #content{padding:12px}
+  .writing #main-grid{grid-template-columns:1fr}
+  #key-panel{padding:15px;gap:10px}
+  .writing #choices{display:grid;grid-template-columns:1fr 1fr}
+  .writing #choices .choice:last-child:nth-child(odd){grid-column:1/-1}
+  .writing #deck{padding:15px;gap:10px}
+  .key-draft{min-height:96px;max-height:175px}
+  .key-grid{gap:6px}
+  .key-bar{min-height:46px}
+  .key-cap,.key-letter.choice{min-height:49px}
+  .key-row,.key-row.choice{gap:6px}
+  .key-foot{font-size:12px}
+}
+@media(max-width:540px){
+  .writing #main-grid{gap:9px}
+  .writing #content{padding:8px}
+  #key-panel,.writing #deck{padding:12px;gap:9px}
+  .key-header .brand{font-size:17px;height:25px}
+  .key-header svg{width:23px;height:23px}
+  .key-draft{min-height:85px;padding:13px}
+  .key-bar .choice{font-size:17px}
+  .key-hint{font-size:14px}
+  .key-grid,.key-bar,.key-row,.key-row.choice{gap:5px}
+  .key-cap,.key-letter.choice{min-height:44px;border-radius:7px}
+  .writing #deck .choice{padding-inline:9px;min-height:44px}
+  .writing #deck .choice .hint,.writing #deck .choice .end{display:none}
+  .writing #deck #explain{font-size:14px;line-height:1.4}
+}
 </style>
 </head>
 <body>
@@ -348,6 +413,7 @@ body.in-desk #monitor, body.in-desk #sequence,body.in-desk #toolbar{display:none
           <div id="transport"></div>
           <div id="shot-summary"></div>
         </section>
+        <section id="key-panel" aria-label="Writing board" hidden></section>
         <section id="desk-panel" aria-label="File preview" hidden></section>
         <section id="deck" aria-labelledby="menu-title">
           <div class="intro">
@@ -4194,11 +4260,281 @@ const completion = {"format":1,"counts":{"":{"p":16,"l":49,"e":153,"a":140,"s":6
 return {completion}
 })()
 
+OB["spelling"]=(()=>{
+const {completion}=OB["completion"]
+const {trainLetters}=OB["letters"]
+
+// The printed alphabet and the ordinary scan path are invariant.
+const alphabetRows=['abcdef','ghijkl','mnopqr','stuvwx','yz.,?!']
+const symbolRows=['01234','56789',"'’:-/\"", '@+&()#','%*=<>_']
+const symbols=' '+alphabetRows.join('')
+const slot=(index,prefs)=>(index+.5)*prefs.step+prefs.extra*(index===0?.5:1)
+
+function plainCost(char,prefs){
+  if(char===' ')return slot(0,prefs)
+  const at=symbols.indexOf(char.toLowerCase())-1
+  if(at<0)throw Error('Outside the letter grid')
+  return slot(1+Math.floor(at/6),prefs)+slot(at%6,prefs)
+}
+function runCost(text,prefs){
+  let ms=0,presses=0
+  for(const char of text){
+    ms+=plainCost(char,prefs)
+    presses+=char===' '?1:2
+  }
+  return {ms,presses}
+}
+
+// The optional local overlay comes only from explicitly saved phrases.
+// It is rebuilt for just this draft. The bundled models never change.
+function personalOverlay(phrases){return phrases.length?trainLetters(phrases):null}
+function distribution(text,personal=null){
+  const s=text.toLowerCase()
+  const probs=Object.fromEntries([...symbols].map(c=>[c,1/symbols.length]))
+  for(let n=0;n<=Math.min(4,s.length);n++){
+    const key=s.slice(s.length-n)
+    const base=completion.counts[key],local=personal?.counts[key]
+    if(!base&&!local)continue
+    const prior=[31,20,10,6,4][n]
+    let total=0
+    for(const c of symbols){
+      const count=(base?.[c]||0)+6*(local?.[c]||0)
+      probs[c]=prior*probs[c]+count
+      total+=probs[c]
+    }
+    for(const c of symbols)probs[c]/=total
+  }
+  return probs
+}
+function endings(text,personal,room,upper){
+  const probs=distribution(text,personal)
+  const offers=[]
+  for(const c of symbols.slice(1))offers.push({insert:upper?c.toUpperCase():c,prob:probs[c]})
+  const prefix=text.toLowerCase().match(/[a-z]+$/)?.[0]||''
+  if(upper||prefix.length<2||room<2)return {offers,probs}
+  const local=personal?.words['']||{},base=completion.words['']
+  const words=new Set([...Object.keys(base),...Object.keys(local)])
+  const candidates=[],totals={}
+  for(const word of words){
+    if(!word.startsWith(prefix)||word.length<=prefix.length)continue
+    const insert=word.slice(prefix.length)
+    const mass=(Object.hasOwn(base,word)?base[word]:0)+6*(Object.hasOwn(local,word)?local[word]:0)
+    const key=insert[0]
+    totals[key]=(totals[key]||0)+mass
+    if(insert.length>1&&insert.length<=Math.min(10,room)&&/^[a-z]+$/.test(insert))candidates.push({insert,mass})
+  }
+  // Reserve one count for an unseen ending. Assign each suffix only a
+  // fraction of the next-character probability for its own first letter.
+  for(const {insert,mass} of candidates){
+    const key=insert[0]
+    offers.push({insert,prob:probs[key]*mass/(totals[key]+1)})
+  }
+  return {offers,probs}
+}
+
+// Minimize the one-step modeled cost, with a press valued at one interval.
+// Do not double-count two overlapping completions. Select at most one offer
+// per first letter. Each pair is ordered by estimated probability.
+function schedule(text,room,upper,prefs,personal,capacity){
+  if(!capacity||!room)return []
+  const {offers,probs}=endings(text,personal,room,upper)
+  const candidates=offers.map(c=>({...c,...runCost(c.insert,prefs)}))
+  let best=0,chosen=[]
+  for(let count=1;count<=Math.min(2,capacity);count++){
+    const delay=count*prefs.step
+    const loss=delay*(1-probs[' '])
+    const gain=(o,pos)=>o.prob*(o.ms+delay-slot(pos,prefs)+(o.presses-1)*prefs.step)
+    const first=candidates.map(o=>gain(o,1))
+    const second=candidates.map(o=>gain(o,2))
+    for(let i=0;i<candidates.length;i++){
+      const a=candidates[i]
+      if(count===1){
+        if(first[i]-loss>best){best=first[i]-loss;chosen=[a.insert]}
+        continue
+      }
+      for(let j=0;j<candidates.length;j++){
+        const b=candidates[j]
+        if(a.prob<b.prob||a.insert[0]===b.insert[0])continue
+        if(first[i]+second[j]-loss>best){
+          best=first[i]+second[j]-loss
+          chosen=[a.insert,b.insert]
+        }
+      }
+    }
+  }
+  return chosen
+}
+
+// The allowance is stored in tenths of a millisecond, so its 10% increment
+// is exact for every supported pace. No sensor or performance log is needed.
+const initialCredit=prefs=>20*prefs.step
+const capacityFor=(balance,prefs)=>Math.max(0,Math.min(2,Math.floor(balance/(10*prefs.step))))
+function charge(balance,token,prefs,count,index=-1){
+  const baseline=runCost(token,prefs).ms
+  const actual=index>=0?slot(index+1,prefs):baseline+(token===' '?0:count*prefs.step)
+  return Math.min(60*prefs.step,balance+11*baseline-10*actual)
+}
+
+return {alphabetRows,symbolRows,symbols,slot,plainCost,runCost,personalOverlay,distribution,endings,schedule,initialCredit,capacityFor,charge}
+})()
+
+OB["keyboard"]=(()=>{
+const {alphabetRows,symbolRows,capacityFor,charge,initialCredit,schedule,personalOverlay,distribution}=OB["spelling"]
+const {menu,option:o,plural}=OB["items"]
+const {blank,makeClip,maxText,maxProjects}=OB["domain"]
+
+function startBoard(e,writer=null,policy=null){
+  const {prefs}=e.book
+  const w={writer,content:writer?.content||'',limit:writer?.limit||maxText,upper:!!writer?.upper,
+    symbols:false,policy:policy||(prefs.linear?'fixed':'limited'),personal:null,
+    credit:initialCredit(prefs),pace:prefs.step+'/'+prefs.extra,history:[]}
+  e.go('board',{w})
+  return w
+}
+
+function leaveBoard(e){
+  const w=e.route.w
+  if(w.writer){
+    w.writer.content=w.content
+    w.writer.upper=w.upper
+    e.stack.pop()
+  }else if(w.content.length){
+    e.confirm('Discard this draft?','Unsaved words will be lost. Your saved phrases and projects stay.','Discard draft',()=>e.home('Draft discarded'),'Trash2')
+  }else e.home()
+}
+function last(w){return w.history.at(-1)?.insert||''}
+function remove(w,whole){
+  const step=w.history.at(-1)
+  if(step&&whole){
+    w.history.pop()
+    w.content=w.content.slice(0,-step.insert.length)
+    w.credit=step.credit
+    w.upper=step.upper
+  }else{
+    w.content=[...w.content].slice(0,-1).join('')
+    w.history=[]
+    w.credit=0
+  }
+}
+function add(e,w,insert,count,index=-1){
+  if(insert.length+w.content.length>w.limit){e.notify('No more space in this draft.');return}
+  const {prefs}=e.book
+  const before={insert,credit:w.credit,upper:w.upper}
+  if(!w.symbols){
+    const next=charge(w.credit,insert,prefs,count,index)
+    if(w.policy==='limited'&&next<0)throw Error('Cannot account for this shortcut.')
+    w.credit=next
+  }
+  w.history.push(before)
+  w.content+=insert
+  w.upper=false
+  w.symbols=false
+}
+
+function offer(w,prefs){
+  if(w.symbols||w.policy==='fixed'||w.policy==='ranked')return []
+  const capacity=w.policy==='limited'?capacityFor(w.credit,prefs):2
+  return schedule(w.content,w.limit-w.content.length,w.upper,prefs,w.personal,capacity)
+}
+function newCard(e,text){
+  const books=e.book.s.projects
+  let i=1
+  while(books.some(p=>p.title===blank('message',i).title))i++
+  const card=blank('message',i)
+  card.clips[0].caption=text
+  e.book.addProject(card)
+  e.home('Added a message card')
+}
+function surface(w,rows,extra={}){
+  return {keyboard:{text:w.content,limit:w.limit,rows,personal:!!w.personal,policy:w.policy,...extra},draft:w.content}
+}
+function keyboardMenu(e,f){
+  if(!['board','board-group','board-tools','board-review'].includes(f.id))return null
+  const {w}=f,b=e.book,prefs=b.prefs
+  const current=prefs.step+'/'+prefs.extra
+  if(w.pace!==current){w.pace=current;w.credit=initialCredit(prefs);w.history=[]}
+  const rows=(w.symbols?symbolRows:alphabetRows).map(r=>w.upper?r.toUpperCase():r)
+  const right=w.policy==='fixed'?'Fixed rows':w.personal?'Saved phrases on':'Shortcuts on'
+  if(f.id==='board'){
+    const hints=offer(w,prefs),n=hints.length
+    const room=w.content.length<w.limit
+    const normal=rows.map((row,i)=>o('row-'+i,[...row].join(' '),()=>e.go('board-group',{w,i,n}),'Type'))
+    const space=o('pad-space','Space',()=>add(e,w,' ',n),'Plus')
+    const keys=[space,...hints.map((s,i)=>o('offer-'+i,s,()=>add(e,w,s,n,i),'Sparkles')), ...normal]
+    // Ranked is a research-only comparator with free knowledge of the scan order.
+    if(w.policy==='ranked'&&!w.symbols){
+      const q=distribution(w.content)
+      const mass=id=>id==='pad-space'?q[' ']:[...rows[Number(id.split('-')[1])].toLowerCase()].reduce((v,k)=>v+q[k],0)
+      keys.sort((a,b)=>mass(b.id)-mass(a.id))
+    }
+    const multi=last(w).length>1
+    const note=room?'Choose a row, then a letter. A shortcut adds exactly what it shows.':'This draft is full. Finish or delete a character.'
+    return menu(w.writer?.title||'Write a message',note,[
+      ...(room?keys:[]),
+      w.content.length&&o('erase',multi?'Undo shortcut':'Delete last',()=>remove(w,true),'Delete',multi?last(w):''),
+      o('done','Done',()=>w.writer?w.writer.commit(w.content):w.content.trim()?e.go('board-review',{w}):e.notify('Write a message first.'),'Check'),
+      room&&o('capital',w.upper?'Lowercase':'Capital next',()=>{w.symbols=false;w.upper=!w.upper},'CaseSensitive'),
+      room&&o('symbols',w.symbols?'Letters':'Numbers & symbols',()=>{w.symbols=!w.symbols;w.upper=false},'Hash'),
+      o('board-tools','Writing options',()=>e.go('board-tools',{w}),'SlidersHorizontal',right),
+      o('exit',w.writer?'Return to writer':'Close draft',()=>leaveBoard(e),'ArrowLeft')
+    ],{...surface(w,rows,{hints,room}),all:true,noBack:true})
+  }
+  if(f.id==='board-group'){
+    const keys=[...rows[f.i]].map((ch,i)=>o('key-'+i,ch,()=>{
+      add(e,w,ch,f.n)
+      e.back()
+    },'Type'))
+    if(w.policy==='ranked'&&!w.symbols){
+      const q=distribution(w.content)
+      keys.sort((a,b)=>q[b.label.toLowerCase()]-q[a.label.toLowerCase()])
+    }
+    return menu('Choose a character','Only this row is active. Pick a character or go back to all rows.',keys,
+      {...surface(w,rows,{activeRow:f.i,hints:[],room:true}),all:true,backLabel:'All rows'})
+  }
+  if(f.id==='board-tools'){
+    const active=w.policy!=='fixed'
+    const phrases=b.s.phrases
+    return menu('Writing options','Settings here last for this draft. Saved words may appear on screen and in spoken prompts if you enable them.',[
+      o('mode',active?'Use fixed rows':'Offer shortcuts',()=>{
+        w.policy=active?'fixed':'limited'
+        if(active)w.personal=null
+        e.back()
+      },'SlidersHorizontal'),
+      active&&phrases.length&&o('personal',w.personal?'Stop using saved words':'Use my saved words',()=>{
+        w.personal=w.personal?null:personalOverlay(phrases)
+        e.back()
+      },'BookOpen',plural(phrases.length,'phrase')),
+      o('speed','Change pace',()=>e.go('pref',{key:'step'}),'Timer'),
+      w.content.length&&o('letter','Delete one character',()=>{remove(w,false);e.back()},'Delete'),
+      w.content.length&&o('clear','Clear draft',()=>e.confirm('Clear the draft?','All the text in this draft will be removed.','Clear draft',()=>{
+        w.content='';w.history=[];w.credit=0;e.back()
+      },'Eraser'),'Eraser')
+    ],{...surface(w,null),backLabel:'Back to writing'})
+  }
+  const text=w.content
+  const clip=makeClip({caption:text,lens:'Wide',place:'Orbit',size:'Medium',action:'Stay'})
+  return menu('Your message','Check the exact text. Nothing is spoken, copied or saved until you choose it.',[
+    o('show','Show full screen',()=>e.effect('show',{clip,kind:'message'}),'Maximize2'),
+    o('edit','Keep writing',()=>e.back(),'PencilLine'),
+    o('speak','Speak aloud',()=>e.effect('speak',{text}),'Volume2','Device voice'),
+    o('copy','Copy text',()=>e.effect('copy',{text}),'Copy'),
+    b.s.projects.length<maxProjects&&o('card','Save as a new card',()=>newCard(e,text),'MessageSquare'),
+    b.s.phrases.length<64&&!b.s.phrases.includes(text)&&o('remember','Save phrase',()=>e.confirm('Save this phrase?','The exact text will be available in Messages and in opt-in word suggestions on this device.','Save phrase',()=>{
+      b.change('save phrase',s=>s.phrases.unshift(text))
+      e.notify('Phrase saved')
+    },'Bookmark'),'Bookmark')
+  ],{...surface(w,null),all:true,backLabel:'Back to draft'})
+}
+
+return {startBoard,leaveBoard,keyboardMenu}
+})()
+
 OB["writer"]=(()=>{
 const { copy, maxText }=OB["domain"]
 const { option:o, menu, plural, shortening }=OB["items"]
 const { guesses, nextLetters }=OB["letters"]
 const { completion }=OB["completion"]
+const {startBoard}=OB["keyboard"]
 
 const phraseBoard={
   'In conversation':['Yes.','No.','Please wait.','I am still thinking.','Please ask me again.','That was a mistake.','I want to finish my thought.','I changed my mind.','Please give me more time.','Thank you for listening.'],
@@ -4265,7 +4601,8 @@ function textMenu(e,f){
       room&&suggested.length&&choice('predict','Complete word',()=>e.go('completion',{writer:f,suggested}),'Lightbulb',shortening(suggested.map(g=>g.label).join(' · '),28)),
       room&&choice('case',f.upper?'Lowercase':'Capital next',()=>{f.upper=!f.upper},'CaseSensitive'),
       choice('done','Done',()=>f.commit(v),'Check'),
-      v.length&&choice('clear','Clear draft',()=>e.confirm('Clear draft?','Only this draft will be erased.','Clear draft',()=>{f.content='';e.back()}),'Eraser')
+      v.length&&choice('clear','Clear draft',()=>e.confirm('Clear draft?','Only this draft will be erased.','Clear draft',()=>{f.content='';e.back()}),'Eraser'),
+      choice('keyboard','Open keyboard',()=>startBoard(e,f),'Type','Scan by row')
     ],{all:true,draft:v,clip:previewText(b,v),caption:'Draft',backLabel:'Discard draft'})
   }
   if(f.id==='completion')return menu('Complete word','Adds only the remaining letters and a space.',f.suggested.map((g,i)=>o('complete-'+i,g.label,()=>{typeText(e,f.writer,g.append);e.back()},'Plus')),{draft:f.writer.content})
@@ -4437,6 +4774,7 @@ const lessons=[
   ['Teach a move','Open My moves and start a lesson. Change one or more details on the same shot. Return to My moves and choose Learn my changes. Show how it should work on a different example, or save exact values.'],
   ['Draw a path','In My moves choose Draw a path. The dot begins in the centre. Choose directions or repeat a point to linger. Try the path, then use it or save a move. A custom path overrides simple movement.'],
   ['Make a message','Choose More, then Messages. Pick a phrase or spell your own words. Preview a move on the card. Only Show or speak can speak a message as an output. Spoken scanning can read labels including phrases if enabled.'],
+  ['Scan a keyboard','Choose Write my own, then Open keyboard. Choose a row and then a letter. A shortcut appends its exact letters. Use Writing options to turn off shortcuts or allow suggestions from your saved phrases in this draft.'],
   ['Keep your work','A local save belongs to this browser and device. Undo and redo last until reload. Export an editable project and each move you want to keep. The file picker and download prompts belong to your device.'],
   ['Borrow a bend','Draw a path that dips or turns. Choose Try this path, then Borrow the bend. Save the gesture. The next shot keeps its route endpoints while the gesture adds a bend in its direction of travel.'],
   ['Where a move applies','Choose a saved move, then Across the project and Learn from examples. Answer for the other positions, correct a mistake, or set exact positions yourself. Remember where keeps possible patterns for another project.'],
@@ -4631,6 +4969,7 @@ const { fileMenu }=OB["file-menu"]
 const { moveMenu }=OB["moves"]
 const { textMenu, typeText }=OB["writer"]
 const { studioMenu }=OB["studio"]
+const {keyboardMenu,leaveBoard}=OB["keyboard"]
 
 class Editor {
   constructor(book,onEffect=()=>{}){
@@ -4651,6 +4990,7 @@ class Editor {
     this.go(id,data)
   }
   back(){
+    if(this.route.id==='board'){leaveBoard(this);return}
     if(this.stack.length>1)this.stack.pop()
     else this.home()
   }
@@ -4877,7 +5217,7 @@ class Editor {
       }
       case 'confirm':return menu(f.title,f.note,[o('cancel','Cancel',()=>this.back(),'X'),o('confirm',f.label,f.yes,f.icon)],{noBack:true})
       default: {
-        const page=batchMenu(this,f)||fileMenu(this,f)||moveMenu(this,f)||textMenu(this,f)||studioMenu(this,f)
+        const page=keyboardMenu(this,f)||batchMenu(this,f)||fileMenu(this,f)||moveMenu(this,f)||textMenu(this,f)||studioMenu(this,f)
         if(!page)throw Error('Unknown page '+f.id)
         return page
       }
@@ -4984,6 +5324,84 @@ function deskView(root,view,e) {
 return {deskView}
 })()
 
+OB["key-view"]=(()=>{
+// Keep the printed grid stationary. The same HTML buttons serve switch,
+// keyboard, touch and pointer access. No invisible controls are activated.
+function node(tag,cls,text=''){
+  const n=document.createElement(tag)
+  n.className=cls
+  n.textContent=text
+  return n
+}
+function keyView(panel,info,buttons){
+  const used=new Set()
+  const target=(id,cls)=>{
+    const key=buttons.find(x=>x.dataset.command===id)
+    if(!key)return null
+    key.classList.add(cls)
+    used.add(key)
+    return key
+  }
+  const header=node('div','key-header')
+  const name=node('h1','brand','One Button')
+  name.prepend(document.querySelector('.brand svg').cloneNode(true))
+  header.append(name,node('span','key-count',info.text.length+' / '+info.limit))
+  const draft=node('div','key-draft')
+  draft.setAttribute('role','status')
+  draft.setAttribute('aria-label','Draft')
+  const text=node('p',info.text?'':'empty',info.text||'Your words here')
+  if(info.text)text.append(node('span','insertion'))
+  draft.append(text)
+  panel.replaceChildren(header,draft)
+  panel.classList.toggle('reading',!info.rows)
+  if(!info.rows)return used
+  const typing=info.activeRow===undefined
+  const top=node('div','key-bar')
+  const space=target('pad-space','key-space')
+  if(space){
+    space.textContent='Space'
+    top.append(space)
+  }
+  if(typing&&info.hints.length){
+    for(const [i,token] of info.hints.entries()){
+      const button=target('offer-'+i,'key-offer')
+      button.setAttribute('aria-label','Add '+token)
+      button.replaceChildren(node('span','add','+'),node('span','suffix',token))
+      top.append(button)
+    }
+  }else{
+    const hint=typing?(info.room?'Select a row below':'No space left'):'Select a character in the lit row'
+    top.append(node('span','key-hint',hint))
+  }
+  panel.append(top)
+  const group=node('div','key-grid')
+  for(const [i,chars] of info.rows.entries()){
+    const selectable=target('row-'+i,'key-row')
+    const row=selectable||node('div','key-row')
+    const active=i===info.activeRow
+    row.classList.toggle('active-row',active)
+    row.classList.toggle('muted-row',!selectable&&!active)
+    row.replaceChildren()
+    if(selectable)row.setAttribute('aria-label','Row '+[...chars].join(' '))
+    for(const [j,ch] of [...chars].entries()){
+      const slot=active?target('key-'+j,'key-letter'):node('span','key-cap')
+      slot.textContent=ch
+      row.append(slot)
+    }
+    group.append(row)
+  }
+  panel.append(group)
+  const foot=node('div','key-foot')
+  foot.append(node('span','',info.personal?'Using saved words':info.policy==='fixed'?'Fixed rows':'Fixed rows · Up to two shortcuts'),
+    node('span','','Draft only'))
+  panel.append(foot)
+  draft.scrollTop=draft.scrollHeight
+  return used
+}
+
+return {keyView}
+})()
+
 OB["icons"]=(()=>{
 // Lucide 1.8.0. See Lucide-LICENSE.txt.
 const symbols = {"Activity":[["path",{"d":"M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"}]],"Aperture":[["circle",{"cx":"12","cy":"12","r":"10"}],["path",{"d":"m14.31 8 5.74 9.94"}],["path",{"d":"M9.69 8h11.48"}],["path",{"d":"m7.38 12 5.74-9.94"}],["path",{"d":"M9.69 16 3.95 6.06"}],["path",{"d":"M14.31 16H2.83"}],["path",{"d":"m16.62 12-5.74 9.94"}]],"ArrowDown":[["path",{"d":"M12 5v14"}],["path",{"d":"m19 12-7 7-7-7"}]],"ArrowDownToLine":[["path",{"d":"M12 17V3"}],["path",{"d":"m6 11 6 6 6-6"}],["path",{"d":"M19 21H5"}]],"ArrowLeft":[["path",{"d":"m12 19-7-7 7-7"}],["path",{"d":"M19 12H5"}]],"ArrowLeftRight":[["path",{"d":"M8 3 4 7l4 4"}],["path",{"d":"M4 7h16"}],["path",{"d":"m16 21 4-4-4-4"}],["path",{"d":"M20 17H4"}]],"ArrowRight":[["path",{"d":"M5 12h14"}],["path",{"d":"m12 5 7 7-7 7"}]],"ArrowUp":[["path",{"d":"m5 12 7-7 7 7"}],["path",{"d":"M12 19V5"}]],"ArrowUpRight":[["path",{"d":"M7 7h10v10"}],["path",{"d":"M7 17 17 7"}]],"AudioLines":[["path",{"d":"M2 10v3"}],["path",{"d":"M6 6v11"}],["path",{"d":"M10 3v18"}],["path",{"d":"M14 8v7"}],["path",{"d":"M18 5v13"}],["path",{"d":"M22 10v3"}]],"Balloon":[["path",{"d":"M12 16v1a2 2 0 0 0 2 2h1a2 2 0 0 1 2 2v1"}],["path",{"d":"M12 6a2 2 0 0 1 2 2"}],["path",{"d":"M18 8c0 4-3.5 8-6 8s-6-4-6-8a6 6 0 0 1 12 0"}]],"Blend":[["circle",{"cx":"9","cy":"9","r":"7"}],["circle",{"cx":"15","cy":"15","r":"7"}]],"BookOpen":[["path",{"d":"M12 7v14"}],["path",{"d":"M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"}]],"Bookmark":[["path",{"d":"M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z"}]],"Box":[["path",{"d":"M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"}],["path",{"d":"m3.3 7 8.7 5 8.7-5"}],["path",{"d":"M12 22V12"}]],"BrainCircuit":[["path",{"d":"M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"}],["path",{"d":"M9 13a4.5 4.5 0 0 0 3-4"}],["path",{"d":"M6.003 5.125A3 3 0 0 0 6.401 6.5"}],["path",{"d":"M3.477 10.896a4 4 0 0 1 .585-.396"}],["path",{"d":"M6 18a4 4 0 0 1-1.967-.516"}],["path",{"d":"M12 13h4"}],["path",{"d":"M12 18h6a2 2 0 0 1 2 2v1"}],["path",{"d":"M12 8h8"}],["path",{"d":"M16 8V5a2 2 0 0 1 2-2"}],["circle",{"cx":"16","cy":"13","r":".5"}],["circle",{"cx":"18","cy":"3","r":".5"}],["circle",{"cx":"20","cy":"21","r":".5"}],["circle",{"cx":"20","cy":"8","r":".5"}]],"Camera":[["path",{"d":"M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z"}],["circle",{"cx":"12","cy":"13","r":"3"}]],"Captions":[["rect",{"width":"18","height":"14","x":"3","y":"5","rx":"2","ry":"2"}],["path",{"d":"M7 15h4M15 15h2M7 11h2M13 11h4"}]],"CaseSensitive":[["path",{"d":"m2 16 4.039-9.69a.5.5 0 0 1 .923 0L11 16"}],["path",{"d":"M22 9v7"}],["path",{"d":"M3.304 13h6.392"}],["circle",{"cx":"18.5","cy":"12.5","r":"3.5"}]],"Check":[["path",{"d":"M20 6 9 17l-5-5"}]],"CheckCheck":[["path",{"d":"M18 6 7 17l-5-5"}],["path",{"d":"m22 10-7.5 7.5L13 16"}]],"ChevronDown":[["path",{"d":"m6 9 6 6 6-6"}]],"ChevronRight":[["path",{"d":"m9 18 6-6-6-6"}]],"Circle":[["circle",{"cx":"12","cy":"12","r":"10"}]],"CircleDot":[["circle",{"cx":"12","cy":"12","r":"10"}],["circle",{"cx":"12","cy":"12","r":"1"}]],"CircleHelp":[["circle",{"cx":"12","cy":"12","r":"10"}],["path",{"d":"M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"}],["path",{"d":"M12 17h.01"}]],"CirclePause":[["circle",{"cx":"12","cy":"12","r":"10"}],["line",{"x1":"10","x2":"10","y1":"15","y2":"9"}],["line",{"x1":"14","x2":"14","y1":"15","y2":"9"}]],"CirclePlay":[["path",{"d":"M9 9.003a1 1 0 0 1 1.517-.859l4.997 2.997a1 1 0 0 1 0 1.718l-4.997 2.997A1 1 0 0 1 9 14.996z"}],["circle",{"cx":"12","cy":"12","r":"10"}]],"Clapperboard":[["path",{"d":"m12.296 3.464 3.02 3.956"}],["path",{"d":"M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3z"}],["path",{"d":"M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"}],["path",{"d":"m6.18 5.276 3.1 3.899"}]],"Clock":[["circle",{"cx":"12","cy":"12","r":"10"}],["path",{"d":"M12 6v6l4 2"}]],"Clock3":[["circle",{"cx":"12","cy":"12","r":"10"}],["path",{"d":"M12 6v6h4"}]],"CloudCheck":[["path",{"d":"m17 15-5.5 5.5L9 18"}],["path",{"d":"M5.516 16.07A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 3.501 7.327"}]],"CloudMoon":[["path",{"d":"M13 16a3 3 0 0 1 0 6H7a5 5 0 1 1 4.9-6z"}],["path",{"d":"M18.376 14.512a6 6 0 0 0 3.461-4.127c.148-.625-.659-.97-1.248-.714a4 4 0 0 1-5.259-5.26c.255-.589-.09-1.395-.716-1.248a6 6 0 0 0-4.594 5.36"}]],"Columns2":[["rect",{"width":"18","height":"18","x":"3","y":"3","rx":"2"}],["path",{"d":"M12 3v18"}]],"Combine":[["path",{"d":"M14 3a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1"}],["path",{"d":"M19 3a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1"}],["path",{"d":"m7 15 3 3"}],["path",{"d":"m7 21 3-3H5a2 2 0 0 1-2-2v-2"}],["rect",{"x":"14","y":"14","width":"7","height":"7","rx":"1"}],["rect",{"x":"3","y":"3","width":"7","height":"7","rx":"1"}]],"Contrast":[["circle",{"cx":"12","cy":"12","r":"10"}],["path",{"d":"M12 18a6 6 0 0 0 0-12v12z"}]],"Copy":[["rect",{"width":"14","height":"14","x":"8","y":"8","rx":"2","ry":"2"}],["path",{"d":"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"}]],"Delete":[["path",{"d":"M10 5a2 2 0 0 0-1.344.519l-6.328 5.74a1 1 0 0 0 0 1.481l6.328 5.741A2 2 0 0 0 10 19h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2z"}],["path",{"d":"m12 9 6 6"}],["path",{"d":"m18 9-6 6"}]],"Dot":[["circle",{"cx":"12.1","cy":"12.1","r":"1"}]],"Download":[["path",{"d":"M12 15V3"}],["path",{"d":"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"}],["path",{"d":"m7 10 5 5 5-5"}]],"Ellipsis":[["circle",{"cx":"12","cy":"12","r":"1"}],["circle",{"cx":"19","cy":"12","r":"1"}],["circle",{"cx":"5","cy":"12","r":"1"}]],"EllipsisVertical":[["circle",{"cx":"12","cy":"12","r":"1"}],["circle",{"cx":"12","cy":"5","r":"1"}],["circle",{"cx":"12","cy":"19","r":"1"}]],"Equal":[["line",{"x1":"5","x2":"19","y1":"9","y2":"9"}],["line",{"x1":"5","x2":"19","y1":"15","y2":"15"}]],"Eraser":[["path",{"d":"M21 21H8a2 2 0 0 1-1.42-.587l-3.994-3.999a2 2 0 0 1 0-2.828l10-10a2 2 0 0 1 2.829 0l5.999 6a2 2 0 0 1 0 2.828L12.834 21"}],["path",{"d":"m5.082 11.09 8.828 8.828"}]],"Expand":[["path",{"d":"m15 15 6 6"}],["path",{"d":"m15 9 6-6"}],["path",{"d":"M21 16v5h-5"}],["path",{"d":"M21 8V3h-5"}],["path",{"d":"M3 16v5h5"}],["path",{"d":"m3 21 6-6"}],["path",{"d":"M3 8V3h5"}],["path",{"d":"M9 9 3 3"}]],"Eye":[["path",{"d":"M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"}],["circle",{"cx":"12","cy":"12","r":"3"}]],"FileJson":[["path",{"d":"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"}],["path",{"d":"M14 2v5a1 1 0 0 0 1 1h5"}],["path",{"d":"M10 12a1 1 0 0 0-1 1v1a1 1 0 0 1-1 1 1 1 0 0 1 1 1v1a1 1 0 0 0 1 1"}],["path",{"d":"M14 18a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1 1 1 0 0 1-1-1v-1a1 1 0 0 0-1-1"}]],"Film":[["rect",{"width":"18","height":"18","x":"3","y":"3","rx":"2"}],["path",{"d":"M7 3v18"}],["path",{"d":"M3 7.5h4"}],["path",{"d":"M3 12h18"}],["path",{"d":"M3 16.5h4"}],["path",{"d":"M17 3v18"}],["path",{"d":"M17 7.5h4"}],["path",{"d":"M17 16.5h4"}]],"Fish":[["path",{"d":"M6.5 12c.94-3.46 4.94-6 8.5-6 3.56 0 6.06 2.54 7 6-.94 3.47-3.44 6-7 6s-7.56-2.53-8.5-6Z"}],["path",{"d":"M18 12v.5"}],["path",{"d":"M16 17.93a9.77 9.77 0 0 1 0-11.86"}],["path",{"d":"M7 10.67C7 8 5.58 5.97 2.73 5.5c-1 1.5-1 5 .23 6.5-1.24 1.5-1.24 5-.23 6.5C5.58 18.03 7 16 7 13.33"}],["path",{"d":"M10.46 7.26C10.2 5.88 9.17 4.24 8 3h5.8a2 2 0 0 1 1.98 1.67l.23 1.4"}],["path",{"d":"m16.01 17.93-.23 1.4A2 2 0 0 1 13.8 21H9.5a5.96 5.96 0 0 0 1.49-3.98"}]],"FlipHorizontal2":[["path",{"d":"m3 7 5 5-5 5V7"}],["path",{"d":"m21 7-5 5 5 5V7"}],["path",{"d":"M12 20v2"}],["path",{"d":"M12 14v2"}],["path",{"d":"M12 8v2"}],["path",{"d":"M12 2v2"}]],"FlipVertical2":[["path",{"d":"m17 3-5 5-5-5h10"}],["path",{"d":"m17 21-5-5-5 5h10"}],["path",{"d":"M4 12H2"}],["path",{"d":"M10 12H8"}],["path",{"d":"M16 12h-2"}],["path",{"d":"M22 12h-2"}]],"Folder":[["path",{"d":"M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"}]],"FolderOpen":[["path",{"d":"m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"}]],"GalleryHorizontalEnd":[["path",{"d":"M2 7v10"}],["path",{"d":"M6 5v14"}],["rect",{"width":"12","height":"18","x":"10","y":"3","rx":"2"}]],"GitBranch":[["path",{"d":"M15 6a9 9 0 0 0-9 9V3"}],["circle",{"cx":"18","cy":"6","r":"3"}],["circle",{"cx":"6","cy":"18","r":"3"}]],"GripVertical":[["circle",{"cx":"9","cy":"12","r":"1"}],["circle",{"cx":"9","cy":"5","r":"1"}],["circle",{"cx":"9","cy":"19","r":"1"}],["circle",{"cx":"15","cy":"12","r":"1"}],["circle",{"cx":"15","cy":"5","r":"1"}],["circle",{"cx":"15","cy":"19","r":"1"}]],"Hand":[["path",{"d":"M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2"}],["path",{"d":"M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2"}],["path",{"d":"M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8"}],["path",{"d":"M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"}]],"Hash":[["line",{"x1":"4","x2":"20","y1":"9","y2":"9"}],["line",{"x1":"4","x2":"20","y1":"15","y2":"15"}],["line",{"x1":"10","x2":"8","y1":"3","y2":"21"}],["line",{"x1":"16","x2":"14","y1":"3","y2":"21"}]],"House":[["path",{"d":"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"}],["path",{"d":"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"}]],"Image":[["rect",{"width":"18","height":"18","x":"3","y":"3","rx":"2","ry":"2"}],["circle",{"cx":"9","cy":"9","r":"2"}],["path",{"d":"m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"}]],"Import":[["path",{"d":"M12 3v12"}],["path",{"d":"m8 11 4 4 4-4"}],["path",{"d":"M8 5H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-4"}]],"Key":[["path",{"d":"m15.5 7.5 2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4"}],["path",{"d":"m21 2-9.6 9.6"}],["circle",{"cx":"7.5","cy":"15.5","r":"5.5"}]],"KeyRound":[["path",{"d":"M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"}],["circle",{"cx":"16.5","cy":"7.5","r":".5","fill":"currentColor"}]],"Keyboard":[["path",{"d":"M10 8h.01"}],["path",{"d":"M12 12h.01"}],["path",{"d":"M14 8h.01"}],["path",{"d":"M16 12h.01"}],["path",{"d":"M18 8h.01"}],["path",{"d":"M6 8h.01"}],["path",{"d":"M7 16h10"}],["path",{"d":"M8 12h.01"}],["rect",{"width":"20","height":"16","x":"2","y":"4","rx":"2"}]],"Laptop":[["path",{"d":"M18 5a2 2 0 0 1 2 2v8.526a2 2 0 0 0 .212.897l1.068 2.127a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45l1.068-2.127A2 2 0 0 0 4 15.526V7a2 2 0 0 1 2-2z"}],["path",{"d":"M20.054 15.987H3.946"}]],"Lightbulb":[["path",{"d":"M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"}],["path",{"d":"M9 18h6"}],["path",{"d":"M10 22h4"}]],"List":[["path",{"d":"M3 5h.01"}],["path",{"d":"M3 12h.01"}],["path",{"d":"M3 19h.01"}],["path",{"d":"M8 5h13"}],["path",{"d":"M8 12h13"}],["path",{"d":"M8 19h13"}]],"ListChecks":[["path",{"d":"M13 5h8"}],["path",{"d":"M13 12h8"}],["path",{"d":"M13 19h8"}],["path",{"d":"m3 17 2 2 4-4"}],["path",{"d":"m3 7 2 2 4-4"}]],"ListPlus":[["path",{"d":"M16 5H3"}],["path",{"d":"M11 12H3"}],["path",{"d":"M16 19H3"}],["path",{"d":"M18 9v6"}],["path",{"d":"M21 12h-6"}]],"Loader":[["path",{"d":"M12 2v4"}],["path",{"d":"m16.2 7.8 2.9-2.9"}],["path",{"d":"M18 12h4"}],["path",{"d":"m16.2 16.2 2.9 2.9"}],["path",{"d":"M12 18v4"}],["path",{"d":"m4.9 19.1 2.9-2.9"}],["path",{"d":"M2 12h4"}],["path",{"d":"m4.9 4.9 2.9 2.9"}]],"Locate":[["line",{"x1":"2","x2":"5","y1":"12","y2":"12"}],["line",{"x1":"19","x2":"22","y1":"12","y2":"12"}],["line",{"x1":"12","x2":"12","y1":"2","y2":"5"}],["line",{"x1":"12","x2":"12","y1":"19","y2":"22"}],["circle",{"cx":"12","cy":"12","r":"7"}]],"Lock":[["rect",{"width":"18","height":"11","x":"3","y":"11","rx":"2","ry":"2"}],["path",{"d":"M7 11V7a5 5 0 0 1 10 0v4"}]],"LockOpen":[["rect",{"width":"18","height":"11","x":"3","y":"11","rx":"2","ry":"2"}],["path",{"d":"M7 11V7a5 5 0 0 1 9.9-1"}]],"Maximize":[["path",{"d":"M8 3H5a2 2 0 0 0-2 2v3"}],["path",{"d":"M21 8V5a2 2 0 0 0-2-2h-3"}],["path",{"d":"M3 16v3a2 2 0 0 0 2 2h3"}],["path",{"d":"M16 21h3a2 2 0 0 0 2-2v-3"}]],"Maximize2":[["path",{"d":"M15 3h6v6"}],["path",{"d":"m21 3-7 7"}],["path",{"d":"m3 21 7-7"}],["path",{"d":"M9 21H3v-6"}]],"Menu":[["path",{"d":"M4 5h16"}],["path",{"d":"M4 12h16"}],["path",{"d":"M4 19h16"}]],"MessageCircle":[["path",{"d":"M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"}]],"MessageSquare":[["path",{"d":"M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"}]],"MessagesSquare":[["path",{"d":"M16 10a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 14.286V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"}],["path",{"d":"M20 9a2 2 0 0 1 2 2v10.286a.71.71 0 0 1-1.212.502l-2.202-2.202A2 2 0 0 0 17.172 19H10a2 2 0 0 1-2-2v-1"}]],"Mic":[["path",{"d":"M12 19v3"}],["path",{"d":"M19 10v2a7 7 0 0 1-14 0v-2"}],["rect",{"x":"9","y":"2","width":"6","height":"13","rx":"3"}]],"Monitor":[["rect",{"width":"20","height":"14","x":"2","y":"3","rx":"2"}],["line",{"x1":"8","x2":"16","y1":"21","y2":"21"}],["line",{"x1":"12","x2":"12","y1":"17","y2":"21"}]],"MonitorPlay":[["path",{"d":"M15.033 9.44a.647.647 0 0 1 0 1.12l-4.065 2.352a.645.645 0 0 1-.968-.56V7.648a.645.645 0 0 1 .967-.56z"}],["path",{"d":"M12 17v4"}],["path",{"d":"M8 21h8"}],["rect",{"x":"2","y":"3","width":"20","height":"14","rx":"2"}]],"MonitorUp":[["path",{"d":"m9 10 3-3 3 3"}],["path",{"d":"M12 13V7"}],["rect",{"width":"20","height":"14","x":"2","y":"3","rx":"2"}],["path",{"d":"M12 17v4"}],["path",{"d":"M8 21h8"}]],"Moon":[["path",{"d":"M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"}]],"Mountain":[["path",{"d":"m8 3 4 8 5-5 5 15H2L8 3z"}]],"MousePointer2":[["path",{"d":"M4.037 4.688a.495.495 0 0 1 .651-.651l16 6.5a.5.5 0 0 1-.063.947l-6.124 1.58a2 2 0 0 0-1.438 1.435l-1.579 6.126a.5.5 0 0 1-.947.063z"}]],"Move":[["path",{"d":"M12 2v20"}],["path",{"d":"m15 19-3 3-3-3"}],["path",{"d":"m19 9 3 3-3 3"}],["path",{"d":"M2 12h20"}],["path",{"d":"m5 9-3 3 3 3"}],["path",{"d":"m9 5 3-3 3 3"}]],"MoveRight":[["path",{"d":"M18 8L22 12L18 16"}],["path",{"d":"M2 12H22"}]],"Music2":[["circle",{"cx":"8","cy":"18","r":"4"}],["path",{"d":"M12 18V2l7 4"}]],"Orbit":[["path",{"d":"M20.341 6.484A10 10 0 0 1 10.266 21.85"}],["path",{"d":"M3.659 17.516A10 10 0 0 1 13.74 2.152"}],["circle",{"cx":"12","cy":"12","r":"3"}],["circle",{"cx":"19","cy":"5","r":"2"}],["circle",{"cx":"5","cy":"19","r":"2"}]],"Palette":[["path",{"d":"M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"}],["circle",{"cx":"13.5","cy":"6.5","r":".5","fill":"currentColor"}],["circle",{"cx":"17.5","cy":"10.5","r":".5","fill":"currentColor"}],["circle",{"cx":"6.5","cy":"12.5","r":".5","fill":"currentColor"}],["circle",{"cx":"8.5","cy":"7.5","r":".5","fill":"currentColor"}]],"PanelLeft":[["rect",{"width":"18","height":"18","x":"3","y":"3","rx":"2"}],["path",{"d":"M9 3v18"}]],"PanelsLeftBottom":[["rect",{"width":"18","height":"18","x":"3","y":"3","rx":"2"}],["path",{"d":"M9 3v18"}],["path",{"d":"M9 15h12"}]],"Pause":[["rect",{"x":"14","y":"3","width":"5","height":"18","rx":"1"}],["rect",{"x":"5","y":"3","width":"5","height":"18","rx":"1"}]],"PencilLine":[["path",{"d":"M13 21h8"}],["path",{"d":"m15 5 4 4"}],["path",{"d":"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"}]],"Play":[["path",{"d":"M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"}]],"Plus":[["path",{"d":"M5 12h14"}],["path",{"d":"M12 5v14"}]],"Redo":[["path",{"d":"M21 7v6h-6"}],["path",{"d":"M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7"}]],"Redo2":[["path",{"d":"m15 14 5-5-5-5"}],["path",{"d":"M20 9H9.5A5.5 5.5 0 0 0 4 14.5A5.5 5.5 0 0 0 9.5 20H13"}]],"RefreshCcw":[["path",{"d":"M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"}],["path",{"d":"M3 3v5h5"}],["path",{"d":"M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"}],["path",{"d":"M16 16h5v5"}]],"RefreshCw":[["path",{"d":"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"}],["path",{"d":"M21 3v5h-5"}],["path",{"d":"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"}],["path",{"d":"M8 16H3v5"}]],"Repeat2":[["path",{"d":"m2 9 3-3 3 3"}],["path",{"d":"M13 18H7a2 2 0 0 1-2-2V6"}],["path",{"d":"m22 15-3 3-3-3"}],["path",{"d":"M11 6h6a2 2 0 0 1 2 2v10"}]],"Rewind":[["path",{"d":"M12 6a2 2 0 0 0-3.414-1.414l-6 6a2 2 0 0 0 0 2.828l6 6A2 2 0 0 0 12 18z"}],["path",{"d":"M22 6a2 2 0 0 0-3.414-1.414l-6 6a2 2 0 0 0 0 2.828l6 6A2 2 0 0 0 22 18z"}]],"Rose":[["path",{"d":"M17 10h-1a4 4 0 1 1 4-4v.534"}],["path",{"d":"M17 6h1a4 4 0 0 1 1.42 7.74l-2.29.87a6 6 0 0 1-5.339-10.68l2.069-1.31"}],["path",{"d":"M4.5 17c2.8-.5 4.4 0 5.5.8s1.8 2.2 2.3 3.7c-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2"}],["path",{"d":"M9.77 12C4 15 2 22 2 22"}],["circle",{"cx":"17","cy":"8","r":"2"}]],"RotateCcw":[["path",{"d":"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"}],["path",{"d":"M3 3v5h5"}]],"Route":[["circle",{"cx":"6","cy":"19","r":"3"}],["path",{"d":"M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"}],["circle",{"cx":"18","cy":"5","r":"3"}]],"Sailboat":[["path",{"d":"M10 2v15"}],["path",{"d":"M7 22a4 4 0 0 1-4-4 1 1 0 0 1 1-1h16a1 1 0 0 1 1 1 4 4 0 0 1-4 4z"}],["path",{"d":"M9.159 2.46a1 1 0 0 1 1.521-.193l9.977 8.98A1 1 0 0 1 20 13H4a1 1 0 0 1-.824-1.567z"}]],"Save":[["path",{"d":"M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"}],["path",{"d":"M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"}],["path",{"d":"M7 3v4a1 1 0 0 0 1 1h7"}]],"Scale":[["path",{"d":"M12 3v18"}],["path",{"d":"m19 8 3 8a5 5 0 0 1-6 0zV7"}],["path",{"d":"M3 7h1a17 17 0 0 0 8-2 17 17 0 0 0 8 2h1"}],["path",{"d":"m5 8 3 8a5 5 0 0 1-6 0zV7"}],["path",{"d":"M7 21h10"}]],"Scaling":[["path",{"d":"M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"}],["path",{"d":"M14 15H9v-5"}],["path",{"d":"M16 3h5v5"}],["path",{"d":"M21 3 9 15"}]],"Scan":[["path",{"d":"M3 7V5a2 2 0 0 1 2-2h2"}],["path",{"d":"M17 3h2a2 2 0 0 1 2 2v2"}],["path",{"d":"M21 17v2a2 2 0 0 1-2 2h-2"}],["path",{"d":"M7 21H5a2 2 0 0 1-2-2v-2"}]],"ScanLine":[["path",{"d":"M3 7V5a2 2 0 0 1 2-2h2"}],["path",{"d":"M17 3h2a2 2 0 0 1 2 2v2"}],["path",{"d":"M21 17v2a2 2 0 0 1-2 2h-2"}],["path",{"d":"M7 21H5a2 2 0 0 1-2-2v-2"}],["path",{"d":"M7 12h10"}]],"ScanSearch":[["path",{"d":"M3 7V5a2 2 0 0 1 2-2h2"}],["path",{"d":"M17 3h2a2 2 0 0 1 2 2v2"}],["path",{"d":"M21 17v2a2 2 0 0 1-2 2h-2"}],["path",{"d":"M7 21H5a2 2 0 0 1-2-2v-2"}],["circle",{"cx":"12","cy":"12","r":"3"}],["path",{"d":"m16 16-1.9-1.9"}]],"Search":[["path",{"d":"m21 21-4.34-4.34"}],["circle",{"cx":"11","cy":"11","r":"8"}]],"Settings":[["path",{"d":"M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"}],["circle",{"cx":"12","cy":"12","r":"3"}]],"Settings2":[["path",{"d":"M14 17H5"}],["path",{"d":"M19 7h-9"}],["circle",{"cx":"17","cy":"17","r":"3"}],["circle",{"cx":"7","cy":"7","r":"3"}]],"ShieldCheck":[["path",{"d":"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"}],["path",{"d":"m9 12 2 2 4-4"}]],"Shuffle":[["path",{"d":"m18 14 4 4-4 4"}],["path",{"d":"m18 2 4 4-4 4"}],["path",{"d":"M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-8.6a4 4 0 0 1 3.3-1.7H22"}],["path",{"d":"M2 6h1.972a4 4 0 0 1 3.6 2.2"}],["path",{"d":"M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45"}]],"SkipBack":[["path",{"d":"M17.971 4.285A2 2 0 0 1 21 6v12a2 2 0 0 1-3.029 1.715l-9.997-5.998a2 2 0 0 1-.003-3.432z"}],["path",{"d":"M3 20V4"}]],"SkipForward":[["path",{"d":"M21 4v16"}],["path",{"d":"M6.029 4.285A2 2 0 0 0 3 6v12a2 2 0 0 0 3.029 1.715l9.997-5.998a2 2 0 0 0 .003-3.432z"}]],"SlidersHorizontal":[["path",{"d":"M10 5H3"}],["path",{"d":"M12 19H3"}],["path",{"d":"M14 3v4"}],["path",{"d":"M16 17v4"}],["path",{"d":"M21 12h-9"}],["path",{"d":"M21 19h-5"}],["path",{"d":"M21 5h-7"}],["path",{"d":"M8 10v4"}],["path",{"d":"M8 12H3"}]],"Smartphone":[["rect",{"width":"14","height":"20","x":"5","y":"2","rx":"2","ry":"2"}],["path",{"d":"M12 18h.01"}]],"Space":[["path",{"d":"M22 17v1c0 .5-.5 1-1 1H3c-.5 0-1-.5-1-1v-1"}]],"Sparkle":[["path",{"d":"M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"}]],"Sparkles":[["path",{"d":"M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"}],["path",{"d":"M20 2v4"}],["path",{"d":"M22 4h-4"}],["circle",{"cx":"4","cy":"20","r":"2"}]],"Speaker":[["rect",{"width":"16","height":"20","x":"4","y":"2","rx":"2"}],["path",{"d":"M12 6h.01"}],["circle",{"cx":"12","cy":"14","r":"4"}],["path",{"d":"M12 14h.01"}]],"Speech":[["path",{"d":"M8.8 20v-4.1l1.9.2a2.3 2.3 0 0 0 2.164-2.1V8.3A5.37 5.37 0 0 0 2 8.25c0 2.8.656 3.054 1 4.55a5.77 5.77 0 0 1 .029 2.758L2 20"}],["path",{"d":"M19.8 17.8a7.5 7.5 0 0 0 .003-10.603"}],["path",{"d":"M17 15a3.5 3.5 0 0 0-.025-4.975"}]],"Spline":[["circle",{"cx":"19","cy":"5","r":"2"}],["circle",{"cx":"5","cy":"19","r":"2"}],["path",{"d":"M5 17A12 12 0 0 1 17 5"}]],"Square":[["rect",{"width":"18","height":"18","x":"3","y":"3","rx":"2"}]],"SquareDot":[["rect",{"width":"18","height":"18","x":"3","y":"3","rx":"2"}],["circle",{"cx":"12","cy":"12","r":"1"}]],"SquarePlus":[["rect",{"width":"18","height":"18","x":"3","y":"3","rx":"2"}],["path",{"d":"M8 12h8"}],["path",{"d":"M12 8v8"}]],"Stars":[["path",{"d":"M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"}],["path",{"d":"M20 2v4"}],["path",{"d":"M22 4h-4"}],["circle",{"cx":"4","cy":"20","r":"2"}]],"StepBack":[["path",{"d":"M13.971 4.285A2 2 0 0 1 17 6v12a2 2 0 0 1-3.029 1.715l-9.997-5.998a2 2 0 0 1-.003-3.432z"}],["path",{"d":"M21 20V4"}]],"StepForward":[["path",{"d":"M10.029 4.285A2 2 0 0 0 7 6v12a2 2 0 0 0 3.029 1.715l9.997-5.998a2 2 0 0 0 .003-3.432z"}],["path",{"d":"M3 4v16"}]],"Sun":[["circle",{"cx":"12","cy":"12","r":"4"}],["path",{"d":"M12 2v2"}],["path",{"d":"M12 20v2"}],["path",{"d":"m4.93 4.93 1.41 1.41"}],["path",{"d":"m17.66 17.66 1.41 1.41"}],["path",{"d":"M2 12h2"}],["path",{"d":"M20 12h2"}],["path",{"d":"m6.34 17.66-1.41 1.41"}],["path",{"d":"m19.07 4.93-1.41 1.41"}]],"Target":[["circle",{"cx":"12","cy":"12","r":"10"}],["circle",{"cx":"12","cy":"12","r":"6"}],["circle",{"cx":"12","cy":"12","r":"2"}]],"ThumbsDown":[["path",{"d":"M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z"}],["path",{"d":"M17 14V2"}]],"Timer":[["line",{"x1":"10","x2":"14","y1":"2","y2":"2"}],["line",{"x1":"12","x2":"15","y1":"14","y2":"11"}],["circle",{"cx":"12","cy":"14","r":"8"}]],"Trash2":[["path",{"d":"M10 11v6"}],["path",{"d":"M14 11v6"}],["path",{"d":"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"}],["path",{"d":"M3 6h18"}],["path",{"d":"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"}]],"Type":[["path",{"d":"M12 4v16"}],["path",{"d":"M4 7V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2"}],["path",{"d":"M9 20h6"}]],"Undo":[["path",{"d":"M3 7v6h6"}],["path",{"d":"M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"}]],"Undo2":[["path",{"d":"M9 14 4 9l5-5"}],["path",{"d":"M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"}]],"Upload":[["path",{"d":"M12 3v12"}],["path",{"d":"m17 8-5-5-5 5"}],["path",{"d":"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"}]],"Video":[["path",{"d":"m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"}],["rect",{"x":"2","y":"6","width":"14","height":"12","rx":"2"}]],"Volume2":[["path",{"d":"M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"}],["path",{"d":"M16 9a5 5 0 0 1 0 6"}],["path",{"d":"M19.364 18.364a9 9 0 0 0 0-12.728"}]],"VolumeX":[["path",{"d":"M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"}],["line",{"x1":"22","x2":"16","y1":"9","y2":"15"}],["line",{"x1":"16","x2":"22","y1":"9","y2":"15"}]],"Wand2":[["path",{"d":"m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72"}],["path",{"d":"m14 7 3 3"}],["path",{"d":"M5 6v4"}],["path",{"d":"M19 14v4"}],["path",{"d":"M10 2v2"}],["path",{"d":"M7 8H3"}],["path",{"d":"M21 16h-4"}],["path",{"d":"M11 3H9"}]],"WandSparkles":[["path",{"d":"m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72"}],["path",{"d":"m14 7 3 3"}],["path",{"d":"M5 6v4"}],["path",{"d":"M19 14v4"}],["path",{"d":"M10 2v2"}],["path",{"d":"M7 8H3"}],["path",{"d":"M21 16h-4"}],["path",{"d":"M11 3H9"}]],"Waves":[["path",{"d":"M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"}],["path",{"d":"M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"}],["path",{"d":"M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"}]],"X":[["path",{"d":"M18 6 6 18"}],["path",{"d":"m6 6 12 12"}]],"XCircle":[["circle",{"cx":"12","cy":"12","r":"10"}],["path",{"d":"m15 9-6 6"}],["path",{"d":"m9 9 6 6"}]],"Zap":[["path",{"d":"M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"}]]}
@@ -4993,6 +5411,7 @@ return {symbols}
 
 OB["view"]=(()=>{
 const { deskView }=OB["desk-view"]
+const { keyView }=OB["key-view"]
 const { symbols }=OB["icons"]
 const { makeRenderer }=OB["render"]
 const { surface }=OB["export"]
@@ -5217,17 +5636,22 @@ class View {
     document.body.classList.toggle('large',b.prefs.large)
     document.body.classList.toggle('still',b.prefs.still)
     document.body.classList.toggle('in-desk',!!v.desk)
+    const pad=e.stack.find(entry=>entry.id==='board')?.w
+    const typing=!!pad
+    document.body.classList.toggle('writing',typing)
+    $('key-panel').hidden=!typing
+    if(!typing)$('key-panel').replaceChildren()
     this.head()
     $('desk-panel').hidden=!v.desk
     if(v.desk)deskView($('desk-panel'),v,e)
-    else {
+    else if(!typing){
       $('desk-panel').replaceChildren()
       this.monitor(v)
       this.timeline()
     }
     $('menu-title').textContent=v.title
     $('explain').textContent=e.flash||v.note
-    $('deck-home').hidden=e.route.id==='home'
+    $('deck-home').hidden=typing||e.route.id==='home'
     const controls=v.items.map((a,i)=>{
       if(a.id==='rest')return $('rest')
       const n=el('button','choice')
@@ -5256,7 +5680,8 @@ class View {
     this.targets=controls
     $('choices').classList.toggle('has-images',v.items.some(a=>a.thumb))
     $('choices').classList.toggle('has-hints',v.items.some(a=>a.hint))
-    replace($('choices'),...controls.slice(0,-1))
+    const onPad=typing?keyView($('key-panel'),v.keyboard||{text:pad.content,limit:pad.limit,rows:null},controls):new Set()
+    replace($('choices'),...controls.slice(0,-1).filter(n=>!onPad.has(n)))
     this.switchDisplay()
   }
   switchDisplay(){
@@ -5386,6 +5811,7 @@ const { detail, atTime, secondsOf, clockText, clamp }=OB["domain"]
 const { makeRenderer }=OB["render"]
 const { rehearsal, replayFrame }=OB["replay"]
 const { lineFilm }=OB["line"]
+const {startBoard}=OB["keyboard"]
 const { surface, makeFile, download, video }=OB["export"]
 
 function getStorage(){
@@ -5503,11 +5929,18 @@ function mount(){
       if(action==='pulse'){pulse();return}
       if(action==='rest'){
         if(scan.running)rest()
+        else if(editor.stack.some(r=>r.id==='board')){editor.go('pref',{key:'step'});refresh()}
         else{ editor.show('settings');refresh() }
         return
       }
       if(scan.running)rest('ready')
       if(action==='choose'){act(arg);return}
+      if(editor.stack.some(r=>r.id==='board')){
+        if(action==='settings')editor.go('pref',{key:'step'})
+        else if(action==='home')editor.back()
+        refresh()
+        return
+      }
       if(['desk-busy','edit-busy'].includes(editor.route.id)){
         deskTask++
         editor.desk.generation++
@@ -5840,7 +6273,8 @@ function mount(){
     view.pictures.clear()
     if(!showing&&!scan.running)refresh()
   })
-  if(q.has('pace'))startPace()
+  if(q.has('write')){startBoard(editor);refresh()}
+  else if(q.has('pace'))startPace()
   else if(q.has('practice')){editor.show('practice',{round:0,good:0});refresh()}
   else if(q.has('desk')){editor.show('desk');refresh()}
   else if(q.has('demo')){editor.show('demonstration',{word:rehearsal().word});refresh()}

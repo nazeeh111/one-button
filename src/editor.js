@@ -8,6 +8,7 @@ import { fileMenu } from './file-menu.js'
 import { moveMenu } from './moves.js'
 import { textMenu, typeText } from './writer.js'
 import { studioMenu } from './studio.js'
+import {keyboardMenu,leaveBoard} from './keyboard.js'
 
 export class Editor {
   constructor(book,onEffect=()=>{}){
@@ -28,6 +29,7 @@ export class Editor {
     this.go(id,data)
   }
   back(){
+    if(this.route.id==='board'){leaveBoard(this);return}
     if(this.stack.length>1)this.stack.pop()
     else this.home()
   }
@@ -254,7 +256,7 @@ export class Editor {
       }
       case 'confirm':return menu(f.title,f.note,[o('cancel','Cancel',()=>this.back(),'X'),o('confirm',f.label,f.yes,f.icon)],{noBack:true})
       default: {
-        const page=batchMenu(this,f)||fileMenu(this,f)||moveMenu(this,f)||textMenu(this,f)||studioMenu(this,f)
+        const page=keyboardMenu(this,f)||batchMenu(this,f)||fileMenu(this,f)||moveMenu(this,f)||textMenu(this,f)||studioMenu(this,f)
         if(!page)throw Error('Unknown page '+f.id)
         return page
       }
