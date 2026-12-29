@@ -286,7 +286,13 @@ export function connect(doc,book,css,release=()=>{}){
   }
   listen(win,'keydown',keyboard)
   listen(win,'keyup',keyboard)
-  listen(win,'blur',()=>{down=false;halt('Page paused. No selection has been retained.')})
+  listen(win,'blur',e=>{
+    // Removing a focused tile also emits a captured blur. Only losing
+    // the browser window itself is a signal to discard the snapshot.
+    if(e.target!==win)return
+    down=false
+    halt('Page paused. No selection has been retained.')
+  })
   listen(doc,'visibilitychange',()=>{if(doc.hidden){down=false;halt('Page paused. Press to start over.')}})
   listen(win,'resize',changed)
   listen(win,'scroll',e=>{if(e.target!==root&&e.target!==bar)changed()})

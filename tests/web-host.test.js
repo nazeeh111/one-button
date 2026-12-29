@@ -139,6 +139,7 @@ test('unknown page, three contacts, fresh explicit confirmation and one-shot sub
   for(const name of ['Windward','Reframe','Pin here','Choose a shade','Trace'])f.add(name)
   const off=connect(f.doc,book,'')
   f.pick('Choose by ring')
+  f.events.get('blur')({target:f.rows()[0]})
   f.pick('Quick')
   assert.equal(f.bar().hidden,true)
   for(const interval of [1890,4090,1450]){f.wait(interval);f.send()}
@@ -174,6 +175,9 @@ test('page input respects rejections, timing repair, scrolling, missed frames an
   assert.ok(f.rows().some(b=>b.textContent==='Activate'))
   f.actions[2].b.top+=1
   f.events.get('resize')()
+  assert.ok(!f.rows().some(b=>b.textContent==='Activate'))
+  f.pick('List controls');f.pick('Sky')
+  f.events.get('blur')({target:f.win})
   assert.ok(!f.rows().some(b=>b.textContent==='Activate'))
   f.send('Escape')
   assert.ok(!f.doc.documentElement.children[0].isConnected)
