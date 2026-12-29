@@ -82,7 +82,7 @@ const layer="(()=>{\n'use strict'\nconst OB=Object.create(null)\n"+
 new Script(layer)
 if(/<\/script/i.test(layer))throw Error('Unexpected tag in browser bundle')
 write('docs/one-button-page.js',layer+'\n')
-const explorer=text('docs/results.html').replace('</body>',()=>'<script>if(new URLSearchParams(location.search).has("control")){\n'+layer+'\n}</script></body>')
+const explorer=text('docs/results.html').replace('</body>',()=>'<script data-ob-embedded>if(new URLSearchParams(location.search).has("control")){\n'+layer+'\n}</script></body>')
 write('docs/results.html',explorer)
 const hash=createHash('sha256').update(text('src/sw.js'))
 for(const file of ['index.html','manifest.webmanifest','mark.svg','film.html','line.html','eleven.html','results.html','desktop.html','mark-192.png','mark-512.png']){

@@ -194,7 +194,10 @@ function connect(doc,book,css,release=()=>{}){
   const win=doc.defaultView
   if(!win||win.top!==win||!doc.body)return
   const root=doc.createElement('div')
-  const shadow=root.attachShadow({mode:'closed'})
+  // A first-party page can expose its own open UI tree to accessibility
+  // tooling. In an extension's isolated world, keep the document out.
+  const embedded=doc.currentScript?.hasAttribute('data-ob-embedded')===true
+  const shadow=root.attachShadow({mode:embedded?'open':'closed'})
   const make=(name,parent)=>{const el=doc.createElement(name);parent.append(el);return el}
   make('style',shadow).textContent=css
   const canvas=make('canvas',shadow),ctx=canvas.getContext('2d')
@@ -278,6 +281,8 @@ function connect(doc,book,css,release=()=>{}){
       else buttons[i].removeAttribute('aria-current')
     }
     state.textContent=focus<0?'Space · Start scanning':'Space · '+entries[focus].text
+    root.setAttribute('aria-label',['One Button page controls',heading.textContent,state.textContent,
+      note.textContent,entries.map(r=>r.text).join(', ')].join('. '))
     paint(now())
     if(focus>=0){
       const b=buttons[focus].getBoundingClientRect(),v=bar.getBoundingClientRect()
@@ -370,6 +375,7 @@ function connect(doc,book,css,release=()=>{}){
     if(!snapshot||doc.visibilityState!=='visible'||!doc.hasFocus()){halt('Return to this page and choose again.');return}
     version++;phase='round';focus=-1;active=null
     current=contact;bar.hidden=true
+    root.setAttribute('aria-label','One Button page controls. Press when the ring closes. Round '+(contact.taps.length+1))
     stamp=previous=now()
     paint(stamp)
   }
@@ -455,11 +461,15 @@ function connect(doc,book,css,release=()=>{}){
     // Browser and nested scroll views can deliver no-op geometry events.
     // Check actual coordinates and referenced objects, including nested panes.
     if(closed||!snapshot||phase==='home'||phase==='settings')return
-    const unchanged=sameView(doc,snapshot)&&seenWithoutBar(()=>{
+    if(!sameView(doc,snapshot)){
+      halt('Window or scroll position changed. Choose again.')
+      return
+    }
+    const unchanged=seenWithoutBar(()=>{
       const relevant=active?[active]:snapshot.rows
       return relevant.every(row=>inspectElement(row.element,doc)?.signature===row.signature)
     })
-    if(!unchanged)halt('The page moved. Choose again.')
+    if(!unchanged)halt('A control moved, changed or was covered. Choose again.')
   }
   listen(win,'keydown',keyboard)
   listen(win,'keyup',keyboard)
