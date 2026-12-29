@@ -4472,6 +4472,8 @@ function element(tag,cls,text){
 }
 function premiere(clickAnywhere,openStudio){
   const prefs=defaults(),scan=new SwitchScan(prefs),timing=settings.step
+  // The film offers illustrated choices. Leave extra time to see both.
+  prefs.step=2200
   const controller=new AbortController()
   const on=(target,type,fn)=>target.addEventListener(type,fn,{capture:true,signal:controller.signal})
   const workspace=document.getElementById('workspace')
@@ -4530,6 +4532,7 @@ function premiere(clickAnywhere,openStudio){
     active=-1
     scan.pause('rest')
     pulse.textContent=pulseKey+' · Start scanning'
+    if(state!=='playing')paceText.textContent=state==='finish'?'Your cut stays in this tab. Open the studio to export it.':'One press starts. Press again on your choice.'
   }
   function highlight(){
     if(active>=0)buttons[active]?.removeAttribute('data-lit')
@@ -4537,7 +4540,10 @@ function premiere(clickAnywhere,openStudio){
     active=scan.index
     const el=buttons[active]
     el.setAttribute('data-lit','true')
-    pulse.textContent=pulseKey+' · Choose'
+    pulse.textContent=pulseKey+' · '+el.getAttribute('aria-label')
+    const upcoming=buttons[(active+1)%buttons.length]
+    paceText.textContent='Next · '+upcoming.getAttribute('aria-label')
+    el.style.setProperty('--remaining','1')
     status(el.getAttribute('aria-label')+' · '+(active+1)+' of '+buttons.length)
     const box=el.getBoundingClientRect()
     if(box.top<1||box.bottom>window.innerHeight-1)el.scrollIntoView({block:'nearest'})
@@ -4556,6 +4562,7 @@ function premiere(clickAnywhere,openStudio){
       showFrame()
     }else if(scan.running){
       if(scan.tick(now))highlight()
+      if(active>=0)buttons[active].style.setProperty('--remaining',String(1-scan.progress(now)))
     }
     if(state==='playing'||scan.running)frame=requestAnimationFrame(render)
   }
@@ -4730,7 +4737,9 @@ function premiere(clickAnywhere,openStudio){
     if(state==='playing')pause()
     else stopScan()
   }
-  on(window,'blur',lost)
+  // Capturing blur here would mistake a removed, previously focused button
+  // for the window losing focus during setPage, interrupting its own cut.
+  window.addEventListener('blur',lost,{signal:controller.signal})
   on(document,'visibilitychange',()=>{if(document.hidden)lost()})
   poster()
 }
