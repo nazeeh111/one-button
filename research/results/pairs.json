@@ -22,6 +22,7 @@
       "ties": 8064,
       "slipAnswers": 225792,
       "slipMs": 326390400,
+      "pairedQuestions": 4032,
       "longest": 25,
       "vsSingle": {
         "answers": {
@@ -121,6 +122,7 @@
       "ties": 8064,
       "slipAnswers": 225792,
       "slipMs": 527457550,
+      "pairedQuestions": 4032,
       "longest": 25,
       "vsSingle": {
         "answers": {
@@ -220,6 +222,7 @@
       "ties": 8064,
       "slipAnswers": 225792,
       "slipMs": 575441950,
+      "pairedQuestions": 4032,
       "longest": 25,
       "vsSingle": {
         "answers": {
@@ -319,6 +322,7 @@
       "ties": 7644,
       "slipAnswers": 221592,
       "slipMs": 564313700,
+      "pairedQuestions": 3822,
       "longest": 25,
       "vsSingle": {
         "answers": {
@@ -418,6 +422,7 @@
       "ties": 29296,
       "slipAnswers": 1800744,
       "slipMs": 4308414350,
+      "pairedQuestions": 14632,
       "longest": 61,
       "vsSingle": {
         "answers": {
@@ -517,6 +522,7 @@
       "ties": 53488,
       "slipAnswers": 2478120,
       "slipMs": 5737704250,
+      "pairedQuestions": 26728,
       "longest": 61,
       "vsSingle": {
         "answers": {
@@ -616,6 +622,7 @@
       "ties": 36620,
       "slipAnswers": 2250930,
       "slipMs": 5632059025,
+      "pairedQuestions": 18290,
       "longest": 61,
       "vsSingle": {
         "answers": {
@@ -715,6 +722,7 @@
       "ties": 90108,
       "slipAnswers": 4729050,
       "slipMs": 11369763275,
+      "pairedQuestions": 45018,
       "longest": 61,
       "vsSingle": {
         "answers": {

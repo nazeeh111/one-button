@@ -129,6 +129,7 @@ function total(group){
   const sum=k=>cases.reduce((a,r)=>a+r[k],0)
   const stats={}
   for(const k of ['n','diff','answers','ms','seen','miss','single','oneMs','oneMiss','grouped','groupMs','groupSeen','groupMiss','forks','failed','ties','slipAnswers','slipMs'])stats[k]=sum(k)
+  const pairedQuestions=cases.reduce((a,r)=>a+(r.n>1?r.answers:0),0)
   function compare(a,b){
     const differences=cases.map(r=>a(r)-b(r))
     return {better:differences.filter(v=>v<0).length,equal:differences.filter(v=>v===0).length,
@@ -141,9 +142,9 @@ function total(group){
     extraPerItem:compare(r=>r.ms+1000*r.seen,r=>r[ms]+1000*r[seen]),
     firstMiss:compare(r=>r.miss,r=>r[miss]),
     pairsMiss:compare(r=>r.miss,r=>r[ms]),
-    overheadPerPair:(sum(ms)-sum('ms'))/cases.reduce((a,r)=>a+(r.n>1?r.answers:0),0)
+    overheadPerPair:(sum(ms)-sum('ms'))/pairedQuestions
   })
-  return {group,count:cases.length,...stats,longest:Math.max(...cases.map(r=>r.worst)),
+  return {group,count:cases.length,...stats,pairedQuestions,longest:Math.max(...cases.map(r=>r.worst)),
     vsSingle:compareTo('single','oneMs','seen','oneMiss'),vsGrouped:compareTo('grouped','groupMs','groupSeen','groupMiss')}
 }
 const summary={seed,groups:['stable','changed','arbitrary','outside','new','development','held','all'].map(total),profiles}

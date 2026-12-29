@@ -125,6 +125,8 @@ This design is informed by research on [permission patterns across 18 commercial
 
 A [new experiment](WITNESS.md) gives a prediction influence over question order while keeping every possible outcome available. It checks actual effects and offers a mode that tolerates one wrong membership answer. Across 288 new simulated films, this recovered all 576 stable and changed in-language targets and all 3,654 single-error branches of the advised policy. The same mechanism produced an apparently consistent, wrong answer for every one of the 253 out-of-language targets. The filmstrip labels affected positions and the director can change them individually before review.
 
+The [next study](REVIEW.md) returns to the unlisted targets with a new question that permits every combination. It trades more replies for wider coverage. Compare individual review, grouped counterexamples and complete pair answers in the [interactive example](https://nazeeh111.github.io/one-button/results.html#pairs).
+
 ## Writing beyond the phrase board
 
 A [separate writing study](WRITING.md) tests how the scanner should spend time on suggestions. An explicit time limit protects a route to ordinary letters in the timing model, even when the model's shortcut is ignored. The [interactive explorer](https://nazeeh111.github.io/one-button/results.html#writing) lets the reader charge extra time for recognizing changing scan order.

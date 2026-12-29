@@ -153,6 +153,7 @@ def check_pairs(grouped):
                       'groupMiss','forks','failed','ties','slipAnswers','slipMs'):
             require(sum(int(r[field]) for r in part) == group[field], f'Wrong pair sum {field}')
         require(max(int(r['worst']) for r in part) == group['longest'], 'Wrong longest path')
+        require(group['pairedQuestions'] == sum(int(r['answers']) for r in part if int(r['n']) > 1), 'Wrong pair count')
         for ref, ms, miss, seen, votes in [('vsSingle','oneMs','oneMiss','seen','single'),
                                             ('vsGrouped','groupMs','groupMiss','groupSeen','grouped')]:
             for key, x, y, penalty in [('answers','answers',votes,False), ('ms','ms',ms,False),

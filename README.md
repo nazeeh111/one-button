@@ -24,6 +24,7 @@ This link opens a temporary session. Export your version to keep it. In the regu
 |---|---|
 | [Direct a film](https://nazeeh111.github.io/one-button/) | Change a shot, ask for variations or choose **Defy the model**. Protect details, direct timing and camera moves, draw a path and export the cut. |
 | [Teach a move](https://nazeeh111.github.io/one-button/?trial&demo) | Change a subject from small to large. Did you mean “always large” or “two steps bigger”? Show what should happen on another subject. Name the rule and reuse it. |
+| [Choose any combination](https://nazeeh111.github.io/one-button/?trial&pairs) | Try lighting just shots 2, 4 and 7. Give one wrong answer on purpose. Each position appears twice. When needed, one more question resolves a single mistake. Review before applying. |
 | [Check an intention](https://nazeeh111.github.io/one-button/?trial&check) | The studio remembers “same subject”. Try changing your mind to “same world”. Include shots 1, 6 and 7. **Allow one wrong answer** can recover from a slip within the listed patterns. Inspect the result or choose exact positions. |
 | [Write a message](https://nazeeh111.github.io/one-button/?write) | Choose a row, then a letter. The alphabet stays in place. Use fixed order or let the studio guide the highlight. Undo a whole word ending in one action. Show or copy exact text, use a local device voice, or save a card and apply a film movement. |
 | [Review a file handoff](https://nazeeh111.github.io/one-button/?trial&desk) | Try six example files. Keep drafts private, correct a planner and build a separate ZIP with an inventory and a checkable receipt. |
@@ -46,6 +47,8 @@ The [single HTML file](https://github.com/nazeeh111/one-button/releases/download
 
 An agent can propose a change. A trusted host decides which effects are possible, withholds protected items, shows disagreements, and checks the exact result again when the person approves it. The [open review protocol](protocol/README.md) has two working adapters, a [Python planner](examples/planner.py), a [local file host](host/one-button.js), interruption tests and a separate [archive verifier](scripts/verify_delivery.py).
 
+For binary choices, [paired review](research/REVIEW.md) now covers **every subset** of the editable items. The planner can affect which choice comes first. It cannot remove choices. A [separate Python reader](scripts/check_pairs.py) can check an exported [answer record](examples/selection.pairs.json). The record is evidence about the replies and confers no authority to act.
+
 The [question algorithm](protocol/witness.js) lets a model influence what to ask first while keeping every possible answer available. The host can ask concrete questions until only one listed result fits, even with one wrong response. A transcript cannot grant permission. The host needs an accurate effect model and a separate trust boundary from an untrusted planner. Read the [operating limits](SECURITY.md).
 
 ## What the experiments found
@@ -54,6 +57,7 @@ The [question algorithm](protocol/witness.js) lets a model influence what to ask
 
 - On the [500-phrase writing task](https://nazeeh111.github.io/one-button/results.html#writing), Guided + shortcuts used 28.7% fewer presses and 15.5% less ideal scanning time than the original writer. It was slower on 50 phrases. Adding a second of overhead to each changing decision reversed the average speed advantage.
 - In 32 paired scenarios repeating a relative change over 12 edits, a learned rule averaged **76.8 presses**. An exact preset plus corrections averaged **184.3**. With fixed values, the preset saved three presses. [Explore all 512 simulated sessions](https://nazeeh111.github.io/one-button/results.html).
+- The [pair study](https://nazeeh111.github.io/one-button/results.html#pairs) recovered all 253 targets that the earlier method missed and all 135,090 simulated one-error paths across 1,944 cases. On 600 fresh cases, pairs cut ideal scan time 24.4% against asking twice individually. Two consistent mistakes can still pass. [Read the bounds and limits](research/REVIEW.md).
 - The advised one-slip checker recovered all **3,654** tested single-error paths when the target was in its vocabulary. It proposed a wrong selection for **253 of 253** targets outside that vocabulary. The director can inspect every position and override the selection. [Inspect the proof, counterexamples and transcripts](research/WITNESS.md).
 - The scene model predicted 55.0% of individual fields on a synthetic test. On the six transitions in the original short, it tied copying the prior shot at 28.8%. [See the model card](models/README.md).
 

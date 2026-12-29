@@ -2,6 +2,8 @@
 
 *Technical note 02 · 29 December 2026 · [fixed protocol](https://github.com/nazeeh111/one-button/blob/94fc0bbf1a2e854fe0e519cc4160bc7659fc1445/research/CHECKS.md) · [all transcripts](results/checks.jsonl)*
 
+**Follow-up.** [Checking arbitrary selections](REVIEW.md) revisits the 253 failures below without assuming the target follows a listed rule. The studio offers both methods. The narrower one can need fewer questions.
+
 A director's word meant “change every shot of the whale” yesterday. Today it means “change every shot of the lighthouse”. If a studio carries yesterday's choice forward without asking, the director must find the wrong edits unaided. Our [first experiment](REPORT.md#experiment-4--keep-uncertainty-across-projects) showed how often this fails under deliberate changes of mind. What evidence would let the studio propose a few revealing questions instead?
 
 **Give memory a say in the next question. Give it no power to exclude a possible answer.** In a declared set of possible selections, a computer can check which one the answers support even when its original prediction was wrong. A director can also choose to tolerate one wrong Yes or No.

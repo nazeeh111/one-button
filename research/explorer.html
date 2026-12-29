@@ -46,7 +46,25 @@ h3{font-size:18px;font-weight:600}
 #means{margin-top:10px;font-size:14px}
 .help{font-size:14px;display:flex;gap:14px;align-items:center;margin:16px 0}
 .help button{flex:none;font-size:14px;padding-inline:16px;min-height:42px;border-radius:24px}
-#writing{scroll-margin-top:12px}
+#pairs,#writing{scroll-margin-top:12px}
+#pairs .controls{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}
+#pairs .controls button{flex:1;min-width:172px}
+#pair-outcome{font-weight:500;color:#fff;min-height:3.2em}
+#pairs h3{margin-top:24px}
+#pairs small{display:block;color:#b4b4b4;line-height:1.55;margin:12px 0}
+#pairs .comparison{padding-bottom:20px}
+#pair-lines{display:grid;gap:12px;margin:20px 0}
+#pair-lines .result-line{display:grid;grid-template-columns:110px repeat(7,minmax(28px,1fr));align-items:center;gap:6px;font-size:14px}
+.result-line span{border-radius:8px;text-align:center;font-weight:600;font-size:15px;padding:12px 0;background:#202020;color:#bbb}
+.result-line .changed{color:#140f07;background:#ffbd70}
+.result-line .wrong{outline:3px solid white;outline-offset:1px}
+#pair-data tr:nth-child(2){color:#ffbd70}
+@media(max-width:620px){
+ #pair-lines .result-line{grid-template-columns:repeat(7,minmax(26px,1fr));gap:5px}
+ #pair-lines .result-line strong{grid-column:1/-1}
+ #pairs .controls button{min-width:130px}
+ #pairs table{font-size:13px}
+}
 #writing p{max-width:76ch}
 #writing .controls{display:flex;gap:10px;margin:20px 0;flex-wrap:wrap}
 #writing .controls button{flex:1;min-width:190px}
@@ -113,6 +131,24 @@ footer a{display:inline-block;margin-right:20px}
 <div><h2>Where it breaks</h2><table><thead><tr><th>Project</th><th>Questions</th><th>Stable</th><th>Changed</th></tr></thead><tbody id="transfer"></tbody></table><p>Exact selections out of 192. Questions are the stable case mean. “Changed” switches rule after the second project. The user can correct any position.</p></div></section>
 <section class="story columns"><div><h2>One wrong answer</h2><p>A prediction can guide the next question while leaving all answers open. Each question is about a single shot. Ask until one selection fits the answers, allowing for one mistake.</p><p id="single"></p><p><a href="./?trial&amp;check">Check a remembered pattern</a></p></div>
 <div><h2>The cost of checking</h2><table><thead><tr><th>Mean answers</th><th>Stable</th><th>Changed</th></tr></thead><tbody id="costs"></tbody></table><p>These means count questions without any wrong answers. The final three methods can recover from one wrong answer inside the available rules. Preview and navigation cost extra.</p><p><a href="https://github.com/nazeeh111/one-button/blob/main/research/WITNESS.md">Read the follow-up and limitations</a></p></div></section>
+<section id="pairs" class="story" aria-labelledby="pair-title">
+<h2 id="pair-title">What if the model has never seen your idea?</h2>
+<p>Give the warm light to shots 2, 4 and 7. That selection breaks the saved rule. Check two shots at a time, with a different partner on the next visit. Each answer describes both shots. Try giving the wrong answer for shot 1 once, then twice.</p>
+<div class="comparison columns"><div>
+<div id="pair-lines" role="group" aria-label="Seven shots, with selected shots in gold"></div>
+<div class="controls"><button id="pair-mistake">One wrong answer</button><button id="pair-show" aria-controls="pair-steps" aria-expanded="false">Show the answers</button></div>
+<p id="pair-outcome" role="status" aria-live="polite"></p>
+<ol id="pair-steps" hidden></ol>
+<p><a href="./?trial&amp;pairs">Try First light in the studio</a></p>
+</div><div>
+<h3>What would the check cost?</h3>
+<div class="controls"><button id="pair-set">600 new cases</button><button id="pair-cost">Ideal scan</button></div>
+<table><thead><tr><th>Method</th><th>Presses</th><th>Seconds</th></tr></thead><tbody id="pair-data"></tbody></table>
+<p id="pair-delta" role="status" aria-live="polite"></p>
+<small>Means for software simulations with correct answers. Try one missed cycle on the first question of each method or extra reading time on every paired question. The illustration on the left is a separate example. Navigation, final approval and real motor delays are excluded.</small>
+<p><a href="https://github.com/nazeeh111/one-button/blob/main/research/REVIEW.md">Read the proof and limits</a></p>
+</div></div>
+</section>
 <section id="writing" class="story" aria-labelledby="typing-title">
 <h2 id="typing-title">Does a faster scan leave enough time to read?</h2>
 <p>Try the same text with six methods. Every line must be exact. Vary the extra time it might take to follow a changing order. That cost is a thought experiment.</p>
@@ -193,6 +229,68 @@ for(let i=1;i<=4;i++){
  const find=drift=>experiment.transfer.find(r=>r.project===i&&r.drift===drift)
  row(byId('transfer'),[String(i),find(false).answers.toFixed(3),find(false).exact,find(true).exact])
 }
+let mistake=1,pairSet=0,pairCost=0
+function explainPairs(){
+  const demo=experiment.pairDemo[mistake]
+  const {target,proof}=demo
+  const list=byId('pair-lines')
+  list.replaceChildren()
+  for(const [title,selection] of [['Saved rule',proof.initial],['Intended',target],['Result',proof.result]]){
+    const line=document.createElement('div'),tag=document.createElement('strong')
+    line.className='result-line'
+    tag.textContent=title
+    line.append(tag)
+    for(const [i,value] of selection.entries()){
+      const span=document.createElement('span')
+      span.className=(value?'changed':'')+(title==='Result'&&value!==target[i]?' wrong':'')
+      span.textContent=i+1
+      span.setAttribute('aria-label','Shot '+(i+1)+(value?' changed':' unchanged'))
+      span.setAttribute('role','img')
+      line.append(span)
+    }
+    list.append(line)
+  }
+  byId('pair-outcome').textContent=[
+    'Seven answers. Each shot appeared twice. The result matches your intention.',
+    'The two answers about shot 1 disagree. One extra question resolves it. All seven shots match your intention.',
+    'Both replies about shot 1 were wrong. They agree with each other. The check misses the error. That is why you can inspect and change every position before approval.'
+  ][mistake]
+  byId('pair-mistake').textContent=['No wrong answers','One wrong answer','Two wrong answers'][mistake]
+  const steps=byId('pair-steps')
+  steps.replaceChildren()
+  for(const record of proof.steps){
+    const item=document.createElement('li')
+    item.textContent=record.page.map((k,i)=>'Shot '+(k+1)+(record.values[i]?' changes':' stays')+(record.values[i]!==target[k]?' (wrong)':'')).join(' · ')
+    steps.append(item)
+  }
+}
+function comparePairs(){
+  const name=['held','outside','stable','all'][pairSet]
+  const r=experiment.pairResults.find(row=>row.group===name)
+  byId('pair-set').textContent=['600 new cases','253 unlisted goals','288 stable goals','All 1,944 cases'][pairSet]
+  byId('pair-cost').textContent=['Ideal scan','One missed cycle','+0.5 s per pair','+1 s per pair'][pairCost]
+  const miss=pairCost===1
+  const penalty=pairCost<2?0:(pairCost-1)*500
+  const data=byId('pair-data')
+  data.replaceChildren()
+  const one=miss?r.oneMiss:r.oneMs
+  const pair=miss?r.miss:r.ms+penalty*r.pairedQuestions
+  for(const [method,count,ms] of [['One at a time',r.single,one],['Pairs',r.answers,pair],['Groups of three',r.grouped,miss?r.groupMiss:r.groupMs]])
+    row(data,[method,(count/r.count).toFixed(1),(ms/r.count/1000).toFixed(1)])
+  const delta=(pair-one)/r.count/1000
+  byId('pair-delta').textContent='Pairs take '+Math.abs(delta).toFixed(1)+(delta>0?' more':' fewer')+' seconds per case than individual checks. Comparing four answers instead of two could change that result.'
+}
+byId('pair-mistake').onclick=()=>{mistake=(mistake+1)%3;explainPairs()}
+byId('pair-show').onclick=()=>{
+ const list=byId('pair-steps')
+ list.hidden=!list.hidden
+ byId('pair-show').setAttribute('aria-expanded',String(!list.hidden))
+ byId('pair-show').textContent=list.hidden?'Show the answers':'Hide the answers'
+}
+byId('pair-set').onclick=()=>{pairSet=(pairSet+1)%4;comparePairs()}
+byId('pair-cost').onclick=()=>{pairCost=(pairCost+1)%4;comparePairs()}
+explainPairs()
+comparePairs()
 const sets=['standard','prose','uncommon'],titles=['500 standard phrases','160 book segments','20 uncommon strings']
 const names={original:'Original writer',rows:'Fixed order',limited:'Fixed + shortcuts',ranked:'Ranked',order:'Guided order',joint:'Guided + shortcuts'}
 let corpus=0,repair=0,delay=0
@@ -215,7 +313,9 @@ byId('typing-load').onclick=()=>{delay=(delay+1)%4;renderTyping()}
 renderTyping()
 const scan=byId('scan'),typingControls=[...document.querySelectorAll('#writing button')]
 const editingControls=[...scenarios,byId('earlier'),byId('later')]
-const choices=location.hash==='#writing'?[...typingControls,...document.querySelectorAll('#writing a'),...editingControls,scan,...document.querySelectorAll('a:not(#writing a)')]:[...editingControls,scan,...typingControls,...document.querySelectorAll('a')]
+const pairControls=[...document.querySelectorAll('#pairs button')]
+const firstControls=location.hash==='#writing'?[...typingControls,...document.querySelectorAll('#writing a')]:location.hash==='#pairs'?[...pairControls,...document.querySelectorAll('#pairs a')]:[]
+const choices=[...new Set([...firstControls,...editingControls,scan,...pairControls,...typingControls,...document.querySelectorAll('a')])]
 let timer=null,index=0,last=-Infinity,tab=false
 function pause(){
  clearTimeout(timer);timer=null

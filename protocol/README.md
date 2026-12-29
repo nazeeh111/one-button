@@ -64,6 +64,35 @@ A host exports a [one-button.witness/1 transcript](../examples/selection.witness
 
 For verification, independently regenerate the alternatives and enforce the expected allowance. Reject a stale context. Verify that exactly one supplied outcome has at most that many mismatches. There is no signature or evidence that a real person produced a file. An application must keep the review, hard locks, final authorization and readback steps. **Never substitute this transcript for a plan or a receipt.** If an intended outcome might be outside the host vocabulary, offer direct correction. See [guarantee and counterexamples](../research/WITNESS.md).
 
+## Checking an arbitrary subset
+
+An optional [question engine](proofread.js) can elicit a selection before the host prepares a plan. For each editable row, define two independent and exhaustive outcomes. In the film editor, 0 means keep the original and 1 means use the preview. In File desk, 0 means leave out and 1 means keep the existing destination. An excluded or unavailable row uses `null` and receives no question. A file check can only narrow a set already resolved in the host.
+
+```js
+import { pairs, answerPair, pairTranscript, verifyPairs } from './protocol/proofread.js'
+
+const suggestion = [1, 0, null, 1]
+const oneAtATime = false
+let session = pairs(suggestion, oneAtATime)
+// In a trusted interface show session.page and each complete option in
+// session.choices. Simulate choosing rows 0 and 1, leaving row 3 alone.
+const goal = [1, 1, null, 0]
+while (session.page.length) {
+  const explicitChoice = session.page.map(i => goal[i])
+  session = answerPair(session, explicitChoice)
+}
+if (!session.result) throw Error('Ask again or use direct selection')
+const evidence = pairTranscript(session)
+const candidate = verifyPairs(suggestion, oneAtATime, evidence)
+console.log(candidate)
+```
+
+Each question covers one or two entries. The reader checks the presentation order and the complete reply to each question against the supplied context. On a clean run it uses exactly one reply per editable item for two or more, and two replies for a single editable item. There may be one extra reply to resolve a conflict. The [proof and counterexamples](../research/REVIEW.md) assume a fixed intention, correct presentation, and at most one wrong **reply**.
+
+The optional general method `proofread(sizes, initial, options)` accepts 1–64 values per row and a screen width of 1–8. Provide one zero-based value per position. Use `reply(state, [index, newValue])` to correct only one shown position, or `reply(state, null)` only after an explicit agreement with every position shown. A missing value is an error. These are separate response languages. The studio uses `pairs` for free selection.
+
+Both interfaces handle 1–1,024 rows. Keep the mapping, current policy, session and effect snapshot inside the trusted host. Treat state as immutable. For an externally supplied record, bound bytes and use strict parsing. The [independent reader](../scripts/check_pairs.py) rejects duplicate keys. An attacker can manufacture a plausible transcript. Matching answer vectors are portable across distinct tasks, so a correct replay does **not** identify the original task, authenticate anyone, transfer authorization, or permit changing the host's policy. Neither adapter accepts uploaded answer files as commands. Keep any retraction or final approval separate, and invalidate the view when a policy or project changes.
+
 ## Host implementation
 
 1. **Measure.** Read only the selected values. Derive a deterministic domain-specific snapshot. Compile all possible effects into finite rows. Use one allowed option for a lock. Inputs must be bounded. Never infer a hard rule merely from a historical choice.
