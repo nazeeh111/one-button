@@ -23,7 +23,7 @@ extension Engine {
                 e.preview(.text(e.draft),t)
             })
             rows.append(Row("erase","Delete last","delete.left"){e in
-                if !e.draft.isEmpty {e.draftHistory.append(e.draft);e.draft.removeLast()}
+                if !e.draft.isEmpty {e.draftHistory=Array((e.draftHistory+[e.draft]).suffix(64));e.draft.removeLast()}
                 e.writer(t,replace:true)
             })
         }
@@ -90,6 +90,22 @@ extension Engine {
             e.draft=e.draftHistory.removeLast();e.stack.removeLast();e.writer(t,replace:true)
         })}
         if !draft.isEmpty {rows.append(Row("discard","Discard draft","trash"){e in e.discardDraft()})}
+        if let last=previousText {
+            rows.append(Row("last","Last insert","arrow.counterclockwise"){e in
+                var actions=[e.backRow("Cancel")]
+                if e.draft.isEmpty {
+                    actions.append(Row("restore","Restore draft","arrow.uturn.backward"){e in
+                        e.draft=last.text;e.draftHistory=[];e.draftAnchor=last.forTarget
+                        e.home("Restored only. Check the app before inserting again.")
+                    })
+                }
+                actions.append(Row("forget","Forget text","trash"){e in
+                    e.previousText=nil;e.home("Previous text forgotten.")
+                })
+                let note=e.draft.isEmpty ? "Restore only if the last insertion needs correction.":"Clear the current draft before restoring earlier text."
+                e.page(ViewPage("previous","Last insert for "+last.forTarget.name,note,actions,target:t))
+            })
+        }
         var p=ViewPage("extras","More characters","Choose a group or change case.",rows+[backRow()],target:t)
         p.draft=draft
         page(p)
@@ -106,7 +122,12 @@ extension Engine {
 
     func routes(){
         var rows=[Row]()
-        if let steps=recording {
+        if let suspended=suspendedTeaching {
+            rows.append(Row("resume-teach","Resume teaching","record.circle",detail:String(suspended.count)+" steps"){e in
+                e.suspendedTeaching=nil;e.recording=suspended;e.guided=nil;e.home("Teaching resumed.")
+            })
+            rows.append(Row("abandon","Stop teaching","xmark"){e in e.suspendedTeaching=nil;e.home("Teaching stopped. Nothing saved.")})
+        }else if let steps=recording {
             if !steps.isEmpty {
                 let route=Route(steps:steps)
                 rows.append(Row("finish","Review route","list.number",detail:"\(steps.count) steps"){e in e.showRoute(route,save:true)})
@@ -138,12 +159,12 @@ extension Engine {
                 rows.append(Row("route-\(i)",r.title,"list.number",detail:String(i+1)){e in e.showRoute(r,saved:i)})
             }
         }
-        let note=recording==nil ? "No automatic playback. Review each step in its destination." : "Only keys, window moves, scroll and blank writing steps."
+        let note=recording==nil ? "No automatic playback. Review each step in its destination." : "Keys, moves and scrolls are exact. For apps, controls, points and writing, choose afresh."
         let title=recording==nil ? "My routes":"Teaching · \(recording!.count) of 16"
         page(ViewPage("routes",title,note,rows+[homeRow()],target:context))
     }
     func teach(){
-        let note="Teach up to 16 approved keys, scrolls and window moves. Writing becomes a blank. No text or clicks. Key combinations will be visible in a saved route."
+        let note="Save up to 16 steps. Keys, moves and scrolls are visible. Writing, apps, points and controls become blanks."
         page(ViewPage("teach","Teach a route?",note,[
             backRow("Cancel"),
             Row("begin","Start teaching","record.circle"){e in e.guided=nil;e.recording=[];e.home("Teaching. Finish in My routes.")}
@@ -153,7 +174,7 @@ extension Engine {
         guard route.valid else {invalidate("Route unavailable.");return}
         var rows=[Row]()
         if save {
-            rows.append(Row("save","Save on this Mac","bookmark"){e in
+            rows.append(Row("save",isPracticing ? "Keep for practice":"Save on this Mac","bookmark"){e in
                 var copy=e.settings
                 copy.routes.append(route)
                 do {
@@ -190,8 +211,15 @@ extension Engine {
     }
     func suggest(_ cue:Cue) {
         guard let t=fresh(context) else{return}
-        if cue == .write {write()}
-        else if let intent=cue.intent {preview(intent,t)}
+        switch cue {
+        case .write:write()
+        case .chooseApp:appList(running:false,t)
+        case .chooseItem(let name):
+            if let area=Area(rawValue:name){load(area)}
+            else{invalidate("This type of control is unavailable.")}
+        case .choosePoint:beginPoint()
+        default:if let intent=cue.intent {preview(intent,t)}
+        }
     }
     func follow(_ cue:Cue){
         guard let guide=guided,guide.route.steps.indices.contains(guide.index),guide.route.steps[guide.index]==cue else {invalidate("This route changed.");return}

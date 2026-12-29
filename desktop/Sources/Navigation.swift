@@ -133,7 +133,7 @@ extension Engine {
         page(p)
     }
     func nudge(_ point:Point,_ t:Target,replace:Bool=false){
-        var rows=[Row("use","Use this point","scope"){e in e.pointOptions(point,target:t,from:nil)}]
+        var rows=[Row("use","Use this point","scope"){e in e.stack.removeLast(2);e.pointOptions(point,target:t,from:nil)}]
         for dir in Direction.allCases {
             let x=point.x+(dir == .left ? -1 : dir == .right ? 1 : 0)
             let y=point.y+(dir == .up ? -1 : dir == .down ? 1 : 0)

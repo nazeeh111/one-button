@@ -62,6 +62,7 @@ final class Engine {
     var lastApp:String?
     var recording:[Cue]?
     var guided:(route:Route,index:Int)?
+    var previousText:(text:String,forTarget:Target)?
     var draft=""
     var draftHistory=[String]()
     var upper=false
@@ -80,6 +81,30 @@ final class Engine {
         self.port=port; self.profile=profile; self.model=model
         loadSettings()
     }
+    // Session-only recovery. Switching modes suspends a draft, but a
+    // pending approval is never carried to another app or engine.
+    struct Session {
+        let text:String
+        let history:[String]
+        let target:Target?
+        let previous:(text:String,forTarget:Target)?
+        let teaching:[Cue]?
+        let upper:Bool
+    }
+    var session:Session {
+        Session(text:draft,history:draftHistory,target:draftAnchor,previous:previousText,teaching:recording ?? suspendedTeaching,upper:upper)
+    }
+    func resume(_ saved:Session?) {
+        guard let saved=saved else{return}
+        draft=saved.text
+        draftHistory=saved.history
+        draftAnchor=saved.target
+        previousText=saved.previous
+        // Teaching resumes only after an explicit choice in My routes.
+        suspendedTeaching=saved.teaching
+        upper=saved.upper
+    }
+    var suspendedTeaching:[Cue]?
     func loadSettings(){
         clock.step=settings.step
         clock.boundary=settings.late
@@ -96,6 +121,7 @@ final class Engine {
     }
     func pop(){
         guard stack.count>1 else {home();return}
+        if ["home","routes"].contains(stack[stack.count-2].id){routeStart=false}
         stack.removeLast()
         ticket+=1
         if clock.active {clock.start(shown.count,now:time())}
@@ -125,6 +151,7 @@ final class Engine {
     }
     func release(){clock.release()}
     func pulse(){
+        guard !isWorking else{return}
         let result=clock.press(shown.count,now:time(),checking:current.id=="late")
         switch result {
         case .ignored:break
@@ -176,7 +203,7 @@ final class Engine {
             pauseRow()
         ]
         let warning=profile.protected ? "Settings are protected. Existing data is unchanged." : ""
-        let info=recording.map{"Teaching · \($0.count) steps. Text becomes a blank."} ?? "Choose an action. Nothing happens while you wait."
+        let info=recording.map{$0.count==16 ? "Teaching full. Finish teaching to review the 16 saved steps." : "Teaching · \($0.count) steps. Text becomes a blank."} ?? "Choose an action. Nothing happens while you wait."
         let message = !note.isEmpty ? note : !warning.isEmpty ? warning : info
         page(ViewPage("home",target?.headline ?? "One Button",message,rows,target:target),root:true)
     }
@@ -244,14 +271,32 @@ final class Engine {
             invalidate("Protected input. Use Tab, Escape or switch apps.")
             return
         }
-        let rows=[
-            Row("cancel","Go back","arrow.left"){e in e.routeStart=false;e.pop()},
+        var rows=[
+            Row("cancel","Go back","arrow.left"){e in
+                if case .text=intent {} else {e.routeStart=false}
+                e.pop()
+            },
             Row("commit",intent.title,"checkmark.circle.fill"){e in
                 e.execute(intent,target,key:learnKey,context:learnContext)
             },
             homeRow(),pauseRow()
         ]
-        var p=ViewPage("review","Confirm in "+target.headline,intent.note,rows,target:target)
+        var note=intent.note
+        var inspect=""
+        switch intent {
+        case .use,.open,.mouse:
+            note=intent.title+" · "+intent.note
+            inspect=note.count>70 ? note:""
+        case .text(let text):
+            note="Insert only. Check the text and current field before you continue."
+            inspect=text.count>30 ? text:""
+        default:break
+        }
+        if !inspect.isEmpty {
+            let exact=inspect
+            rows.append(Row("inspect","Read in parts","text.magnifyingglass"){e in e.inspect(exact,at:0,target:target)})
+        }
+        var p=ViewPage("review","Confirm in "+target.headline,note,rows,target:target)
         p.isReview=true
         switch intent {
         case let .mouse(_,point,dest):p.aim=dest ?? point;p.from=dest == nil ? nil:point
@@ -260,6 +305,21 @@ final class Engine {
         default:break
         }
         page(p)
+    }
+    func inspect(_ value:String,at offset:Int,target:Target,replace:Bool=false){
+        let width=28
+        let end=min(value.count,offset+width)
+        let segment=String(value.dropFirst(offset).prefix(width))
+        var rows=[backRow("Back to review")]
+        if end<value.count {
+            rows.append(Row("next","Next part","chevron.right"){e in e.inspect(value,at:end,target:target,replace:true)})
+        }
+        if offset>0 {
+            rows.append(Row("prev","Previous part","chevron.left"){e in e.inspect(value,at:offset-width,target:target,replace:true)})
+        }
+        var p=ViewPage("inspect","Reading for "+target.headline,"Characters "+String(offset+1)+"–"+String(end)+" of "+String(value.count)+". A space appears as ␣.",rows+[homeRow()],target:target)
+        p.draft=segment.replacingOccurrences(of:" ",with:"␣")
+        page(p,replace:replace)
     }
     private func execute(_ intent:Intent,_ target:Target,key:String?,context:String?){
         guard !isWorking,current.id=="review",fresh(target) != nil else{return}
@@ -279,8 +339,11 @@ final class Engine {
                 if let context=context {e.memory.note(context:context,key:key)}
                 if e.settings.learning { e.next.observe(Cue(intent)) }
                 if e.recording != nil,let cue=Cue(intent),e.recording!.count<16 {e.recording?.append(cue)}
-                if case .text=intent {e.draft="";e.draftHistory=[];e.draftAnchor=nil;e.upper=false}
-                if fromGuide {e.advanceRoute()}
+                if case .text(let s)=intent {
+                    e.previousText=(s,target)
+                    e.draft="";e.draftHistory=[];e.draftAnchor=nil;e.upper=false
+                }
+                if fromGuide,let guided=e.guided,guided.route.steps[guided.index]==Cue(intent){e.advanceRoute()}
             }
             if keepScanning && approved {e.clock.start(1,now:e.time())}
             if response.kind == .uncertain {

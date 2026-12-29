@@ -9,13 +9,18 @@ enum Cue: Hashable, Codable {
     case scroll(String,Int)
     case tile(String)
     case write
+    case chooseApp
+    case chooseItem(String)
+    case choosePoint
     init?(_ intent:Intent){
         switch intent {
         case let .key(k): self = .key(k.key,k.mods.rawValue)
         case let .scroll(dir,n): self = .scroll(dir.rawValue,n)
         case let .tile(tile): self = .tile(tile.rawValue)
         case .text: self = .write
-        default:return nil
+        case .open: self = .chooseApp
+        case let .use(_,area):self = .chooseItem(area.rawValue)
+        case .mouse:self = .choosePoint
         }
     }
     var intent:Intent? {
@@ -29,11 +34,25 @@ enum Cue: Hashable, Codable {
         case let .tile(label):
             guard let t=Tile(rawValue:label) else{return nil}
             return .tile(t)
-        case .write:return nil
+        case .write,.chooseItem,.chooseApp,.choosePoint:return nil
         }
     }
-    var valid:Bool { self == .write || intent != nil }
-    var label:String {self == .write ? "Write your text" : intent?.title ?? "Unavailable"}
+    var valid:Bool {
+        switch self {
+        case .write,.chooseApp,.choosePoint:return true
+        case .chooseItem(let value):return Area(rawValue:value) != nil
+        default:return intent != nil
+        }
+    }
+    var label:String {
+        switch self {
+        case .write:return "Write your text"
+        case .chooseApp:return "Choose an app"
+        case .chooseItem(let area):return "Choose from "+area
+        case .choosePoint:return "Choose a point"
+        default:return intent?.title ?? "Unavailable"
+        }
+    }
 }
 
 struct Route: Codable, Equatable {
@@ -122,7 +141,10 @@ final class Profile {
         do {
             let current=try read(file)
             let saved=try JSONDecoder().decode(Preferences.self,from:current)
-            guard saved.valid else{ throw Issue.invalid }
+            let canonical=try JSONEncoder().encode(saved)
+            let fields=try JSONSerialization.jsonObject(with:current)
+            let encoded=try JSONSerialization.jsonObject(with:canonical)
+            guard saved.valid,let map=fields as? NSDictionary,map.isEqual(encoded) else {throw Issue.invalid}
             settings=saved
             original=current
         } catch {protected=true}
@@ -138,7 +160,9 @@ final class Profile {
         if let file=file {
             let fm=FileManager.default
             try fm.createDirectory(at:file.deletingLastPathComponent(),withIntermediateDirectories:true,attributes:[.posixPermissions:0o700])
-            let current=fm.fileExists(atPath:file.path) ? try read(file):nil
+            let current:Data?
+            do {current=fm.fileExists(atPath:file.path) ? try read(file):nil}
+            catch {protected=true;throw Issue.stale}
             guard current==original else {protected=true;throw Issue.stale}
             let data=try JSONEncoder().encode(candidate)
             guard data.count<=65536 else {throw Issue.invalid}

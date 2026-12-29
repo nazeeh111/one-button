@@ -156,7 +156,7 @@ final class PlanMemory {
         if visits.count>=24 && visits[context]==nil {visits.removeAll()}
         var v=visits[context] ?? [:]
         if v.count>=480 && v[key]==nil { v=[:] }
-        if (v[key] ?? 0)>=64 { v=v.mapValues{$0/2} }
+        if (v[key] ?? 0)>=1000 { v=v.mapValues{$0/2} }
         v[key,default:0]+=1
         visits[context]=v
     }
