@@ -1,0 +1,50 @@
+{
+  "seed": 607159,
+  "groups": [
+    {
+      "kind": "small",
+      "strips": 8166,
+      "targets": 15862,
+      "point": 17406,
+      "window": 17322,
+      "seen": 17604,
+      "pointMax": 5,
+      "windowMax": 3,
+      "widest": 3,
+      "above": 0,
+      "more": 0,
+      "extra": 282,
+      "breakEven": 0.2978723404255319
+    },
+    {
+      "kind": "stress",
+      "strips": 1752,
+      "targets": 19172,
+      "point": 156520,
+      "window": 73322,
+      "seen": 265104,
+      "pointMax": 29,
+      "windowMax": 5,
+      "widest": 15,
+      "above": 0,
+      "more": 0,
+      "extra": 191782,
+      "breakEven": 0.4338154779906352
+    },
+    {
+      "kind": "new",
+      "strips": 960,
+      "targets": 6919,
+      "point": 41957,
+      "window": 23080,
+      "seen": 68388,
+      "pointMax": 28,
+      "windowMax": 5,
+      "widest": 14,
+      "above": 0,
+      "more": 0,
+      "extra": 45308,
+      "breakEven": 0.4166372384567847
+    }
+  ]
+}

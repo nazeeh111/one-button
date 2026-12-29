@@ -62,3 +62,70 @@ export function continuation(example,answers=[],earliest=false) {
   }).join('')
   return {options,next,choice,future}
 }
+
+// Rank future windows by balance, then length and start. For each repeat,
+// the first new occurrence of a symbol determines every longer yes/no answer.
+export function windowQuestion(n,options){
+  check(Number.isInteger(n)&&n>0&&n<=60&&Array.isArray(options)&&options.length<=n&&options.every(validRhythm),'Invalid rhythm lesson.')
+  if(options.length<2)return null
+  const last=options.map(u=>fill(u,2*n).slice(n))
+  const maximum=Math.floor(options.length/2)
+  let best=null
+  for(let start=0;start<n;start++){
+    const changes=Array(n-start).fill(0),rests=Array(n-start).fill(0)
+    for(const bits of last){
+      const a=bits.indexOf('1',start),r=bits.indexOf('0',start)
+      if(a!==-1)changes[a-start]++
+      if(r!==-1)rests[r-start]++
+    }
+    const limit=best?.balance===maximum?Math.min(best.end-best.i,n-start):n-start
+    let yesChange=0,yesRest=0
+    for(let j=0;j<limit;j++){
+      yesChange+=changes[j]
+      yesRest+=rests[j]
+      for(const accent of [true,false]){
+        const on=accent?yesChange:yesRest,off=options.length-on
+        const balance=Math.min(on,off)
+        if(balance&&(!best||balance>best.balance||(balance===best.balance&&j<best.end-best.i)))
+          best={i:n+start,end:n+start+j,accent,balance,on,off}
+      }
+      if(best?.balance===maximum&&best.i===n+start)break
+    }
+    if(best?.balance===maximum&&best.end===best.i)break
+  }
+  check(best,'No distinct continuation.')
+  return best
+}
+
+export function hasEvent(unit,query){
+  const {i,end,accent}=query
+  check(validRhythm(unit)&&Number.isInteger(i)&&i>=0&&Number.isInteger(end)&&end>=i&&end<120&&typeof accent==='boolean','Invalid future range.')
+  return fill(unit,end+1).slice(i).includes(accent?'1':'0')
+}
+
+// Keep the narrower language available without discarding earlier answers.
+export function teachLoop(example,history=[],single=false){
+  const n=example.length
+  let options=rhythms(example)
+  check(Array.isArray(history)&&history.length<=n,'Invalid history.')
+  for(const {query,value} of history){
+    check(query.i>=n&&query.end<2*n&&typeof value==='boolean','Invalid reply.')
+    options=options.filter(unit=>hasEvent(unit,query)===value)
+  }
+  check(options.length,'The answers need a different rhythm.')
+  let next
+  if(options.length>1){
+    if(single){
+      for(let i=n;i<2*n;i++){
+        const on=options.filter(w=>w[i%w.length]==='1').length,off=options.length-on
+        if(Math.min(on,off)>(next?.balance??0))next={i,end:i,accent:true,balance:Math.min(on,off),on,off}
+      }
+      check(next,'The rhythms must differ within one more example.')
+    }else next=windowQuestion(n,options)
+  }
+  const future=Array.from({length:n},(_,j)=>{
+    const first=options[0][(n+j)%options[0].length]
+    return options.every(w=>w[(n+j)%w.length]===first)?first:'?'
+  }).join('')
+  return {options,next,choice:options.length===1?options[0]:null,future}
+}
