@@ -25,7 +25,7 @@ export function cleanProject(raw){
 }
 export function cleanWord(raw){
   if(!validWord(raw))throw Error('The move has unknown instructions.')
-  return {name:raw.name,...(raw.scope?{scope:copy(raw.scope)}:{}),ops:raw.ops.map(o=>['set','step','bend','redraw','restyle'].includes(o.how)?{key:o.key,how:o.how,value:copy(o.value)}:{key:o.key,how:o.how})}
+  return {name:raw.name,...(raw.scope?{scope:copy(raw.scope)}:{}),...(raw.rhythm?{rhythm:raw.rhythm}:{}),ops:raw.ops.map(o=>['set','step','bend','redraw','restyle'].includes(o.how)?{key:o.key,how:o.how,value:copy(o.value)}:{key:o.key,how:o.how})}
 }
 export function validState(s) {
   return !!s&&Array.isArray(s.projects)&&s.projects.length>0&&s.projects.length<=maxProjects&&s.projects.every(validProject)&&
@@ -55,21 +55,33 @@ export function resetSelection(s,active,index=0) {
   s.index=index
   s.demonstration=null
 }
+// A v1 file always stays v1 until a person chooses to keep or import a
+// rhythm. An earlier reader will decline a v2 export instead of stripping it.
+function dataVersion(words){return words.some(w=>w.rhythm!==undefined)?2:1}
 export function parseImport(str) {
   if(typeof str!=='string'||str.length>maxLibraryBytes||new TextEncoder().encode(str).length>maxLibraryBytes)throw Error('Choose a One Button file up to 8 MiB.')
   let packet
   try{ packet=JSON.parse(str) }catch{ throw Error('This is not a JSON file.') }
-  if(packet?.format==='OneButton/library-1')return {library:cleanLibrary(packet)}
+  if(['OneButton/library-1','OneButton/library-2'].includes(packet?.format)){
+    const library=cleanLibrary(packet)
+    if(packet.format!=='OneButton/library-'+dataVersion(library.words))throw Error('Invalid library version.')
+    return {library}
+  }
   if(str.length>800000)throw Error('Choose a project or move smaller than 800 KB.')
   if(packet?.format==='OneButton/film-1')return {project:cleanProject(packet.project)}
-  if(packet?.format==='OneButton/move-1')return {word:cleanWord(packet.word)}
+  if(['OneButton/move-1','OneButton/move-2'].includes(packet?.format)){
+    const word=cleanWord(packet.word)
+    if(packet.format!=='OneButton/move-'+dataVersion([word]))throw Error('Invalid move version.')
+    return {word}
+  }
   throw Error('Choose an exported project, move or library.')
 }
 export function packProject(p){
   return JSON.stringify({format:'OneButton/film-1',project:cleanProject(p)},null,2)
 }
 export function packWord(w){
-  return JSON.stringify({format:'OneButton/move-1',word:cleanWord(w)},null,2)
+  const word=cleanWord(w)
+  return JSON.stringify({format:'OneButton/move-'+dataVersion([word]),word},null,2)
 }
 
 function cleanLibrary(value){
@@ -81,7 +93,8 @@ function cleanLibrary(value){
   return {projects:projects.map(cleanProject),words:words.map(cleanWord),phrases:[...phrases]}
 }
 export function packLibrary(state){
-  const raw=JSON.stringify({format:'OneButton/library-1',...cleanLibrary(state)})
+  const lib=cleanLibrary(state)
+  const raw=JSON.stringify({format:'OneButton/library-'+dataVersion(lib.words),...lib})
   if(new TextEncoder().encode(raw).length>maxLibraryBytes)throw Error('Library exceeds 8 MiB. Export projects and moves separately.')
   return raw
 }
@@ -93,7 +106,7 @@ export function additions(state,library){
   }
   for(const w of contents.words){
     const existing=[...state.words,...delta.words]
-    const sameMeaning=old=>same(old.ops,w.ops)&&same(old.scope,w.scope)
+    const sameMeaning=old=>same(old.ops,w.ops)&&same(old.scope,w.scope)&&old.rhythm===w.rhythm
     const existingName=existing.find(old=>old.name===w.name)
     if(existingName&&sameMeaning(existingName))continue
     if(existingName&&existing.some(old=>sameMeaning(old)&&old.name.startsWith(w.name.slice(0,31)+' ')&&/^\d+$/.test(old.name.slice(w.name.slice(0,31).length+1))))continue
@@ -120,7 +133,7 @@ export class Book {
       if(raw!==null){
         const data=JSON.parse(raw)
         if(data?.version===1&&data.prefs&&typeof data.prefs==='object'&&!Object.hasOwn(data.prefs,'boundary'))data.prefs.boundary=0
-        if(data.version!==1||!validState(data.state)||!validSettings(data.prefs))throw Error('Unknown data')
+        if(!validState(data.state)||data.version!==dataVersion(data.state.words)||!validSettings(data.prefs))throw Error('Unknown data')
         this.s=data.state
         this.prefs=data.prefs
         this.written=raw
@@ -145,7 +158,7 @@ export class Book {
         this.status='conflict'
         return
       }
-      const next=JSON.stringify({version:1,state:this.s,prefs:this.prefs})
+      const next=JSON.stringify({version:dataVersion(this.s.words),state:this.s,prefs:this.prefs})
       this.storage.setItem(storageKey,next)
       this.written=next
       if(this.storage.getItem(storageKey)!==next)throw Error('Readback failed')
@@ -244,9 +257,9 @@ export class Book {
     while(titles.includes(blank(kind,i).title))i++
     this.addProject(blank(kind,i))
   }
-  storeWord(name,ops,scope){
+  storeWord(name,ops,scope,rhythm){
     if(this.s.words.length>=maxWords)throw Error('Save a copy and remove a move to make room.')
-    const word=cleanWord({name:uniqueName(name,this.s.words),ops,scope})
+    const word=cleanWord({name:uniqueName(name,this.s.words),ops,scope,rhythm})
     this.change('learn move',s=>{s.words.push(word);s.demonstration=null})
     return word
   }

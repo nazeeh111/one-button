@@ -39,6 +39,7 @@ export const lessons=[
   ['Where a move applies','Choose a saved move, then Across the project and Learn from examples. Answer for the other positions, correct a mistake, or set exact positions yourself. Remember where keeps possible patterns for another project.'],
   ['Draw a figure','In Direct shot, choose Motion & camera and Draw a figure. Trace a line and bring it to life as wings, a star map or a fish. Save it as a move to put it on a message.'],
   ['Choose freely','In Across the project, open Check my intention and Any combination. Pick two at a time or check individually. Each editable position appears twice. The check can recover from one wrong answer if your choices stay the same. You still review and decide.'],
+  ['Teach a rhythm','After an Any combination check, choose Teach a rhythm. Imagine a future position and choose what happens. The repeated selection and your move become a new copy. Use its positions on other shots, cards or files.'],
   ['Check a pattern','In Across the project, choose Check my intention. Show which positions to change. Allow one wrong answer can repeat a question. It works only for listed patterns. For free choices, use exact positions.'],
   ['Make a handoff','Open File desk from More. Try the sample files. An agent proposal can offer changes. You can reject each one. Rules exclude files before a request is made. Check each file before you build and download a separate ZIP.'],
   ['Give the film away','Export a film as a standalone player or video. The player includes only this project and its art. No project list, predictions, other messages or preferences travel with it.']
@@ -116,7 +117,7 @@ export function studioMenu(e,f){
       return menu(project?'Open project?':'Open move?',allowed?'Adds a new copy. Existing work will stay here.':'No space left. Export and remove an item first.',[
         allowed&&o('open',project?project.title:word.name,()=>{
           if(project)b.addProject(project)
-          else b.storeWord(word.name,word.ops,word.scope)
+          else b.storeWord(word.name,word.ops,word.scope,word.rhythm)
           e.home('Opened a copy')
         },'Check')
       ],{clip:project?.clips[0]||b.clip,kind:project?.kind||p.kind,caption:'Import preview',backLabel:'Cancel import'})

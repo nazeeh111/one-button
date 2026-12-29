@@ -46,6 +46,7 @@ export function fileMenu(e,f){
       remaining?open('desk-compare','Resolve differences','Columns2',String(remaining)):
         included&&o('review','Review package',nextReview,'CheckCheck',plural(included,'file')),
       !remaining&&included&&o('proofread','Check what goes in',()=>e.go('proof-start',{job:fileQuestions(d)}),'Columns2','Allow a slip'),
+      !remaining&&included&&e.book.s.words.some(w=>w.rhythm)&&o('rhythms','Borrow a rhythm',()=>e.go('rhythm-library',{files:true}),'Spline','Positions only'),
       seeFiles,changeRule,open('desk-agent','Agent proposals','Sparkles'),
       d.undo.length&&o('undo-desk','Undo last change',()=>{d.undoChange();ready('Last file change undone')},'Undo2'),
       d.result&&open('desk-result','Ready to download','Download'),

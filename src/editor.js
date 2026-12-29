@@ -2,6 +2,7 @@ import { fields, fieldNames, tell, copy, same, describe, maxClips, clipKeys, sha
 import { resetSelection, cleanProject } from './book.js'
 import { orderedValues, imagine, defy, wordChoice } from './ideas.js'
 import { option as o, menu, plural, icons, shortening } from './items.js'
+import {rhythmMenu} from './rhythm-menu.js'
 import {pairMenu} from './pair-menu.js'
 import { Desk } from './desk.js'
 import { batchMenu } from './batch-menu.js'
@@ -76,7 +77,7 @@ export class Editor {
   }
   clarify(current,previous,index){
     const choices=[current.items[previous],current.items[index]]
-    this.go('clarify',{choices,reading:current.reading,desk:current.desk,clip:current.clip,kind:current.kind,draft:current.draft,path:current.path})
+    this.go('clarify',{choices,reading:current.reading,rhythm:current.rhythm,desk:current.desk,clip:current.clip,kind:current.kind,draft:current.draft,path:current.path})
   }
   run(id){
     const v=this.view()
@@ -120,7 +121,7 @@ export class Editor {
           entry.run()
         },entry.icon,i?'Current':'Previous',entry.thumb)),
         o('cancel','Cancel',()=>this.back(),'X')
-      ],{noBack:true,desk:f.desk,reading:f.reading,clip:f.clip,kind:f.kind,draft:f.draft,path:f.path,clarifying:true})
+      ],{noBack:true,desk:f.desk,reading:f.reading,rhythm:f.rhythm,clip:f.clip,kind:f.kind,draft:f.draft,path:f.path,clarifying:true})
       case 'edit-busy':return menu(f.job,'You can stop before this finishes.',[o('stop','Cancel',()=>this.effect('desk-cancel'),'X')],{noBack:true})
       case 'home': {
         const choices=message?[
@@ -258,7 +259,7 @@ export class Editor {
       }
       case 'confirm':return menu(f.title,f.note,[o('cancel','Cancel',()=>this.back(),'X'),o('confirm',f.label,f.yes,f.icon)],{noBack:true})
       default: {
-        const page=keyboardMenu(this,f)||pairMenu(this,f)||batchMenu(this,f)||fileMenu(this,f)||moveMenu(this,f)||textMenu(this,f)||studioMenu(this,f)
+        const page=keyboardMenu(this,f)||rhythmMenu(this,f)||pairMenu(this,f)||batchMenu(this,f)||fileMenu(this,f)||moveMenu(this,f)||textMenu(this,f)||studioMenu(this,f)
         if(!page)throw Error('Unknown page '+f.id)
         return page
       }

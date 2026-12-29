@@ -1,3 +1,4 @@
+import { validRhythm } from '../protocol/rhythm.js'
 import { validScope } from './patterns.js'
 import { bend, hasBend } from './gesture.js'
 import { fields, fieldNames, figureStyles, clipKeys, shared, clamp, validValue, tell, copy, same, makeClip } from './domain.js'
@@ -34,7 +35,8 @@ export function legal(op) {
   }
 }
 export function validWord(w) {
-  return !!w&&typeof w.name==='string'&&w.name.trim().length>0&&w.name.length<=36&&Array.isArray(w.ops)&&w.ops.length>0&&w.ops.length<=maxOps&&w.ops.every(legal)&&(w.scope===undefined||validScope(w.scope))
+  return !!w&&typeof w.name==='string'&&w.name.trim().length>0&&w.name.length<=36&&Array.isArray(w.ops)&&w.ops.length>0&&w.ops.length<=maxOps&&w.ops.every(legal)&&(w.scope===undefined||validScope(w.scope))&&
+    (w.rhythm===undefined||validRhythm(w.rhythm))
 }
 export function interpret(op,current){
   const {key,how,value}=op

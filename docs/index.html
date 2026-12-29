@@ -427,9 +427,25 @@ body.in-desk #monitor, body.in-desk #sequence,body.in-desk #toolbar{display:none
 .proof-files .proof-label{align-items:start}
 .proof-files .proof-path{overflow-wrap:anywhere;unicode-bidi:plaintext}
 .proof-files .proof-row{border-top:1px solid var(--border);padding-top:18px;gap:12px}
-.proof-files .proof-face{color:var(--muted);background:#222;display:flex;align-items:center;justify-content:center;min-height:54px;gap:8px;font-weight:500}
-.proof-files .proof-face:is([data-chosen],[data-offer]){color:#fff;background:#303030}
-.proof-files .proof-face[data-chosen]::after{position:static;width:20px;height:20px}
+.file-verdict{color:var(--accent);font-size:16px;font-weight:600;min-height:22px}
+.return-options p{margin-top:6px;color:var(--muted);line-height:1.55}
+.beat-gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.beat-gallery canvas,.illustration canvas{display:block;aspect-ratio:16/9;width:100%;height:auto;border-radius:7px}
+.beat-gallery span,.illustration span{display:block;font-size:13px;color:var(--muted);margin-top:8px}
+.rhythm-strips{display:grid;gap:10px}
+.rhythm-strips h3{font-size:15px;overflow-wrap:anywhere}
+.rhythm-strips h3:not(:first-child){margin-top:8px}
+.rhythm-strips small{color:var(--muted);font-size:12px;font-weight:400;margin-left:12px}
+.beat-strip{display:grid;grid-template-columns:repeat(var(--beats),minmax(0,1fr));gap:7px}
+.beat{background:#242424;color:#cfcfcf;display:grid;justify-items:center;align-content:center;gap:3px;font-variant-numeric:tabular-nums;min-height:60px;border-radius:7px}
+.beat strong{font-size:16px;font-weight:600}
+.beat span{font-size:14px;font-weight:600}
+.beat[data-bit="1"]{background:var(--accent);color:#121212}
+.beat[data-bit="?"]{background:transparent;box-shadow:inset 0 0 0 1px #777}
+.beat[aria-current]{outline:3px solid #fff;outline-offset:0;background:#373737;color:#fff}
+.beat-key{white-space:pre-wrap;color:var(--muted);font-size:14px}
+.proof-summary h2{overflow-wrap:anywhere}
+.proof-summary span{flex:none}
 .proofing .choice[data-command^="pick-"]{font-weight:600}
 .proofing .choice[data-command="details"]{background:none;color:var(--muted)}
 .proofing .choice[data-command="details"]:hover{color:#fff;background:#202020}
@@ -438,7 +454,8 @@ body.in-desk #monitor, body.in-desk #sequence,body.in-desk #toolbar{display:none
   #proof-panel{gap:12px}
   .proof-rows{gap:12px}
   .proof-face canvas{max-height:145px;object-fit:contain;background:#080808}
-  .proof-files .proof-face{min-height:40px}
+  .beat{min-height:44px}
+  .illustration canvas{max-height:140px;object-fit:contain}
   .proofing #main-grid{gap:10px}
 }
 @media(max-width:620px){
@@ -454,7 +471,11 @@ body.in-desk #monitor, body.in-desk #sequence,body.in-desk #toolbar{display:none
   .proof-face{border-radius:5px}
   .proof-label{font-size:14px}
   .proof-files .proof-row{gap:8px;padding-top:9px}
-  .proof-files .proof-face{font-size:13px;gap:4px}
+  .beat-strip{grid-template-columns:repeat(min(var(--beats),8),minmax(0,1fr));gap:6px}
+  .beat strong,.beat span,.beat-key{font-size:13px}
+  .beat-gallery span,.illustration span{font-size:12px;margin-top:4px}
+  .beat-gallery{gap:6px}
+  .rhythm-strips{gap:8px}
   .proof-files .proof-label{display:grid;gap:4px}
   .proofing #deck{gap:9px}
   .proofing #choices:not(.has-hints) .choice{min-height:45px;padding:8px;gap:6px}
@@ -2026,6 +2047,157 @@ function portableScope(value,kind){
 return {patternNames,validScope,portableScope}
 })()
 
+OB["rhythm"]=(()=>{
+// A rhythm counts all positions, including rests and protected items. The
+// result is a proposal. The host retains the actual meanings and permissions.
+const {check}=OB["review"]
+
+const binary=word=>typeof word==='string'&&/^[01]{1,60}$/.test(word)
+const fill=(word,n)=>word.repeat(Math.ceil(n/word.length)).slice(0,n)
+function unit(word) {
+  for(let n=1;n<word.length;n++)if(word.length%n===0&&fill(word.slice(0,n),word.length)===word)return word.slice(0,n)
+  return word
+}
+
+function validRhythm(word){
+  return binary(word)&&word.includes('0')&&word.includes('1')&&unit(word)===word
+}
+function asRhythm(word){
+  check(binary(word),'A rhythm needs 1 to 60 binary positions.')
+  const canonical=unit(word)
+  check(validRhythm(canonical),'Choose at least one change and one rest.')
+  return canonical
+}
+function repeatSelection(rhythm,available){
+  check(validRhythm(rhythm)&&Array.isArray(available)&&available.length<=1024&&
+    Array.from(available).every(v=>typeof v==='boolean'),'Invalid rhythm or positions.')
+  return available.map((allowed,i)=>allowed&&rhythm[i%rhythm.length]==='1')
+}
+function rhythms(example){
+  asRhythm(example)
+  const options=new Set()
+  for(let n=1;n<=example.length;n++){
+    const part=example.slice(0,n)
+    if(fill(part,example.length)===example)options.add(unit(part))
+  }
+  return [...options]
+}
+// A later question is needed only where the surviving repeats differ.
+// In the next n positions there must be a difference. See the proof.
+function continuation(example,answers=[],earliest=false) {
+  const n=example.length
+  let options=rhythms(example)
+  check(Array.isArray(answers)&&answers.length<=n,'Invalid rhythm replies.')
+  for(const answer of answers){
+    check(Array.isArray(answer)&&answer.length===2&&Number.isInteger(answer[0])&&
+      answer[0]>=n&&answer[0]<2*n&&typeof answer[1]==='boolean','Choose a future position.')
+    options=options.filter(u=>(u[answer[0]%u.length]==='1')===answer[1])
+  }
+  let next=null
+  if(options.length>1){
+    for(let i=n;i<2*n;i++){
+      const on=options.filter(w=>w[i%w.length]==='1').length
+      const balance=Math.min(on,options.length-on)
+      if(balance&&(!next||balance>next.balance)){
+        next={i,balance,on,off:options.length-on}
+        if(earliest||balance===Math.floor(options.length/2))break
+      }
+    }
+    check(next,'Inconsistent continuations.')
+  }
+  const choice=options.length===1?options[0]:null
+  const future=Array.from({length:n},(_,j)=>{
+    const bits=new Set(options.map(w=>w[(n+j)%w.length]))
+    return bits.size===1?[...bits][0]:'?'
+  }).join('')
+  return {options,next,choice,future}
+}
+
+// Rank future windows by balance, then length and start. For each repeat,
+// the first new occurrence of a symbol determines every longer yes/no answer.
+function windowQuestion(n,options){
+  check(Number.isInteger(n)&&n>0&&n<=60&&Array.isArray(options)&&options.length<=n&&options.every(validRhythm),'Invalid rhythm lesson.')
+  if(options.length<2)return null
+  const last=options.map(u=>fill(u,2*n).slice(n))
+  const maximum=Math.floor(options.length/2)
+  let best=null
+  for(let start=0;start<n;start++){
+    const changes=Array(n-start).fill(0),rests=Array(n-start).fill(0)
+    for(const bits of last){
+      const a=bits.indexOf('1',start),r=bits.indexOf('0',start)
+      if(a!==-1)changes[a-start]++
+      if(r!==-1)rests[r-start]++
+    }
+    const limit=best?.balance===maximum?Math.min(best.end-best.i,n-start):n-start
+    let yesChange=0,yesRest=0
+    for(let j=0;j<limit;j++){
+      yesChange+=changes[j]
+      yesRest+=rests[j]
+      for(const accent of [true,false]){
+        const on=accent?yesChange:yesRest,off=options.length-on
+        const balance=Math.min(on,off)
+        if(balance&&(!best||balance>best.balance||(balance===best.balance&&j<best.end-best.i)))
+          best={i:n+start,end:n+start+j,accent,balance,on,off}
+      }
+      if(best?.balance===maximum&&best.i===n+start)break
+    }
+    if(best?.balance===maximum&&best.end===best.i)break
+  }
+  check(best,'No distinct continuation.')
+  return best
+}
+
+function hasEvent(unit,query){
+  if(query?.returnBy!==undefined){
+    check(validRhythm(unit)&&Number.isInteger(query.returnBy)&&query.returnBy>=2&&query.returnBy<=61,'Invalid return boundary.')
+    return unit.length+1<=query.returnBy
+  }
+  const {i,end,accent}=query
+  check(validRhythm(unit)&&Number.isInteger(i)&&i>=0&&Number.isInteger(end)&&end>=i&&end<120&&typeof accent==='boolean','Invalid future range.')
+  return fill(unit,end+1).slice(i).includes(accent?'1':'0')
+}
+
+// Every distinct repeating unit has a distinct earliest full return.
+// A balanced question about that return is a fallback only when neither
+// a single position nor an interval can keep the optimal binary depth.
+function nextQuestion(n,options,single=false){
+  if(options.length<2)return null
+  const room=2**(Math.ceil(Math.log2(options.length))-1)
+  let point
+  for(let i=n;i<2*n;i++){
+    const on=options.filter(w=>w[i%w.length]==='1').length,off=options.length-on
+    if(Math.min(on,off)>(point?.balance??0))point={i,end:i,accent:true,balance:Math.min(on,off),on,off}
+  }
+  check(point,'The rhythms must differ within one more example.')
+  if(single||Math.max(point.on,point.off)<=room)return point
+  const interval=windowQuestion(n,options)
+  if(Math.max(interval.on,interval.off)<=room)return interval
+  const on=Math.floor(options.length/2)
+  const returnBy=options.map(w=>w.length).sort((a,b)=>a-b)[on-1]+1
+  return {returnBy,on,off:options.length-on,balance:on}
+}
+
+// Keep the narrower language available without discarding earlier answers.
+function teachLoop(example,history=[],single=false){
+  const n=example.length
+  let options=rhythms(example)
+  check(Array.isArray(history)&&history.length<=n,'Invalid history.')
+  for(const {query,value} of history){
+    check(typeof value==='boolean'&&(query.returnBy===undefined?query.i>=n&&query.end<2*n:query.returnBy<=n+1),'Invalid reply.')
+    options=options.filter(unit=>hasEvent(unit,query)===value)
+  }
+  check(options.length,'The answers need a different rhythm.')
+  const next=nextQuestion(n,options,single)
+  const future=Array.from({length:n},(_,j)=>{
+    const first=options[0][(n+j)%options[0].length]
+    return options.every(w=>w[(n+j)%w.length]===first)?first:'?'
+  }).join('')
+  return {options,next,choice:options.length===1?options[0]:null,future}
+}
+
+return {validRhythm,asRhythm,repeatSelection,rhythms,continuation,windowQuestion,hasEvent,nextQuestion,teachLoop}
+})()
+
 OB["gesture"]=(()=>{
 const { motion, maxPoints, clamp, mix }=OB["domain"]
 
@@ -2111,6 +2283,7 @@ return {deviations,hasBend,bend,bendNote}
 })()
 
 OB["language"]=(()=>{
+const { validRhythm }=OB["rhythm"]
 const { validScope }=OB["patterns"]
 const { bend, hasBend }=OB["gesture"]
 const { fields, fieldNames, figureStyles, clipKeys, shared, clamp, validValue, tell, copy, same, makeClip }=OB["domain"]
@@ -2147,7 +2320,8 @@ function legal(op) {
   }
 }
 function validWord(w) {
-  return !!w&&typeof w.name==='string'&&w.name.trim().length>0&&w.name.length<=36&&Array.isArray(w.ops)&&w.ops.length>0&&w.ops.length<=maxOps&&w.ops.every(legal)&&(w.scope===undefined||validScope(w.scope))
+  return !!w&&typeof w.name==='string'&&w.name.trim().length>0&&w.name.length<=36&&Array.isArray(w.ops)&&w.ops.length>0&&w.ops.length<=maxOps&&w.ops.every(legal)&&(w.scope===undefined||validScope(w.scope))&&
+    (w.rhythm===undefined||validRhythm(w.rhythm))
 }
 function interpret(op,current){
   const {key,how,value}=op
@@ -2807,6 +2981,7 @@ return {fileDomain,lanes,limitBytes,limitFiles,extension,classify,tokens,filenam
 })()
 
 OB["desk"]=(()=>{
+const {repeatSelection}=OB["rhythm"]
 const {verifyPairs}=OB["proofread"]
 const {review,propose,request,pending,prepare,decide,check,parsePacket}=OB["review"]
 const {filePolicy,emptyPolicy,readSources,validRules,fileRule,matches,explanations,materialize,inventory}=OB["files"]
@@ -2961,8 +3136,20 @@ class Desk{
     check(this.ready&&generation===this.generation&&!this.unresolved.length,'The file list changed. Review again.')
     const initial=this.rows.map(r=>r.path?1:null)
     const result=verifyPairs(initial,single,proof)
+    this.narrow(result.map(x=>x===1))
+  }
+  selectRhythm(generation,rhythm){
+    this.exclusions.ensureCurrent()
+    check(this.ready&&generation===this.generation&&!this.unresolved.length,'The file list changed. Review again.')
+    this.narrow(repeatSelection(rhythm,this.rows.map(r=>!!r.path)))
+  }
+  narrow(keep){
+    check(this.ready&&!this.unresolved.length,'Finish reviewing your file list first.')
+    check(Array.isArray(keep)&&keep.length===this.comparison.rows.length&&Array.from(keep).every(v=>typeof v==='boolean'),'Invalid file selection.')
     let comparison=this.comparison
-    for(const [i,v] of result.entries())if(v===0)comparison=decide(comparison,comparison.rows[i].id,'Omit')
+    for(const [i,row] of this.comparison.rows.entries()){
+      if(!keep[i]&&row.chosen&&row.chosen!=='Omit')comparison=decide(comparison,row.id,'Omit')
+    }
     if(comparison!==this.comparison)this.replace({...this.current,comparison})
   }
   async changeRules(pref){
@@ -3138,7 +3325,7 @@ function pairMenu(e,f){
   }
   if(f.id==='proof-detail'){
     const r=f.row
-    if(files)return menu(r.title,'If included · '+r.detail+' · '+r.info,[],{desk:true,selected:e.desk.meta[r.i].id,backLabel:'Return to check'})
+    if(files)return menu(r.title,r.detail?'If included · '+r.detail+' · '+r.info:'Already left out · '+r.info,[],{desk:true,selected:e.desk.meta[r.i].id,backLabel:'Return to check'})
     const clip=f.after?r.after:r.before
     return menu(r.label+' · '+r.title,r.detail,[
       o('watch','Play original',()=>e.effect('clip',{clip:r.before,kind}),'Play'),
@@ -3167,6 +3354,10 @@ function pairMenu(e,f){
     const selectedIds=selected.map(r=>shotId(r.i))
     const changed=files?selected.length<count:!!selected.length
     const free=!files&&!job.inLanguage(values)
+    const teach=()=>{
+      active(e,job)
+      e.go('rhythm-lesson',{job,example:values.map(v=>v??0).join(''),answers:[]})
+    }
     const judgements=values.map(v=>v===1?(files?'Include':'Change'):v===null?'Fixed':files?'Omit':'Keep')
     const note=resultText(job,selected)+' '+(free?'This choice goes beyond the listed patterns. ':'')+
       (files?'Your list is unchanged.':'Your timeline is unchanged.')
@@ -3190,11 +3381,12 @@ function pairMenu(e,f){
     return menu('Check the result',note,[
       changed?o('ready',files?'Use in file list':'Review selection',next,'Check',plural(selected.length,type)):
         o('unchanged',files?'Keep file list':'Keep originals',exit,'Check'),
+      !files&&selected.length&&selected.length<rows.length&&o('teach-rhythm','Teach a rhythm',teach,'Spline','New move'),
       o('see-all','Check each '+type,()=>e.go('proof-list',{job,state:s}),'ListChecks'),
       !files&&o('manual','Adjust positions',()=>e.go('positions',{word:job.word,selected:selectedIds,offset:0}),'SlidersHorizontal'),
       o('evidence','Save answer check',save,'FileJson','Positions only'),
       restart,cancel
-    ],{...props,proposed:judgements,spot:shown[0].i,reading:{job,items:shown.slice(0,2),result:true,count:selected.length,fixed,values}})
+    ],{...props,all:true,proposed:judgements,spot:shown[0].i,reading:{job,items:shown.slice(0,2),result:true,count:selected.length,fixed,values}})
   }
   const items=s.page.map(i=>rows[i])
   const tie=s.steps.length>=s.schedule.length
@@ -3386,7 +3578,7 @@ function cleanProject(raw){
 }
 function cleanWord(raw){
   if(!validWord(raw))throw Error('The move has unknown instructions.')
-  return {name:raw.name,...(raw.scope?{scope:copy(raw.scope)}:{}),ops:raw.ops.map(o=>['set','step','bend','redraw','restyle'].includes(o.how)?{key:o.key,how:o.how,value:copy(o.value)}:{key:o.key,how:o.how})}
+  return {name:raw.name,...(raw.scope?{scope:copy(raw.scope)}:{}),...(raw.rhythm?{rhythm:raw.rhythm}:{}),ops:raw.ops.map(o=>['set','step','bend','redraw','restyle'].includes(o.how)?{key:o.key,how:o.how,value:copy(o.value)}:{key:o.key,how:o.how})}
 }
 function validState(s) {
   return !!s&&Array.isArray(s.projects)&&s.projects.length>0&&s.projects.length<=maxProjects&&s.projects.every(validProject)&&
@@ -3416,21 +3608,33 @@ function resetSelection(s,active,index=0) {
   s.index=index
   s.demonstration=null
 }
+// A v1 file always stays v1 until a person chooses to keep or import a
+// rhythm. An earlier reader will decline a v2 export instead of stripping it.
+function dataVersion(words){return words.some(w=>w.rhythm!==undefined)?2:1}
 function parseImport(str) {
   if(typeof str!=='string'||str.length>maxLibraryBytes||new TextEncoder().encode(str).length>maxLibraryBytes)throw Error('Choose a One Button file up to 8 MiB.')
   let packet
   try{ packet=JSON.parse(str) }catch{ throw Error('This is not a JSON file.') }
-  if(packet?.format==='OneButton/library-1')return {library:cleanLibrary(packet)}
+  if(['OneButton/library-1','OneButton/library-2'].includes(packet?.format)){
+    const library=cleanLibrary(packet)
+    if(packet.format!=='OneButton/library-'+dataVersion(library.words))throw Error('Invalid library version.')
+    return {library}
+  }
   if(str.length>800000)throw Error('Choose a project or move smaller than 800 KB.')
   if(packet?.format==='OneButton/film-1')return {project:cleanProject(packet.project)}
-  if(packet?.format==='OneButton/move-1')return {word:cleanWord(packet.word)}
+  if(['OneButton/move-1','OneButton/move-2'].includes(packet?.format)){
+    const word=cleanWord(packet.word)
+    if(packet.format!=='OneButton/move-'+dataVersion([word]))throw Error('Invalid move version.')
+    return {word}
+  }
   throw Error('Choose an exported project, move or library.')
 }
 function packProject(p){
   return JSON.stringify({format:'OneButton/film-1',project:cleanProject(p)},null,2)
 }
 function packWord(w){
-  return JSON.stringify({format:'OneButton/move-1',word:cleanWord(w)},null,2)
+  const word=cleanWord(w)
+  return JSON.stringify({format:'OneButton/move-'+dataVersion([word]),word},null,2)
 }
 
 function cleanLibrary(value){
@@ -3442,7 +3646,8 @@ function cleanLibrary(value){
   return {projects:projects.map(cleanProject),words:words.map(cleanWord),phrases:[...phrases]}
 }
 function packLibrary(state){
-  const raw=JSON.stringify({format:'OneButton/library-1',...cleanLibrary(state)})
+  const lib=cleanLibrary(state)
+  const raw=JSON.stringify({format:'OneButton/library-'+dataVersion(lib.words),...lib})
   if(new TextEncoder().encode(raw).length>maxLibraryBytes)throw Error('Library exceeds 8 MiB. Export projects and moves separately.')
   return raw
 }
@@ -3454,7 +3659,7 @@ function additions(state,library){
   }
   for(const w of contents.words){
     const existing=[...state.words,...delta.words]
-    const sameMeaning=old=>same(old.ops,w.ops)&&same(old.scope,w.scope)
+    const sameMeaning=old=>same(old.ops,w.ops)&&same(old.scope,w.scope)&&old.rhythm===w.rhythm
     const existingName=existing.find(old=>old.name===w.name)
     if(existingName&&sameMeaning(existingName))continue
     if(existingName&&existing.some(old=>sameMeaning(old)&&old.name.startsWith(w.name.slice(0,31)+' ')&&/^\d+$/.test(old.name.slice(w.name.slice(0,31).length+1))))continue
@@ -3481,7 +3686,7 @@ class Book {
       if(raw!==null){
         const data=JSON.parse(raw)
         if(data?.version===1&&data.prefs&&typeof data.prefs==='object'&&!Object.hasOwn(data.prefs,'boundary'))data.prefs.boundary=0
-        if(data.version!==1||!validState(data.state)||!validSettings(data.prefs))throw Error('Unknown data')
+        if(!validState(data.state)||data.version!==dataVersion(data.state.words)||!validSettings(data.prefs))throw Error('Unknown data')
         this.s=data.state
         this.prefs=data.prefs
         this.written=raw
@@ -3506,7 +3711,7 @@ class Book {
         this.status='conflict'
         return
       }
-      const next=JSON.stringify({version:1,state:this.s,prefs:this.prefs})
+      const next=JSON.stringify({version:dataVersion(this.s.words),state:this.s,prefs:this.prefs})
       this.storage.setItem(storageKey,next)
       this.written=next
       if(this.storage.getItem(storageKey)!==next)throw Error('Readback failed')
@@ -3605,9 +3810,9 @@ class Book {
     while(titles.includes(blank(kind,i).title))i++
     this.addProject(blank(kind,i))
   }
-  storeWord(name,ops,scope){
+  storeWord(name,ops,scope,rhythm){
     if(this.s.words.length>=maxWords)throw Error('Save a copy and remove a move to make room.')
-    const word=cleanWord({name:uniqueName(name,this.s.words),ops,scope})
+    const word=cleanWord({name:uniqueName(name,this.s.words),ops,scope,rhythm})
     this.change('learn move',s=>{s.words.push(word);s.demonstration=null})
     return word
   }
@@ -4043,6 +4248,189 @@ function proposePace(times,steps,guard){
 return {paceCards,proposePace}
 })()
 
+OB["rhythm-menu"]=(()=>{
+const {asRhythm,teachLoop,repeatSelection}=OB["rhythm"]
+const {check}=OB["review"]
+const {batch,shotId}=OB["timeline"]
+const {copy,makeClip,maxWords,maxProjects}=OB["domain"]
+const {applyWord}=OB["language"]
+const {menu,option:o,plural,shortening}=OB["items"]
+const {filmQuestions,fileQuestions}=OB["pair-menu"]
+
+// A compact new film for trying a freshly learned pattern in practice mode.
+function afterDark(){
+  const shots=[
+    ['Forest','Moth','Jade','Fireflies','Rise','Distant','Push in'],
+    ['City','Moth','Midnight','Rain','Cross right','Medium','Pan right'],
+    ['Viaduct','Red kite','Blue hour','Rain','Rise','Large','Pull out'],
+    ['Dunes','Balloon','Rose','Clear','Float','Small','Wide'],
+    ['Fjords','Balloon','Ink','Stars','Rise','Large','Push in'],
+    ['Orbit','Balloon','Blue hour','Stars','Rise','Distant','Pan left'],
+    ['Orbit','Moon jelly','Midnight','Meteor shower','Float','Immense','Pull out'],
+    ['Deep sea','Moon jelly','Jade','Fireflies','Dive','Medium','Push in'],
+    ['Deep sea','Sky whale','Glacier','Clear','Rise','Distant','Pull out'],
+    ['Fjords','Sky whale','Blue hour','Snow','Cross left','Large','Pan left'],
+    ['Beacon','Sky whale','Rose','Clear','Rise','Small','Wide'],
+    ['Beacon','Moth','Gold','Fireflies','Float','Large','Push in']
+  ]
+  return {kind:'film',title:'After Dark',clips:shots.map(([place,actor,palette,weather,action,size,lens],i)=>
+    makeClip({place,actor,palette,weather,action,size,lens,seconds:i===11?5:3,light:i===11?'Bright':'Low',cut:i%3?'Cut':'Dissolve'}))}
+}
+
+function proposeRhythm(e,word,rhythm){
+  const job=word?filmQuestions(e,word):fileQuestions(e.desk)
+  const active=job.rows.map(r=>r.initial!==null)
+  const chosen=repeatSelection(rhythm,active)
+  const values=chosen.map((on,i)=>active[i]?Number(on):null)
+  return {job,rhythm,values}
+}
+function description(unit){
+  const positions=Array.from(unit,(v,i)=>v==='1'?i+1:null).filter(Boolean)
+  return (positions.length===1?'Position ':'Positions ')+positions.join(', ')+' in each group of '+unit.length
+}
+function nameFor(job,unit){
+  return shortening(job.name,23)+' · '+unit.length+' steps'
+}
+function current(e,job){
+  if(job.kind==='files'){
+    check(e.desk.generation===job.generation&&e.desk.ready,'File choices changed. Check again.')
+    e.desk.exclusions.ensureCurrent()
+  }else check(e.book.s===job.state&&e.book.status!=='conflict','The project changed. Check again.')
+}
+function rhythmMenu(e,f){
+  if(!f.id.startsWith('rhythm-'))return null
+  const b=e.book,{job,example}=f
+  const files=job?.kind==='files'||f.files
+  const item=files?'file':e.type
+  const context={desk:!!files}
+  const cancel=o('cancel','Cancel',()=>files?e.show('desk'):e.home('Timeline unchanged'),'X')
+  const use=(word,unit)=>e.go('rhythm-use',proposeRhythm(e,word,unit))
+  const review=(unit,observed)=>e.go('rhythm-confirm',{job,example:observed,unit})
+  switch(f.id){
+    case 'rhythm-lesson':{
+      const {answers}=f
+      const {options,next,choice,future}=teachLoop(example,answers,f.single)
+      const backLabel=answers.length?'Undo last answer':f.demo?'Back to studio':'Back to selection'
+      const fixed=job.rows.filter(r=>r.initial===null).length
+      if(choice)return menu('A '+choice.length+'-step rhythm',description(choice)+'.'+(fixed?' Fixed positions count as rests.':''),[
+        o('review-loop','Review new move',()=>review(choice,example),'Check'),
+        o('no-loop','Keep this choice once',()=>{while(e.route.id==='rhythm-lesson')e.back()},'ArrowLeft')
+      ],{backLabel,rhythm:{example,unit:choice,job}})
+      const answer=on=>{
+        const following=[...answers,{query:next,value:on}]
+        const result=teachLoop(example,following,f.single)
+        if(result.choice)review(result.choice,example)
+        else e.go('rhythm-lesson',{job,example,answers:following,single:f.single})
+      }
+      const individual=o('one-at-a-time','Ask about one at a time',()=>{f.single=true},'ListChecks')
+      const whole=o('literal','Repeat the original strip',()=>review(asRhythm(example),example),'RefreshCw')
+      const once=f.demo?o('start-selection','Choose my own shots',()=>e.replace('proof-start',{job}),'ListChecks'):o('no-loop','Keep this choice once',()=>{while(e.route.id==='rhythm-lesson')e.back()},'ArrowLeft')
+      if(next.returnBy){
+        const cutoff=item+' '+next.returnBy
+        return menu('When should it return?','Should the whole pattern start again by '+cutoff+'? The next repeat can overlap this example.',[
+          o('accent','By '+cutoff,()=>answer(true),'Check'),
+          o('rest-beat','Later than '+cutoff,()=>answer(false),'ArrowRight'),
+          individual,whole,once
+        ],{backLabel,rhythm:{job,example,returnBy:next.returnBy,starts:options.map(w=>w.length+1)}})
+      }
+      const before=job.kind==='film'?afterDark().clips[next.i%12]:makeClip({actor:'None',caption:'A future card'})
+      const span=next.end>next.i
+      const after=applyWord(job.word,before,job.kind,b.s.locks).result
+      const illustration=!span&&JSON.stringify(before)!==JSON.stringify(after)?[before,after]:null
+      const focus=span?item+'s '+(next.i+1)+'–'+(next.end+1):item+' '+(next.i+1)
+      const question=span?(next.accent?'Should any of these use the move?':'Should any of these stay unchanged?'):
+        'In a longer project, would “'+job.name+'” go here?'
+      const yes=span?(next.accent?'Yes, at least one change':'Yes, at least one rest'):'Yes, change '+focus
+      const no=span?(next.accent?'No, keep them all':'No, change them all'):'No, keep '+focus
+      const intro=f.demo?'The demo lights shots 2, 4 and 7. Two rhythms fit. ':plural(options.length,'rhythm')+' fit. '
+      return menu('Imagine '+focus,intro+question+(fixed?' Fixed positions count as rests.':''),[
+        o('accent',yes,()=>answer(true),'Check'),
+        o('rest-beat',no,()=>answer(false),'X'),
+        span&&individual,whole,once
+      ],{backLabel,rhythm:{example,future,question:next.i,end:next.end,job,illustration,demo:f.demo}})
+    }
+    case 'rhythm-confirm':{
+      const {unit}=f,room=b.s.words.length<maxWords
+      const name=nameFor(job,unit)
+      const keep=()=>{
+        current(e,job)
+        const word=b.storeWord(name,job.word.ops,undefined,unit)
+        e.show('rhythm-saved',{word,index:b.s.words.length-1})
+      }
+      const fixed=job.rows.some(r=>r.initial===null)
+      const message=room?'Save a new move and keep the original.':'The move library is full. Export this move to keep it.'
+      return menu('Keep a '+unit.length+'-step rhythm?',message+' '+description(unit)+'.'+(fixed?' Fixed positions count as rests.':''),[
+        room&&o('save-rhythm','Save a new move',keep,'Bookmark'),
+        o('export','Save move file',()=>e.effect('word',{word:{name,ops:copy(job.word.ops),rhythm:unit}}),'Download'),
+        o('return-check','Return to the selection',()=>{while(e.route.id.startsWith('rhythm-'))e.back()},'ArrowLeft')
+      ],{rhythm:{example,unit,job},backLabel:'Back'})
+    }
+    case 'rhythm-saved':{
+      const w=f.word
+      const preview=()=>{
+        b.addProject(afterDark())
+        e.show('word',{index:f.index})
+        use(w,w.rhythm)
+      }
+      const note=b.status==='saved'?'The original stays available. Use this copy here or open another project.':'This copy is in this session. Choose Save move file to keep it.'
+      return menu(b.status==='saved'?'Rhythm saved':'Your new rhythm',note,[
+        o('use-here','Preview on this project',()=>use(w,w.rhythm),'Play'),
+        b.trial&&b.s.projects.length<maxProjects&&o('longer','Try on 12 new shots',preview,'Clapperboard','After Dark'),
+        o('move-file','Save move file',()=>e.effect('word',{word:w}),'Download'),
+        o('visit','Open the new move',()=>e.show('word',{index:f.index}),'Spline'),
+        o('home','Return to studio',()=>e.home(),'House')
+      ],{noBack:true,rhythm:{unit:w.rhythm,job:{kind:b.kind,name:w.name,word:w}}})
+    }
+    case 'rhythm-library':{
+      const choices=b.s.words.filter(w=>w.rhythm)
+      return menu('Borrow a rhythm',files?'Borrow only the positions. Every file keeps its existing folder. Excluded files stay out.':'Use the positions of a saved rhythm with “'+f.word.name+'”. The original stays available.',
+        choices.map((w,i)=>o('rhythm-'+i,w.name,()=>use(f.word,w.rhythm),'Spline',w.rhythm.length+' steps')),context)
+    }
+    case 'rhythm-use':{
+      const {values,rhythm}=f
+      const selected=job.rows.filter(r=>values[r.i]===1)
+      const ids=selected.map(r=>shotId(r.i))
+      const count=selected.length, available=values.filter(v=>v!==null).length
+      const result=values.map(x=>x===null?'Fixed':x===1?(files?'Include':'Change'):(files?'Omit':'Keep'))
+      const submit=()=>{
+        current(e,job)
+        if(files){
+          e.desk.selectRhythm(job.generation,rhythm)
+          e.show('desk')
+          e.notify('File list updated. No ZIP built.')
+          return
+        }
+        e.effect('desk-work',{job:'Preparing the preview',editorOnly:true,task:async()=>{
+          const edit=await batch(b.project,job.word,b.s.locks,ids)
+          current(e,job)
+          return edit
+        },next:value=>e.go('batch',{value})})
+      }
+      const summary=files?'Keep '+count+' of '+available+' included files. The rest stay out.':
+        'Change '+count+' of '+job.rows.length+' '+item+(job.rows.length===1?'':'s')+'. Protected and unchanged positions stay as they are.'
+      const adjust=()=>e.go('positions',{word:job.word,selected:ids,offset:0})
+      const verify=()=>e.go('proof-start',{job:filmQuestions(e,job.word,ids)})
+      return menu(rhythm.length+'-step rhythm',summary+' Count from position 1, including fixed items.',[
+        (files?count<available:count>0)&&o('review-rhythm',files?'Use in file list':'Review selection',submit,'Check',plural(count,item)),
+        o('show-items','Check each '+item,()=>e.go('rhythm-rows',{job,values}),'ListChecks'),
+        !files&&o('adjust','Adjust positions',adjust,'SlidersHorizontal'),
+        !files&&o('proofread','Check in pairs',verify,'Columns2'),
+        cancel
+      ],{...context,proposed:result,rhythm:{unit:rhythm,values,job}})
+    }
+    case 'rhythm-rows':{
+      return menu('Check the list','Choose a '+item+' to see details. The original stays unchanged.',job.rows.map(r=>{
+        const value=f.values[r.i]
+        return o('row-'+r.i,r.label+' · '+shortening(r.title,24),()=>e.go('proof-detail',{job,row:r}),files?'Folder':'Film',
+          value===null?'Fixed':value?(files?'Include':'Change'):files?'Leave out':'Keep',r.before)
+      }),{...context,...(files?{filePage:f.page||0}:{})})
+    }
+  }
+}
+
+return {afterDark,proposeRhythm,rhythmMenu}
+})()
+
 OB["batch-menu"]=(()=>{
 const {filmQuestions}=OB["pair-menu"]
 const {patternNames,portableScope}=OB["patterns"]
@@ -4078,7 +4466,8 @@ function batchMenu(e,f){
         o('match',p.kind==='film'?'Same subject':'Same palette',()=>prepare(match),'Fish',String(match.length)),
         o('alternate','Every other '+item,()=>prepare(all.filter((_,i)=>(i-idx)%2===0)),'Shuffle'),
         o('scope-lesson','Learn from examples',()=>e.go('scope-lesson',{word:f.word,labels:{}}),'BrainCircuit','Ask me where'),
-        manual(f.word,[shotId(idx)])
+        manual(f.word,[shotId(idx)]),
+        b.s.words.some(w=>w.rhythm)&&o('rhythms','Borrow a rhythm',()=>e.go('rhythm-library',{word:f.word}),'Spline')
       ],{all:true})
     }
     case 'check-scope':{
@@ -4291,6 +4680,7 @@ function fileMenu(e,f){
       remaining?open('desk-compare','Resolve differences','Columns2',String(remaining)):
         included&&o('review','Review package',nextReview,'CheckCheck',plural(included,'file')),
       !remaining&&included&&o('proofread','Check what goes in',()=>e.go('proof-start',{job:fileQuestions(d)}),'Columns2','Allow a slip'),
+      !remaining&&included&&e.book.s.words.some(w=>w.rhythm)&&o('rhythms','Borrow a rhythm',()=>e.go('rhythm-library',{files:true}),'Spline','Positions only'),
       seeFiles,changeRule,open('desk-agent','Agent proposals','Sparkles'),
       d.undo.length&&o('undo-desk','Undo last change',()=>{d.undoChange();ready('Last file change undone')},'Undo2'),
       d.result&&open('desk-result','Ready to download','Download'),
@@ -4408,6 +4798,7 @@ return {fileMenu}
 })()
 
 OB["moves"]=(()=>{
+const {proposeRhythm}=OB["rhythm-menu"]
 const { hasBend,bend,bendNote }=OB["gesture"]
 const { figureStyles, validValue, fieldNames, maxPoints, maxWords, tell, same, copy, clamp, makeClip, shared, describe }=OB["domain"]
 const { induce, hypotheses, program, probe, refine, discover, compose, applyWord, explain, maxOps, wordTitle, describeWord }=OB["language"]
@@ -4416,6 +4807,7 @@ const { batch,shotId }=OB["timeline"]
 const { option:o, menu, plural, shortening }=OB["items"]
 
 function titleFor(word) {
+  if(word.rhythm)return word.rhythm.length+'-step rhythm'
   return word.ops.length===1?explain(word.ops[0]):plural(word.ops.length,'instruction')
 }
 function startLesson(editor,from,to,groups=induce(from,to)) {
@@ -4476,7 +4868,8 @@ function moveMenu(e,f) {
       const changed=describe(c,result)
       const note=skipped.length?'Skipped '+skipped.map(k=>fieldNames[k].toLowerCase()).join(', ')+'.':gains.length?bendNote(Math.min(...gains)):shortening(describeWord(word),118)
       return menu(word.name,note,[
-        changed.length&&o('apply','Use this move',()=>{b.use(word);e.home('Used '+word.name)},'Check',plural(changed.length,'change')),
+        word.rhythm&&o('repeat-rhythm','Repeat across the project',()=>e.go('rhythm-use',proposeRhythm(e,word,word.rhythm)),'GalleryHorizontalEnd',word.rhythm.length+' steps'),
+        changed.length&&o('apply',word.rhythm?'Use on this '+e.type+' only':'Use this move',()=>{b.use(word);e.home('Used '+word.name)},'Check',plural(changed.length,'change')),
         o('preview-play','Watch preview',()=>e.effect('clip',{clip:result,kind:p.kind}),'Play'),
         p.clips.length>1&&o('scope','Across the project',()=>e.go('scope',{word}),'Clapperboard','Preview set'),
         o('instructions','See instructions',()=>e.go('rules',{word}),'ListChecks'),
@@ -5382,6 +5775,7 @@ const lessons=[
   ['Where a move applies','Choose a saved move, then Across the project and Learn from examples. Answer for the other positions, correct a mistake, or set exact positions yourself. Remember where keeps possible patterns for another project.'],
   ['Draw a figure','In Direct shot, choose Motion & camera and Draw a figure. Trace a line and bring it to life as wings, a star map or a fish. Save it as a move to put it on a message.'],
   ['Choose freely','In Across the project, open Check my intention and Any combination. Pick two at a time or check individually. Each editable position appears twice. The check can recover from one wrong answer if your choices stay the same. You still review and decide.'],
+  ['Teach a rhythm','After an Any combination check, choose Teach a rhythm. Imagine a future position and choose what happens. The repeated selection and your move become a new copy. Use its positions on other shots, cards or files.'],
   ['Check a pattern','In Across the project, choose Check my intention. Show which positions to change. Allow one wrong answer can repeat a question. It works only for listed patterns. For free choices, use exact positions.'],
   ['Make a handoff','Open File desk from More. Try the sample files. An agent proposal can offer changes. You can reject each one. Rules exclude files before a request is made. Check each file before you build and download a separate ZIP.'],
   ['Give the film away','Export a film as a standalone player or video. The player includes only this project and its art. No project list, predictions, other messages or preferences travel with it.']
@@ -5459,7 +5853,7 @@ function studioMenu(e,f){
       return menu(project?'Open project?':'Open move?',allowed?'Adds a new copy. Existing work will stay here.':'No space left. Export and remove an item first.',[
         allowed&&o('open',project?project.title:word.name,()=>{
           if(project)b.addProject(project)
-          else b.storeWord(word.name,word.ops,word.scope)
+          else b.storeWord(word.name,word.ops,word.scope,word.rhythm)
           e.home('Opened a copy')
         },'Check')
       ],{clip:project?.clips[0]||b.clip,kind:project?.kind||p.kind,caption:'Import preview',backLabel:'Cancel import'})
@@ -5566,6 +5960,7 @@ const { fields, fieldNames, tell, copy, same, describe, maxClips, clipKeys, shar
 const { resetSelection, cleanProject }=OB["book"]
 const { orderedValues, imagine, defy, wordChoice }=OB["ideas"]
 const { option:o, menu, plural, icons, shortening }=OB["items"]
+const {rhythmMenu}=OB["rhythm-menu"]
 const {pairMenu}=OB["pair-menu"]
 const { Desk }=OB["desk"]
 const { batchMenu }=OB["batch-menu"]
@@ -5640,7 +6035,7 @@ class Editor {
   }
   clarify(current,previous,index){
     const choices=[current.items[previous],current.items[index]]
-    this.go('clarify',{choices,reading:current.reading,desk:current.desk,clip:current.clip,kind:current.kind,draft:current.draft,path:current.path})
+    this.go('clarify',{choices,reading:current.reading,rhythm:current.rhythm,desk:current.desk,clip:current.clip,kind:current.kind,draft:current.draft,path:current.path})
   }
   run(id){
     const v=this.view()
@@ -5684,7 +6079,7 @@ class Editor {
           entry.run()
         },entry.icon,i?'Current':'Previous',entry.thumb)),
         o('cancel','Cancel',()=>this.back(),'X')
-      ],{noBack:true,desk:f.desk,reading:f.reading,clip:f.clip,kind:f.kind,draft:f.draft,path:f.path,clarifying:true})
+      ],{noBack:true,desk:f.desk,reading:f.reading,rhythm:f.rhythm,clip:f.clip,kind:f.kind,draft:f.draft,path:f.path,clarifying:true})
       case 'edit-busy':return menu(f.job,'You can stop before this finishes.',[o('stop','Cancel',()=>this.effect('desk-cancel'),'X')],{noBack:true})
       case 'home': {
         const choices=message?[
@@ -5822,7 +6217,7 @@ class Editor {
       }
       case 'confirm':return menu(f.title,f.note,[o('cancel','Cancel',()=>this.back(),'X'),o('confirm',f.label,f.yes,f.icon)],{noBack:true})
       default: {
-        const page=keyboardMenu(this,f)||pairMenu(this,f)||batchMenu(this,f)||fileMenu(this,f)||moveMenu(this,f)||textMenu(this,f)||studioMenu(this,f)
+        const page=keyboardMenu(this,f)||rhythmMenu(this,f)||pairMenu(this,f)||batchMenu(this,f)||fileMenu(this,f)||moveMenu(this,f)||textMenu(this,f)||studioMenu(this,f)
         if(!page)throw Error('Unknown page '+f.id)
         return page
       }
@@ -6161,6 +6556,75 @@ class View {
     replace($('recent'),el('h2','','Projects on device'),...recents,button('Plus','New project',()=>control('projects'),'nav-link'))
     replace($('support'),nav('demo','MonitorPlay','Watch demo'),nav('settings','Settings2','Switch setup'),nav('help','CircleHelp','How to use'))
   }
+  rhythm({job,unit,values,example,future,question,end,illustration,returnBy,starts,demo}){
+    const panel=$('proof-panel')
+    const heading=el('div','proof-summary')
+    const files=job.kind==='files'
+    heading.append(el('h2','',files?'File order':job.name),el('span','',files?'Positions only':'Preview only'))
+    const grid=el('div','rhythm-strips')
+    const draw=(label,pattern,offset=0,focus=-1)=>{
+      const width=focus===-1?24:Math.max(24,end-focus+1)
+      const margin=focus===-1?0:Math.floor((width-(end-focus+1))/2)
+      const start=Math.max(0,Math.min(pattern.length-width,focus-offset-margin)),display=pattern.slice(start,start+width)
+      const title=el('h3','',label)
+      if(display.length!==pattern.length)title.append(el('small','','Showing '+(start+1+offset)+'–'+(start+display.length+offset)+' of '+pattern.length))
+      const strip=el('div','beat-strip')
+      strip.style.setProperty('--beats',Math.min(display.length,12))
+      for(const [j,bit] of Array.from(display).entries()){
+        const i=j+offset+start
+        const box=el('div','beat')
+        box.dataset.bit=String(bit)
+        const word=String(bit)==='1'?(files?'Include':'Change'):String(bit)==='0'?(files?'Leave out':'Keep'):bit===null?'Fixed':'Undecided'
+        box.setAttribute('role','img')
+        box.setAttribute('aria-label','Position '+(i+1)+' · '+word)
+        if(focus!==-1&&i>=focus&&i<=end)box.setAttribute('aria-current','step')
+        box.append(el('strong','',String(i+1)),el('span','',String(bit)==='1'?'✓':bit==='?'?'?':bit===null?'×':'–'))
+        strip.append(box)
+      }
+      grid.append(title,strip)
+    }
+    if(example)draw(demo?'Opening example':'Your selection',example)
+    if(returnBy){
+      const returns=el('div','proof-options return-options')
+      for(const before of [true,false]){
+        const values=starts.filter(n=>(n<=returnBy)===before)
+        const line=el('div','')
+        line.append(el('h3','',before?'By position '+returnBy:'Later'),el('p','',values.join(', ')))
+        returns.append(line)
+      }
+      grid.append(el('h3','','Possible starting positions'),returns)
+    }
+    if(future)draw('What happens next?',future,example.length,question)
+    if(unit){
+      draw('One full repeat',unit)
+      if(values)draw(files?'Proposed file list':'Proposed timeline',values)
+      else if(!example)draw('The next 12 positions',unit.repeat(Math.ceil(12/unit.length)).slice(0,12))
+    }
+    const legend=el('p','beat-key',files?'✓ Include     – Leave out     × Fixed':'✓ Change     – Keep'+(future?'     ? Undecided':values?'     × Fixed':''))
+    replace(panel,heading)
+    if(illustration){
+      const story=el('div','proof-options illustration')
+      for(const [j,clip] of illustration.entries()){
+        const cell=el('div','')
+        cell.append(this.image(clip,job.kind),el('span','',j?'Change '+(question+1):'Keep '+(question+1)))
+        story.append(cell)
+      }
+      panel.append(story)
+    }else if(!files&&job.rows&&job.rows.length>=2){
+      const gallery=el('div','beat-gallery')
+      const bits=values||Array.from(example,Number)
+      const first=bits.findIndex(v=>v===1)
+      const offset=Math.max(0,Math.min(first-1,job.rows.length-3))
+      for(const r of job.rows.slice(offset,offset+3)){
+        const tile=el('div','')
+        const on=bits[r.i]===1
+        tile.append(this.image(on?r.after:r.before,job.kind),el('span','',r.label+(on?' · Change':' · Keep')))
+        gallery.append(tile)
+      }
+      panel.append(gallery)
+    }
+    panel.append(grid,legend)
+  }
   reading({job,items,intro,result,count,fixed,step,length,tie,values}){
     const panel=$('proof-panel'),isFile=job.kind==='files'
     const title=isFile?'File':job.kind==='film'?'Shot':'Card'
@@ -6188,15 +6652,21 @@ class View {
       if(isFile){
         row.append(el('p','proof-path',r.info+' · '+r.detail))
       }
+      if(isFile){
+        const index=values?.[r.i]
+        const label=index===1?'Include':index===0?'Leave out':''
+        if(!intro)row.append(el('span','file-verdict',label))
+        list.append(row)
+        continue
+      }
       const options=el('div','proof-options')
       for(let j=0;j<2;j++){
-        const label=isFile?(j?'Include':'Leave out'):(j?job.name:'Original')
+        const label=j?job.name:'Original'
         const face=el('div','proof-face')
         face.setAttribute('role','img')
         const clip=j?r.after:r.before
-        face.setAttribute('aria-label',r.label+' · '+label+(isFile?'':' · '+detail(clip,job.kind)))
-        if(isFile)face.append(icon(j?'Folder':'X',18),el('span','',label))
-        else face.append(this.image(clip,job.kind))
+        face.setAttribute('aria-label',r.label+' · '+label+' · '+detail(clip,job.kind))
+        face.append(this.image(clip,job.kind))
         if(values&&values[r.i]===j)face.dataset.chosen='true'
         options.append(face)
       }
@@ -6302,13 +6772,15 @@ class View {
     $('key-panel').hidden=!typing
     if(!typing)$('key-panel').replaceChildren()
     this.head()
-    document.body.classList.toggle('proofing',!!v.reading)
-    $('proof-panel').hidden=!v.reading
-    if(!v.reading)$('proof-panel').replaceChildren()
-    $('desk-panel').hidden=!v.desk||!!v.reading
-    if(v.reading){
+    const reviewing=!!(v.reading||v.rhythm)
+    document.body.classList.toggle('proofing',reviewing)
+    $('proof-panel').hidden=!reviewing
+    if(!reviewing)$('proof-panel').replaceChildren()
+    $('desk-panel').hidden=!v.desk||reviewing
+    if(reviewing){
       $('desk-panel').replaceChildren()
-      this.reading(v.reading)
+      if(v.rhythm)this.rhythm(v.rhythm)
+      else this.reading(v.reading)
       if(!v.desk)this.timeline()
     }else if(v.desk)deskView($('desk-panel'),v,e)
     else if(!typing){
@@ -6360,6 +6832,9 @@ class View {
     if(target)target.dataset.lit='true'
     if(this.v.reading){
       const answer=this.v.items[idx]?.answer
+      if(!this.v.reading.result)$('proof-panel').querySelectorAll('.file-verdict').forEach((node,i)=>{
+        node.textContent=answer?(answer[i]?'Include':'Leave out'):''
+      })
       $('proof-panel').querySelectorAll('.proof-options').forEach((row,i)=>{
         for(let j=0;j<row.children.length;j++)row.children[j].toggleAttribute('data-offer',answer?.[i]===j)
       })
@@ -6965,9 +7440,11 @@ function mount(){
     editor.show('line')
     refresh()
   }
-  else if(q.has('trial')&&q.has('pairs')){
+  else if(q.has('trial')&&(q.has('pairs')||q.has('rhythm'))){
     book.storeWord('First light',[{key:'palette',how:'set',value:'Ember'},{key:'light',how:'set',value:'Radiant'}],['actor'])
-    editor.show('proof-start',{job:filmQuestions(editor,book.s.words[0])})
+    const job=filmQuestions(editor,book.s.words[0])
+    if(q.has('rhythm'))editor.show('rhythm-lesson',{job,example:'0101001',answers:[],demo:true})
+    else editor.show('proof-start',{job})
     refresh()
   }
   else if(q.has('trial')&&q.has('check')){

@@ -85,7 +85,7 @@ export function pairMenu(e,f){
   }
   if(f.id==='proof-detail'){
     const r=f.row
-    if(files)return menu(r.title,'If included · '+r.detail+' · '+r.info,[],{desk:true,selected:e.desk.meta[r.i].id,backLabel:'Return to check'})
+    if(files)return menu(r.title,r.detail?'If included · '+r.detail+' · '+r.info:'Already left out · '+r.info,[],{desk:true,selected:e.desk.meta[r.i].id,backLabel:'Return to check'})
     const clip=f.after?r.after:r.before
     return menu(r.label+' · '+r.title,r.detail,[
       o('watch','Play original',()=>e.effect('clip',{clip:r.before,kind}),'Play'),
@@ -114,6 +114,10 @@ export function pairMenu(e,f){
     const selectedIds=selected.map(r=>shotId(r.i))
     const changed=files?selected.length<count:!!selected.length
     const free=!files&&!job.inLanguage(values)
+    const teach=()=>{
+      active(e,job)
+      e.go('rhythm-lesson',{job,example:values.map(v=>v??0).join(''),answers:[]})
+    }
     const judgements=values.map(v=>v===1?(files?'Include':'Change'):v===null?'Fixed':files?'Omit':'Keep')
     const note=resultText(job,selected)+' '+(free?'This choice goes beyond the listed patterns. ':'')+
       (files?'Your list is unchanged.':'Your timeline is unchanged.')
@@ -137,11 +141,12 @@ export function pairMenu(e,f){
     return menu('Check the result',note,[
       changed?o('ready',files?'Use in file list':'Review selection',next,'Check',plural(selected.length,type)):
         o('unchanged',files?'Keep file list':'Keep originals',exit,'Check'),
+      !files&&selected.length&&selected.length<rows.length&&o('teach-rhythm','Teach a rhythm',teach,'Spline','New move'),
       o('see-all','Check each '+type,()=>e.go('proof-list',{job,state:s}),'ListChecks'),
       !files&&o('manual','Adjust positions',()=>e.go('positions',{word:job.word,selected:selectedIds,offset:0}),'SlidersHorizontal'),
       o('evidence','Save answer check',save,'FileJson','Positions only'),
       restart,cancel
-    ],{...props,proposed:judgements,spot:shown[0].i,reading:{job,items:shown.slice(0,2),result:true,count:selected.length,fixed,values}})
+    ],{...props,all:true,proposed:judgements,spot:shown[0].i,reading:{job,items:shown.slice(0,2),result:true,count:selected.length,fixed,values}})
   }
   const items=s.page.map(i=>rows[i])
   const tie=s.steps.length>=s.schedule.length

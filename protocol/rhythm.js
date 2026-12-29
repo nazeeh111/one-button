@@ -98,9 +98,33 @@ export function windowQuestion(n,options){
 }
 
 export function hasEvent(unit,query){
+  if(query?.returnBy!==undefined){
+    check(validRhythm(unit)&&Number.isInteger(query.returnBy)&&query.returnBy>=2&&query.returnBy<=61,'Invalid return boundary.')
+    return unit.length+1<=query.returnBy
+  }
   const {i,end,accent}=query
   check(validRhythm(unit)&&Number.isInteger(i)&&i>=0&&Number.isInteger(end)&&end>=i&&end<120&&typeof accent==='boolean','Invalid future range.')
   return fill(unit,end+1).slice(i).includes(accent?'1':'0')
+}
+
+// Every distinct repeating unit has a distinct earliest full return.
+// A balanced question about that return is a fallback only when neither
+// a single position nor an interval can keep the optimal binary depth.
+export function nextQuestion(n,options,single=false){
+  if(options.length<2)return null
+  const room=2**(Math.ceil(Math.log2(options.length))-1)
+  let point
+  for(let i=n;i<2*n;i++){
+    const on=options.filter(w=>w[i%w.length]==='1').length,off=options.length-on
+    if(Math.min(on,off)>(point?.balance??0))point={i,end:i,accent:true,balance:Math.min(on,off),on,off}
+  }
+  check(point,'The rhythms must differ within one more example.')
+  if(single||Math.max(point.on,point.off)<=room)return point
+  const interval=windowQuestion(n,options)
+  if(Math.max(interval.on,interval.off)<=room)return interval
+  const on=Math.floor(options.length/2)
+  const returnBy=options.map(w=>w.length).sort((a,b)=>a-b)[on-1]+1
+  return {returnBy,on,off:options.length-on,balance:on}
 }
 
 // Keep the narrower language available without discarding earlier answers.
@@ -109,20 +133,11 @@ export function teachLoop(example,history=[],single=false){
   let options=rhythms(example)
   check(Array.isArray(history)&&history.length<=n,'Invalid history.')
   for(const {query,value} of history){
-    check(query.i>=n&&query.end<2*n&&typeof value==='boolean','Invalid reply.')
+    check(typeof value==='boolean'&&(query.returnBy===undefined?query.i>=n&&query.end<2*n:query.returnBy<=n+1),'Invalid reply.')
     options=options.filter(unit=>hasEvent(unit,query)===value)
   }
   check(options.length,'The answers need a different rhythm.')
-  let next
-  if(options.length>1){
-    if(single){
-      for(let i=n;i<2*n;i++){
-        const on=options.filter(w=>w[i%w.length]==='1').length,off=options.length-on
-        if(Math.min(on,off)>(next?.balance??0))next={i,end:i,accent:true,balance:Math.min(on,off),on,off}
-      }
-      check(next,'The rhythms must differ within one more example.')
-    }else next=windowQuestion(n,options)
-  }
+  const next=nextQuestion(n,options,single)
   const future=Array.from({length:n},(_,j)=>{
     const first=options[0][(n+j)%options[0].length]
     return options.every(w=>w[(n+j)%w.length]===first)?first:'?'

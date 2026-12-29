@@ -138,6 +138,75 @@ export class View {
     replace($('recent'),el('h2','','Projects on device'),...recents,button('Plus','New project',()=>control('projects'),'nav-link'))
     replace($('support'),nav('demo','MonitorPlay','Watch demo'),nav('settings','Settings2','Switch setup'),nav('help','CircleHelp','How to use'))
   }
+  rhythm({job,unit,values,example,future,question,end,illustration,returnBy,starts,demo}){
+    const panel=$('proof-panel')
+    const heading=el('div','proof-summary')
+    const files=job.kind==='files'
+    heading.append(el('h2','',files?'File order':job.name),el('span','',files?'Positions only':'Preview only'))
+    const grid=el('div','rhythm-strips')
+    const draw=(label,pattern,offset=0,focus=-1)=>{
+      const width=focus===-1?24:Math.max(24,end-focus+1)
+      const margin=focus===-1?0:Math.floor((width-(end-focus+1))/2)
+      const start=Math.max(0,Math.min(pattern.length-width,focus-offset-margin)),display=pattern.slice(start,start+width)
+      const title=el('h3','',label)
+      if(display.length!==pattern.length)title.append(el('small','','Showing '+(start+1+offset)+'–'+(start+display.length+offset)+' of '+pattern.length))
+      const strip=el('div','beat-strip')
+      strip.style.setProperty('--beats',Math.min(display.length,12))
+      for(const [j,bit] of Array.from(display).entries()){
+        const i=j+offset+start
+        const box=el('div','beat')
+        box.dataset.bit=String(bit)
+        const word=String(bit)==='1'?(files?'Include':'Change'):String(bit)==='0'?(files?'Leave out':'Keep'):bit===null?'Fixed':'Undecided'
+        box.setAttribute('role','img')
+        box.setAttribute('aria-label','Position '+(i+1)+' · '+word)
+        if(focus!==-1&&i>=focus&&i<=end)box.setAttribute('aria-current','step')
+        box.append(el('strong','',String(i+1)),el('span','',String(bit)==='1'?'✓':bit==='?'?'?':bit===null?'×':'–'))
+        strip.append(box)
+      }
+      grid.append(title,strip)
+    }
+    if(example)draw(demo?'Opening example':'Your selection',example)
+    if(returnBy){
+      const returns=el('div','proof-options return-options')
+      for(const before of [true,false]){
+        const values=starts.filter(n=>(n<=returnBy)===before)
+        const line=el('div','')
+        line.append(el('h3','',before?'By position '+returnBy:'Later'),el('p','',values.join(', ')))
+        returns.append(line)
+      }
+      grid.append(el('h3','','Possible starting positions'),returns)
+    }
+    if(future)draw('What happens next?',future,example.length,question)
+    if(unit){
+      draw('One full repeat',unit)
+      if(values)draw(files?'Proposed file list':'Proposed timeline',values)
+      else if(!example)draw('The next 12 positions',unit.repeat(Math.ceil(12/unit.length)).slice(0,12))
+    }
+    const legend=el('p','beat-key',files?'✓ Include     – Leave out     × Fixed':'✓ Change     – Keep'+(future?'     ? Undecided':values?'     × Fixed':''))
+    replace(panel,heading)
+    if(illustration){
+      const story=el('div','proof-options illustration')
+      for(const [j,clip] of illustration.entries()){
+        const cell=el('div','')
+        cell.append(this.image(clip,job.kind),el('span','',j?'Change '+(question+1):'Keep '+(question+1)))
+        story.append(cell)
+      }
+      panel.append(story)
+    }else if(!files&&job.rows&&job.rows.length>=2){
+      const gallery=el('div','beat-gallery')
+      const bits=values||Array.from(example,Number)
+      const first=bits.findIndex(v=>v===1)
+      const offset=Math.max(0,Math.min(first-1,job.rows.length-3))
+      for(const r of job.rows.slice(offset,offset+3)){
+        const tile=el('div','')
+        const on=bits[r.i]===1
+        tile.append(this.image(on?r.after:r.before,job.kind),el('span','',r.label+(on?' · Change':' · Keep')))
+        gallery.append(tile)
+      }
+      panel.append(gallery)
+    }
+    panel.append(grid,legend)
+  }
   reading({job,items,intro,result,count,fixed,step,length,tie,values}){
     const panel=$('proof-panel'),isFile=job.kind==='files'
     const title=isFile?'File':job.kind==='film'?'Shot':'Card'
@@ -165,15 +234,21 @@ export class View {
       if(isFile){
         row.append(el('p','proof-path',r.info+' · '+r.detail))
       }
+      if(isFile){
+        const index=values?.[r.i]
+        const label=index===1?'Include':index===0?'Leave out':''
+        if(!intro)row.append(el('span','file-verdict',label))
+        list.append(row)
+        continue
+      }
       const options=el('div','proof-options')
       for(let j=0;j<2;j++){
-        const label=isFile?(j?'Include':'Leave out'):(j?job.name:'Original')
+        const label=j?job.name:'Original'
         const face=el('div','proof-face')
         face.setAttribute('role','img')
         const clip=j?r.after:r.before
-        face.setAttribute('aria-label',r.label+' · '+label+(isFile?'':' · '+detail(clip,job.kind)))
-        if(isFile)face.append(icon(j?'Folder':'X',18),el('span','',label))
-        else face.append(this.image(clip,job.kind))
+        face.setAttribute('aria-label',r.label+' · '+label+' · '+detail(clip,job.kind))
+        face.append(this.image(clip,job.kind))
         if(values&&values[r.i]===j)face.dataset.chosen='true'
         options.append(face)
       }
@@ -279,13 +354,15 @@ export class View {
     $('key-panel').hidden=!typing
     if(!typing)$('key-panel').replaceChildren()
     this.head()
-    document.body.classList.toggle('proofing',!!v.reading)
-    $('proof-panel').hidden=!v.reading
-    if(!v.reading)$('proof-panel').replaceChildren()
-    $('desk-panel').hidden=!v.desk||!!v.reading
-    if(v.reading){
+    const reviewing=!!(v.reading||v.rhythm)
+    document.body.classList.toggle('proofing',reviewing)
+    $('proof-panel').hidden=!reviewing
+    if(!reviewing)$('proof-panel').replaceChildren()
+    $('desk-panel').hidden=!v.desk||reviewing
+    if(reviewing){
       $('desk-panel').replaceChildren()
-      this.reading(v.reading)
+      if(v.rhythm)this.rhythm(v.rhythm)
+      else this.reading(v.reading)
       if(!v.desk)this.timeline()
     }else if(v.desk)deskView($('desk-panel'),v,e)
     else if(!typing){
@@ -337,6 +414,9 @@ export class View {
     if(target)target.dataset.lit='true'
     if(this.v.reading){
       const answer=this.v.items[idx]?.answer
+      if(!this.v.reading.result)$('proof-panel').querySelectorAll('.file-verdict').forEach((node,i)=>{
+        node.textContent=answer?(answer[i]?'Include':'Leave out'):''
+      })
       $('proof-panel').querySelectorAll('.proof-options').forEach((row,i)=>{
         for(let j=0;j<row.children.length;j++)row.children[j].toggleAttribute('data-offer',answer?.[i]===j)
       })

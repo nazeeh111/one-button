@@ -1,0 +1,3898 @@
+{
+  "lessons": [
+    {
+      "unit": "01010",
+      "learned": {
+        "name": "First light · 5 steps",
+        "rhythm": "01010",
+        "ops": [
+          {
+            "key": "palette",
+            "how": "set",
+            "value": "Ember"
+          },
+          {
+            "key": "light",
+            "how": "set",
+            "value": "Radiant"
+          }
+        ]
+      },
+      "presses": 3,
+      "ms": 7225,
+      "trace": [
+        {
+          "menu": "proof-page",
+          "id": "teach-rhythm",
+          "k": 1,
+          "ms": 19100
+        },
+        {
+          "menu": "rhythm-lesson",
+          "id": "rest-beat",
+          "k": 1,
+          "ms": 22150
+        },
+        {
+          "menu": "rhythm-confirm",
+          "id": "save-rhythm",
+          "k": 0,
+          "ms": 23275
+        }
+      ]
+    },
+    {
+      "unit": "0101001",
+      "learned": {
+        "name": "First light · 7 steps",
+        "rhythm": "0101001",
+        "ops": [
+          {
+            "key": "palette",
+            "how": "set",
+            "value": "Ember"
+          },
+          {
+            "key": "light",
+            "how": "set",
+            "value": "Radiant"
+          }
+        ]
+      },
+      "presses": 3,
+      "ms": 5300,
+      "trace": [
+        {
+          "menu": "proof-page",
+          "id": "teach-rhythm",
+          "k": 1,
+          "ms": 19100
+        },
+        {
+          "menu": "rhythm-lesson",
+          "id": "accent",
+          "k": 0,
+          "ms": 20225
+        },
+        {
+          "menu": "rhythm-confirm",
+          "id": "save-rhythm",
+          "k": 0,
+          "ms": 21350
+        }
+      ]
+    }
+  ],
+  "results": [
+    {
+      "method": "manual",
+      "n": 12,
+      "unit": "01010",
+      "goal": "010100101001",
+      "presses": 14,
+      "ms": 69400,
+      "trace": [
+        {
+          "id": "wake",
+          "ms": 0
+        },
+        {
+          "menu": "word",
+          "id": "scope",
+          "k": 3,
+          "ms": 6250
+        },
+        {
+          "menu": "scope",
+          "id": "positions",
+          "k": 5,
+          "ms": 15700
+        },
+        {
+          "menu": "positions",
+          "id": "toggle-S001",
+          "k": 0,
+          "ms": 16825
+        },
+        {
+          "menu": "positions",
+          "id": "toggle-S002",
+          "k": 1,
+          "ms": 19875
+        },
+        {
+          "menu": "positions",
+          "id": "toggle-S004",
+          "k": 3,
+          "ms": 26125
+        },
+        {
+          "menu": "positions",
+          "id": "more-positions",
+          "k": 4,
+          "ms": 33975
+        },
+        {
+          "menu": "positions",
+          "id": "toggle-S007",
+          "k": 2,
+          "ms": 38625
+        },
+        {
+          "menu": "positions",
+          "id": "more-positions",
+          "k": 4,
+          "ms": 46475
+        },
+        {
+          "menu": "positions",
+          "id": "toggle-S009",
+          "k": 0,
+          "ms": 47600
+        },
+        {
+          "menu": "positions",
+          "id": "toggle-S012",
+          "k": 3,
+          "ms": 53850
+        },
+        {
+          "menu": "positions",
+          "id": "ready",
+          "k": 5,
+          "ms": 63300
+        },
+        {
+          "menu": "batch",
+          "id": "confirm",
+          "k": 1,
+          "ms": 66350
+        },
+        {
+          "menu": "batch-confirm",
+          "id": "commit",
+          "k": 1,
+          "ms": 69400
+        }
+      ]
+    },
+    {
+      "method": "pairs",
+      "n": 12,
+      "unit": "01010",
+      "goal": "010100101001",
+      "presses": 20,
+      "ms": 39650,
+      "trace": [
+        {
+          "id": "wake",
+          "ms": 0
+        },
+        {
+          "menu": "word",
+          "id": "scope",
+          "k": 3,
+          "ms": 6250
+        },
+        {
+          "menu": "scope",
+          "id": "check-scope",
+          "k": 0,
+          "ms": 7375
+        },
+        {
+          "menu": "check-scope",
+          "id": "proofread",
+          "k": 0,
+          "ms": 8500
+        },
+        {
+          "menu": "proof-start",
+          "id": "pair",
+          "k": 0,
+          "ms": 9625
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 1,
+          "ms": 12675
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 2,
+          "ms": 17325
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-00",
+          "k": 0,
+          "ms": 18450
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 1,
+          "ms": 21500
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 1,
+          "ms": 24550
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 25675
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 26800
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 27925
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 29050
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 30175
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-00",
+          "k": 0,
+          "ms": 31300
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 32425
+        },
+        {
+          "menu": "proof-page",
+          "id": "ready",
+          "k": 0,
+          "ms": 33550
+        },
+        {
+          "menu": "batch",
+          "id": "confirm",
+          "k": 1,
+          "ms": 36600
+        },
+        {
+          "menu": "batch-confirm",
+          "id": "commit",
+          "k": 1,
+          "ms": 39650
+        }
+      ]
+    },
+    {
+      "method": "repeat",
+      "n": 12,
+      "unit": "01010",
+      "goal": "010100101001",
+      "presses": 5,
+      "ms": 8350,
+      "trace": [
+        {
+          "id": "wake",
+          "ms": 0
+        },
+        {
+          "menu": "word",
+          "id": "repeat-rhythm",
+          "k": 0,
+          "ms": 1125
+        },
+        {
+          "menu": "rhythm-use",
+          "id": "review-rhythm",
+          "k": 0,
+          "ms": 2250
+        },
+        {
+          "menu": "batch",
+          "id": "confirm",
+          "k": 1,
+          "ms": 5300
+        },
+        {
+          "menu": "batch-confirm",
+          "id": "commit",
+          "k": 1,
+          "ms": 8350
+        }
+      ]
+    },
+    {
+      "method": "recheck",
+      "n": 12,
+      "unit": "01010",
+      "goal": "010100101001",
+      "presses": 19,
+      "ms": 29225,
+      "trace": [
+        {
+          "id": "wake",
+          "ms": 0
+        },
+        {
+          "menu": "word",
+          "id": "repeat-rhythm",
+          "k": 0,
+          "ms": 1125
+        },
+        {
+          "menu": "rhythm-use",
+          "id": "proofread",
+          "k": 3,
+          "ms": 7375
+        },
+        {
+          "menu": "proof-start",
+          "id": "pair",
+          "k": 0,
+          "ms": 8500
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 9625
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 10750
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-00",
+          "k": 0,
+          "ms": 11875
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 13000
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 14125
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 15250
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 16375
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 17500
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 18625
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 19750
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-00",
+          "k": 0,
+          "ms": 20875
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 22000
+        },
+        {
+          "menu": "proof-page",
+          "id": "ready",
+          "k": 0,
+          "ms": 23125
+        },
+        {
+          "menu": "batch",
+          "id": "confirm",
+          "k": 1,
+          "ms": 26175
+        },
+        {
+          "menu": "batch-confirm",
+          "id": "commit",
+          "k": 1,
+          "ms": 29225
+        }
+      ]
+    },
+    {
+      "method": "manual",
+      "n": 24,
+      "unit": "01010",
+      "goal": "010100101001010010100101",
+      "presses": 22,
+      "ms": 111075,
+      "trace": [
+        {
+          "id": "wake",
+          "ms": 0
+        },
+        {
+          "menu": "word",
+          "id": "scope",
+          "k": 3,
+          "ms": 6250
+        },
+        {
+          "menu": "scope",
+          "id": "positions",
+          "k": 5,
+          "ms": 15700
+        },
+        {
+          "menu": "positions",
+          "id": "toggle-S001",
+          "k": 0,
+          "ms": 16825
+        },
+        {
+          "menu": "positions",
+          "id": "toggle-S002",
+          "k": 1,
+          "ms": 19875
+        },
+        {
+          "menu": "positions",
+          "id": "toggle-S004",
+          "k": 3,
+          "ms": 26125
+        },
+        {
+          "menu": "positions",
+          "id": "more-positions",
+          "k": 4,
+          "ms": 33975
+        },
+        {
+          "menu": "positions",
+          "id": "toggle-S007",
+          "k": 2,
+          "ms": 38625
+        },
+        {
+          "menu": "positions",
+          "id": "more-positions",
+          "k": 4,
+          "ms": 46475
+        },
+        {
+          "menu": "positions",
+          "id": "toggle-S009",
+          "k": 0,
+          "ms": 47600
+        },
+        {
+          "menu": "positions",
+          "id": "toggle-S012",
+          "k": 3,
+          "ms": 53850
+        },
+        {
+          "menu": "positions",
+          "id": "more-positions",
+          "k": 4,
+          "ms": 61700
+        },
+        {
+          "menu": "positions",
+          "id": "toggle-S014",
+          "k": 1,
+          "ms": 64750
+        },
+        {
+          "menu": "positions",
+          "id": "more-positions",
+          "k": 4,
+          "ms": 72600
+        },
+        {
+          "menu": "positions",
+          "id": "toggle-S017",
+          "k": 0,
+          "ms": 73725
+        },
+        {
+          "menu": "positions",
+          "id": "toggle-S019",
+          "k": 2,
+          "ms": 78375
+        },
+        {
+          "menu": "positions",
+          "id": "more-positions",
+          "k": 4,
+          "ms": 86225
+        },
+        {
+          "menu": "positions",
+          "id": "toggle-S022",
+          "k": 1,
+          "ms": 89275
+        },
+        {
+          "menu": "positions",
+          "id": "toggle-S024",
+          "k": 3,
+          "ms": 95525
+        },
+        {
+          "menu": "positions",
+          "id": "ready",
+          "k": 5,
+          "ms": 104975
+        },
+        {
+          "menu": "batch",
+          "id": "confirm",
+          "k": 1,
+          "ms": 108025
+        },
+        {
+          "menu": "batch-confirm",
+          "id": "commit",
+          "k": 1,
+          "ms": 111075
+        }
+      ]
+    },
+    {
+      "method": "pairs",
+      "n": 24,
+      "unit": "01010",
+      "goal": "010100101001010010100101",
+      "presses": 32,
+      "ms": 62450,
+      "trace": [
+        {
+          "id": "wake",
+          "ms": 0
+        },
+        {
+          "menu": "word",
+          "id": "scope",
+          "k": 3,
+          "ms": 6250
+        },
+        {
+          "menu": "scope",
+          "id": "check-scope",
+          "k": 0,
+          "ms": 7375
+        },
+        {
+          "menu": "check-scope",
+          "id": "proofread",
+          "k": 0,
+          "ms": 8500
+        },
+        {
+          "menu": "proof-start",
+          "id": "pair",
+          "k": 0,
+          "ms": 9625
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 1,
+          "ms": 12675
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 2,
+          "ms": 17325
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-00",
+          "k": 0,
+          "ms": 18450
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 1,
+          "ms": 21500
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 1,
+          "ms": 24550
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 25675
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 1,
+          "ms": 28725
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-00",
+          "k": 0,
+          "ms": 29850
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 1,
+          "ms": 32900
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 1,
+          "ms": 35950
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 2,
+          "ms": 40600
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 41725
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 42850
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 43975
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 45100
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 46225
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-00",
+          "k": 0,
+          "ms": 47350
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 48475
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 49600
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 50725
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 51850
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-00",
+          "k": 0,
+          "ms": 52975
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 54100
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 55225
+        },
+        {
+          "menu": "proof-page",
+          "id": "ready",
+          "k": 0,
+          "ms": 56350
+        },
+        {
+          "menu": "batch",
+          "id": "confirm",
+          "k": 1,
+          "ms": 59400
+        },
+        {
+          "menu": "batch-confirm",
+          "id": "commit",
+          "k": 1,
+          "ms": 62450
+        }
+      ]
+    },
+    {
+      "method": "repeat",
+      "n": 24,
+      "unit": "01010",
+      "goal": "010100101001010010100101",
+      "presses": 5,
+      "ms": 8350,
+      "trace": [
+        {
+          "id": "wake",
+          "ms": 0
+        },
+        {
+          "menu": "word",
+          "id": "repeat-rhythm",
+          "k": 0,
+          "ms": 1125
+        },
+        {
+          "menu": "rhythm-use",
+          "id": "review-rhythm",
+          "k": 0,
+          "ms": 2250
+        },
+        {
+          "menu": "batch",
+          "id": "confirm",
+          "k": 1,
+          "ms": 5300
+        },
+        {
+          "menu": "batch-confirm",
+          "id": "commit",
+          "k": 1,
+          "ms": 8350
+        }
+      ]
+    },
+    {
+      "method": "recheck",
+      "n": 24,
+      "unit": "01010",
+      "goal": "010100101001010010100101",
+      "presses": 31,
+      "ms": 42725,
+      "trace": [
+        {
+          "id": "wake",
+          "ms": 0
+        },
+        {
+          "menu": "word",
+          "id": "repeat-rhythm",
+          "k": 0,
+          "ms": 1125
+        },
+        {
+          "menu": "rhythm-use",
+          "id": "proofread",
+          "k": 3,
+          "ms": 7375
+        },
+        {
+          "menu": "proof-start",
+          "id": "pair",
+          "k": 0,
+          "ms": 8500
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 9625
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 10750
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-00",
+          "k": 0,
+          "ms": 11875
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 13000
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 14125
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 15250
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 16375
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-00",
+          "k": 0,
+          "ms": 17500
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 18625
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 19750
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 20875
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 22000
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 23125
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 24250
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 25375
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 26500
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-00",
+          "k": 0,
+          "ms": 27625
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 28750
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 29875
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 31000
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 32125
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-00",
+          "k": 0,
+          "ms": 33250
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 34375
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 35500
+        },
+        {
+          "menu": "proof-page",
+          "id": "ready",
+          "k": 0,
+          "ms": 36625
+        },
+        {
+          "menu": "batch",
+          "id": "confirm",
+          "k": 1,
+          "ms": 39675
+        },
+        {
+          "menu": "batch-confirm",
+          "id": "commit",
+          "k": 1,
+          "ms": 42725
+        }
+      ]
+    },
+    {
+      "method": "manual",
+      "n": 48,
+      "unit": "01010",
+      "goal": "010100101001010010100101001010010100101001010010",
+      "presses": 37,
+      "ms": 192975,
+      "trace": [
+        {
+          "id": "wake",
+          "ms": 0
+        },
+        {
+          "menu": "word",
+          "id": "scope",
+          "k": 3,
+          "ms": 6250
+        },
+        {
+          "menu": "scope",
+          "id": "positions",
+          "k": 5,
+          "ms": 15700
+        },
+        {
+          "menu": "positions",
+          "id": "toggle-S001",
+          "k": 0,
+          "ms": 16825
+        },
+        {
+          "menu": "positions",
+          "id": "toggle-S002",
+          "k": 1,
+          "ms": 19875
+        },
+        {
+          "menu": "positions",
+          "id": "toggle-S004",
+          "k": 3,
+          "ms": 26125
+        },
+        {
+          "menu": "positions",
+          "id": "more-positions",
+          "k": 4,
+          "ms": 33975
+        },
+        {
+          "menu": "positions",
+          "id": "toggle-S007",
+          "k": 2,
+          "ms": 38625
+        },
+        {
+          "menu": "positions",
+          "id": "more-positions",
+          "k": 4,
+          "ms": 46475
+        },
+        {
+          "menu": "positions",
+          "id": "toggle-S009",
+          "k": 0,
+          "ms": 47600
+        },
+        {
+          "menu": "positions",
+          "id": "toggle-S012",
+          "k": 3,
+          "ms": 53850
+        },
+        {
+          "menu": "positions",
+          "id": "more-positions",
+          "k": 4,
+          "ms": 61700
+        },
+        {
+          "menu": "positions",
+          "id": "toggle-S014",
+          "k": 1,
+          "ms": 64750
+        },
+        {
+          "menu": "positions",
+          "id": "more-positions",
+          "k": 4,
+          "ms": 72600
+        },
+        {
+          "menu": "positions",
+          "id": "toggle-S017",
+          "k": 0,
+          "ms": 73725
+        },
+        {
+          "menu": "positions",
+          "id": "toggle-S019",
+          "k": 2,
+          "ms": 78375
+        },
+        {
+          "menu": "positions",
+          "id": "more-positions",
+          "k": 4,
+          "ms": 86225
+        },
+        {
+          "menu": "positions",
+          "id": "toggle-S022",
+          "k": 1,
+          "ms": 89275
+        },
+        {
+          "menu": "positions",
+          "id": "toggle-S024",
+          "k": 3,
+          "ms": 95525
+        },
+        {
+          "menu": "positions",
+          "id": "more-positions",
+          "k": 4,
+          "ms": 103375
+        },
+        {
+          "menu": "positions",
+          "id": "toggle-S027",
+          "k": 2,
+          "ms": 108025
+        },
+        {
+          "menu": "positions",
+          "id": "more-positions",
+          "k": 4,
+          "ms": 115875
+        },
+        {
+          "menu": "positions",
+          "id": "toggle-S029",
+          "k": 0,
+          "ms": 117000
+        },
+        {
+          "menu": "positions",
+          "id": "toggle-S032",
+          "k": 3,
+          "ms": 123250
+        },
+        {
+          "menu": "positions",
+          "id": "more-positions",
+          "k": 4,
+          "ms": 131100
+        },
+        {
+          "menu": "positions",
+          "id": "toggle-S034",
+          "k": 1,
+          "ms": 134150
+        },
+        {
+          "menu": "positions",
+          "id": "more-positions",
+          "k": 4,
+          "ms": 142000
+        },
+        {
+          "menu": "positions",
+          "id": "toggle-S037",
+          "k": 0,
+          "ms": 143125
+        },
+        {
+          "menu": "positions",
+          "id": "toggle-S039",
+          "k": 2,
+          "ms": 147775
+        },
+        {
+          "menu": "positions",
+          "id": "more-positions",
+          "k": 4,
+          "ms": 155625
+        },
+        {
+          "menu": "positions",
+          "id": "toggle-S042",
+          "k": 1,
+          "ms": 158675
+        },
+        {
+          "menu": "positions",
+          "id": "toggle-S044",
+          "k": 3,
+          "ms": 164925
+        },
+        {
+          "menu": "positions",
+          "id": "more-positions",
+          "k": 4,
+          "ms": 172775
+        },
+        {
+          "menu": "positions",
+          "id": "toggle-S047",
+          "k": 2,
+          "ms": 177425
+        },
+        {
+          "menu": "positions",
+          "id": "ready",
+          "k": 5,
+          "ms": 186875
+        },
+        {
+          "menu": "batch",
+          "id": "confirm",
+          "k": 1,
+          "ms": 189925
+        },
+        {
+          "menu": "batch-confirm",
+          "id": "commit",
+          "k": 1,
+          "ms": 192975
+        }
+      ]
+    },
+    {
+      "method": "pairs",
+      "n": 48,
+      "unit": "01010",
+      "goal": "010100101001010010100101001010010100101001010010",
+      "presses": 56,
+      "ms": 126625,
+      "trace": [
+        {
+          "id": "wake",
+          "ms": 0
+        },
+        {
+          "menu": "word",
+          "id": "scope",
+          "k": 3,
+          "ms": 6250
+        },
+        {
+          "menu": "scope",
+          "id": "check-scope",
+          "k": 0,
+          "ms": 7375
+        },
+        {
+          "menu": "check-scope",
+          "id": "proofread",
+          "k": 0,
+          "ms": 8500
+        },
+        {
+          "menu": "proof-start",
+          "id": "pair",
+          "k": 0,
+          "ms": 9625
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 1,
+          "ms": 12675
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 2,
+          "ms": 17325
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-00",
+          "k": 0,
+          "ms": 18450
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 1,
+          "ms": 21500
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 1,
+          "ms": 24550
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 25675
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 1,
+          "ms": 28725
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-00",
+          "k": 0,
+          "ms": 29850
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 1,
+          "ms": 32900
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 1,
+          "ms": 35950
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 2,
+          "ms": 40600
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 41725
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-00",
+          "k": 3,
+          "ms": 47975
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 1,
+          "ms": 51025
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 1,
+          "ms": 54075
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 2,
+          "ms": 58725
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 2,
+          "ms": 63375
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-00",
+          "k": 2,
+          "ms": 68025
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 2,
+          "ms": 72675
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 1,
+          "ms": 75725
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 2,
+          "ms": 80375
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 2,
+          "ms": 85025
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-00",
+          "k": 0,
+          "ms": 86150
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 3,
+          "ms": 92400
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 93525
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 94650
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 95775
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 96900
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-00",
+          "k": 0,
+          "ms": 98025
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 99150
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 100275
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 101400
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 102525
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-00",
+          "k": 0,
+          "ms": 103650
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 104775
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 105900
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 107025
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 108150
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-00",
+          "k": 0,
+          "ms": 109275
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 110400
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 111525
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 112650
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 113775
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-00",
+          "k": 0,
+          "ms": 114900
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 116025
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 117150
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 118275
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-00",
+          "k": 0,
+          "ms": 119400
+        },
+        {
+          "menu": "proof-page",
+          "id": "ready",
+          "k": 0,
+          "ms": 120525
+        },
+        {
+          "menu": "batch",
+          "id": "confirm",
+          "k": 1,
+          "ms": 123575
+        },
+        {
+          "menu": "batch-confirm",
+          "id": "commit",
+          "k": 1,
+          "ms": 126625
+        }
+      ]
+    },
+    {
+      "method": "repeat",
+      "n": 48,
+      "unit": "01010",
+      "goal": "010100101001010010100101001010010100101001010010",
+      "presses": 5,
+      "ms": 8350,
+      "trace": [
+        {
+          "id": "wake",
+          "ms": 0
+        },
+        {
+          "menu": "word",
+          "id": "repeat-rhythm",
+          "k": 0,
+          "ms": 1125
+        },
+        {
+          "menu": "rhythm-use",
+          "id": "review-rhythm",
+          "k": 0,
+          "ms": 2250
+        },
+        {
+          "menu": "batch",
+          "id": "confirm",
+          "k": 1,
+          "ms": 5300
+        },
+        {
+          "menu": "batch-confirm",
+          "id": "commit",
+          "k": 1,
+          "ms": 8350
+        }
+      ]
+    },
+    {
+      "method": "recheck",
+      "n": 48,
+      "unit": "01010",
+      "goal": "010100101001010010100101001010010100101001010010",
+      "presses": 55,
+      "ms": 69725,
+      "trace": [
+        {
+          "id": "wake",
+          "ms": 0
+        },
+        {
+          "menu": "word",
+          "id": "repeat-rhythm",
+          "k": 0,
+          "ms": 1125
+        },
+        {
+          "menu": "rhythm-use",
+          "id": "proofread",
+          "k": 3,
+          "ms": 7375
+        },
+        {
+          "menu": "proof-start",
+          "id": "pair",
+          "k": 0,
+          "ms": 8500
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 9625
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 10750
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-00",
+          "k": 0,
+          "ms": 11875
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 13000
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 14125
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 15250
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 16375
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-00",
+          "k": 0,
+          "ms": 17500
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 18625
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 19750
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 20875
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 22000
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-00",
+          "k": 0,
+          "ms": 23125
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 24250
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 25375
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 26500
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 27625
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-00",
+          "k": 0,
+          "ms": 28750
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 29875
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 31000
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 32125
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 33250
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-00",
+          "k": 0,
+          "ms": 34375
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 35500
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 36625
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 37750
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 38875
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 40000
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-00",
+          "k": 0,
+          "ms": 41125
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 42250
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 43375
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 44500
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 45625
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-00",
+          "k": 0,
+          "ms": 46750
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 47875
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 49000
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 50125
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 51250
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-00",
+          "k": 0,
+          "ms": 52375
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 53500
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 54625
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 55750
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 56875
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-00",
+          "k": 0,
+          "ms": 58000
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 59125
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 60250
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 61375
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-00",
+          "k": 0,
+          "ms": 62500
+        },
+        {
+          "menu": "proof-page",
+          "id": "ready",
+          "k": 0,
+          "ms": 63625
+        },
+        {
+          "menu": "batch",
+          "id": "confirm",
+          "k": 1,
+          "ms": 66675
+        },
+        {
+          "menu": "batch-confirm",
+          "id": "commit",
+          "k": 1,
+          "ms": 69725
+        }
+      ]
+    },
+    {
+      "method": "manual",
+      "n": 12,
+      "unit": "0101001",
+      "goal": "010100101010",
+      "presses": 14,
+      "ms": 67800,
+      "trace": [
+        {
+          "id": "wake",
+          "ms": 0
+        },
+        {
+          "menu": "word",
+          "id": "scope",
+          "k": 3,
+          "ms": 6250
+        },
+        {
+          "menu": "scope",
+          "id": "positions",
+          "k": 5,
+          "ms": 15700
+        },
+        {
+          "menu": "positions",
+          "id": "toggle-S001",
+          "k": 0,
+          "ms": 16825
+        },
+        {
+          "menu": "positions",
+          "id": "toggle-S002",
+          "k": 1,
+          "ms": 19875
+        },
+        {
+          "menu": "positions",
+          "id": "toggle-S004",
+          "k": 3,
+          "ms": 26125
+        },
+        {
+          "menu": "positions",
+          "id": "more-positions",
+          "k": 4,
+          "ms": 33975
+        },
+        {
+          "menu": "positions",
+          "id": "toggle-S007",
+          "k": 2,
+          "ms": 38625
+        },
+        {
+          "menu": "positions",
+          "id": "more-positions",
+          "k": 4,
+          "ms": 46475
+        },
+        {
+          "menu": "positions",
+          "id": "toggle-S009",
+          "k": 0,
+          "ms": 47600
+        },
+        {
+          "menu": "positions",
+          "id": "toggle-S011",
+          "k": 2,
+          "ms": 52250
+        },
+        {
+          "menu": "positions",
+          "id": "ready",
+          "k": 5,
+          "ms": 61700
+        },
+        {
+          "menu": "batch",
+          "id": "confirm",
+          "k": 1,
+          "ms": 64750
+        },
+        {
+          "menu": "batch-confirm",
+          "id": "commit",
+          "k": 1,
+          "ms": 67800
+        }
+      ]
+    },
+    {
+      "method": "pairs",
+      "n": 12,
+      "unit": "0101001",
+      "goal": "010100101010",
+      "presses": 20,
+      "ms": 44775,
+      "trace": [
+        {
+          "id": "wake",
+          "ms": 0
+        },
+        {
+          "menu": "word",
+          "id": "scope",
+          "k": 3,
+          "ms": 6250
+        },
+        {
+          "menu": "scope",
+          "id": "check-scope",
+          "k": 0,
+          "ms": 7375
+        },
+        {
+          "menu": "check-scope",
+          "id": "proofread",
+          "k": 0,
+          "ms": 8500
+        },
+        {
+          "menu": "proof-start",
+          "id": "pair",
+          "k": 0,
+          "ms": 9625
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 1,
+          "ms": 12675
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 2,
+          "ms": 17325
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-00",
+          "k": 0,
+          "ms": 18450
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 1,
+          "ms": 21500
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 1,
+          "ms": 24550
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 3,
+          "ms": 30800
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 31925
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 33050
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 34175
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 35300
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 36425
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-00",
+          "k": 0,
+          "ms": 37550
+        },
+        {
+          "menu": "proof-page",
+          "id": "ready",
+          "k": 0,
+          "ms": 38675
+        },
+        {
+          "menu": "batch",
+          "id": "confirm",
+          "k": 1,
+          "ms": 41725
+        },
+        {
+          "menu": "batch-confirm",
+          "id": "commit",
+          "k": 1,
+          "ms": 44775
+        }
+      ]
+    },
+    {
+      "method": "repeat",
+      "n": 12,
+      "unit": "0101001",
+      "goal": "010100101010",
+      "presses": 5,
+      "ms": 8350,
+      "trace": [
+        {
+          "id": "wake",
+          "ms": 0
+        },
+        {
+          "menu": "word",
+          "id": "repeat-rhythm",
+          "k": 0,
+          "ms": 1125
+        },
+        {
+          "menu": "rhythm-use",
+          "id": "review-rhythm",
+          "k": 0,
+          "ms": 2250
+        },
+        {
+          "menu": "batch",
+          "id": "confirm",
+          "k": 1,
+          "ms": 5300
+        },
+        {
+          "menu": "batch-confirm",
+          "id": "commit",
+          "k": 1,
+          "ms": 8350
+        }
+      ]
+    },
+    {
+      "method": "recheck",
+      "n": 12,
+      "unit": "0101001",
+      "goal": "010100101010",
+      "presses": 19,
+      "ms": 29225,
+      "trace": [
+        {
+          "id": "wake",
+          "ms": 0
+        },
+        {
+          "menu": "word",
+          "id": "repeat-rhythm",
+          "k": 0,
+          "ms": 1125
+        },
+        {
+          "menu": "rhythm-use",
+          "id": "proofread",
+          "k": 3,
+          "ms": 7375
+        },
+        {
+          "menu": "proof-start",
+          "id": "pair",
+          "k": 0,
+          "ms": 8500
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 9625
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 10750
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-00",
+          "k": 0,
+          "ms": 11875
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 13000
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 14125
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 15250
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 16375
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 17500
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 18625
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 19750
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 20875
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-00",
+          "k": 0,
+          "ms": 22000
+        },
+        {
+          "menu": "proof-page",
+          "id": "ready",
+          "k": 0,
+          "ms": 23125
+        },
+        {
+          "menu": "batch",
+          "id": "confirm",
+          "k": 1,
+          "ms": 26175
+        },
+        {
+          "menu": "batch-confirm",
+          "id": "commit",
+          "k": 1,
+          "ms": 29225
+        }
+      ]
+    },
+    {
+      "method": "manual",
+      "n": 24,
+      "unit": "0101001",
+      "goal": "010100101010010101001010",
+      "presses": 22,
+      "ms": 109475,
+      "trace": [
+        {
+          "id": "wake",
+          "ms": 0
+        },
+        {
+          "menu": "word",
+          "id": "scope",
+          "k": 3,
+          "ms": 6250
+        },
+        {
+          "menu": "scope",
+          "id": "positions",
+          "k": 5,
+          "ms": 15700
+        },
+        {
+          "menu": "positions",
+          "id": "toggle-S001",
+          "k": 0,
+          "ms": 16825
+        },
+        {
+          "menu": "positions",
+          "id": "toggle-S002",
+          "k": 1,
+          "ms": 19875
+        },
+        {
+          "menu": "positions",
+          "id": "toggle-S004",
+          "k": 3,
+          "ms": 26125
+        },
+        {
+          "menu": "positions",
+          "id": "more-positions",
+          "k": 4,
+          "ms": 33975
+        },
+        {
+          "menu": "positions",
+          "id": "toggle-S007",
+          "k": 2,
+          "ms": 38625
+        },
+        {
+          "menu": "positions",
+          "id": "more-positions",
+          "k": 4,
+          "ms": 46475
+        },
+        {
+          "menu": "positions",
+          "id": "toggle-S009",
+          "k": 0,
+          "ms": 47600
+        },
+        {
+          "menu": "positions",
+          "id": "toggle-S011",
+          "k": 2,
+          "ms": 52250
+        },
+        {
+          "menu": "positions",
+          "id": "more-positions",
+          "k": 4,
+          "ms": 60100
+        },
+        {
+          "menu": "positions",
+          "id": "toggle-S014",
+          "k": 1,
+          "ms": 63150
+        },
+        {
+          "menu": "positions",
+          "id": "toggle-S016",
+          "k": 3,
+          "ms": 69400
+        },
+        {
+          "menu": "positions",
+          "id": "more-positions",
+          "k": 4,
+          "ms": 77250
+        },
+        {
+          "menu": "positions",
+          "id": "toggle-S018",
+          "k": 1,
+          "ms": 80300
+        },
+        {
+          "menu": "positions",
+          "id": "more-positions",
+          "k": 4,
+          "ms": 88150
+        },
+        {
+          "menu": "positions",
+          "id": "toggle-S021",
+          "k": 0,
+          "ms": 89275
+        },
+        {
+          "menu": "positions",
+          "id": "toggle-S023",
+          "k": 2,
+          "ms": 93925
+        },
+        {
+          "menu": "positions",
+          "id": "ready",
+          "k": 5,
+          "ms": 103375
+        },
+        {
+          "menu": "batch",
+          "id": "confirm",
+          "k": 1,
+          "ms": 106425
+        },
+        {
+          "menu": "batch-confirm",
+          "id": "commit",
+          "k": 1,
+          "ms": 109475
+        }
+      ]
+    },
+    {
+      "method": "pairs",
+      "n": 24,
+      "unit": "0101001",
+      "goal": "010100101010010101001010",
+      "presses": 32,
+      "ms": 74300,
+      "trace": [
+        {
+          "id": "wake",
+          "ms": 0
+        },
+        {
+          "menu": "word",
+          "id": "scope",
+          "k": 3,
+          "ms": 6250
+        },
+        {
+          "menu": "scope",
+          "id": "check-scope",
+          "k": 0,
+          "ms": 7375
+        },
+        {
+          "menu": "check-scope",
+          "id": "proofread",
+          "k": 0,
+          "ms": 8500
+        },
+        {
+          "menu": "proof-start",
+          "id": "pair",
+          "k": 0,
+          "ms": 9625
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 1,
+          "ms": 12675
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 2,
+          "ms": 17325
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-00",
+          "k": 0,
+          "ms": 18450
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 1,
+          "ms": 21500
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 1,
+          "ms": 24550
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 3,
+          "ms": 30800
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 1,
+          "ms": 33850
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 2,
+          "ms": 38500
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 2,
+          "ms": 43150
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-00",
+          "k": 0,
+          "ms": 44275
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 1,
+          "ms": 47325
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 3,
+          "ms": 53575
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 54700
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 55825
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 56950
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 58075
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 59200
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-00",
+          "k": 0,
+          "ms": 60325
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 61450
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 62575
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 63700
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 64825
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 65950
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-00",
+          "k": 0,
+          "ms": 67075
+        },
+        {
+          "menu": "proof-page",
+          "id": "ready",
+          "k": 0,
+          "ms": 68200
+        },
+        {
+          "menu": "batch",
+          "id": "confirm",
+          "k": 1,
+          "ms": 71250
+        },
+        {
+          "menu": "batch-confirm",
+          "id": "commit",
+          "k": 1,
+          "ms": 74300
+        }
+      ]
+    },
+    {
+      "method": "repeat",
+      "n": 24,
+      "unit": "0101001",
+      "goal": "010100101010010101001010",
+      "presses": 5,
+      "ms": 8350,
+      "trace": [
+        {
+          "id": "wake",
+          "ms": 0
+        },
+        {
+          "menu": "word",
+          "id": "repeat-rhythm",
+          "k": 0,
+          "ms": 1125
+        },
+        {
+          "menu": "rhythm-use",
+          "id": "review-rhythm",
+          "k": 0,
+          "ms": 2250
+        },
+        {
+          "menu": "batch",
+          "id": "confirm",
+          "k": 1,
+          "ms": 5300
+        },
+        {
+          "menu": "batch-confirm",
+          "id": "commit",
+          "k": 1,
+          "ms": 8350
+        }
+      ]
+    },
+    {
+      "method": "recheck",
+      "n": 24,
+      "unit": "0101001",
+      "goal": "010100101010010101001010",
+      "presses": 31,
+      "ms": 42725,
+      "trace": [
+        {
+          "id": "wake",
+          "ms": 0
+        },
+        {
+          "menu": "word",
+          "id": "repeat-rhythm",
+          "k": 0,
+          "ms": 1125
+        },
+        {
+          "menu": "rhythm-use",
+          "id": "proofread",
+          "k": 3,
+          "ms": 7375
+        },
+        {
+          "menu": "proof-start",
+          "id": "pair",
+          "k": 0,
+          "ms": 8500
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 9625
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 10750
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-00",
+          "k": 0,
+          "ms": 11875
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 13000
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 14125
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 15250
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 16375
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 17500
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 18625
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-00",
+          "k": 0,
+          "ms": 19750
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 20875
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 22000
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 23125
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 24250
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 25375
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 26500
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 27625
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-00",
+          "k": 0,
+          "ms": 28750
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 29875
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 31000
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 32125
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 33250
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 34375
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-00",
+          "k": 0,
+          "ms": 35500
+        },
+        {
+          "menu": "proof-page",
+          "id": "ready",
+          "k": 0,
+          "ms": 36625
+        },
+        {
+          "menu": "batch",
+          "id": "confirm",
+          "k": 1,
+          "ms": 39675
+        },
+        {
+          "menu": "batch-confirm",
+          "id": "commit",
+          "k": 1,
+          "ms": 42725
+        }
+      ]
+    },
+    {
+      "method": "manual",
+      "n": 48,
+      "unit": "0101001",
+      "goal": "010100101010010101001010100101010010101001010100",
+      "presses": 38,
+      "ms": 196025,
+      "trace": [
+        {
+          "id": "wake",
+          "ms": 0
+        },
+        {
+          "menu": "word",
+          "id": "scope",
+          "k": 3,
+          "ms": 6250
+        },
+        {
+          "menu": "scope",
+          "id": "positions",
+          "k": 5,
+          "ms": 15700
+        },
+        {
+          "menu": "positions",
+          "id": "toggle-S001",
+          "k": 0,
+          "ms": 16825
+        },
+        {
+          "menu": "positions",
+          "id": "toggle-S002",
+          "k": 1,
+          "ms": 19875
+        },
+        {
+          "menu": "positions",
+          "id": "toggle-S004",
+          "k": 3,
+          "ms": 26125
+        },
+        {
+          "menu": "positions",
+          "id": "more-positions",
+          "k": 4,
+          "ms": 33975
+        },
+        {
+          "menu": "positions",
+          "id": "toggle-S007",
+          "k": 2,
+          "ms": 38625
+        },
+        {
+          "menu": "positions",
+          "id": "more-positions",
+          "k": 4,
+          "ms": 46475
+        },
+        {
+          "menu": "positions",
+          "id": "toggle-S009",
+          "k": 0,
+          "ms": 47600
+        },
+        {
+          "menu": "positions",
+          "id": "toggle-S011",
+          "k": 2,
+          "ms": 52250
+        },
+        {
+          "menu": "positions",
+          "id": "more-positions",
+          "k": 4,
+          "ms": 60100
+        },
+        {
+          "menu": "positions",
+          "id": "toggle-S014",
+          "k": 1,
+          "ms": 63150
+        },
+        {
+          "menu": "positions",
+          "id": "toggle-S016",
+          "k": 3,
+          "ms": 69400
+        },
+        {
+          "menu": "positions",
+          "id": "more-positions",
+          "k": 4,
+          "ms": 77250
+        },
+        {
+          "menu": "positions",
+          "id": "toggle-S018",
+          "k": 1,
+          "ms": 80300
+        },
+        {
+          "menu": "positions",
+          "id": "more-positions",
+          "k": 4,
+          "ms": 88150
+        },
+        {
+          "menu": "positions",
+          "id": "toggle-S021",
+          "k": 0,
+          "ms": 89275
+        },
+        {
+          "menu": "positions",
+          "id": "toggle-S023",
+          "k": 2,
+          "ms": 93925
+        },
+        {
+          "menu": "positions",
+          "id": "more-positions",
+          "k": 4,
+          "ms": 101775
+        },
+        {
+          "menu": "positions",
+          "id": "toggle-S025",
+          "k": 0,
+          "ms": 102900
+        },
+        {
+          "menu": "positions",
+          "id": "toggle-S028",
+          "k": 3,
+          "ms": 109150
+        },
+        {
+          "menu": "positions",
+          "id": "more-positions",
+          "k": 4,
+          "ms": 117000
+        },
+        {
+          "menu": "positions",
+          "id": "toggle-S030",
+          "k": 1,
+          "ms": 120050
+        },
+        {
+          "menu": "positions",
+          "id": "toggle-S032",
+          "k": 3,
+          "ms": 126300
+        },
+        {
+          "menu": "positions",
+          "id": "more-positions",
+          "k": 4,
+          "ms": 134150
+        },
+        {
+          "menu": "positions",
+          "id": "toggle-S035",
+          "k": 2,
+          "ms": 138800
+        },
+        {
+          "menu": "positions",
+          "id": "more-positions",
+          "k": 4,
+          "ms": 146650
+        },
+        {
+          "menu": "positions",
+          "id": "toggle-S037",
+          "k": 0,
+          "ms": 147775
+        },
+        {
+          "menu": "positions",
+          "id": "toggle-S039",
+          "k": 2,
+          "ms": 152425
+        },
+        {
+          "menu": "positions",
+          "id": "more-positions",
+          "k": 4,
+          "ms": 160275
+        },
+        {
+          "menu": "positions",
+          "id": "toggle-S042",
+          "k": 1,
+          "ms": 163325
+        },
+        {
+          "menu": "positions",
+          "id": "toggle-S044",
+          "k": 3,
+          "ms": 169575
+        },
+        {
+          "menu": "positions",
+          "id": "more-positions",
+          "k": 4,
+          "ms": 177425
+        },
+        {
+          "menu": "positions",
+          "id": "toggle-S046",
+          "k": 1,
+          "ms": 180475
+        },
+        {
+          "menu": "positions",
+          "id": "ready",
+          "k": 5,
+          "ms": 189925
+        },
+        {
+          "menu": "batch",
+          "id": "confirm",
+          "k": 1,
+          "ms": 192975
+        },
+        {
+          "menu": "batch-confirm",
+          "id": "commit",
+          "k": 1,
+          "ms": 196025
+        }
+      ]
+    },
+    {
+      "method": "pairs",
+      "n": 48,
+      "unit": "0101001",
+      "goal": "010100101010010101001010100101010010101001010100",
+      "presses": 56,
+      "ms": 140075,
+      "trace": [
+        {
+          "id": "wake",
+          "ms": 0
+        },
+        {
+          "menu": "word",
+          "id": "scope",
+          "k": 3,
+          "ms": 6250
+        },
+        {
+          "menu": "scope",
+          "id": "check-scope",
+          "k": 0,
+          "ms": 7375
+        },
+        {
+          "menu": "check-scope",
+          "id": "proofread",
+          "k": 0,
+          "ms": 8500
+        },
+        {
+          "menu": "proof-start",
+          "id": "pair",
+          "k": 0,
+          "ms": 9625
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 1,
+          "ms": 12675
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 2,
+          "ms": 17325
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-00",
+          "k": 0,
+          "ms": 18450
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 1,
+          "ms": 21500
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 1,
+          "ms": 24550
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 3,
+          "ms": 30800
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 1,
+          "ms": 33850
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 2,
+          "ms": 38500
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 2,
+          "ms": 43150
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-00",
+          "k": 0,
+          "ms": 44275
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 1,
+          "ms": 47325
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 3,
+          "ms": 53575
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 2,
+          "ms": 58225
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 2,
+          "ms": 62875
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 2,
+          "ms": 67525
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 2,
+          "ms": 72175
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-00",
+          "k": 0,
+          "ms": 73300
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 3,
+          "ms": 79550
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 2,
+          "ms": 84200
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 1,
+          "ms": 87250
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 2,
+          "ms": 91900
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 2,
+          "ms": 96550
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 2,
+          "ms": 101200
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-00",
+          "k": 2,
+          "ms": 105850
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 106975
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 108100
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 109225
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 110350
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 111475
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-00",
+          "k": 0,
+          "ms": 112600
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 113725
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 114850
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 115975
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 117100
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 118225
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 119350
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-00",
+          "k": 0,
+          "ms": 120475
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 121600
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 122725
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 123850
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 124975
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 126100
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 127225
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-00",
+          "k": 0,
+          "ms": 128350
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 129475
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 130600
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 131725
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-00",
+          "k": 0,
+          "ms": 132850
+        },
+        {
+          "menu": "proof-page",
+          "id": "ready",
+          "k": 0,
+          "ms": 133975
+        },
+        {
+          "menu": "batch",
+          "id": "confirm",
+          "k": 1,
+          "ms": 137025
+        },
+        {
+          "menu": "batch-confirm",
+          "id": "commit",
+          "k": 1,
+          "ms": 140075
+        }
+      ]
+    },
+    {
+      "method": "repeat",
+      "n": 48,
+      "unit": "0101001",
+      "goal": "010100101010010101001010100101010010101001010100",
+      "presses": 5,
+      "ms": 8350,
+      "trace": [
+        {
+          "id": "wake",
+          "ms": 0
+        },
+        {
+          "menu": "word",
+          "id": "repeat-rhythm",
+          "k": 0,
+          "ms": 1125
+        },
+        {
+          "menu": "rhythm-use",
+          "id": "review-rhythm",
+          "k": 0,
+          "ms": 2250
+        },
+        {
+          "menu": "batch",
+          "id": "confirm",
+          "k": 1,
+          "ms": 5300
+        },
+        {
+          "menu": "batch-confirm",
+          "id": "commit",
+          "k": 1,
+          "ms": 8350
+        }
+      ]
+    },
+    {
+      "method": "recheck",
+      "n": 48,
+      "unit": "0101001",
+      "goal": "010100101010010101001010100101010010101001010100",
+      "presses": 55,
+      "ms": 69725,
+      "trace": [
+        {
+          "id": "wake",
+          "ms": 0
+        },
+        {
+          "menu": "word",
+          "id": "repeat-rhythm",
+          "k": 0,
+          "ms": 1125
+        },
+        {
+          "menu": "rhythm-use",
+          "id": "proofread",
+          "k": 3,
+          "ms": 7375
+        },
+        {
+          "menu": "proof-start",
+          "id": "pair",
+          "k": 0,
+          "ms": 8500
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 9625
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 10750
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-00",
+          "k": 0,
+          "ms": 11875
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 13000
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 14125
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 15250
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 16375
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 17500
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 18625
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-00",
+          "k": 0,
+          "ms": 19750
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 20875
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 22000
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 23125
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 24250
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 25375
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 26500
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-00",
+          "k": 0,
+          "ms": 27625
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 28750
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 29875
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 31000
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 32125
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 33250
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 34375
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-00",
+          "k": 0,
+          "ms": 35500
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 36625
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 37750
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 38875
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 40000
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 41125
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-00",
+          "k": 0,
+          "ms": 42250
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 43375
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 44500
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 45625
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 46750
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 47875
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 49000
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-00",
+          "k": 0,
+          "ms": 50125
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 51250
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 52375
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 53500
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 54625
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 55750
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-01",
+          "k": 0,
+          "ms": 56875
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-00",
+          "k": 0,
+          "ms": 58000
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 59125
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 60250
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-10",
+          "k": 0,
+          "ms": 61375
+        },
+        {
+          "menu": "proof-page",
+          "id": "pick-00",
+          "k": 0,
+          "ms": 62500
+        },
+        {
+          "menu": "proof-page",
+          "id": "ready",
+          "k": 0,
+          "ms": 63625
+        },
+        {
+          "menu": "batch",
+          "id": "confirm",
+          "k": 1,
+          "ms": 66675
+        },
+        {
+          "menu": "batch-confirm",
+          "id": "commit",
+          "k": 1,
+          "ms": 69725
+        }
+      ]
+    }
+  ]
+}

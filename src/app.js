@@ -487,9 +487,11 @@ export function mount(){
     editor.show('line')
     refresh()
   }
-  else if(q.has('trial')&&q.has('pairs')){
+  else if(q.has('trial')&&(q.has('pairs')||q.has('rhythm'))){
     book.storeWord('First light',[{key:'palette',how:'set',value:'Ember'},{key:'light',how:'set',value:'Radiant'}],['actor'])
-    editor.show('proof-start',{job:filmQuestions(editor,book.s.words[0])})
+    const job=filmQuestions(editor,book.s.words[0])
+    if(q.has('rhythm'))editor.show('rhythm-lesson',{job,example:'0101001',answers:[],demo:true})
+    else editor.show('proof-start',{job})
     refresh()
   }
   else if(q.has('trial')&&q.has('check')){

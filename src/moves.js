@@ -1,3 +1,4 @@
+import {proposeRhythm} from './rhythm-menu.js'
 import { hasBend,bend,bendNote } from './gesture.js'
 import { figureStyles, validValue, fieldNames, maxPoints, maxWords, tell, same, copy, clamp, makeClip, shared, describe } from './domain.js'
 import { induce, hypotheses, program, probe, refine, discover, compose, applyWord, explain, maxOps, wordTitle, describeWord } from './language.js'
@@ -6,6 +7,7 @@ import { batch,shotId } from '../protocol/timeline.js'
 import { option as o, menu, plural, shortening } from './items.js'
 
 function titleFor(word) {
+  if(word.rhythm)return word.rhythm.length+'-step rhythm'
   return word.ops.length===1?explain(word.ops[0]):plural(word.ops.length,'instruction')
 }
 function startLesson(editor,from,to,groups=induce(from,to)) {
@@ -66,7 +68,8 @@ export function moveMenu(e,f) {
       const changed=describe(c,result)
       const note=skipped.length?'Skipped '+skipped.map(k=>fieldNames[k].toLowerCase()).join(', ')+'.':gains.length?bendNote(Math.min(...gains)):shortening(describeWord(word),118)
       return menu(word.name,note,[
-        changed.length&&o('apply','Use this move',()=>{b.use(word);e.home('Used '+word.name)},'Check',plural(changed.length,'change')),
+        word.rhythm&&o('repeat-rhythm','Repeat across the project',()=>e.go('rhythm-use',proposeRhythm(e,word,word.rhythm)),'GalleryHorizontalEnd',word.rhythm.length+' steps'),
+        changed.length&&o('apply',word.rhythm?'Use on this '+e.type+' only':'Use this move',()=>{b.use(word);e.home('Used '+word.name)},'Check',plural(changed.length,'change')),
         o('preview-play','Watch preview',()=>e.effect('clip',{clip:result,kind:p.kind}),'Play'),
         p.clips.length>1&&o('scope','Across the project',()=>e.go('scope',{word}),'Clapperboard','Preview set'),
         o('instructions','See instructions',()=>e.go('rules',{word}),'ListChecks'),

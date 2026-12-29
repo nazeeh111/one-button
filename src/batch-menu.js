@@ -32,7 +32,8 @@ export function batchMenu(e,f){
         o('match',p.kind==='film'?'Same subject':'Same palette',()=>prepare(match),'Fish',String(match.length)),
         o('alternate','Every other '+item,()=>prepare(all.filter((_,i)=>(i-idx)%2===0)),'Shuffle'),
         o('scope-lesson','Learn from examples',()=>e.go('scope-lesson',{word:f.word,labels:{}}),'BrainCircuit','Ask me where'),
-        manual(f.word,[shotId(idx)])
+        manual(f.word,[shotId(idx)]),
+        b.s.words.some(w=>w.rhythm)&&o('rhythms','Borrow a rhythm',()=>e.go('rhythm-library',{word:f.word}),'Spline')
       ],{all:true})
     }
     case 'check-scope':{

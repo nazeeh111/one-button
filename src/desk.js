@@ -1,3 +1,4 @@
+import {repeatSelection} from '../protocol/rhythm.js'
 import {verifyPairs} from '../protocol/proofread.js'
 import {review,propose,request,pending,prepare,decide,check,parsePacket} from '../protocol/review.js'
 import {filePolicy,emptyPolicy,readSources,validRules,fileRule,matches,explanations,materialize,inventory} from '../protocol/files.js'
@@ -152,8 +153,20 @@ export class Desk{
     check(this.ready&&generation===this.generation&&!this.unresolved.length,'The file list changed. Review again.')
     const initial=this.rows.map(r=>r.path?1:null)
     const result=verifyPairs(initial,single,proof)
+    this.narrow(result.map(x=>x===1))
+  }
+  selectRhythm(generation,rhythm){
+    this.exclusions.ensureCurrent()
+    check(this.ready&&generation===this.generation&&!this.unresolved.length,'The file list changed. Review again.')
+    this.narrow(repeatSelection(rhythm,this.rows.map(r=>!!r.path)))
+  }
+  narrow(keep){
+    check(this.ready&&!this.unresolved.length,'Finish reviewing your file list first.')
+    check(Array.isArray(keep)&&keep.length===this.comparison.rows.length&&Array.from(keep).every(v=>typeof v==='boolean'),'Invalid file selection.')
     let comparison=this.comparison
-    for(const [i,v] of result.entries())if(v===0)comparison=decide(comparison,comparison.rows[i].id,'Omit')
+    for(const [i,row] of this.comparison.rows.entries()){
+      if(!keep[i]&&row.chosen&&row.chosen!=='Omit')comparison=decide(comparison,row.id,'Omit')
+    }
     if(comparison!==this.comparison)this.replace({...this.current,comparison})
   }
   async changeRules(pref){
