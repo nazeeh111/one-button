@@ -138,6 +138,55 @@ export class View {
     replace($('recent'),el('h2','','Projects on device'),...recents,button('Plus','New project',()=>control('projects'),'nav-link'))
     replace($('support'),nav('demo','MonitorPlay','Watch demo'),nav('settings','Settings2','Switch setup'),nav('help','CircleHelp','How to use'))
   }
+  reading({job,items,intro,result,count,fixed,step,length,tie,values}){
+    const panel=$('proof-panel'),isFile=job.kind==='files'
+    const title=isFile?'File':job.kind==='film'?'Shot':'Card'
+    const info=el('div','proof-summary')
+    const positions=plural(count,title.toLowerCase())
+    const group=result?positions+(isFile?' included':' to change'):intro?positions+' to check':tie?'Final check':'Question '+step+' of '+length
+    info.append(el('h2','',group))
+    const caption=result&&count>items.length?'Showing '+items.length+' of '+count:
+      fixed?fixed+' left out of check':result?'Ready for review':intro?'Preview only':'Check the choices below'
+    info.append(el('span','',caption))
+    const list=el('div','proof-rows'+(isFile?' proof-files':''))
+    if(!isFile){
+      const headers=el('div','proof-headers')
+      headers.append(el('span','','Original'),el('span','',job.name))
+      list.append(headers)
+    }
+    for(const r of items){
+      const row=el('section','proof-row')
+      const sub=el('h3','proof-label')
+      sub.append(el('strong','',r.label))
+      const name=el('span','',r.title)
+      name.title=r.title
+      sub.append(name)
+      row.append(sub)
+      if(isFile){
+        row.append(el('p','proof-path',r.info+' · '+r.detail))
+      }
+      const options=el('div','proof-options')
+      for(let j=0;j<2;j++){
+        const label=isFile?(j?'Include':'Leave out'):(j?job.name:'Original')
+        const face=el('div','proof-face')
+        face.setAttribute('role','img')
+        const clip=j?r.after:r.before
+        face.setAttribute('aria-label',r.label+' · '+label+(isFile?'':' · '+detail(clip,job.kind)))
+        if(isFile)face.append(icon(j?'Folder':'X',18),el('span','',label))
+        else face.append(this.image(clip,job.kind))
+        if(values&&values[r.i]===j)face.dataset.chosen='true'
+        options.append(face)
+      }
+      row.append(options)
+      if(!isFile){
+        const changes=el('p','proof-changes',r.detail)
+        changes.title=r.detail
+        row.append(changes)
+      }
+      list.append(row)
+    }
+    replace(panel,info,list)
+  }
   monitor(v) {
     const b=this.editor.book,c=v.clip||b.clip,kind=v.kind||b.kind,control=this.control
     const frame=kind+JSON.stringify(c)
@@ -230,8 +279,15 @@ export class View {
     $('key-panel').hidden=!typing
     if(!typing)$('key-panel').replaceChildren()
     this.head()
-    $('desk-panel').hidden=!v.desk
-    if(v.desk)deskView($('desk-panel'),v,e)
+    document.body.classList.toggle('proofing',!!v.reading)
+    $('proof-panel').hidden=!v.reading
+    if(!v.reading)$('proof-panel').replaceChildren()
+    $('desk-panel').hidden=!v.desk||!!v.reading
+    if(v.reading){
+      $('desk-panel').replaceChildren()
+      this.reading(v.reading)
+      if(!v.desk)this.timeline()
+    }else if(v.desk)deskView($('desk-panel'),v,e)
     else if(!typing){
       $('desk-panel').replaceChildren()
       this.monitor(v)
@@ -279,6 +335,12 @@ export class View {
     const target=this.targets[idx]
     this.active=target
     if(target)target.dataset.lit='true'
+    if(this.v.reading){
+      const answer=this.v.items[idx]?.answer
+      $('proof-panel').querySelectorAll('.proof-options').forEach((row,i)=>{
+        for(let j=0;j<row.children.length;j++)row.children[j].toggleAttribute('data-offer',answer?.[i]===j)
+      })
+    }
     const nextChoice=$('next-choice')
     if(nextChoice){
       const upcoming=sc.running&&idx+1<this.v.items.length?this.v.items[idx+1]:null

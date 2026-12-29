@@ -1,3 +1,4 @@
+import {filmQuestions} from './pair-menu.js'
 import {patternNames,portableScope} from './patterns.js'
 import { menu,option as o,plural,shortening } from './items.js'
 import { same,describe,secondsOf,clockText,subjectName } from './domain.js'
@@ -26,7 +27,7 @@ export function batchMenu(e,f){
       const match=all.filter((_,i)=>p.kind==='film'?subjectName(p.clips[i])===subjectName(b.clip):p.clips[i].palette===b.clip.palette)
       return menu('Where does it belong?','Try “'+f.word.name+'” across this '+timeline+'. You can review every change and undo them together.',[
         portableScope(f.word.scope,p.kind)&&o('saved','Try saved pattern',()=>e.go('scope-lesson',{word:f.word,labels:{},prior:f.word.scope}),'Bookmark',plural(f.word.scope.length,'rule')),
-        o('check-scope','Check my intention',()=>e.go('check-scope',{word:f.word}),'ListChecks','Allow a slip'),
+        o('check-scope','Check my intention',()=>e.go('check-scope',{word:f.word}),'ListChecks','Any selection'),
         o('every','Every '+item,()=>prepare(all),'GalleryHorizontalEnd',String(all.length)),
         o('match',p.kind==='film'?'Same subject':'Same palette',()=>prepare(match),'Fish',String(match.length)),
         o('alternate','Every other '+item,()=>prepare(all.filter((_,i)=>(i-idx)%2===0)),'Shuffle'),
@@ -36,8 +37,9 @@ export function batchMenu(e,f){
     }
     case 'check-scope':{
       const start=allowance=>e.go('witness',{word:f.word,answers:[],allowance})
-      return menu('Check my intention','Your starting '+item+' anchors the pattern. You can change your mind since the last use. For a selection outside these patterns, choose exact positions.',[
-        o('one-slip','Allow one wrong answer',()=>start(1),'CheckCheck','May ask again'),
+      return menu('Check my intention','Choose any combination to check every editable '+item+'. Pattern checks assume a listed pattern that includes your starting '+item+'.',[
+        o('proofread','Any combination',()=>e.go('proof-start',{job:filmQuestions(e,f.word)}),'Columns2','Allow a slip'),
+        o('one-slip','Allow one wrong answer',()=>start(1),'CheckCheck','Patterns only'),
         o('quick-check','Quick check',()=>start(0),'Check','Assumes exact answers'),
         o('which-rules','See possible patterns',()=>e.go('pattern-names',{ids:Object.keys(patternNames).filter(id=>portableScope([id],p.kind)),possible:true}),'ListChecks'),
         manual(f.word,[shotId(idx)]),
@@ -58,11 +60,12 @@ export function batchMenu(e,f){
         return menu('Check the result',label+' · '+list(selected)+' would change. '+explanation,[
           selected.length&&o('ready','Review selection',()=>prepare(selected),'Check',plural(selected.length,item)),
           manual(f.word,selected),
+          o('proofread','Check every position',()=>e.go('proof-start',{job:filmQuestions(e,f.word,selected)}),'Columns2','Any selection'),
           selected.length&&!same(ids,f.word.scope)&&o('save-pattern','Remember where',()=>e.go('pin-scope',{word:f.word,ids,selected}),'Bookmark',plural(ids.length,'rule')),
           o('names','Show matching patterns',()=>e.go('pattern-names',{ids}),'ListChecks'),
           o('evidence','Save answer check',()=>e.effect('desk-download',{title:'Answer check',file:{name:'Selection.witness.json',blob:new Blob([JSON.stringify(proof,null,2)],{type:'application/json'})}}),'FileJson','Positions only'),
           again
-        ],{proposed:mark(selected),backLabel:f.answers.length?'Undo last answer':'Back'})
+        ],{all:true,proposed:mark(selected),backLabel:f.answers.length?'Undo last answer':'Back'})
       }
       const i=question.index,start=p.clips[i],result=applyWord(f.word,start,p.kind,b.s.locks).result
       const answer=flag=>e.go('witness',{word:f.word,allowance:f.allowance,answers:[...f.answers,[i,flag]]})

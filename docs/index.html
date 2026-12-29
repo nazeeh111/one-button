@@ -402,6 +402,68 @@ body.in-desk #monitor, body.in-desk #sequence,body.in-desk #toolbar{display:none
   #key-panel .key-letter.choice{font-size:22px;padding-top:6px}
   .large #key-panel .key-letter.choice{font-size:27px}
 }
+
+/* A visible comparison is a question. Only the separate review can apply it. */
+.proofing #monitor{display:none}
+#proof-panel{display:flex;min-width:0;flex-direction:column;justify-content:center;gap:18px;padding:var(--pad);background:var(--surface);border-radius:var(--radius)}
+.proof-summary,.proof-label{display:flex;align-items:baseline;gap:14px;justify-content:space-between}
+.proof-summary h2{font-size:17px}
+.proof-summary span,.proof-changes,.proof-path{color:var(--muted);font-weight:400;font-size:13px;line-height:1.45}
+.proof-rows{display:grid;align-content:center;gap:16px}
+.proof-headers,.proof-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.proof-headers{color:var(--muted);font-size:14px;line-height:1.4;border-bottom:1px solid var(--border);padding-bottom:9px;overflow-wrap:anywhere}
+.proof-row{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.proof-label{justify-content:flex-start;font-size:15px;font-weight:500;gap:10px}
+.proof-label strong{flex:none;font-weight:600}
+.proof-label span{color:var(--muted);font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.proof-face{overflow:hidden;border-radius:8px;position:relative;isolation:isolate}
+.proof-face canvas{width:100%;height:auto;aspect-ratio:16/9;display:block}
+.proof-face[data-offer],.proof-face[data-chosen]{outline:3px solid #fff;outline-offset:1px}
+.proof-face[data-chosen]{outline-color:var(--accent)}
+.proof-face[data-chosen]::after{content:'✓';position:absolute;right:9px;top:8px;border-radius:50%;background:#fff;color:#080808;font-weight:700;display:grid;place-items:center;width:25px;height:25px}
+.proof-changes{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.proof-files{gap:20px}
+.proof-files .proof-label span{white-space:normal;color:var(--text);overflow-wrap:anywhere;unicode-bidi:plaintext}
+.proof-files .proof-label{align-items:start}
+.proof-files .proof-path{overflow-wrap:anywhere;unicode-bidi:plaintext}
+.proof-files .proof-row{border-top:1px solid var(--border);padding-top:18px;gap:12px}
+.proof-files .proof-face{color:var(--muted);background:#222;display:flex;align-items:center;justify-content:center;min-height:54px;gap:8px;font-weight:500}
+.proof-files .proof-face:is([data-chosen],[data-offer]){color:#fff;background:#303030}
+.proof-files .proof-face[data-chosen]::after{position:static;width:20px;height:20px}
+.proofing .choice[data-command^="pick-"]{font-weight:600}
+.proofing .choice[data-command="details"]{background:none;color:var(--muted)}
+.proofing .choice[data-command="details"]:hover{color:#fff;background:#202020}
+.large :is(.proof-summary span,.proof-changes,.proof-path,.proof-label,.proof-headers){font-size:17px}
+@media(max-width:900px){
+  #proof-panel{gap:12px}
+  .proof-rows{gap:12px}
+  .proof-face canvas{max-height:145px;object-fit:contain;background:#080808}
+  .proof-files .proof-face{min-height:40px}
+  .proofing #main-grid{gap:10px}
+}
+@media(max-width:620px){
+  #proof-panel{padding:12px;gap:10px}
+  .proof-summary h2{font-size:15px}
+  .proof-summary span,.proof-changes,.proof-path{font-size:12px}
+  .proof-summary{text-align:left;gap:10px}
+  .proof-summary span{text-align:right}
+  .proof-rows{gap:9px}
+  .proof-row{gap:6px}
+  .proof-headers,.proof-options{gap:10px;font-size:13px}
+  .proof-headers{padding-bottom:5px}
+  .proof-face{border-radius:5px}
+  .proof-label{font-size:14px}
+  .proof-files .proof-row{gap:8px;padding-top:9px}
+  .proof-files .proof-face{font-size:13px;gap:4px}
+  .proof-files .proof-label{display:grid;gap:4px}
+  .proofing #deck{gap:9px}
+  .proofing #choices:not(.has-hints) .choice{min-height:45px;padding:8px;gap:6px}
+  .proofing #choices:not(.has-hints) .choice>svg:first-child{width:16px}
+}
+@media(forced-colors:active){
+  .proof-face[data-offer],.proof-face[data-chosen]{outline:4px solid Highlight}
+  .proof-face canvas{forced-color-adjust:none}
+}
 </style>
 </head>
 <body>
@@ -433,6 +495,7 @@ body.in-desk #monitor, body.in-desk #sequence,body.in-desk #toolbar{display:none
           <div id="transport"></div>
           <div id="shot-summary"></div>
         </section>
+        <section id="proof-panel" aria-label="Review choices" hidden></section>
         <section id="key-panel" aria-label="Writing board" hidden></section>
         <section id="desk-panel" aria-label="File preview" hidden></section>
         <section id="deck" aria-labelledby="menu-title">
@@ -1641,28 +1704,6 @@ return {makeRenderer}
 })()
 </script>
 <script>
-OB["patterns"]=(()=>{
-// Stable wire identifiers for scope predicates. A saved scope is a *set* of
-// possible meanings, not a guess about which one the person intended.
-const patternNames={
-  all:'Every position',anchor:'Just this one',after:'From here on',before:'Through here',
-  second:'Every other position',third:'Every third position',near:'Nearby positions',
-  actor:'Same subject',place:'Same world',weather:'Same atmosphere',palette:'Same palette',
-  action:'Same movement',size:'Same scale',light:'Same exposure',lens:'Same camera',
-  curve:'Same rhythm',cut:'Same transition',seconds:'Same duration',
-  either:'Same subject or world',both:'Same subject and world',pace:'Same pace'
-}
-function validScope(value){
-  return Array.isArray(value)&&value.length>0&&value.length<=Object.keys(patternNames).length&&
-    new Set(value).size===value.length&&value.every(k=>typeof k==='string'&&Object.hasOwn(patternNames,k))
-}
-function portableScope(value,kind){
-  return validScope(value)&&(kind==='film'||value.every(key=>!['actor','place','weather','either','both'].includes(key)))
-}
-
-return {patternNames,validScope,portableScope}
-})()
-
 OB["review"]=(()=>{
 // Portable, non-executing proposal format. No files, UI or network calls.
 // Context, choices and labels come exclusively from a trusted local adapter.
@@ -1790,6 +1831,199 @@ function parsePacket(raw){
 }
 
 return {formats,utf8,check,record,digest,validDigest,contract,request,propose,review,decide,pending,prepare,validatePlan,parsePacket}
+})()
+
+OB["proofread"]=(()=>{
+// A local question concerns at most a few explicit effects. One press either
+// reports the whole page is correct, or supplies ONE counterexample. Never infer
+// anything about other rows from a correction. Keep authorisation separate.
+const {check,record}=OB["review"]
+
+const format='one-button.proofread/1'
+const range=(n,max)=>Number.isInteger(n)&&n>=0&&n<max
+const equal=(a,b)=>Array.isArray(b)&&a.length===b.length&&a.every((v,i)=>v===b[i])
+const vector=(sizes,values)=>Array.isArray(values)&&sizes.length===values.length&&sizes.every((n,i)=>range(values[i],n))
+
+// Intersect all point constraints except (possibly) one *entire* reply.
+// Return the indices of two incompatible replies as soon as they are found.
+function intersect(n,replies,skip=-1){
+  const value=Array(n).fill(-1),origin=Array(n)
+  for(let j=0;j<replies.length;j++){
+    if(j===skip)continue
+    for(const [i,v] of replies[j]){
+      if(value[i]!==-1&&value[i]!==v)return {conflict:[origin[i],j]}
+      value[i]=v
+      origin[i]=j
+    }
+  }
+  return {value}
+}
+function resolve(sizes,shown,allowance,replies,counts){
+  const {conflict}=intersect(sizes.length,replies)
+  // If two statements conflict, any feasible vector must discard one of
+  // those two. Each surviving branch is just a partially completed vector.
+  const branches=conflict&&allowance?conflict.map(j=>intersect(sizes.length,replies,j)).filter(b=>!b.conflict):[]
+  const impossible=!!conflict&&!branches.length
+  const open=[]
+  if(!impossible)for(let i=0;i<sizes.length;i++){
+    if(sizes[i]===1)continue
+    if(conflict){
+      const v=branches[0].value[i]
+      if(v>=0&&branches.every(b=>b.value[i]===v))shown[i]=v
+      else open.push(i)
+    }else if(counts[i]<=allowance)open.push(i)
+  }
+  return {conflict:!!conflict,impossible,open,result:!impossible&&!open.length?[...shown]:null}
+}
+function inspect(s){
+  const {sizes,shown,allowance,replies,counts,width,fixed}=s
+  const evidence=resolve(sizes,shown,allowance,replies,counts)
+  const {open}=evidence
+  // On a clean route, unmentioned positions go first. Fill the last
+  // partial page with positions that need a second observation.
+  const page=fixed?open.filter(i=>i<width*(1+Math.floor(open[0]/width))):
+    [...open].sort((a,b)=>counts[a]-counts[b]||a-b).slice(0,width).sort((a,b)=>a-b)
+  return {...s,...evidence,page}
+}
+
+// Positions and choices are zero-based. A single allowed choice is fixed.
+// The host keeps the actual effects private and freezes their meanings.
+function proofread(sizes,initial,{allowance=1,width=3,fixed=false}={}){
+  check(Array.isArray(sizes)&&sizes.length>0&&sizes.length<=1024&&
+    Array.from(sizes).every(n=>Number.isInteger(n)&&range(n-1,64))&&vector(sizes,initial),'Invalid proofreading choices.')
+  check(range(allowance,2)&&Number.isInteger(width)&&width>=1&&width<=8&&typeof fixed==='boolean','Invalid proofreading settings.')
+  return inspect({sizes:[...sizes],initial:[...initial],shown:[...initial],allowance,width,fixed,
+    counts:Array(sizes.length).fill(0),steps:[],replies:[]})
+}
+
+// null means an explicit "everything shown is right". Undefined, a timeout
+// and a missing input are never answers. Only the trusted UI calls this.
+function reply(s,correction){
+  check(s.page.length>0,'No open question.')
+  const group=correction===null
+  check(group||Array.isArray(correction)&&correction.length===2&&s.page.includes(correction[0])&&
+    range(correction[1],s.sizes[correction[0]])&&correction[1]!==s.shown[correction[0]],'Choose a different value on this page.')
+  const facts=group?s.page.map(i=>[i,s.shown[i]]):[[...correction]]
+  const counts=[...s.counts],shown=[...s.shown]
+  for(const [i,v] of facts){shown[i]=v;counts[i]++}
+  const step={page:[...s.page],correction:group?null:[...correction]}
+  return inspect({...s,shown,counts,replies:[...s.replies,facts],steps:[...s.steps,step]})
+}
+
+// Portable evidence contains only integers and the layout. It does not
+// authenticate the person, reproduce the labels, or authorize any effect.
+function transcript(s){
+  check(s.result,'The result is not unique.')
+  const {sizes,initial,width,allowance,fixed,steps,result}=s
+  return {format,sizes,initial,width,allowance,fixed,steps,result}
+}
+function verifyReading(sizes,initial,proof,options={}){
+  let s=proofread(sizes,initial,options)
+  check(record(proof,['format','sizes','initial','width','allowance','fixed','steps','result'])&&proof.format===format&&
+    equal(s.sizes,proof.sizes)&&equal(s.initial,proof.initial)&&s.width===proof.width&&s.allowance===proof.allowance&&s.fixed===proof.fixed&&
+    Array.isArray(proof.steps)&&proof.steps.length<=3*s.sizes.length,'Wrong proofreading context.')
+  for(const step of proof.steps){
+    check(record(step,['page','correction'])&&equal(s.page,step.page),'Wrong group.')
+    s=reply(s,step.correction)
+  }
+  check(s.result&&equal(s.result,proof.result),'The transcript does not establish this result.')
+  return s.result
+}
+
+// An alternative to group corrections. Each answer reports the full,
+// explicit value of one or two independent binary rows. Null in the initial
+// list is a row fixed by the host. There is no default on missing input.
+const pairFormat='one-button.pairs/1'
+function cycle(items,single){
+  if(single||items.length<2)return items.flatMap(i=>[[i],[i]])
+  const pages=[]
+  // Put disjoint pairs first. A fresh item precedes a familiar one
+  // when an odd-length sequence wraps around.
+  for(const start of [0,1])for(let i=start;i<items.length;i+=2)
+    pages.push([items[i],items[(i+1)%items.length]])
+  return pages
+}
+
+function nextPair(s){
+  const {schedule,steps,shown,sizes,initial,counts,replies}=s
+  let page=schedule[steps.length],result=null,impossible=false
+  if(!page){
+    const evidence=resolve(sizes,shown,1,replies,counts)
+    // Every position now has two statements. The only possible
+    // ambiguity is between the two reports of the same row or pair.
+    page=evidence.open
+    impossible=evidence.impossible
+    if(evidence.result)result=shown.map((v,i)=>initial[i]===null?null:v)
+    check(page.length<=2&&(!page.length||steps.length===schedule.length),'Unexpected tie.')
+  }
+  const choices=[]
+  if(page.length)for(let code=0;code<2**page.length;code++)
+    choices.push(page.map((i,j)=>shown[i]^((code>>j)&1)))
+  return {...s,page,choices,result,impossible}
+}
+
+function pairs(initial,single=false){
+  check(Array.isArray(initial)&&initial.length>=1&&initial.length<=1024&&
+    Array.from(initial).every(v=>v===null||range(v,2))&&typeof single==='boolean','Invalid pair choices.')
+  const items=initial.map((v,i)=>v===null?-1:i).filter(i=>i>=0)
+  return nextPair({initial:[...initial],single,schedule:cycle(items,single),
+    sizes:initial.map(v=>v===null?1:2),shown:initial.map(v=>v??0),counts:initial.map(()=>0),replies:[],steps:[]})
+}
+
+function answerPair(s,values){
+  check(s.choices.some(choice=>equal(choice,values)),'Choose an explicit answer for the current items.')
+  const counts=[...s.counts],shown=[...s.shown]
+  const facts=s.page.map((i,j)=>{
+    counts[i]++
+    shown[i]=values[j]
+    return [i,values[j]]
+  })
+  const step={page:[...s.page],values:[...values]}
+  return nextPair({...s,counts,shown,replies:[...s.replies,facts],steps:[...s.steps,step]})
+}
+
+function pairTranscript(s){
+  check(s.result,'No unique pair result.')
+  return {format:pairFormat,initial:[...s.initial],single:s.single,
+    steps:s.steps.map(r=>({page:[...r.page],values:[...r.values]})),result:[...s.result]}
+}
+
+function verifyPairs(initial,single,proof){
+  let s=pairs(initial,single)
+  check(record(proof,['format','initial','single','steps','result'])&&proof.format===pairFormat&&
+    equal(initial,proof.initial)&&single===proof.single&&Array.isArray(proof.steps)&&
+    proof.steps.length<=s.schedule.length+1,'Wrong pair context.')
+  for(const step of proof.steps){
+    check(record(step,['page','values'])&&equal(s.page,step.page),'Wrong pair.')
+    s=answerPair(s,step.values)
+  }
+  check(s.result&&equal(s.result,proof.result),'The pair replies do not establish this result.')
+  return s.result
+}
+
+return {proofread,reply,transcript,verifyReading,pairs,answerPair,pairTranscript,verifyPairs}
+})()
+
+OB["patterns"]=(()=>{
+// Stable wire identifiers for scope predicates. A saved scope is a *set* of
+// possible meanings, not a guess about which one the person intended.
+const patternNames={
+  all:'Every position',anchor:'Just this one',after:'From here on',before:'Through here',
+  second:'Every other position',third:'Every third position',near:'Nearby positions',
+  actor:'Same subject',place:'Same world',weather:'Same atmosphere',palette:'Same palette',
+  action:'Same movement',size:'Same scale',light:'Same exposure',lens:'Same camera',
+  curve:'Same rhythm',cut:'Same transition',seconds:'Same duration',
+  either:'Same subject or world',both:'Same subject and world',pace:'Same pace'
+}
+function validScope(value){
+  return Array.isArray(value)&&value.length>0&&value.length<=Object.keys(patternNames).length&&
+    new Set(value).size===value.length&&value.every(k=>typeof k==='string'&&Object.hasOwn(patternNames,k))
+}
+function portableScope(value,kind){
+  return validScope(value)&&(kind==='film'||value.every(key=>!['actor','place','weather','either','both'].includes(key)))
+}
+
+return {patternNames,validScope,portableScope}
 })()
 
 OB["gesture"]=(()=>{
@@ -2573,6 +2807,7 @@ return {fileDomain,lanes,limitBytes,limitFiles,extension,classify,tokens,filenam
 })()
 
 OB["desk"]=(()=>{
+const {verifyPairs}=OB["proofread"]
 const {review,propose,request,pending,prepare,decide,check,parsePacket}=OB["review"]
 const {filePolicy,emptyPolicy,readSources,validRules,fileRule,matches,explanations,materialize,inventory}=OB["files"]
 const {copy,same}=OB["domain"]
@@ -2719,6 +2954,17 @@ class Desk{
     const comparison=decide(this.comparison,id,value)
     this.replace({...this.current,comparison})
   }
+  // Only the live host can choose this action. Checking a selection can
+  // narrow the staged set. It cannot restore omitted files or change folders.
+  acceptSelection(generation,proof,single){
+    this.exclusions.ensureCurrent()
+    check(this.ready&&generation===this.generation&&!this.unresolved.length,'The file list changed. Review again.')
+    const initial=this.rows.map(r=>r.path?1:null)
+    const result=verifyPairs(initial,single,proof)
+    let comparison=this.comparison
+    for(const [i,v] of result.entries())if(v===0)comparison=decide(comparison,comparison.rows[i].id,'Omit')
+    if(comparison!==this.comparison)this.replace({...this.current,comparison})
+  }
   async changeRules(pref){
     const id=this.generation
     const next=await filePolicy(this.meta,pref)
@@ -2783,6 +3029,192 @@ function bytes(n){
 }
 
 return {Exclusions,demoSources,examplePlanner,Desk,bytes}
+})()
+
+OB["items"]=(()=>{
+// Both the visual studio and the experiment consume the same finite choices.
+function option(id,label,run,icon='ChevronRight',hint='',thumb=null) {
+  return {id,label,run,icon,hint,thumb}
+}
+function menu(title,note,items,extra={}) {
+  return {title,note,items,...extra}
+}
+function plural(n,unit) {
+  return n+' '+unit+(n===1?'':'s')
+}
+function shortening(str,n=34){
+  return str.length<=n?str:str.slice(0,n-1).trimEnd()+'…'
+}
+const icons={place:'Mountain',actor:'Fish',palette:'Palette',weather:'CloudMoon',action:'Move',size:'Scaling',light:'Sun',lens:'Camera',curve:'Spline',seconds:'Timer',cut:'Blend',path:'Route',caption:'Captions',ink:'PencilLine'}
+
+return {option,menu,plural,shortening,icons}
+})()
+
+OB["pair-menu"]=(()=>{
+const {pairs,answerPair,pairTranscript,verifyPairs}=OB["proofread"]
+const {check}=OB["review"]
+const {scopeModel,shotId,batch}=OB["timeline"]
+const {applyWord}=OB["language"]
+const {same,copy,describe,subjectName}=OB["domain"]
+const {bytes}=OB["desk"]
+const {menu,option:o,plural,shortening}=OB["items"]
+
+// Keep the meanings in the host. The question engine only sees positions,
+// two possible values and fixed rows. A transcript cannot execute the edit.
+function filmQuestions(e,word,selected=null){
+  const b=e.book,p=b.project
+  const {preferred,masks}=scopeModel(p,b.s.index,word,b.s.locks)
+  const prior=preferred.length===1?preferred[0]:null
+  const rows=p.clips.map((before,i)=>{
+    const after=applyWord(word,before,p.kind,b.s.locks).result
+    const matches=p.kind==='film'?subjectName(before)===subjectName(b.clip):before.palette===b.clip.palette
+    const predicted=selected?selected.includes(shotId(i)):prior?prior[i]==='1':matches
+    const label=(p.kind==='film'?'Shot ':'Card ')+(i+1)
+    return {i,label,before,after,detail:describe(before,after).join(' · '),title:p.kind==='film'?subjectName(before):before.caption||'Empty card',
+      initial:same(before,after)?null:Number(predicted)}
+  })
+  return {rows,kind:p.kind,name:word.name,word:copy(word),state:b.s,
+    source:selected?'The earlier selection':prior?'Your saved pattern':p.kind==='film'?'Shots of the same subject':'Cards of the same palette',
+    inLanguage:bits=>masks.includes(bits.map(x=>x??0).join(''))}
+}
+
+function fileQuestions(d){
+  check(d.ready&&!d.unresolved.length,'Resolve each file difference first.')
+  d.exclusions.ensureCurrent()
+  const rows=d.rows.map((r,i)=>({i,label:'File '+(i+1),title:r.name,detail:r.path,info:bytes(r.size),initial:r.path?1:null}))
+  return {rows,kind:'files',name:'File desk',generation:d.generation,source:'Your current file list'}
+}
+
+function active(e,job){
+  if(job.kind==='files'){
+    check(e.desk.generation===job.generation&&e.desk.ready,'File choices changed. Start again.')
+    e.desk.exclusions.ensureCurrent()
+  }else check(e.book.s===job.state&&e.book.status!=='conflict','The project changed. Check it again.')
+}
+
+function chooseLabel(values,items,file){
+  const action=file?'Include':'Change'
+  const other=file?'Leave out':'Keep'
+  if(values.length===1)return (values[0]?action:other)+' '+items[0].label.toLowerCase()
+  const which=values.indexOf(1)
+  if(which<0)return file?'Leave both out':'Keep both'
+  if(values.every(v=>v))return file?'Include both':'Change both'
+  return action+' '+items[which].label.toLowerCase()+' only'
+}
+function resultText(job,selected){
+  const type=job.kind==='film'?'shot':job.kind==='message'?'card':'file'
+  const verb=job.kind==='files'?'Include':'Change'
+  if(!selected.length)return job.kind==='files'?'Leave everything out.':'Keep every original.'
+  if(selected.length<=10)return verb+' '+type+(selected.length===1?'':'s')+' '+selected.map(r=>r.i+1).join(', ')+'.'
+  return verb+' '+plural(selected.length,type)+'.'
+}
+function pairMenu(e,f){
+  if(!['proof-start','proof-page','proof-detail','proof-list'].includes(f.id))return null
+  const {job,state:s}=f
+  const {rows,kind}=job
+  const files=kind==='files'
+  const type=files?'file':kind==='film'?'shot':'card'
+  const count=rows.filter(r=>r.initial!==null).length
+  const fixed=rows.length-count
+  const context={desk:files}
+  const initial=rows.map(r=>r.initial)
+  const exit=()=>files?e.show('desk'):e.home('Timeline unchanged')
+  const cancel=o('cancel','Cancel check',exit,'X')
+  const start=single=>{
+    active(e,job)
+    e.go('proof-page',{job,state:pairs(initial,single)})
+  }
+  const inspect=row=>e.go('proof-detail',{job,state:s,row})
+  if(f.id==='proof-start'){
+    const heading=files?'Which files belong?':'Where should “'+job.name+'” go?'
+    const why=files?'Choose from the files already included. Other files stay out.':job.source+' sets the first suggestion. Choose any combination.'
+    const note=why+' Check each '+type+' twice. One wrong answer can be corrected if your choices stay the same.'
+    return menu(heading,count?note:files?'All files are already left out.':'Nothing can change here. Check your locks or choose another move.',[
+      count>1&&o('pair','Two at a time',()=>start(false),'Columns2','Up to '+(count+1)),
+      count>0&&o('single','One at a time',()=>start(true),'ListChecks','Up to '+(count*2+1)),
+      !files&&o('manual','Choose exact positions',()=>e.go('positions',{word:job.word,selected:rows.filter(r=>r.initial).map(r=>shotId(r.i)),offset:0}),'ListChecks'),
+      cancel
+    ],{...context,reading:count?{job,items:rows.filter(r=>r.initial!==null).slice(0,2),intro:true,count,fixed}:null})
+  }
+  if(f.id==='proof-detail'){
+    const r=f.row
+    if(files)return menu(r.title,'If included · '+r.detail+' · '+r.info,[],{desk:true,selected:e.desk.meta[r.i].id,backLabel:'Return to check'})
+    const clip=f.after?r.after:r.before
+    return menu(r.label+' · '+r.title,r.detail,[
+      o('watch','Play original',()=>e.effect('clip',{clip:r.before,kind}),'Play'),
+      o('watch-change','Play with move',()=>e.effect('clip',{clip:r.after,kind}),'Play'),
+      o('compare',f.after?'See original':'See change',()=>{f.after=!f.after},'Columns2')
+    ],{clip,kind,spot:r.i,caption:f.after?job.name:'Original',backLabel:'Return to check'})
+  }
+  if(f.id==='proof-list'){
+    const visible=f.items||rows.filter(r=>r.initial!==null)
+    return menu('Inspect details','Choose a '+type+' to see its details. Your answers stay in place.',visible.map(r=>o('inspect-'+r.i,
+      r.label+' · '+shortening(r.title,21),()=>inspect(r),files?'Folder':'Film',
+      s.result?(s.result[r.i]?(files?'Include':'Change'):(files?'Leave out':'Keep')):'',r.before)),
+    {...context,backLabel:'Return to check',...(files?{filePage:f.page||0}:{})})
+  }
+  const undo=s.steps.length?'Undo last answer':'Back'
+  const props={...context,backLabel:undo}
+  const restart=o('restart','Start over',()=>{
+    while(e.route.id==='proof-page')e.back()
+  },'RefreshCw')
+  if(s.impossible)return menu('These answers disagree','More than one answer would need to change. Undo the last one or start again.',[restart,cancel],props)
+  if(s.result){
+    const proof=pairTranscript(s)
+    const values=verifyPairs(initial,s.single,proof)
+    const selected=rows.filter(r=>values[r.i]===1)
+    const editable=rows.filter(r=>r.initial!==null)
+    const selectedIds=selected.map(r=>shotId(r.i))
+    const changed=files?selected.length<count:!!selected.length
+    const free=!files&&!job.inLanguage(values)
+    const judgements=values.map(v=>v===1?(files?'Include':'Change'):v===null?'Fixed':files?'Omit':'Keep')
+    const note=resultText(job,selected)+' '+(free?'This choice goes beyond the listed patterns. ':'')+
+      (files?'Your list is unchanged.':'Your timeline is unchanged.')
+    const next=()=>{
+      active(e,job)
+      if(files){
+        e.desk.acceptSelection(job.generation,proof,s.single)
+        e.show('desk')
+        e.notify('File list updated. No ZIP built.')
+      }else{
+        const b=e.book
+        e.effect('desk-work',{job:'Preparing the preview',editorOnly:true,task:async()=>{
+          const value=await batch(b.project,job.word,b.s.locks,selectedIds)
+          active(e,job)
+          return value
+        },next:value=>e.go('batch',{value})})
+      }
+    }
+    const save=()=>e.effect('desk-download',{title:'Pair answers',file:{name:'Selection.pairs.json',blob:new Blob([JSON.stringify(proof,null,2)+'\n'],{type:'application/json'})}})
+    const shown=selected.length?selected:editable
+    return menu('Check the result',note,[
+      changed?o('ready',files?'Use in file list':'Review selection',next,'Check',plural(selected.length,type)):
+        o('unchanged',files?'Keep file list':'Keep originals',exit,'Check'),
+      o('see-all','Check each '+type,()=>e.go('proof-list',{job,state:s}),'ListChecks'),
+      !files&&o('manual','Adjust positions',()=>e.go('positions',{word:job.word,selected:selectedIds,offset:0}),'SlidersHorizontal'),
+      o('evidence','Save answer check',save,'FileJson','Positions only'),
+      restart,cancel
+    ],{...props,proposed:judgements,spot:shown[0].i,reading:{job,items:shown.slice(0,2),result:true,count:selected.length,fixed,values}})
+  }
+  const items=s.page.map(i=>rows[i])
+  const tie=s.steps.length>=s.schedule.length
+  const title=tie?'One more look':files?'Which go in?':'Which should change?'
+  const note=tie?'Two answers disagree. Choose the result you want here.':
+    files?'Choose for the files shown. Others keep their own answers.':'Choose where to use “'+job.name+'” on this screen.'
+  const select=answer=>{
+    active(e,job)
+    e.go('proof-page',{job,state:answerPair(s,answer)})
+  }
+  const choices=s.choices.map(answer=>({...o('pick-'+answer.join(''),chooseLabel(answer,items,files),()=>select(answer),
+    answer.every(Boolean)?'CheckCheck':answer.some(Boolean)?'Check':'X'),answer}))
+  return menu(title,note,[
+    ...choices,
+    o('details','Inspect details',()=>items.length===1?inspect(items[0]):e.go('proof-list',{job,state:s,items}),'ScanSearch'),
+    cancel
+  ],{...props,all:true,spot:items[0].i,reading:{job,items,count,fixed,step:s.steps.length+1,length:s.schedule.length,tie}})
+}
+
+return {filmQuestions,fileQuestions,pairMenu}
 })()
 
 OB["net"]=(()=>{
@@ -3611,26 +4043,8 @@ function proposePace(times,steps,guard){
 return {paceCards,proposePace}
 })()
 
-OB["items"]=(()=>{
-// Both the visual studio and the experiment consume the same finite choices.
-function option(id,label,run,icon='ChevronRight',hint='',thumb=null) {
-  return {id,label,run,icon,hint,thumb}
-}
-function menu(title,note,items,extra={}) {
-  return {title,note,items,...extra}
-}
-function plural(n,unit) {
-  return n+' '+unit+(n===1?'':'s')
-}
-function shortening(str,n=34){
-  return str.length<=n?str:str.slice(0,n-1).trimEnd()+'…'
-}
-const icons={place:'Mountain',actor:'Fish',palette:'Palette',weather:'CloudMoon',action:'Move',size:'Scaling',light:'Sun',lens:'Camera',curve:'Spline',seconds:'Timer',cut:'Blend',path:'Route',caption:'Captions',ink:'PencilLine'}
-
-return {option,menu,plural,shortening,icons}
-})()
-
 OB["batch-menu"]=(()=>{
+const {filmQuestions}=OB["pair-menu"]
 const {patternNames,portableScope}=OB["patterns"]
 const { menu,option:o,plural,shortening }=OB["items"]
 const { same,describe,secondsOf,clockText,subjectName }=OB["domain"]
@@ -3659,7 +4073,7 @@ function batchMenu(e,f){
       const match=all.filter((_,i)=>p.kind==='film'?subjectName(p.clips[i])===subjectName(b.clip):p.clips[i].palette===b.clip.palette)
       return menu('Where does it belong?','Try “'+f.word.name+'” across this '+timeline+'. You can review every change and undo them together.',[
         portableScope(f.word.scope,p.kind)&&o('saved','Try saved pattern',()=>e.go('scope-lesson',{word:f.word,labels:{},prior:f.word.scope}),'Bookmark',plural(f.word.scope.length,'rule')),
-        o('check-scope','Check my intention',()=>e.go('check-scope',{word:f.word}),'ListChecks','Allow a slip'),
+        o('check-scope','Check my intention',()=>e.go('check-scope',{word:f.word}),'ListChecks','Any selection'),
         o('every','Every '+item,()=>prepare(all),'GalleryHorizontalEnd',String(all.length)),
         o('match',p.kind==='film'?'Same subject':'Same palette',()=>prepare(match),'Fish',String(match.length)),
         o('alternate','Every other '+item,()=>prepare(all.filter((_,i)=>(i-idx)%2===0)),'Shuffle'),
@@ -3669,8 +4083,9 @@ function batchMenu(e,f){
     }
     case 'check-scope':{
       const start=allowance=>e.go('witness',{word:f.word,answers:[],allowance})
-      return menu('Check my intention','Your starting '+item+' anchors the pattern. You can change your mind since the last use. For a selection outside these patterns, choose exact positions.',[
-        o('one-slip','Allow one wrong answer',()=>start(1),'CheckCheck','May ask again'),
+      return menu('Check my intention','Choose any combination to check every editable '+item+'. Pattern checks assume a listed pattern that includes your starting '+item+'.',[
+        o('proofread','Any combination',()=>e.go('proof-start',{job:filmQuestions(e,f.word)}),'Columns2','Allow a slip'),
+        o('one-slip','Allow one wrong answer',()=>start(1),'CheckCheck','Patterns only'),
         o('quick-check','Quick check',()=>start(0),'Check','Assumes exact answers'),
         o('which-rules','See possible patterns',()=>e.go('pattern-names',{ids:Object.keys(patternNames).filter(id=>portableScope([id],p.kind)),possible:true}),'ListChecks'),
         manual(f.word,[shotId(idx)]),
@@ -3691,11 +4106,12 @@ function batchMenu(e,f){
         return menu('Check the result',label+' · '+list(selected)+' would change. '+explanation,[
           selected.length&&o('ready','Review selection',()=>prepare(selected),'Check',plural(selected.length,item)),
           manual(f.word,selected),
+          o('proofread','Check every position',()=>e.go('proof-start',{job:filmQuestions(e,f.word,selected)}),'Columns2','Any selection'),
           selected.length&&!same(ids,f.word.scope)&&o('save-pattern','Remember where',()=>e.go('pin-scope',{word:f.word,ids,selected}),'Bookmark',plural(ids.length,'rule')),
           o('names','Show matching patterns',()=>e.go('pattern-names',{ids}),'ListChecks'),
           o('evidence','Save answer check',()=>e.effect('desk-download',{title:'Answer check',file:{name:'Selection.witness.json',blob:new Blob([JSON.stringify(proof,null,2)],{type:'application/json'})}}),'FileJson','Positions only'),
           again
-        ],{proposed:mark(selected),backLabel:f.answers.length?'Undo last answer':'Back'})
+        ],{all:true,proposed:mark(selected),backLabel:f.answers.length?'Undo last answer':'Back'})
       }
       const i=question.index,start=p.clips[i],result=applyWord(f.word,start,p.kind,b.s.locks).result
       const answer=flag=>e.go('witness',{word:f.word,allowance:f.allowance,answers:[...f.answers,[i,flag]]})
@@ -3827,6 +4243,7 @@ return {batchMenu}
 })()
 
 OB["file-menu"]=(()=>{
+const {fileQuestions}=OB["pair-menu"]
 const {same,copy}=OB["domain"]
 const {option:o,menu,plural,shortening}=OB["items"]
 const {lanes,ruleLabel,explanations}=OB["files"]
@@ -3873,6 +4290,7 @@ function fileMenu(e,f){
     case 'desk':return page('File desk',risk||(remaining?'Your rules and the proposal differ. Review each difference before building.':'A ZIP makes a separate copy. Nothing is sent.'),[
       remaining?open('desk-compare','Resolve differences','Columns2',String(remaining)):
         included&&o('review','Review package',nextReview,'CheckCheck',plural(included,'file')),
+      !remaining&&included&&o('proofread','Check what goes in',()=>e.go('proof-start',{job:fileQuestions(d)}),'Columns2','Allow a slip'),
       seeFiles,changeRule,open('desk-agent','Agent proposals','Sparkles'),
       d.undo.length&&o('undo-desk','Undo last change',()=>{d.undoChange();ready('Last file change undone')},'Undo2'),
       d.result&&open('desk-result','Ready to download','Download'),
@@ -4963,6 +5381,7 @@ const lessons=[
   ['Borrow a bend','Draw a path that dips or turns. Choose Try this path, then Borrow the bend. Save the gesture. The next shot keeps its route endpoints while the gesture adds a bend in its direction of travel.'],
   ['Where a move applies','Choose a saved move, then Across the project and Learn from examples. Answer for the other positions, correct a mistake, or set exact positions yourself. Remember where keeps possible patterns for another project.'],
   ['Draw a figure','In Direct shot, choose Motion & camera and Draw a figure. Trace a line and bring it to life as wings, a star map or a fish. Save it as a move to put it on a message.'],
+  ['Choose freely','In Across the project, open Check my intention and Any combination. Pick two at a time or check individually. Each editable position appears twice. The check can recover from one wrong answer if your choices stay the same. You still review and decide.'],
   ['Check a pattern','In Across the project, choose Check my intention. Show which positions to change. Allow one wrong answer can repeat a question. It works only for listed patterns. For free choices, use exact positions.'],
   ['Make a handoff','Open File desk from More. Try the sample files. An agent proposal can offer changes. You can reject each one. Rules exclude files before a request is made. Check each file before you build and download a separate ZIP.'],
   ['Give the film away','Export a film as a standalone player or video. The player includes only this project and its art. No project list, predictions, other messages or preferences travel with it.']
@@ -5147,6 +5566,7 @@ const { fields, fieldNames, tell, copy, same, describe, maxClips, clipKeys, shar
 const { resetSelection, cleanProject }=OB["book"]
 const { orderedValues, imagine, defy, wordChoice }=OB["ideas"]
 const { option:o, menu, plural, icons, shortening }=OB["items"]
+const {pairMenu}=OB["pair-menu"]
 const { Desk }=OB["desk"]
 const { batchMenu }=OB["batch-menu"]
 const { fileMenu }=OB["file-menu"]
@@ -5220,7 +5640,7 @@ class Editor {
   }
   clarify(current,previous,index){
     const choices=[current.items[previous],current.items[index]]
-    this.go('clarify',{choices,desk:current.desk,clip:current.clip,kind:current.kind,draft:current.draft,path:current.path})
+    this.go('clarify',{choices,reading:current.reading,desk:current.desk,clip:current.clip,kind:current.kind,draft:current.draft,path:current.path})
   }
   run(id){
     const v=this.view()
@@ -5264,7 +5684,7 @@ class Editor {
           entry.run()
         },entry.icon,i?'Current':'Previous',entry.thumb)),
         o('cancel','Cancel',()=>this.back(),'X')
-      ],{noBack:true,desk:f.desk,clip:f.clip,kind:f.kind,draft:f.draft,path:f.path,clarifying:true})
+      ],{noBack:true,desk:f.desk,reading:f.reading,clip:f.clip,kind:f.kind,draft:f.draft,path:f.path,clarifying:true})
       case 'edit-busy':return menu(f.job,'You can stop before this finishes.',[o('stop','Cancel',()=>this.effect('desk-cancel'),'X')],{noBack:true})
       case 'home': {
         const choices=message?[
@@ -5402,7 +5822,7 @@ class Editor {
       }
       case 'confirm':return menu(f.title,f.note,[o('cancel','Cancel',()=>this.back(),'X'),o('confirm',f.label,f.yes,f.icon)],{noBack:true})
       default: {
-        const page=keyboardMenu(this,f)||batchMenu(this,f)||fileMenu(this,f)||moveMenu(this,f)||textMenu(this,f)||studioMenu(this,f)
+        const page=keyboardMenu(this,f)||pairMenu(this,f)||batchMenu(this,f)||fileMenu(this,f)||moveMenu(this,f)||textMenu(this,f)||studioMenu(this,f)
         if(!page)throw Error('Unknown page '+f.id)
         return page
       }
@@ -5741,6 +6161,55 @@ class View {
     replace($('recent'),el('h2','','Projects on device'),...recents,button('Plus','New project',()=>control('projects'),'nav-link'))
     replace($('support'),nav('demo','MonitorPlay','Watch demo'),nav('settings','Settings2','Switch setup'),nav('help','CircleHelp','How to use'))
   }
+  reading({job,items,intro,result,count,fixed,step,length,tie,values}){
+    const panel=$('proof-panel'),isFile=job.kind==='files'
+    const title=isFile?'File':job.kind==='film'?'Shot':'Card'
+    const info=el('div','proof-summary')
+    const positions=plural(count,title.toLowerCase())
+    const group=result?positions+(isFile?' included':' to change'):intro?positions+' to check':tie?'Final check':'Question '+step+' of '+length
+    info.append(el('h2','',group))
+    const caption=result&&count>items.length?'Showing '+items.length+' of '+count:
+      fixed?fixed+' left out of check':result?'Ready for review':intro?'Preview only':'Check the choices below'
+    info.append(el('span','',caption))
+    const list=el('div','proof-rows'+(isFile?' proof-files':''))
+    if(!isFile){
+      const headers=el('div','proof-headers')
+      headers.append(el('span','','Original'),el('span','',job.name))
+      list.append(headers)
+    }
+    for(const r of items){
+      const row=el('section','proof-row')
+      const sub=el('h3','proof-label')
+      sub.append(el('strong','',r.label))
+      const name=el('span','',r.title)
+      name.title=r.title
+      sub.append(name)
+      row.append(sub)
+      if(isFile){
+        row.append(el('p','proof-path',r.info+' · '+r.detail))
+      }
+      const options=el('div','proof-options')
+      for(let j=0;j<2;j++){
+        const label=isFile?(j?'Include':'Leave out'):(j?job.name:'Original')
+        const face=el('div','proof-face')
+        face.setAttribute('role','img')
+        const clip=j?r.after:r.before
+        face.setAttribute('aria-label',r.label+' · '+label+(isFile?'':' · '+detail(clip,job.kind)))
+        if(isFile)face.append(icon(j?'Folder':'X',18),el('span','',label))
+        else face.append(this.image(clip,job.kind))
+        if(values&&values[r.i]===j)face.dataset.chosen='true'
+        options.append(face)
+      }
+      row.append(options)
+      if(!isFile){
+        const changes=el('p','proof-changes',r.detail)
+        changes.title=r.detail
+        row.append(changes)
+      }
+      list.append(row)
+    }
+    replace(panel,info,list)
+  }
   monitor(v) {
     const b=this.editor.book,c=v.clip||b.clip,kind=v.kind||b.kind,control=this.control
     const frame=kind+JSON.stringify(c)
@@ -5833,8 +6302,15 @@ class View {
     $('key-panel').hidden=!typing
     if(!typing)$('key-panel').replaceChildren()
     this.head()
-    $('desk-panel').hidden=!v.desk
-    if(v.desk)deskView($('desk-panel'),v,e)
+    document.body.classList.toggle('proofing',!!v.reading)
+    $('proof-panel').hidden=!v.reading
+    if(!v.reading)$('proof-panel').replaceChildren()
+    $('desk-panel').hidden=!v.desk||!!v.reading
+    if(v.reading){
+      $('desk-panel').replaceChildren()
+      this.reading(v.reading)
+      if(!v.desk)this.timeline()
+    }else if(v.desk)deskView($('desk-panel'),v,e)
     else if(!typing){
       $('desk-panel').replaceChildren()
       this.monitor(v)
@@ -5882,6 +6358,12 @@ class View {
     const target=this.targets[idx]
     this.active=target
     if(target)target.dataset.lit='true'
+    if(this.v.reading){
+      const answer=this.v.items[idx]?.answer
+      $('proof-panel').querySelectorAll('.proof-options').forEach((row,i)=>{
+        for(let j=0;j<row.children.length;j++)row.children[j].toggleAttribute('data-offer',answer?.[i]===j)
+      })
+    }
     const nextChoice=$('next-choice')
     if(nextChoice){
       const upcoming=sc.running&&idx+1<this.v.items.length?this.v.items[idx+1]:null
@@ -5994,6 +6476,7 @@ return {score,rehearsal,replayFrame}
 })()
 
 OB["app"]=(()=>{
+const {filmQuestions}=OB["pair-menu"]
 const { batchProposal }=OB["timeline"]
 const { parsePacket }=OB["review"]
 const { demoSources }=OB["desk"]
@@ -6480,6 +6963,11 @@ function mount(){
   else if(q.has('trial')&&q.has('line')){
     book.addProject(lineFilm())
     editor.show('line')
+    refresh()
+  }
+  else if(q.has('trial')&&q.has('pairs')){
+    book.storeWord('First light',[{key:'palette',how:'set',value:'Ember'},{key:'light',how:'set',value:'Radiant'}],['actor'])
+    editor.show('proof-start',{job:filmQuestions(editor,book.s.words[0])})
     refresh()
   }
   else if(q.has('trial')&&q.has('check')){

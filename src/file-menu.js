@@ -1,3 +1,4 @@
+import {fileQuestions} from './pair-menu.js'
 import {same,copy} from './domain.js'
 import {option as o,menu,plural,shortening} from './items.js'
 import {lanes,ruleLabel,explanations} from '../protocol/files.js'
@@ -44,6 +45,7 @@ export function fileMenu(e,f){
     case 'desk':return page('File desk',risk||(remaining?'Your rules and the proposal differ. Review each difference before building.':'A ZIP makes a separate copy. Nothing is sent.'),[
       remaining?open('desk-compare','Resolve differences','Columns2',String(remaining)):
         included&&o('review','Review package',nextReview,'CheckCheck',plural(included,'file')),
+      !remaining&&included&&o('proofread','Check what goes in',()=>e.go('proof-start',{job:fileQuestions(d)}),'Columns2','Allow a slip'),
       seeFiles,changeRule,open('desk-agent','Agent proposals','Sparkles'),
       d.undo.length&&o('undo-desk','Undo last change',()=>{d.undoChange();ready('Last file change undone')},'Undo2'),
       d.result&&open('desk-result','Ready to download','Download'),

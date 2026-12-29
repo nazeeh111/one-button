@@ -1,3 +1,4 @@
+import {verifyPairs} from '../protocol/proofread.js'
 import {review,propose,request,pending,prepare,decide,check,parsePacket} from '../protocol/review.js'
 import {filePolicy,emptyPolicy,readSources,validRules,fileRule,matches,explanations,materialize,inventory} from '../protocol/files.js'
 import {copy,same} from './domain.js'
@@ -143,6 +144,17 @@ export class Desk{
   correct(id,value){
     const comparison=decide(this.comparison,id,value)
     this.replace({...this.current,comparison})
+  }
+  // Only the live host can choose this action. Checking a selection can
+  // narrow the staged set. It cannot restore omitted files or change folders.
+  acceptSelection(generation,proof,single){
+    this.exclusions.ensureCurrent()
+    check(this.ready&&generation===this.generation&&!this.unresolved.length,'The file list changed. Review again.')
+    const initial=this.rows.map(r=>r.path?1:null)
+    const result=verifyPairs(initial,single,proof)
+    let comparison=this.comparison
+    for(const [i,v] of result.entries())if(v===0)comparison=decide(comparison,comparison.rows[i].id,'Omit')
+    if(comparison!==this.comparison)this.replace({...this.current,comparison})
   }
   async changeRules(pref){
     const id=this.generation

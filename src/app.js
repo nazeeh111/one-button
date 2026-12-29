@@ -1,3 +1,4 @@
+import {filmQuestions} from './pair-menu.js'
 import { batchProposal } from '../protocol/timeline.js'
 import { parsePacket } from '../protocol/review.js'
 import { demoSources } from './desk.js'
@@ -484,6 +485,11 @@ export function mount(){
   else if(q.has('trial')&&q.has('line')){
     book.addProject(lineFilm())
     editor.show('line')
+    refresh()
+  }
+  else if(q.has('trial')&&q.has('pairs')){
+    book.storeWord('First light',[{key:'palette',how:'set',value:'Ember'},{key:'light',how:'set',value:'Radiant'}],['actor'])
+    editor.show('proof-start',{job:filmQuestions(editor,book.s.words[0])})
     refresh()
   }
   else if(q.has('trial')&&q.has('check')){

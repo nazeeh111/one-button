@@ -35,7 +35,7 @@ const engine="'use strict'\nconst OB=Object.create(null)\n"+bundle('src/render.j
 const studio=bundle('src/app.js')+'\nOB.app.mount()'
 const licenses=['LICENSE','assets/Lucide-LICENSE.txt','assets/Inter-OFL.txt'].map(text).join('\n\n')
 const raw=text('src/shell.html').replace('</body>','<script type="application/json" id="licenses">'+JSON.stringify(licenses).replaceAll('<','\\u003c')+'</script></body>')
-const data={FAVICON:encodeURIComponent(logo),FONT:read('assets/InterVariable.woff2').toString('base64'),STYLE:text('src/theme.css')+'\n'+text('src/desk.css')+'\n'+text('src/keyboard.css'),LOGO:logo,ENGINE:engine,STUDIO:studio}
+const data={FAVICON:encodeURIComponent(logo),FONT:read('assets/InterVariable.woff2').toString('base64'),STYLE:text('src/theme.css')+'\n'+text('src/desk.css')+'\n'+text('src/keyboard.css')+'\n'+text('src/proof.css'),LOGO:logo,ENGINE:engine,STUDIO:studio}
 const page=raw.replace(/%%([A-Z]+)%%/g,(_,k)=>data[k])
 for(const match of page.matchAll(/<script(?: id="engine")?>([\s\S]*?)<\/script>/g))new Script(match[1])
 write('docs/index.html',page)

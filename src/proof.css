@@ -1,0 +1,61 @@
+/* A visible comparison is a question. Only the separate review can apply it. */
+.proofing #monitor{display:none}
+#proof-panel{display:flex;min-width:0;flex-direction:column;justify-content:center;gap:18px;padding:var(--pad);background:var(--surface);border-radius:var(--radius)}
+.proof-summary,.proof-label{display:flex;align-items:baseline;gap:14px;justify-content:space-between}
+.proof-summary h2{font-size:17px}
+.proof-summary span,.proof-changes,.proof-path{color:var(--muted);font-weight:400;font-size:13px;line-height:1.45}
+.proof-rows{display:grid;align-content:center;gap:16px}
+.proof-headers,.proof-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.proof-headers{color:var(--muted);font-size:14px;line-height:1.4;border-bottom:1px solid var(--border);padding-bottom:9px;overflow-wrap:anywhere}
+.proof-row{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.proof-label{justify-content:flex-start;font-size:15px;font-weight:500;gap:10px}
+.proof-label strong{flex:none;font-weight:600}
+.proof-label span{color:var(--muted);font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.proof-face{overflow:hidden;border-radius:8px;position:relative;isolation:isolate}
+.proof-face canvas{width:100%;height:auto;aspect-ratio:16/9;display:block}
+.proof-face[data-offer],.proof-face[data-chosen]{outline:3px solid #fff;outline-offset:1px}
+.proof-face[data-chosen]{outline-color:var(--accent)}
+.proof-face[data-chosen]::after{content:'✓';position:absolute;right:9px;top:8px;border-radius:50%;background:#fff;color:#080808;font-weight:700;display:grid;place-items:center;width:25px;height:25px}
+.proof-changes{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.proof-files{gap:20px}
+.proof-files .proof-label span{white-space:normal;color:var(--text);overflow-wrap:anywhere;unicode-bidi:plaintext}
+.proof-files .proof-label{align-items:start}
+.proof-files .proof-path{overflow-wrap:anywhere;unicode-bidi:plaintext}
+.proof-files .proof-row{border-top:1px solid var(--border);padding-top:18px;gap:12px}
+.proof-files .proof-face{color:var(--muted);background:#222;display:flex;align-items:center;justify-content:center;min-height:54px;gap:8px;font-weight:500}
+.proof-files .proof-face:is([data-chosen],[data-offer]){color:#fff;background:#303030}
+.proof-files .proof-face[data-chosen]::after{position:static;width:20px;height:20px}
+.proofing .choice[data-command^="pick-"]{font-weight:600}
+.proofing .choice[data-command="details"]{background:none;color:var(--muted)}
+.proofing .choice[data-command="details"]:hover{color:#fff;background:#202020}
+.large :is(.proof-summary span,.proof-changes,.proof-path,.proof-label,.proof-headers){font-size:17px}
+@media(max-width:900px){
+  #proof-panel{gap:12px}
+  .proof-rows{gap:12px}
+  .proof-face canvas{max-height:145px;object-fit:contain;background:#080808}
+  .proof-files .proof-face{min-height:40px}
+  .proofing #main-grid{gap:10px}
+}
+@media(max-width:620px){
+  #proof-panel{padding:12px;gap:10px}
+  .proof-summary h2{font-size:15px}
+  .proof-summary span,.proof-changes,.proof-path{font-size:12px}
+  .proof-summary{text-align:left;gap:10px}
+  .proof-summary span{text-align:right}
+  .proof-rows{gap:9px}
+  .proof-row{gap:6px}
+  .proof-headers,.proof-options{gap:10px;font-size:13px}
+  .proof-headers{padding-bottom:5px}
+  .proof-face{border-radius:5px}
+  .proof-label{font-size:14px}
+  .proof-files .proof-row{gap:8px;padding-top:9px}
+  .proof-files .proof-face{font-size:13px;gap:4px}
+  .proof-files .proof-label{display:grid;gap:4px}
+  .proofing #deck{gap:9px}
+  .proofing #choices:not(.has-hints) .choice{min-height:45px;padding:8px;gap:6px}
+  .proofing #choices:not(.has-hints) .choice>svg:first-child{width:16px}
+}
+@media(forced-colors:active){
+  .proof-face[data-offer],.proof-face[data-chosen]{outline:4px solid Highlight}
+  .proof-face canvas{forced-color-adjust:none}
+}
