@@ -83,6 +83,7 @@ export function mount(book){
     if(w!==width||h!==height||device!==ratio){
       width=w;height=h;ratio=device
       glass.width=w*ratio;glass.height=h*ratio
+      lastLit="?"
       model.geometryChanged(w,h)
     }
   }
@@ -186,6 +187,7 @@ export function mount(book){
     const n=model.rows.length
     const cols=n===7||n===8?4:n>6?5:Math.max(1,n)
     actions.style.setProperty('--cols',String(cols))
+    actions.dataset.odd=String(n>1&&n%2===1)
     actions.replaceChildren(...model.rows.map(row=>{
       const b=btn(row.title,()=>{
         if(model.ticket!==version||model.busy)return
@@ -216,7 +218,7 @@ export function mount(book){
     const currentNotice=model.lit?model.lit.title+' '+model.lit.hint:model.title+'. '+model.help
     spoken.textContent=currentNotice
     trigger.setAttribute('aria-label',action+(model.lit?' · '+currentNotice:''))
-    if(model.lit && innerWidth<=720){
+    if(model.lit){
       const b=actions.children[model.index].getBoundingClientRect()
       if(b.bottom>innerHeight||b.top<0)actions.children[model.index].scrollIntoView({block:'nearest'})
     }
@@ -226,7 +228,13 @@ export function mount(book){
     if(area.dataset.task!==String(model.task))area.dataset.task=String(model.task)
     measure()
     if(priorBoard!==[model.revision,model.task,width,height].join('/'))redraw()
-    if(menu!==model.ticket)updateMenu()
+    if(menu!==model.ticket){
+      updateMenu()
+      if(model.busy){
+        const b=area.getBoundingClientRect()
+        if(b.top<0||b.bottom>innerHeight)area.scrollIntoView({block:'nearest'})
+      }
+    }
     paintFocus()
     if(model.busy)overlay()
     if(model.scanning){

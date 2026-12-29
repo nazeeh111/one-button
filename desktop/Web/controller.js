@@ -209,7 +209,14 @@ export class Desk {
     this.history=this.history.concat({task:this.task,field,before:prev[field]}).slice(-100)
     this.effects++;this.revision++
     const lightCount=this.state.lights.filter(Boolean).length
-    this.main(this.task===0&&lightCount===5?'All five lights are on. Look for the whale.':this.title.slice(0,-1)+' · done')
+    let message
+    if(this.task===0)message=lightCount===5?'All five lights are on. Look for the whale.':
+      'The '+lights[i].toLowerCase()+' is '+(this.state.lights[i]?'on.':'off.')
+    if(this.task===1)message='Calculator shows '+this.state.calc.display+
+      (this.state.calc.op?' '+this.state.calc.op:'')+'.'
+    if(this.task===2)message='Star placed. Add another or save the picture under More.'
+    if(this.task===3)message=this.labels[i]+' is '+(this.state.windows[i]?'on.':'off.')
+    this.main(message)
   }
   undo(){
     const i=this.history.findLastIndex(h=>h.task===this.task)

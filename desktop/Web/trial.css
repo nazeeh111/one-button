@@ -1,4 +1,5 @@
 *{box-sizing:border-box}
+html{scrollbar-gutter:stable}
 :root{color-scheme:dark;--muted:#bdbdbd;--paper:#f9f9f9;--gold:#ffbd70;--ring:#ffd294;--block:#111;--pad:clamp(16px,4vw,56px)}
 [hidden]{display:none!important}
 body{margin:0 auto;background:#000;color:var(--paper);font-family:Inter,system-ui,sans-serif;font-size:16px;line-height:1.45;font-variant-numeric:tabular-nums;max-width:1496px;padding:0 var(--pad) 16px;-webkit-font-smoothing:antialiased}
@@ -95,6 +96,7 @@ footer a{white-space:nowrap;color:#ddd}
   #actions{margin-top:16px;grid-template-columns:repeat(min(var(--cols),2),minmax(0,1fr))}
   #actions button{min-height:60px;font-size:15px}
   #actions small{font-size:12px}
+  #actions[data-odd="true"]:not([data-grid="true"]) button:last-child{grid-column:1/-1}
   footer{flex-wrap:wrap;gap:8px}
 }
 @media(max-width:510px){

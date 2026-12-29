@@ -127,9 +127,11 @@ export function drawHarbor(canvas,lights,stars,w,h,pixelRatio=1) {
   }
   // One round lantern room with a railing, gallery and alternating faces.
   if(lights[1]){
-    const endX=w*.65
-    poly('#ffeaba3f',lx,ly-6*s,endX,ly-24*s,endX,ly+66*s,lx,ly+6*s)
-    poly('#ffda912d',lx,ly,endX,ly-1*s,endX,ly+40*s)
+    const endX=w*.88
+    const beam=c.createLinearGradient(lx,ly,endX,ly)
+    beam.addColorStop(0,'#ffedc16e');beam.addColorStop(.55,'#ffeebd3d');beam.addColorStop(1,'#ffeebd00')
+    poly(beam,lx,ly-6*s,endX,ly-24*s,endX,ly+81*s,lx,ly+6*s)
+    poly(beam,lx,ly,endX,ly-1*s,endX,ly+51*s)
     light(lx,ly,88*s,'#ffcb8380')
   }
   c.save();c.translate(lx,ly)
