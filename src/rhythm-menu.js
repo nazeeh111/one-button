@@ -1,3 +1,4 @@
+import {afterDark} from './short.js'
 import {asRhythm,teachLoop,repeatSelection} from '../protocol/rhythm.js'
 import {check} from '../protocol/review.js'
 import {batch,shotId} from '../protocol/timeline.js'
@@ -5,26 +6,6 @@ import {copy,makeClip,maxWords,maxProjects} from './domain.js'
 import {applyWord} from './language.js'
 import {menu,option as o,plural,shortening} from './items.js'
 import {filmQuestions,fileQuestions} from './pair-menu.js'
-
-// A compact new film for trying a freshly learned pattern in practice mode.
-export function afterDark(){
-  const shots=[
-    ['Forest','Moth','Jade','Fireflies','Rise','Distant','Push in'],
-    ['City','Moth','Midnight','Rain','Cross right','Medium','Pan right'],
-    ['Viaduct','Red kite','Blue hour','Rain','Rise','Large','Pull out'],
-    ['Dunes','Balloon','Rose','Clear','Float','Small','Wide'],
-    ['Fjords','Balloon','Ink','Stars','Rise','Large','Push in'],
-    ['Orbit','Balloon','Blue hour','Stars','Rise','Distant','Pan left'],
-    ['Orbit','Moon jelly','Midnight','Meteor shower','Float','Immense','Pull out'],
-    ['Deep sea','Moon jelly','Jade','Fireflies','Dive','Medium','Push in'],
-    ['Deep sea','Sky whale','Glacier','Clear','Rise','Distant','Pull out'],
-    ['Fjords','Sky whale','Blue hour','Snow','Cross left','Large','Pan left'],
-    ['Beacon','Sky whale','Rose','Clear','Rise','Small','Wide'],
-    ['Beacon','Moth','Gold','Fireflies','Float','Large','Push in']
-  ]
-  return {kind:'film',title:'After Dark',clips:shots.map(([place,actor,palette,weather,action,size,lens],i)=>
-    makeClip({place,actor,palette,weather,action,size,lens,seconds:i===11?5:3,light:i===11?'Bright':'Low',cut:i%3?'Cut':'Dissolve'}))}
-}
 
 export function proposeRhythm(e,word,rhythm){
   const job=word?filmQuestions(e,word):fileQuestions(e.desk)

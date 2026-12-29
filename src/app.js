@@ -1,4 +1,6 @@
 import {filmQuestions} from './pair-menu.js'
+import {premiere} from './premiere.js'
+import {firstLight,opening,editScreening} from './short.js'
 import { batchProposal } from '../protocol/timeline.js'
 import { parsePacket } from '../protocol/review.js'
 import { demoSources } from './desk.js'
@@ -45,11 +47,20 @@ function tickSound() {
     sound.start()
   }catch{}
 }
-export function mount(){
+export function mount(cut=null){
   const q=new URLSearchParams(location.search)
-  const book=new Book(q.has('trial')?null:getStorage())
-  book.trial=q.has('trial')
-  if(q.get('switch')==='click')book.prefs.click=true
+  if(!cut&&(document.documentElement.hasAttribute('data-premiere')||q.has('trial')&&q.has('screening'))){
+    premiere(q.get('switch')==='click',(ending,step,click)=>mount({ending,step,click}))
+    return
+  }
+  const trial=!!cut||q.has('trial')
+  const book=new Book(trial?null:getStorage())
+  book.trial=trial
+  if(cut){
+    editScreening(book,cut.ending)
+    book.prefs.step=cut.step
+    book.prefs.click=cut.click
+  }else if(q.get('switch')==='click')book.prefs.click=true
   const scan=new SwitchScan(book.prefs)
   const editor=new Editor(book,effect)
   const view=new View(editor,scan,control)
@@ -477,7 +488,10 @@ export function mount(){
     view.pictures.clear()
     if(!showing&&!scan.running)refresh()
   })
-  if(q.has('write')){startBoard(editor);refresh()}
+  if(cut){
+    editor.home('Your cut is ready. Use Export to keep it. Undo removes the light pattern.')
+    refresh()
+  }else if(q.has('write')){startBoard(editor);refresh()}
   else if(q.has('pace'))startPace()
   else if(q.has('practice')){editor.show('practice',{round:0,good:0});refresh()}
   else if(q.has('desk')){editor.show('desk');refresh()}
@@ -488,9 +502,10 @@ export function mount(){
     refresh()
   }
   else if(q.has('trial')&&(q.has('pairs')||q.has('rhythm'))){
-    book.storeWord('First light',[{key:'palette',how:'set',value:'Ember'},{key:'light',how:'set',value:'Radiant'}],['actor'])
+    const w=firstLight()
+    book.storeWord(w.name,w.ops,['actor'])
     const job=filmQuestions(editor,book.s.words[0])
-    if(q.has('rhythm'))editor.show('rhythm-lesson',{job,example:'0101001',answers:[],demo:true})
+    if(q.has('rhythm'))editor.show('rhythm-lesson',{job,example:opening,answers:[],demo:true})
     else editor.show('proof-start',{job})
     refresh()
   }

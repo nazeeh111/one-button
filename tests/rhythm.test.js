@@ -4,7 +4,8 @@ import {Book,parseImport,packLibrary,packWord,defaults,fresh} from '../src/book.
 import {Editor} from '../src/editor.js'
 import {copy,makeClip,blank} from '../src/domain.js'
 import {filmQuestions} from '../src/pair-menu.js'
-import {afterDark,proposeRhythm} from '../src/rhythm-menu.js'
+import {afterDark} from '../src/short.js'
+import {proposeRhythm} from '../src/rhythm-menu.js'
 import {demoSources} from '../src/desk.js'
 import {asRhythm,rhythms,validRhythm,repeatSelection,teachLoop,windowQuestion,hasEvent} from '../protocol/rhythm.js'
 
