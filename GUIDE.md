@@ -62,7 +62,26 @@ If you may have changed your mind, use **Check my intention**. The one-slip mode
 
 ## Write a message
 
-Open **More → Messages**. Choose a phrase or select **Write my own**. **Letters** opens fixed groups and **More symbols** includes digits and punctuation. **Capital next** affects one character. A completion adds a suffix and a space. **Delete last** corrects a character. Review the draft and choose **Done**.
+[Open the keyboard](https://nazeeh111.github.io/one-button/?write) or choose **More → Write a message**. A blank draft opens. Press to start. Choose an illuminated row, then the character in that row. The small numbers show which choices come first in guided scanning. The lower edge shows the next choice. A plus sign marks a shortcut. With “pl” on screen, choosing “+ ease” appends four characters, giving “please”. **Undo shortcut** removes all four. **Writing options → Delete one character** removes just the last character.
+
+Choose **Done** to check the exact text. Show it full screen, speak it, copy it, save it as a phrase, or turn it into a new card. A scratch draft is temporary until saved. A new card becomes an editable project with the same visual tools as the film. A full-screen message returns to review on one press.
+
+### Choose the scan order
+
+In **Writing options → Scan order** choose a style for this draft.
+
+| Style | What happens |
+|---|---|
+| Fixed order | Space, then rows from top to bottom. The letters scan left to right. |
+| Fixed + shortcuts | Up to two shortcuts can appear after Space. The remaining choices keep their order. |
+| Guided order | Likely rows and letters can light up sooner. The printed positions stay fixed. |
+| Guided + shortcuts | The studio chooses the scan order and considers up to two shortcuts before the rows. |
+
+The default is Guided + shortcuts. If you enabled **Fixed edit order** in the studio, each new draft starts in Fixed order. Use **Writing options → Use my saved words** to include words from explicitly saved phrases in suggestions for this draft. This choice appears when you have saved phrases and a predictive mode is active. Suggestions can reveal those words on screen or through spoken labels. Turning the option off leaves your saved phrases intact. Changing the scan time changes your device setting.
+
+### Phrase board and original writer
+
+Open **More → Messages**. Choose a phrase or select **Write my own**. **Letters** opens fixed groups and **More symbols** includes digits and punctuation. **Capital next** affects one character. In this original writer a completion adds a suffix and a space. Choose **Open keyboard** to continue the same draft in the row scanner. Its shortcuts append only the characters shown. **Delete last** corrects a character. Review the draft and choose **Done**.
 
 A card holds up to 180 UTF-16 code units, usually 180 ordinary English characters. The switch alphabet is English. After writing, **Show or speak** offers full-screen display, a device voice, copying and explicit phrase saving. Nothing is sent to a recipient. Applying a film move can change size, pacing, motion, colour or a handmade mark. The text stays exactly as you chose it.
 
@@ -90,6 +109,6 @@ The regular studio saves to this browser when storage is available. Read the sta
 
 ## Install and work offline
 
-Use the [downloadable HTML application](https://github.com/nazeeh111/one-button/releases/download/v0.1.0/One-Button.html) for a self-contained local copy. Browser behavior for saved files [varies by origin](https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage). Keep backups, especially before moving or renaming the HTML file.
+Use the [downloadable HTML application](https://github.com/nazeeh111/one-button/releases/download/v0.2.0/One-Button.html) for a self-contained local copy. Browser behavior for saved files [varies by origin](https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage). Keep backups, especially before moving or renaming the HTML file.
 
 On the [web version](https://nazeeh111.github.io/one-button/), use [Chrome's web app installation](https://support.google.com/chrome/answer/9658361?co=GENIE.Platform%3DDesktop&hl=en) or [Safari's Add to Dock on supported Macs](https://support.apple.com/en-us/104996). Let the first load finish online, then test opening offline on your device. The web app caches public program files. A new browser profile or installation may start with a separate library. File selection, downloads, device mapping and system installation prompts are outside the studio's scanner.

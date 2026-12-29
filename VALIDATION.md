@@ -1,6 +1,6 @@
 # Release checks
 
-One Button 0.1.0 was developed and checked in a single implementation effort. There was **no participant study, switch hardware trial, independent replication by another team, clinical assessment or accessibility certification**. Separate implementations below refer to different code paths. The public release includes the source and data needed to challenge the results.
+One Button 0.2.0 was developed and checked in a single implementation effort. There was **no participant study, switch hardware trial, independent replication by another team, clinical assessment or accessibility certification**. Separate implementations below refer to different code paths. The public release includes the source and data needed to challenge the results.
 
 ## Reproduce the release evidence
 
@@ -21,19 +21,24 @@ The build regenerates the studio, two players, demonstration projects, switch sc
 
 | Check | Observed result and boundary |
 |---|---|
-| Core tests | 78 passed. Includes stale saves, locks, lesson ambiguity, restoration, single-error search, malformed proposals, interruption recovery and file readback. |
+| Core tests | 83 passed. Includes stale saves, locks, lesson ambiguity, restoration, single-error search, malformed proposals, interruption recovery and file readback. |
 | Training | Both weight files and evaluation report reproduced. [Diagnostics](models/README.md) include weak performance on the authored film. |
 | Interoperability | A [standard-library Python reader](examples/model.py) matched 6,624 probabilities within 1e-12 and all 91 completion and letter-ranking cases. English examples only. |
-| Study | All six scripts reproduced their published files. A [separate calculation](scripts/audit.py) checked 512 sessions, four full timing traces, 576 scope cases, 4,608 transfer rows, 256 repair cases, film duration and replay presses. |
+| Film and selection studies | The six original study scripts reproduced their published files. A [separate calculation](scripts/audit.py) checked 512 sessions, four full timing traces, 576 scope cases, 4,608 transfer rows, 256 repair cases, film duration and replay presses. |
+| Spelling | The two [writing comparisons](research/WRITING.md) contain 5,200 and 8,160 task records, with 4,160 shared. The Python reader recomputes aggregates and exact correction costs. A brute-force comparator checks 96 small optimization problems. |
 | Error checking | [Transcript reader](scripts/check_witness.py) checked 3,456 rows and 12,399 first-error paths across three methods. It exhaustively matched 192 small minimum-length checks. The [failure cases](research/WITNESS.md) include every out-of-language target. |
 | Persistence | A previous version-1 save opened without any write. The state matched the prior data. After deliberately adding a figure, the new state reopened. Unknown versions, malformed data and a newer save in another tab are protected in regression tests. Browser storage is not a transactional database. |
 | Installation | The [test harness](tests/install.test.js) executes the shipped worker against an in-memory offline cache, checks the navigation responses, exclusions, icon sizes and manifest. Actual OS installation, offline browser eviction and device launch after reboot were not measured. |
+
+### Keyboard evidence
+
+Run `python3 -B scripts/audit_spelling.py` to check both sets of numeric tables. The published test phrases are excluded from the source kit. The [study guide](research/WRITING.md#reproduce) provides the source links, normalized fingerprints and full replay commands. The limit applies to ideal insertion time at a fixed pace. It excludes thought, search, errors, the time spent finding Done and changes of pace.
 
 ### Editor tests
 
 With the optional development dependencies installed, run `npm run test:dom`. The release check used locally available jsdom 29.1.1 and @napi-rs/canvas 0.1.100. The harness executes the shipped HTML with real DOM keyboard and click events, an explicitly simulated clock and Skia rendering. It provides simulated files, storage and download capture. It does not measure layout, accessibility-device timing or operating-system dialogs.
 
-The test performed the 31-press replay, created the message, opened a separate player, exercised held keys and focus loss, tested untimed pace choice and cancellation, redrew five figures in the second film, restored a library through a fresh file handler, previewed and reversed batch edits and built two ZIPs. It also injected a wrong answer and exported a [selection check](examples/selection.witness.json).
+The test spelled an unfamiliar word with an intentional typo, switched scan styles, showed the full-screen result, canceled a discard and explicitly saved a new card. It also performed the 31-press replay, created the message, opened a separate player, exercised held keys and focus loss, tested untimed pace choice and cancellation, redrew five figures in the second film, restored a library through a fresh file handler, previewed and reversed batch edits and built two ZIPs. It also injected a wrong answer and exported a [selection check](examples/selection.witness.json).
 
 ```sh
 npm run test:dom
@@ -42,7 +47,7 @@ python3 -B scripts/verify_delivery.py work/qa/project.zip --receipt work/qa/proj
 python3 -B scripts/check_witness.py work/qa/studio.witness.json
 ```
 
-Separate browser checks used the actual published site during development. They covered direct controls, Space selection, committing and undoing, File desk downloads, a change of intent with a deliberately incorrect first answer, the five-label setup, the second film's five-position redraw, navigation of the results explorer and a real WebM download. The landing editor was inspected at 390, 768, 1280 and 1440 CSS pixels. These are task samples across builds. They do not establish support on every browser, screen reader or device.
+Separate browser checks used the actual published site during development. They covered direct controls, Space selection, committing and undoing, File desk downloads, a change of intent with a deliberately incorrect first answer, the five-label setup, the second film's five-position redraw, navigation of the results explorer, free spelling with a deliberate correction, keyboard shortcut acceptance and undo at 1280 CSS pixels, inspection of the 390-pixel keyboard and a real WebM download. The landing editor was inspected at 390, 768, 1280 and 1440 CSS pixels. These are task samples across builds. They do not establish support on every browser, screen reader or device.
 
 An additional `npm run test:browser` script is supplied for an isolated Playwright run. Its controlled Chromium process could not start in the build environment. It is excluded from the passing test count. The live browser checks above ran separately. The optional test expects a locally installed Chromium browser or an executable path in `CHROME`.
 
