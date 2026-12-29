@@ -1,0 +1,1283 @@
+{
+  "source": "https://www.yorku.ca/mack/phrases2.txt",
+  "pin": "4a0fdb068f4e6f3db0c713c51aa7a0dd15c50bc530bf628a95c630341fba7650",
+  "step": 1600,
+  "extra": 650,
+  "results": [
+    {
+      "set": "standard",
+      "error": 0,
+      "policy": "original",
+      "n": 500,
+      "exact": 500,
+      "length": 14310,
+      "presses": 35249,
+      "ms": 116205900,
+      "lettersMs": 112252100,
+      "offers": 6867,
+      "accepted": 1004,
+      "covered": 2757,
+      "repair": 0,
+      "repairTime": 0,
+      "largestExcess": 595,
+      "recognition": [
+        119639400,
+        123072900,
+        129939900
+      ],
+      "orderSensitivity": [
+        116205900,
+        116205900,
+        116205900
+      ]
+    },
+    {
+      "set": "standard",
+      "error": 0,
+      "policy": "rows",
+      "n": 500,
+      "exact": 500,
+      "length": 14310,
+      "presses": 27407,
+      "ms": 132377675,
+      "lettersMs": 126052675,
+      "offers": 0,
+      "accepted": 0,
+      "covered": 0,
+      "repair": 0,
+      "repairTime": 0,
+      "largestExcess": 0,
+      "recognition": [
+        132377675,
+        132377675,
+        132377675
+      ],
+      "orderSensitivity": [
+        132377675,
+        132377675,
+        132377675
+      ]
+    },
+    {
+      "set": "standard",
+      "error": 0,
+      "policy": "limited",
+      "n": 500,
+      "exact": 500,
+      "length": 14310,
+      "presses": 23551,
+      "ms": 124338225,
+      "lettersMs": 116846825,
+      "offers": 12019,
+      "accepted": 3248,
+      "covered": 3552,
+      "repair": 0,
+      "repairTime": 0,
+      "largestExcess": 2767.5,
+      "recognition": [
+        130347725,
+        136357225,
+        148376225
+      ],
+      "orderSensitivity": [
+        124338225,
+        124338225,
+        124338225
+      ]
+    },
+    {
+      "set": "standard",
+      "error": 0,
+      "policy": "ranked",
+      "n": 500,
+      "exact": 500,
+      "length": 14310,
+      "presses": 27407,
+      "ms": 89793175,
+      "lettersMs": 83468175,
+      "offers": 0,
+      "accepted": 0,
+      "covered": 0,
+      "repair": 0,
+      "repairTime": 0,
+      "largestExcess": 16510,
+      "recognition": [
+        89793175,
+        89793175,
+        89793175
+      ],
+      "orderSensitivity": [
+        103246675,
+        116700175,
+        143607175
+      ]
+    },
+    {
+      "set": "standard",
+      "error": 0,
+      "policy": "order",
+      "n": 500,
+      "exact": 500,
+      "length": 14310,
+      "presses": 27407,
+      "ms": 93068800,
+      "lettersMs": 86743800,
+      "offers": 0,
+      "accepted": 0,
+      "covered": 0,
+      "repair": 0,
+      "repairTime": 0,
+      "largestExcess": 3200,
+      "recognition": [
+        93068800,
+        93068800,
+        93068800
+      ],
+      "orderSensitivity": [
+        106522300,
+        119975800,
+        146882800
+      ]
+    },
+    {
+      "set": "standard",
+      "error": 0,
+      "policy": "joint",
+      "n": 500,
+      "exact": 500,
+      "length": 14310,
+      "presses": 25141,
+      "ms": 98136225,
+      "lettersMs": 91433625,
+      "offers": 4620,
+      "accepted": 1598,
+      "covered": 1932,
+      "repair": 0,
+      "repairTime": 0,
+      "largestExcess": 3200,
+      "recognition": [
+        100446225,
+        102756225,
+        107376225
+      ],
+      "orderSensitivity": [
+        110456725,
+        122777225,
+        147418225
+      ]
+    },
+    {
+      "set": "standard",
+      "error": 1,
+      "policy": "original",
+      "n": 500,
+      "exact": 500,
+      "length": 14310,
+      "presses": 37249,
+      "ms": 126943400,
+      "lettersMs": 112252100,
+      "offers": 7165,
+      "accepted": 1004,
+      "covered": 2757,
+      "repair": 2000,
+      "repairTime": 10737500,
+      "largestExcess": 595,
+      "recognition": [
+        130525900,
+        134108400,
+        141273400
+      ],
+      "orderSensitivity": [
+        126943400,
+        126943400,
+        126943400
+      ]
+    },
+    {
+      "set": "standard",
+      "error": 1,
+      "policy": "rows",
+      "n": 500,
+      "exact": 500,
+      "length": 14310,
+      "presses": 28907,
+      "ms": 146552675,
+      "lettersMs": 126052675,
+      "offers": 0,
+      "accepted": 0,
+      "covered": 0,
+      "repair": 1500,
+      "repairTime": 14175000,
+      "largestExcess": 0,
+      "recognition": [
+        146552675,
+        146552675,
+        146552675
+      ],
+      "orderSensitivity": [
+        146552675,
+        146552675,
+        146552675
+      ]
+    },
+    {
+      "set": "standard",
+      "error": 1,
+      "policy": "limited",
+      "n": 500,
+      "exact": 500,
+      "length": 14310,
+      "presses": 25049,
+      "ms": 139774325,
+      "lettersMs": 116846825,
+      "offers": 12476,
+      "accepted": 3250,
+      "covered": 3554,
+      "repair": 1498,
+      "repairTime": 15436100,
+      "largestExcess": 2767.5,
+      "recognition": [
+        146012325,
+        152250325,
+        164726325
+      ],
+      "orderSensitivity": [
+        139774325,
+        139774325,
+        139774325
+      ]
+    },
+    {
+      "set": "standard",
+      "error": 1,
+      "policy": "ranked",
+      "n": 500,
+      "exact": 500,
+      "length": 14310,
+      "presses": 28907,
+      "ms": 102282475,
+      "lettersMs": 83468175,
+      "offers": 0,
+      "accepted": 0,
+      "covered": 0,
+      "repair": 1500,
+      "repairTime": 12489300,
+      "largestExcess": 16510,
+      "recognition": [
+        102282475,
+        102282475,
+        102282475
+      ],
+      "orderSensitivity": [
+        116485975,
+        130689475,
+        159096475
+      ]
+    },
+    {
+      "set": "standard",
+      "error": 1,
+      "policy": "order",
+      "n": 500,
+      "exact": 500,
+      "length": 14310,
+      "presses": 28907,
+      "ms": 105632350,
+      "lettersMs": 86743800,
+      "offers": 0,
+      "accepted": 0,
+      "covered": 0,
+      "repair": 1500,
+      "repairTime": 12563550,
+      "largestExcess": 3200,
+      "recognition": [
+        105632350,
+        105632350,
+        105632350
+      ],
+      "orderSensitivity": [
+        119835850,
+        134039350,
+        162446350
+      ]
+    },
+    {
+      "set": "standard",
+      "error": 1,
+      "policy": "joint",
+      "n": 500,
+      "exact": 500,
+      "length": 14310,
+      "presses": 26641,
+      "ms": 111279275,
+      "lettersMs": 91433625,
+      "offers": 4792,
+      "accepted": 1598,
+      "covered": 1932,
+      "repair": 1500,
+      "repairTime": 13143050,
+      "largestExcess": 3200,
+      "recognition": [
+        113675275,
+        116071275,
+        120863275
+      ],
+      "orderSensitivity": [
+        124349775,
+        137420275,
+        163561275
+      ]
+    },
+    {
+      "set": "uncommon",
+      "error": 0,
+      "policy": "original",
+      "n": 20,
+      "exact": 20,
+      "length": 162,
+      "presses": 502,
+      "ms": 1833275,
+      "lettersMs": 1676275,
+      "offers": 63,
+      "accepted": 0,
+      "covered": 0,
+      "repair": 0,
+      "repairTime": 0,
+      "largestExcess": 0,
+      "recognition": [
+        1864775,
+        1896275,
+        1959275
+      ],
+      "orderSensitivity": [
+        1833275,
+        1833275,
+        1833275
+      ]
+    },
+    {
+      "set": "uncommon",
+      "error": 0,
+      "policy": "rows",
+      "n": 20,
+      "exact": 20,
+      "length": 162,
+      "presses": 352,
+      "ms": 1983925,
+      "lettersMs": 1730925,
+      "offers": 0,
+      "accepted": 0,
+      "covered": 0,
+      "repair": 0,
+      "repairTime": 0,
+      "largestExcess": 0,
+      "recognition": [
+        1983925,
+        1983925,
+        1983925
+      ],
+      "orderSensitivity": [
+        1983925,
+        1983925,
+        1983925
+      ]
+    },
+    {
+      "set": "uncommon",
+      "error": 0,
+      "policy": "limited",
+      "n": 20,
+      "exact": 20,
+      "length": 162,
+      "presses": 333,
+      "ms": 2090475,
+      "lettersMs": 1807075,
+      "offers": 111,
+      "accepted": 19,
+      "covered": 19,
+      "repair": 0,
+      "repairTime": 0,
+      "largestExcess": 2292.5,
+      "recognition": [
+        2145975,
+        2201475,
+        2312475
+      ],
+      "orderSensitivity": [
+        2090475,
+        2090475,
+        2090475
+      ]
+    },
+    {
+      "set": "uncommon",
+      "error": 0,
+      "policy": "ranked",
+      "n": 20,
+      "exact": 20,
+      "length": 162,
+      "presses": 352,
+      "ms": 1741425,
+      "lettersMs": 1488425,
+      "offers": 0,
+      "accepted": 0,
+      "covered": 0,
+      "repair": 0,
+      "repairTime": 0,
+      "largestExcess": 13440,
+      "recognition": [
+        1741425,
+        1741425,
+        1741425
+      ],
+      "orderSensitivity": [
+        1907425,
+        2073425,
+        2405425
+      ]
+    },
+    {
+      "set": "uncommon",
+      "error": 0,
+      "policy": "order",
+      "n": 20,
+      "exact": 20,
+      "length": 162,
+      "presses": 352,
+      "ms": 1761600,
+      "lettersMs": 1508600,
+      "offers": 0,
+      "accepted": 0,
+      "covered": 0,
+      "repair": 0,
+      "repairTime": 0,
+      "largestExcess": 3165,
+      "recognition": [
+        1761600,
+        1761600,
+        1761600
+      ],
+      "orderSensitivity": [
+        1927600,
+        2093600,
+        2425600
+      ]
+    },
+    {
+      "set": "uncommon",
+      "error": 0,
+      "policy": "joint",
+      "n": 20,
+      "exact": 20,
+      "length": 162,
+      "presses": 349,
+      "ms": 1794050,
+      "lettersMs": 1537850,
+      "offers": 19,
+      "accepted": 3,
+      "covered": 3,
+      "repair": 0,
+      "repairTime": 0,
+      "largestExcess": 3165,
+      "recognition": [
+        1803550,
+        1813050,
+        1832050
+      ],
+      "orderSensitivity": [
+        1958550,
+        2123050,
+        2452050
+      ]
+    },
+    {
+      "set": "uncommon",
+      "error": 1,
+      "policy": "original",
+      "n": 20,
+      "exact": 20,
+      "length": 162,
+      "presses": 582,
+      "ms": 2262775,
+      "lettersMs": 1676275,
+      "offers": 68,
+      "accepted": 0,
+      "covered": 0,
+      "repair": 80,
+      "repairTime": 429500,
+      "largestExcess": 0,
+      "recognition": [
+        2296775,
+        2330775,
+        2398775
+      ],
+      "orderSensitivity": [
+        2262775,
+        2262775,
+        2262775
+      ]
+    },
+    {
+      "set": "uncommon",
+      "error": 1,
+      "policy": "rows",
+      "n": 20,
+      "exact": 20,
+      "length": 162,
+      "presses": 412,
+      "ms": 2550925,
+      "lettersMs": 1730925,
+      "offers": 0,
+      "accepted": 0,
+      "covered": 0,
+      "repair": 60,
+      "repairTime": 567000,
+      "largestExcess": 0,
+      "recognition": [
+        2550925,
+        2550925,
+        2550925
+      ],
+      "orderSensitivity": [
+        2550925,
+        2550925,
+        2550925
+      ]
+    },
+    {
+      "set": "uncommon",
+      "error": 1,
+      "policy": "limited",
+      "n": 20,
+      "exact": 20,
+      "length": 162,
+      "presses": 393,
+      "ms": 2689475,
+      "lettersMs": 1807075,
+      "offers": 123,
+      "accepted": 19,
+      "covered": 19,
+      "repair": 60,
+      "repairTime": 599000,
+      "largestExcess": 2292.5,
+      "recognition": [
+        2750975,
+        2812475,
+        2935475
+      ],
+      "orderSensitivity": [
+        2689475,
+        2689475,
+        2689475
+      ]
+    },
+    {
+      "set": "uncommon",
+      "error": 1,
+      "policy": "ranked",
+      "n": 20,
+      "exact": 20,
+      "length": 162,
+      "presses": 412,
+      "ms": 2249200,
+      "lettersMs": 1488425,
+      "offers": 0,
+      "accepted": 0,
+      "covered": 0,
+      "repair": 60,
+      "repairTime": 507775,
+      "largestExcess": 13440,
+      "recognition": [
+        2249200,
+        2249200,
+        2249200
+      ],
+      "orderSensitivity": [
+        2445200,
+        2641200,
+        3033200
+      ]
+    },
+    {
+      "set": "uncommon",
+      "error": 1,
+      "policy": "order",
+      "n": 20,
+      "exact": 20,
+      "length": 162,
+      "presses": 412,
+      "ms": 2294025,
+      "lettersMs": 1508600,
+      "offers": 0,
+      "accepted": 0,
+      "covered": 0,
+      "repair": 60,
+      "repairTime": 532425,
+      "largestExcess": 3165,
+      "recognition": [
+        2294025,
+        2294025,
+        2294025
+      ],
+      "orderSensitivity": [
+        2490025,
+        2686025,
+        3078025
+      ]
+    },
+    {
+      "set": "uncommon",
+      "error": 1,
+      "policy": "joint",
+      "n": 20,
+      "exact": 20,
+      "length": 162,
+      "presses": 409,
+      "ms": 2324875,
+      "lettersMs": 1537850,
+      "offers": 20,
+      "accepted": 3,
+      "covered": 3,
+      "repair": 60,
+      "repairTime": 530825,
+      "largestExcess": 3165,
+      "recognition": [
+        2334875,
+        2344875,
+        2364875
+      ],
+      "orderSensitivity": [
+        2519375,
+        2713875,
+        3102875
+      ]
+    },
+    {
+      "set": "prose",
+      "error": 0,
+      "policy": "original",
+      "n": 160,
+      "exact": 160,
+      "length": 5260,
+      "presses": 13286,
+      "ms": 43049025,
+      "lettersMs": 41757825,
+      "offers": 2398,
+      "accepted": 301,
+      "covered": 806,
+      "repair": 0,
+      "repairTime": 0,
+      "largestExcess": 407.5,
+      "recognition": [
+        44248025,
+        45447025,
+        47845025
+      ],
+      "orderSensitivity": [
+        43049025,
+        43049025,
+        43049025
+      ]
+    },
+    {
+      "set": "prose",
+      "error": 0,
+      "policy": "rows",
+      "n": 160,
+      "exact": 160,
+      "length": 5260,
+      "presses": 10040,
+      "ms": 47739525,
+      "lettersMs": 45715525,
+      "offers": 0,
+      "accepted": 0,
+      "covered": 0,
+      "repair": 0,
+      "repairTime": 0,
+      "largestExcess": 0,
+      "recognition": [
+        47739525,
+        47739525,
+        47739525
+      ],
+      "orderSensitivity": [
+        47739525,
+        47739525,
+        47739525
+      ]
+    },
+    {
+      "set": "prose",
+      "error": 0,
+      "policy": "limited",
+      "n": 160,
+      "exact": 160,
+      "length": 5260,
+      "presses": 8857,
+      "ms": 46225375,
+      "lettersMs": 43828575,
+      "offers": 4277,
+      "accepted": 1027,
+      "covered": 1105,
+      "repair": 0,
+      "repairTime": 0,
+      "largestExcess": 2745,
+      "recognition": [
+        48363875,
+        50502375,
+        54779375
+      ],
+      "orderSensitivity": [
+        46225375,
+        46225375,
+        46225375
+      ]
+    },
+    {
+      "set": "prose",
+      "error": 0,
+      "policy": "ranked",
+      "n": 160,
+      "exact": 160,
+      "length": 5260,
+      "presses": 10040,
+      "ms": 34459275,
+      "lettersMs": 32435275,
+      "offers": 0,
+      "accepted": 0,
+      "covered": 0,
+      "repair": 0,
+      "repairTime": 0,
+      "largestExcess": 10815,
+      "recognition": [
+        34459275,
+        34459275,
+        34459275
+      ],
+      "orderSensitivity": [
+        39399275,
+        44339275,
+        54219275
+      ]
+    },
+    {
+      "set": "prose",
+      "error": 0,
+      "policy": "order",
+      "n": 160,
+      "exact": 160,
+      "length": 5260,
+      "presses": 10040,
+      "ms": 35715100,
+      "lettersMs": 33691100,
+      "offers": 0,
+      "accepted": 0,
+      "covered": 0,
+      "repair": 0,
+      "repairTime": 0,
+      "largestExcess": 3192.5,
+      "recognition": [
+        35715100,
+        35715100,
+        35715100
+      ],
+      "orderSensitivity": [
+        40655100,
+        45595100,
+        55475100
+      ]
+    },
+    {
+      "set": "prose",
+      "error": 0,
+      "policy": "joint",
+      "n": 160,
+      "exact": 160,
+      "length": 5260,
+      "presses": 9358,
+      "ms": 37327100,
+      "lettersMs": 35203900,
+      "offers": 1488,
+      "accepted": 474,
+      "covered": 578,
+      "repair": 0,
+      "repairTime": 0,
+      "largestExcess": 3192.5,
+      "recognition": [
+        38071100,
+        38815100,
+        40303100
+      ],
+      "orderSensitivity": [
+        41926100,
+        46525100,
+        55723100
+      ]
+    },
+    {
+      "set": "prose",
+      "error": 1,
+      "policy": "original",
+      "n": 160,
+      "exact": 160,
+      "length": 5260,
+      "presses": 13926,
+      "ms": 46485025,
+      "lettersMs": 41757825,
+      "offers": 2499,
+      "accepted": 301,
+      "covered": 806,
+      "repair": 640,
+      "repairTime": 3436000,
+      "largestExcess": 407.5,
+      "recognition": [
+        47734525,
+        48984025,
+        51483025
+      ],
+      "orderSensitivity": [
+        46485025,
+        46485025,
+        46485025
+      ]
+    },
+    {
+      "set": "prose",
+      "error": 1,
+      "policy": "rows",
+      "n": 160,
+      "exact": 160,
+      "length": 5260,
+      "presses": 10520,
+      "ms": 52275525,
+      "lettersMs": 45715525,
+      "offers": 0,
+      "accepted": 0,
+      "covered": 0,
+      "repair": 480,
+      "repairTime": 4536000,
+      "largestExcess": 0,
+      "recognition": [
+        52275525,
+        52275525,
+        52275525
+      ],
+      "orderSensitivity": [
+        52275525,
+        52275525,
+        52275525
+      ]
+    },
+    {
+      "set": "prose",
+      "error": 1,
+      "policy": "limited",
+      "n": 160,
+      "exact": 160,
+      "length": 5260,
+      "presses": 9337,
+      "ms": 51153375,
+      "lettersMs": 43828575,
+      "offers": 4415,
+      "accepted": 1027,
+      "covered": 1105,
+      "repair": 480,
+      "repairTime": 4928000,
+      "largestExcess": 2745,
+      "recognition": [
+        53360875,
+        55568375,
+        59983375
+      ],
+      "orderSensitivity": [
+        51153375,
+        51153375,
+        51153375
+      ]
+    },
+    {
+      "set": "prose",
+      "error": 1,
+      "policy": "ranked",
+      "n": 160,
+      "exact": 160,
+      "length": 5260,
+      "presses": 10520,
+      "ms": 38462600,
+      "lettersMs": 32435275,
+      "offers": 0,
+      "accepted": 0,
+      "covered": 0,
+      "repair": 480,
+      "repairTime": 4003325,
+      "largestExcess": 10815,
+      "recognition": [
+        38462600,
+        38462600,
+        38462600
+      ],
+      "orderSensitivity": [
+        43642600,
+        48822600,
+        59182600
+      ]
+    },
+    {
+      "set": "prose",
+      "error": 1,
+      "policy": "order",
+      "n": 160,
+      "exact": 160,
+      "length": 5260,
+      "presses": 10520,
+      "ms": 39734425,
+      "lettersMs": 33691100,
+      "offers": 0,
+      "accepted": 0,
+      "covered": 0,
+      "repair": 480,
+      "repairTime": 4019325,
+      "largestExcess": 3192.5,
+      "recognition": [
+        39734425,
+        39734425,
+        39734425
+      ],
+      "orderSensitivity": [
+        44914425,
+        50094425,
+        60454425
+      ]
+    },
+    {
+      "set": "prose",
+      "error": 1,
+      "policy": "joint",
+      "n": 160,
+      "exact": 160,
+      "length": 5260,
+      "presses": 9838,
+      "ms": 41522850,
+      "lettersMs": 35203900,
+      "offers": 1547,
+      "accepted": 474,
+      "covered": 578,
+      "repair": 480,
+      "repairTime": 4195750,
+      "largestExcess": 3192.5,
+      "recognition": [
+        42296350,
+        43069850,
+        44616850
+      ],
+      "orderSensitivity": [
+        46361850,
+        51200850,
+        60878850
+      ]
+    }
+  ],
+  "comparisons": [
+    {
+      "set": "standard",
+      "error": 0,
+      "against": "original",
+      "slower": 50,
+      "tied": 0,
+      "median": -35275,
+      "worst": 32225,
+      "best": -131175
+    },
+    {
+      "set": "standard",
+      "error": 0,
+      "against": "rows",
+      "slower": 5,
+      "tied": 0,
+      "median": -67937.5,
+      "worst": 12475,
+      "best": -184125
+    },
+    {
+      "set": "standard",
+      "error": 0,
+      "against": "limited",
+      "slower": 3,
+      "tied": 0,
+      "median": -50762.5,
+      "worst": 7250,
+      "best": -128925
+    },
+    {
+      "set": "standard",
+      "error": 0,
+      "against": "ranked",
+      "slower": 457,
+      "tied": 0,
+      "median": 16375,
+      "worst": 69775,
+      "best": -27800
+    },
+    {
+      "set": "standard",
+      "error": 0,
+      "against": "order",
+      "slower": 422,
+      "tied": 0,
+      "median": 8625,
+      "worst": 61775,
+      "best": -26200
+    },
+    {
+      "set": "standard",
+      "error": 1,
+      "against": "original",
+      "slower": 70,
+      "tied": 0,
+      "median": -31337.5,
+      "worst": 39100,
+      "best": -122900
+    },
+    {
+      "set": "standard",
+      "error": 1,
+      "against": "rows",
+      "slower": 4,
+      "tied": 0,
+      "median": -69062.5,
+      "worst": 12475,
+      "best": -187325
+    },
+    {
+      "set": "standard",
+      "error": 1,
+      "against": "limited",
+      "slower": 2,
+      "tied": 0,
+      "median": -56150,
+      "worst": 5650,
+      "best": -125825
+    },
+    {
+      "set": "standard",
+      "error": 1,
+      "against": "ranked",
+      "slower": 462,
+      "tied": 0,
+      "median": 17437.5,
+      "worst": 71375,
+      "best": -26200
+    },
+    {
+      "set": "standard",
+      "error": 1,
+      "against": "order",
+      "slower": 435,
+      "tied": 0,
+      "median": 9900,
+      "worst": 63375,
+      "best": -24600
+    },
+    {
+      "set": "uncommon",
+      "error": 0,
+      "against": "original",
+      "slower": 11,
+      "tied": 0,
+      "median": 2662.5,
+      "worst": 18200,
+      "best": -29375
+    },
+    {
+      "set": "uncommon",
+      "error": 0,
+      "against": "rows",
+      "slower": 8,
+      "tied": 0,
+      "median": -5375,
+      "worst": 9925,
+      "best": -36175
+    },
+    {
+      "set": "uncommon",
+      "error": 0,
+      "against": "limited",
+      "slower": 4,
+      "tied": 1,
+      "median": -12887.5,
+      "worst": 5125,
+      "best": -38425
+    },
+    {
+      "set": "uncommon",
+      "error": 0,
+      "against": "ranked",
+      "slower": 15,
+      "tied": 2,
+      "median": 2400,
+      "worst": 11200,
+      "best": -11525
+    },
+    {
+      "set": "uncommon",
+      "error": 0,
+      "against": "order",
+      "slower": 9,
+      "tied": 11,
+      "median": 0,
+      "worst": 11675,
+      "best": 0
+    },
+    {
+      "set": "uncommon",
+      "error": 1,
+      "against": "original",
+      "slower": 11,
+      "tied": 0,
+      "median": 7937.5,
+      "worst": 23475,
+      "best": -28550
+    },
+    {
+      "set": "uncommon",
+      "error": 1,
+      "against": "rows",
+      "slower": 7,
+      "tied": 1,
+      "median": -6975,
+      "worst": 9925,
+      "best": -42900
+    },
+    {
+      "set": "uncommon",
+      "error": 1,
+      "against": "limited",
+      "slower": 3,
+      "tied": 0,
+      "median": -17850,
+      "worst": 5125,
+      "best": -44800
+    },
+    {
+      "set": "uncommon",
+      "error": 1,
+      "against": "ranked",
+      "slower": 16,
+      "tied": 1,
+      "median": 3362.5,
+      "worst": 12800,
+      "best": -8325
+    },
+    {
+      "set": "uncommon",
+      "error": 1,
+      "against": "order",
+      "slower": 8,
+      "tied": 11,
+      "median": 0,
+      "worst": 11675,
+      "best": -1275
+    },
+    {
+      "set": "prose",
+      "error": 0,
+      "against": "original",
+      "slower": 22,
+      "tied": 0,
+      "median": -35450,
+      "worst": 43275,
+      "best": -122800
+    },
+    {
+      "set": "prose",
+      "error": 0,
+      "against": "rows",
+      "slower": 2,
+      "tied": 0,
+      "median": -64262.5,
+      "worst": 4300,
+      "best": -143400
+    },
+    {
+      "set": "prose",
+      "error": 0,
+      "against": "limited",
+      "slower": 2,
+      "tied": 0,
+      "median": -55937.5,
+      "worst": 525,
+      "best": -167325
+    },
+    {
+      "set": "prose",
+      "error": 0,
+      "against": "ranked",
+      "slower": 149,
+      "tied": 0,
+      "median": 15275,
+      "worst": 57475,
+      "best": -7400
+    },
+    {
+      "set": "prose",
+      "error": 0,
+      "against": "order",
+      "slower": 130,
+      "tied": 0,
+      "median": 8875,
+      "worst": 44325,
+      "best": -14950
+    },
+    {
+      "set": "prose",
+      "error": 1,
+      "against": "original",
+      "slower": 27,
+      "tied": 0,
+      "median": -31437.5,
+      "worst": 43750,
+      "best": -119125
+    },
+    {
+      "set": "prose",
+      "error": 1,
+      "against": "rows",
+      "slower": 1,
+      "tied": 0,
+      "median": -66875,
+      "worst": 4475,
+      "best": -144900
+    },
+    {
+      "set": "prose",
+      "error": 1,
+      "against": "limited",
+      "slower": 0,
+      "tied": 0,
+      "median": -60087.5,
+      "worst": -2675,
+      "best": -165725
+    },
+    {
+      "set": "prose",
+      "error": 1,
+      "against": "ranked",
+      "slower": 149,
+      "tied": 0,
+      "median": 17200,
+      "worst": 57475,
+      "best": -7400
+    },
+    {
+      "set": "prose",
+      "error": 1,
+      "against": "order",
+      "slower": 135,
+      "tied": 0,
+      "median": 10162.5,
+      "worst": 47850,
+      "best": -16550
+    }
+  ],
+  "prosePin": "8bb14db9e6492924c49796a44ea08387b6ea5ce16cf995330ab023861d3b2c19"
+}

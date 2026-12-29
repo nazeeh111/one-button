@@ -46,6 +46,14 @@ h3{font-size:18px;font-weight:600}
 #means{margin-top:10px;font-size:14px}
 .help{font-size:14px;display:flex;gap:14px;align-items:center;margin:16px 0}
 .help button{flex:none;font-size:14px;padding-inline:16px;min-height:42px;border-radius:24px}
+#writing{scroll-margin-top:12px}
+#writing p{max-width:76ch}
+#writing .controls{display:flex;gap:10px;margin:20px 0;flex-wrap:wrap}
+#writing .controls button{flex:1;min-width:190px}
+#writing table{font-variant-numeric:tabular-nums}
+#writing-result tr:last-child{color:#ffbd70}
+#typing-number{font-weight:500;font-size:18px;margin:22px 0 8px;color:white}
+#writing small{display:block;color:#b4b4b4;line-height:1.5;margin-top:18px}
 section.story{padding:36px 0;border-top:1px solid #333}
 .story p{margin-top:12px}
 .columns{display:grid;grid-template-columns:1fr 1fr;gap:48px}
@@ -105,6 +113,20 @@ footer a{display:inline-block;margin-right:20px}
 <div><h2>Where it breaks</h2><table><thead><tr><th>Project</th><th>Questions</th><th>Stable</th><th>Changed</th></tr></thead><tbody id="transfer"></tbody></table><p>Exact selections out of 192. Questions are the stable case mean. “Changed” switches rule after the second project. The user can correct any position.</p></div></section>
 <section class="story columns"><div><h2>One wrong answer</h2><p>A prediction can guide the next question while leaving all answers open. Each question is about a single shot. Ask until one selection fits the answers, allowing for one mistake.</p><p id="single"></p><p><a href="./?trial&amp;check">Check a remembered pattern</a></p></div>
 <div><h2>The cost of checking</h2><table><thead><tr><th>Mean answers</th><th>Stable</th><th>Changed</th></tr></thead><tbody id="costs"></tbody></table><p>These means count questions without any wrong answers. The final three methods can recover from one wrong answer inside the available rules. Preview and navigation cost extra.</p><p><a href="https://github.com/nazeeh111/one-button/blob/main/research/WITNESS.md">Read the follow-up and limitations</a></p></div></section>
+<section id="writing" class="story" aria-labelledby="typing-title">
+<h2 id="typing-title">Does a faster scan leave enough time to read?</h2>
+<p>Try the same text with six methods. Every line must be exact. Vary the extra time it might take to follow a changing order. That cost is a thought experiment.</p>
+<div class="controls">
+<button id="typing-data">500 standard phrases</button>
+<button id="typing-error">No mistakes</button>
+<button id="typing-load">No added delay</button>
+</div>
+<table><thead><tr><th>Method</th><th>Presses</th><th>Seconds</th></tr></thead><tbody id="writing-result"></tbody></table>
+<p id="typing-number" role="status" aria-live="polite"></p>
+<p>Times include the scan from start through Done. Added delay applies to each decision after starting in Ranked, Guided order and Guided + shortcuts. Fixed order methods get no extra cost. Try a half-second delay, then a full second.</p>
+<small>Means per simulated line. Every row uses the same texts. These are software experiments without participants. No real reading times were measured.</small>
+<p><a href="./?trial&amp;write">Try the keyboard</a> &nbsp; <a href="https://github.com/nazeeh111/one-button/blob/main/research/WRITING.md">Read the study</a></p>
+</section>
 </main>
 <footer><a href="https://nazeeh111.github.io/one-button/?trial">Try a private practice session</a><a href="https://github.com/nazeeh111/one-button/tree/main/research/results">Inspect raw data</a><a href="https://github.com/nazeeh111/one-button/blob/main/research/PROTOCOL.md">Simulation protocol</a></footer>
 <script>
@@ -171,7 +193,29 @@ for(let i=1;i<=4;i++){
  const find=drift=>experiment.transfer.find(r=>r.project===i&&r.drift===drift)
  row(byId('transfer'),[String(i),find(false).answers.toFixed(3),find(false).exact,find(true).exact])
 }
-const scan=byId('scan'),choices=[...scenarios,byId('earlier'),byId('later'),scan,...document.querySelectorAll('a')]
+const sets=['standard','prose','uncommon'],titles=['500 standard phrases','160 book segments','20 uncommon strings']
+const names={original:'Original writer',rows:'Fixed order',limited:'Fixed + shortcuts',ranked:'Ranked',order:'Guided order',joint:'Guided + shortcuts'}
+let corpus=0,repair=0,delay=0
+function renderTyping(){
+  byId('typing-data').textContent=titles[corpus]
+  byId('typing-error').textContent=repair?'One mistake per line':'No mistakes'
+  byId('typing-load').textContent=['No added delay','0.5 s per choice','1 s per choice','2 s per choice'][delay]
+  const info=experiment.writing.filter(r=>r.set===sets[corpus]&&r.error===repair)
+  const time=r=>(delay?r.orderSensitivity[delay-1]:r.ms)/r.n/1000
+  const table=byId('writing-result')
+  table.replaceChildren()
+  for(const r of info)row(table,[names[r.policy],(r.presses/r.n).toFixed(1),time(r).toFixed(1)])
+  const first=info.find(r=>r.policy==='original'),last=info.find(r=>r.policy==='joint')
+  const cost=time(last)-time(first),change=(last.presses-first.presses)/first.n
+  byId('typing-number').textContent='Compared with the original writer, Guided + shortcuts takes '+Math.abs(cost).toFixed(1)+(cost>0?' more':' fewer')+' seconds and '+Math.abs(change).toFixed(1)+(change>0?' more':' fewer')+' presses per line on average.'
+}
+byId('typing-data').onclick=()=>{corpus=(corpus+1)%sets.length;renderTyping()}
+byId('typing-error').onclick=()=>{repair=1-repair;renderTyping()}
+byId('typing-load').onclick=()=>{delay=(delay+1)%4;renderTyping()}
+renderTyping()
+const scan=byId('scan'),typingControls=[...document.querySelectorAll('#writing button')]
+const editingControls=[...scenarios,byId('earlier'),byId('later')]
+const choices=location.hash==='#writing'?[...typingControls,...document.querySelectorAll('#writing a'),...editingControls,scan,...document.querySelectorAll('a:not(#writing a)')]:[...editingControls,scan,...typingControls,...document.querySelectorAll('a')]
 let timer=null,index=0,last=-Infinity,tab=false
 function pause(){
  clearTimeout(timer);timer=null

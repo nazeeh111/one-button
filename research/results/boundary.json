@@ -91,7 +91,7 @@
       "unfinished": 0,
       "presses": 11409,
       "choices": 10864,
-      "ms": 36721922
+      "ms": 36728322
     },
     {
       "label": "variable",
@@ -104,7 +104,7 @@
       "unfinished": 0,
       "presses": 13949,
       "choices": 10864,
-      "ms": 43916997
+      "ms": 43923397
     },
     {
       "label": "variable",
@@ -117,7 +117,7 @@
       "unfinished": 0,
       "presses": 11195,
       "choices": 10864,
-      "ms": 56961727
+      "ms": 56974527
     },
     {
       "label": "variable",
@@ -130,7 +130,7 @@
       "unfinished": 0,
       "presses": 11757,
       "choices": 10864,
-      "ms": 59079680
+      "ms": 59092480
     },
     {
       "label": "variable",
@@ -143,7 +143,7 @@
       "unfinished": 0,
       "presses": 11189,
       "choices": 10864,
-      "ms": 93789377
+      "ms": 93813377
     },
     {
       "label": "variable",
@@ -156,7 +156,7 @@
       "unfinished": 0,
       "presses": 11589,
       "choices": 10864,
-      "ms": 95966888
+      "ms": 95990888
     },
     {
       "label": "slowing",
@@ -169,7 +169,7 @@
       "unfinished": 15,
       "presses": 11894,
       "choices": 10864,
-      "ms": 37191272
+      "ms": 37196072
     },
     {
       "label": "slowing",
@@ -182,7 +182,7 @@
       "unfinished": 2,
       "presses": 14580,
       "choices": 10864,
-      "ms": 45786654
+      "ms": 45791454
     },
     {
       "label": "slowing",
@@ -195,7 +195,7 @@
       "unfinished": 0,
       "presses": 11033,
       "choices": 10864,
-      "ms": 51594642
+      "ms": 51604242
     },
     {
       "label": "slowing",
@@ -208,7 +208,7 @@
       "unfinished": 0,
       "presses": 11574,
       "choices": 10864,
-      "ms": 52835241
+      "ms": 52844841
     },
     {
       "label": "slowing",
@@ -221,7 +221,7 @@
       "unfinished": 0,
       "presses": 11029,
       "choices": 10864,
-      "ms": 82521892
+      "ms": 82539892
     },
     {
       "label": "slowing",
@@ -234,7 +234,7 @@
       "unfinished": 0,
       "presses": 11151,
       "choices": 10864,
-      "ms": 83080957
+      "ms": 83098957
     }
   ]
 }

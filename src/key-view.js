@@ -35,6 +35,7 @@ export function keyView(panel,info,buttons){
   const space=target('pad-space','key-space')
   if(space){
     space.textContent='Space'
+    space.setAttribute('aria-label','Add a space')
     top.append(space)
   }
   if(typing&&info.hints.length){
@@ -61,6 +62,7 @@ export function keyView(panel,info,buttons){
     for(const [j,ch] of [...chars].entries()){
       const slot=active?target('key-'+j,'key-letter'):node('span','key-cap')
       slot.textContent=ch
+      if(active)slot.setAttribute('aria-label','Add '+ch)
       row.append(slot)
     }
     group.append(row)

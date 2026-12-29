@@ -333,11 +333,12 @@ body.in-desk #monitor, body.in-desk #sequence,body.in-desk #toolbar{display:none
 .key-header svg{width:29px;height:29px}
 .key-count{font-variant-numeric:tabular-nums}
 .key-draft{display:grid;align-items:center;min-height:clamp(124px,20vh,230px);max-height:330px;overflow-y:auto;flex:1;overflow-wrap:anywhere;white-space:pre-wrap;background:var(--ground);border-radius:14px;padding:clamp(15px,2vw,32px)}
+#key-panel:not(.reading) .key-draft{flex:0 0 clamp(124px,20vh,230px);height:clamp(124px,20vh,230px)}
 .key-draft p{font-weight:500;font-size:clamp(25px,2.9vw,40px);letter-spacing:-.025em;line-height:1.32}
 .key-draft p.empty{color:#929292;font-weight:400}
 #key-panel.reading .key-draft{min-height:300px;max-height:none}
 .insertion{display:inline-block;width:.07em;height:1.11em;vertical-align:-.16em;background:var(--accent);margin-left:3px}
-.key-bar{display:flex;align-items:stretch;gap:8px;min-height:56px}
+.key-bar{display:flex;align-items:stretch;gap:8px;height:56px;flex:none}
 .key-bar .choice{justify-content:center;align-items:center;font-size:21px;gap:6px;min-width:0;flex:1;padding:8px}
 .key-bar .key-space{background:var(--raised);flex:0 0 29%;font-size:18px}
 .key-offer .add{color:var(--accent);font-weight:400}
@@ -362,7 +363,10 @@ body.in-desk #monitor, body.in-desk #sequence,body.in-desk #toolbar{display:none
   .writing #deck{padding:15px;gap:10px}
   .key-draft{min-height:96px;max-height:175px}
   .key-grid{gap:6px}
-  .key-bar{min-height:46px}
+  .key-bar{height:54px}
+  .key-bar .choice{padding-block:4px}
+  .key-offer .suffix{font-size:clamp(14px,3.8vw,20px);line-height:1.15}
+  #key-panel:not(.reading) .key-draft{flex-basis:96px;height:96px}
   .key-cap,.key-letter.choice{min-height:49px}
   .key-row,.key-row.choice{gap:6px}
   .key-foot{font-size:12px}
@@ -374,6 +378,7 @@ body.in-desk #monitor, body.in-desk #sequence,body.in-desk #toolbar{display:none
   .key-header .brand{font-size:17px;height:25px}
   .key-header svg{width:23px;height:23px}
   .key-draft{min-height:85px;padding:13px}
+  #key-panel:not(.reading) .key-draft{flex-basis:85px;height:85px}
   .key-bar .choice{font-size:17px}
   .key-hint{font-size:14px}
   .key-grid,.key-bar,.key-row,.key-row.choice{gap:5px}
@@ -4615,6 +4620,9 @@ function keyboardMenu(e,f){
   const {w}=f,b=e.book,prefs=b.prefs
   const current=prefs.step+'/'+prefs.extra
   if(w.pace!==current){w.pace=current;w.credit=initialCredit(prefs);w.history=[]}
+  if(f.id==='board-group'&&f.pace!==current){
+    return menu('Pace changed','Return to all rows to choose a character at your new pace.',[],{...surface(w,null),backLabel:'All rows'})
+  }
   const rows=(w.symbols?symbolRows:alphabetRows).map(r=>w.upper?r.toUpperCase():r)
   const guided=!w.symbols&&['joint','order'].includes(w.policy)
   const styles={fixed:'Fixed order',limited:'Fixed + shortcuts',order:'Guided order',joint:'Guided + shortcuts'}
@@ -4624,7 +4632,7 @@ function keyboardMenu(e,f){
     const plan=!w.symbols&&room&&['joint','order'].includes(w.policy)?
       guidedScan(w.content,w.limit-w.content.length,w.upper,prefs,w.personal,w.credit,w.policy):null
     const hints=plan?plan.hints:offer(w,prefs),n=hints.length
-    const normal=rows.map((row,i)=>o('row-'+i,[...row].join(' '),()=>e.go('board-group',{w,i,n,plan}),'Type'))
+    const normal=rows.map((row,i)=>o('row-'+i,[...row].join(' '),()=>e.go('board-group',{w,i,n,plan,pace:current}),'Type'))
     const space=o('pad-space','Space',()=>add(e,w,' ',n,-1,plan),'Plus')
     const quick=hints.map((s,i)=>o('offer-'+i,s,()=>add(e,w,s,n,i,plan),'Sparkles'))
     const keys=plan?[...quick,...plan.order.map(entry=>[space,...normal][entry.row])]:[space,...quick,...normal]
@@ -4635,7 +4643,7 @@ function keyboardMenu(e,f){
       keys.sort((a,b)=>mass(b.id)-mass(a.id))
     }
     const multi=last(w).length>1
-    const note=room?(guided?'Select a row, then a letter. The small numbers show the order of the scan.':'Choose a row, then a character. A shortcut adds exactly what it shows.'):'This draft is full. Finish or delete a character.'
+    const note=room?(guided?'Select a row, then a letter. Small numbers show the scan order. A plus adds the letters shown.':'Choose a row, then a character. A shortcut adds exactly what it shows.'):'This draft is full. Finish or delete a character.'
     return menu(w.writer?.title||'Write a message',note,[
       ...(room?keys:[]),
       w.content.length&&o('erase',multi?'Undo shortcut':'Delete last',()=>remove(w,true),'Delete',multi?last(w):''),
@@ -4662,7 +4670,7 @@ function keyboardMenu(e,f){
       {...surface(w,rows,{activeRow:f.i,hints:[],room:true,guided}),all:true,backLabel:'All rows'})
   }
   if(f.id==='board-style'){
-    return menu('Scan order','Guided order visits likely keys sooner. Fixed order always runs from the top row down. Shortcuts can offer letters and word endings.',[
+    return menu('Scan order','Guided order visits likely keys sooner. Fixed order runs from the top row down. Shortcuts offer letters and word endings. This setting lasts for this draft.',[
       ...Object.entries(styles).map(([policy,name])=>o('style-'+policy,name,()=>{
         w.policy=policy
         if(policy==='fixed')w.personal=null
@@ -4674,7 +4682,7 @@ function keyboardMenu(e,f){
   if(f.id==='board-tools'){
     const active=w.policy!=='fixed'
     const phrases=b.s.phrases
-    return menu('Writing options','Settings here last for this draft. Saved words may appear on screen and in spoken prompts if you enable them.',[
+    return menu('Writing options','Scan order and saved words apply to this draft. With saved words on, suggestions may appear on screen and be spoken aloud.',[
       o('mode','Scan order',()=>e.go('board-style',{w}),'SlidersHorizontal',styles[w.policy]),
       active&&phrases.length&&o('personal',w.personal?'Stop using saved words':'Use my saved words',()=>{
         w.personal=w.personal?null:personalOverlay(phrases)
@@ -5539,6 +5547,7 @@ function keyView(panel,info,buttons){
   const space=target('pad-space','key-space')
   if(space){
     space.textContent='Space'
+    space.setAttribute('aria-label','Add a space')
     top.append(space)
   }
   if(typing&&info.hints.length){
@@ -5565,6 +5574,7 @@ function keyView(panel,info,buttons){
     for(const [j,ch] of [...chars].entries()){
       const slot=active?target('key-'+j,'key-letter'):node('span','key-cap')
       slot.textContent=ch
+      if(active)slot.setAttribute('aria-label','Add '+ch)
       row.append(slot)
     }
     group.append(row)

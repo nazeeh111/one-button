@@ -74,6 +74,9 @@ export function keyboardMenu(e,f){
   const {w}=f,b=e.book,prefs=b.prefs
   const current=prefs.step+'/'+prefs.extra
   if(w.pace!==current){w.pace=current;w.credit=initialCredit(prefs);w.history=[]}
+  if(f.id==='board-group'&&f.pace!==current){
+    return menu('Pace changed','Return to all rows to choose a character at your new pace.',[],{...surface(w,null),backLabel:'All rows'})
+  }
   const rows=(w.symbols?symbolRows:alphabetRows).map(r=>w.upper?r.toUpperCase():r)
   const guided=!w.symbols&&['joint','order'].includes(w.policy)
   const styles={fixed:'Fixed order',limited:'Fixed + shortcuts',order:'Guided order',joint:'Guided + shortcuts'}
@@ -83,7 +86,7 @@ export function keyboardMenu(e,f){
     const plan=!w.symbols&&room&&['joint','order'].includes(w.policy)?
       guidedScan(w.content,w.limit-w.content.length,w.upper,prefs,w.personal,w.credit,w.policy):null
     const hints=plan?plan.hints:offer(w,prefs),n=hints.length
-    const normal=rows.map((row,i)=>o('row-'+i,[...row].join(' '),()=>e.go('board-group',{w,i,n,plan}),'Type'))
+    const normal=rows.map((row,i)=>o('row-'+i,[...row].join(' '),()=>e.go('board-group',{w,i,n,plan,pace:current}),'Type'))
     const space=o('pad-space','Space',()=>add(e,w,' ',n,-1,plan),'Plus')
     const quick=hints.map((s,i)=>o('offer-'+i,s,()=>add(e,w,s,n,i,plan),'Sparkles'))
     const keys=plan?[...quick,...plan.order.map(entry=>[space,...normal][entry.row])]:[space,...quick,...normal]
@@ -94,7 +97,7 @@ export function keyboardMenu(e,f){
       keys.sort((a,b)=>mass(b.id)-mass(a.id))
     }
     const multi=last(w).length>1
-    const note=room?(guided?'Select a row, then a letter. The small numbers show the order of the scan.':'Choose a row, then a character. A shortcut adds exactly what it shows.'):'This draft is full. Finish or delete a character.'
+    const note=room?(guided?'Select a row, then a letter. Small numbers show the scan order. A plus adds the letters shown.':'Choose a row, then a character. A shortcut adds exactly what it shows.'):'This draft is full. Finish or delete a character.'
     return menu(w.writer?.title||'Write a message',note,[
       ...(room?keys:[]),
       w.content.length&&o('erase',multi?'Undo shortcut':'Delete last',()=>remove(w,true),'Delete',multi?last(w):''),
@@ -121,7 +124,7 @@ export function keyboardMenu(e,f){
       {...surface(w,rows,{activeRow:f.i,hints:[],room:true,guided}),all:true,backLabel:'All rows'})
   }
   if(f.id==='board-style'){
-    return menu('Scan order','Guided order visits likely keys sooner. Fixed order always runs from the top row down. Shortcuts can offer letters and word endings.',[
+    return menu('Scan order','Guided order visits likely keys sooner. Fixed order runs from the top row down. Shortcuts offer letters and word endings. This setting lasts for this draft.',[
       ...Object.entries(styles).map(([policy,name])=>o('style-'+policy,name,()=>{
         w.policy=policy
         if(policy==='fixed')w.personal=null
@@ -133,7 +136,7 @@ export function keyboardMenu(e,f){
   if(f.id==='board-tools'){
     const active=w.policy!=='fixed'
     const phrases=b.s.phrases
-    return menu('Writing options','Settings here last for this draft. Saved words may appear on screen and in spoken prompts if you enable them.',[
+    return menu('Writing options','Scan order and saved words apply to this draft. With saved words on, suggestions may appear on screen and be spoken aloud.',[
       o('mode','Scan order',()=>e.go('board-style',{w}),'SlidersHorizontal',styles[w.policy]),
       active&&phrases.length&&o('personal',w.personal?'Stop using saved words':'Use my saved words',()=>{
         w.personal=w.personal?null:personalOverlay(phrases)

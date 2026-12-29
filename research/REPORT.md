@@ -54,7 +54,7 @@ The direct comparison with a literal preset matters. Reuse alone is useful. The 
 
 We subtracted rule cost from preset cost within each seed and resampled 32 entire paired differences 3,000 times. For the relative workload the mean saving was 107.5 presses, with a 95% percentile interval of 103.7 to 111.3. The change-of-mind workload saved 50.4, interval 47.2 to 53.7. The independent workload saved 0.28, interval −3.69 to 4.56. A negative saving favors the preset. The fixed-values case cost exactly three more presses for every seed. The intervals characterize the generator and controller, with no human sampling interpretation.
 
-The released timing traces include the additional Draw a figure choice. It lengthens a full missed cycle in Motion & camera. This changed the simulated delays in the timing stress tests without changing the session table or wrong-selection counts.
+The released timing traces include the additional Draw a figure and Write a message choices. These lengthen a full missed cycle in Motion & camera and Studio. This changed the simulated delays in the timing stress tests without changing the session table or wrong-selection counts.
 
 The default dwell is 1.6 seconds. The first item receives 0.65 seconds more. The ideal controller selects halfway through each target's window. A press on an early item can finish before a single late selection on a different menu. This explains why three additional presses in the fixed-values case can coexist with slightly less waiting.
 
@@ -124,6 +124,10 @@ This design is informed by research on [permission patterns across 18 commercial
 ## Follow-up · Can the studio find a changed intention?
 
 A [new experiment](WITNESS.md) gives a prediction influence over question order while keeping every possible outcome available. It checks actual effects and offers a mode that tolerates one wrong membership answer. Across 288 new simulated films, this recovered all 576 stable and changed in-language targets and all 3,654 single-error branches of the advised policy. The same mechanism produced an apparently consistent, wrong answer for every one of the 253 out-of-language targets. The filmstrip labels affected positions and the director can change them individually before review.
+
+## Writing beyond the phrase board
+
+A [separate writing study](WRITING.md) tests how the scanner should spend time on suggestions. An explicit time limit protects a route to ordinary letters in the timing model, even when the model's shortcut is ignored. The [interactive explorer](https://nazeeh111.github.io/one-button/results.html#writing) lets the reader charge extra time for recognizing changing scan order.
 
 ## What would change the conclusion?
 
