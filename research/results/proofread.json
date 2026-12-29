@@ -1,0 +1,641 @@
+{
+  "seed": 928047,
+  "groups": [
+    {
+      "group": "stable",
+      "method": "one",
+      "count": 288,
+      "exact": 288,
+      "answers": 8064,
+      "min": 8064,
+      "excess": 0,
+      "seen": 8064,
+      "ms": 9072000,
+      "withReading": 17136000,
+      "forks": 0,
+      "errors": 0,
+      "unfinished": 0,
+      "worst": 0,
+      "forkAnswers": 0
+    },
+    {
+      "group": "stable",
+      "method": "fixed",
+      "count": 288,
+      "exact": 288,
+      "answers": 2688,
+      "min": 2688,
+      "excess": 0,
+      "seen": 8064,
+      "ms": 3024000,
+      "withReading": 11088000,
+      "forks": 0,
+      "errors": 0,
+      "unfinished": 0,
+      "worst": 0,
+      "forkAnswers": 0
+    },
+    {
+      "group": "stable",
+      "method": "pooled",
+      "count": 288,
+      "exact": 288,
+      "answers": 2688,
+      "min": 2688,
+      "excess": 0,
+      "seen": 8064,
+      "ms": 3024000,
+      "withReading": 11088000,
+      "forks": 8064,
+      "errors": 0,
+      "unfinished": 0,
+      "worst": 18,
+      "forkAnswers": 87360,
+      "comparisons": [
+        {
+          "against": "one",
+          "answers": {
+            "better": 288,
+            "equal": 0,
+            "worse": 0
+          },
+          "ms": {
+            "better": 288,
+            "equal": 0,
+            "worse": 0
+          },
+          "withReading": {
+            "better": 288,
+            "equal": 0,
+            "worse": 0
+          }
+        },
+        {
+          "against": "fixed",
+          "answers": {
+            "better": 0,
+            "equal": 288,
+            "worse": 0
+          },
+          "ms": {
+            "better": 0,
+            "equal": 288,
+            "worse": 0
+          },
+          "withReading": {
+            "better": 0,
+            "equal": 288,
+            "worse": 0
+          }
+        }
+      ]
+    },
+    {
+      "group": "stable",
+      "method": "once",
+      "count": 288,
+      "exact": 288,
+      "answers": 1344,
+      "min": 1344,
+      "excess": 0,
+      "seen": 4032,
+      "ms": 1512000,
+      "withReading": 5544000,
+      "forks": 0,
+      "errors": 0,
+      "unfinished": 0,
+      "worst": 0,
+      "forkAnswers": 0
+    },
+    {
+      "group": "changed",
+      "method": "one",
+      "count": 288,
+      "exact": 288,
+      "answers": 8064,
+      "min": 8064,
+      "excess": 0,
+      "seen": 8064,
+      "ms": 11926775,
+      "withReading": 19990775,
+      "forks": 0,
+      "errors": 0,
+      "unfinished": 0,
+      "worst": 0,
+      "forkAnswers": 0
+    },
+    {
+      "group": "changed",
+      "method": "fixed",
+      "count": 288,
+      "exact": 288,
+      "answers": 4038,
+      "min": 3766,
+      "excess": 171,
+      "seen": 11030,
+      "ms": 9727125,
+      "withReading": 20757125,
+      "forks": 0,
+      "errors": 0,
+      "unfinished": 0,
+      "worst": 0,
+      "forkAnswers": 0
+    },
+    {
+      "group": "changed",
+      "method": "pooled",
+      "count": 288,
+      "exact": 288,
+      "answers": 3766,
+      "min": 3766,
+      "excess": 0,
+      "seen": 11030,
+      "ms": 9245125,
+      "withReading": 20275125,
+      "forks": 10205,
+      "errors": 0,
+      "unfinished": 0,
+      "worst": 33,
+      "forkAnswers": 156081,
+      "comparisons": [
+        {
+          "against": "one",
+          "answers": {
+            "better": 288,
+            "equal": 0,
+            "worse": 0
+          },
+          "ms": {
+            "better": 257,
+            "equal": 0,
+            "worse": 31
+          },
+          "withReading": {
+            "better": 144,
+            "equal": 0,
+            "worse": 144
+          }
+        },
+        {
+          "against": "fixed",
+          "answers": {
+            "better": 171,
+            "equal": 117,
+            "worse": 0
+          },
+          "ms": {
+            "better": 144,
+            "equal": 83,
+            "worse": 61
+          },
+          "withReading": {
+            "better": 144,
+            "equal": 83,
+            "worse": 61
+          }
+        }
+      ]
+    },
+    {
+      "group": "changed",
+      "method": "once",
+      "count": 288,
+      "exact": 288,
+      "answers": 2422,
+      "min": 2422,
+      "excess": 0,
+      "seen": 6865,
+      "ms": 7520325,
+      "withReading": 14385325,
+      "forks": 0,
+      "errors": 0,
+      "unfinished": 0,
+      "worst": 0,
+      "forkAnswers": 0
+    },
+    {
+      "group": "arbitrary",
+      "method": "one",
+      "count": 288,
+      "exact": 288,
+      "answers": 8064,
+      "min": 8064,
+      "excess": 0,
+      "seen": 8064,
+      "ms": 12635175,
+      "withReading": 20699175,
+      "forks": 0,
+      "errors": 0,
+      "unfinished": 0,
+      "worst": 0,
+      "forkAnswers": 0
+    },
+    {
+      "group": "arbitrary",
+      "method": "fixed",
+      "count": 288,
+      "exact": 288,
+      "answers": 4404,
+      "min": 4016,
+      "excess": 208,
+      "seen": 11766,
+      "ms": 11514475,
+      "withReading": 23280475,
+      "forks": 0,
+      "errors": 0,
+      "unfinished": 0,
+      "worst": 0,
+      "forkAnswers": 0
+    },
+    {
+      "group": "arbitrary",
+      "method": "pooled",
+      "count": 288,
+      "exact": 288,
+      "answers": 4016,
+      "min": 4016,
+      "excess": 0,
+      "seen": 11766,
+      "ms": 11092375,
+      "withReading": 22858375,
+      "forks": 10899,
+      "errors": 0,
+      "unfinished": 0,
+      "worst": 29,
+      "forkAnswers": 177839,
+      "comparisons": [
+        {
+          "against": "one",
+          "answers": {
+            "better": 288,
+            "equal": 0,
+            "worse": 0
+          },
+          "ms": {
+            "better": 235,
+            "equal": 0,
+            "worse": 53
+          },
+          "withReading": {
+            "better": 75,
+            "equal": 0,
+            "worse": 213
+          }
+        },
+        {
+          "against": "fixed",
+          "answers": {
+            "better": 208,
+            "equal": 80,
+            "worse": 0
+          },
+          "ms": {
+            "better": 160,
+            "equal": 38,
+            "worse": 90
+          },
+          "withReading": {
+            "better": 160,
+            "equal": 38,
+            "worse": 90
+          }
+        }
+      ]
+    },
+    {
+      "group": "arbitrary",
+      "method": "once",
+      "count": 288,
+      "exact": 288,
+      "answers": 2672,
+      "min": 2672,
+      "excess": 0,
+      "seen": 7543,
+      "ms": 9274775,
+      "withReading": 16817775,
+      "forks": 0,
+      "errors": 0,
+      "unfinished": 0,
+      "worst": 0,
+      "forkAnswers": 0
+    },
+    {
+      "group": "outside",
+      "method": "one",
+      "count": 253,
+      "exact": 253,
+      "answers": 7644,
+      "min": 7644,
+      "excess": 0,
+      "seen": 7644,
+      "ms": 12027925,
+      "withReading": 19671925,
+      "forks": 0,
+      "errors": 0,
+      "unfinished": 0,
+      "worst": 0,
+      "forkAnswers": 0
+    },
+    {
+      "group": "outside",
+      "method": "fixed",
+      "count": 253,
+      "exact": 253,
+      "answers": 4198,
+      "min": 3817,
+      "excess": 201,
+      "seen": 11206,
+      "ms": 11023175,
+      "withReading": 22229175,
+      "forks": 0,
+      "errors": 0,
+      "unfinished": 0,
+      "worst": 0,
+      "forkAnswers": 0
+    },
+    {
+      "group": "outside",
+      "method": "pooled",
+      "count": 253,
+      "exact": 253,
+      "answers": 3817,
+      "min": 3817,
+      "excess": 0,
+      "seen": 11206,
+      "ms": 10623350,
+      "withReading": 21829350,
+      "forks": 10369,
+      "errors": 0,
+      "unfinished": 0,
+      "worst": 29,
+      "forkAnswers": 174558,
+      "comparisons": [
+        {
+          "against": "one",
+          "answers": {
+            "better": 253,
+            "equal": 0,
+            "worse": 0
+          },
+          "ms": {
+            "better": 205,
+            "equal": 0,
+            "worse": 48
+          },
+          "withReading": {
+            "better": 57,
+            "equal": 0,
+            "worse": 196
+          }
+        },
+        {
+          "against": "fixed",
+          "answers": {
+            "better": 201,
+            "equal": 52,
+            "worse": 0
+          },
+          "ms": {
+            "better": 148,
+            "equal": 18,
+            "worse": 87
+          },
+          "withReading": {
+            "better": 148,
+            "equal": 18,
+            "worse": 87
+          }
+        }
+      ]
+    },
+    {
+      "group": "outside",
+      "method": "once",
+      "count": 253,
+      "exact": 253,
+      "answers": 2543,
+      "min": 2543,
+      "excess": 0,
+      "seen": 7204,
+      "ms": 8902100,
+      "withReading": 16106100,
+      "forks": 0,
+      "errors": 0,
+      "unfinished": 0,
+      "worst": 0,
+      "forkAnswers": 0
+    },
+    {
+      "group": "new",
+      "method": "one",
+      "count": 480,
+      "exact": 480,
+      "answers": 29280,
+      "min": 29280,
+      "excess": 0,
+      "seen": 29280,
+      "ms": 45685425,
+      "withReading": 74965425,
+      "forks": 0,
+      "errors": 0,
+      "unfinished": 0,
+      "worst": 0,
+      "forkAnswers": 0
+    },
+    {
+      "group": "new",
+      "method": "fixed",
+      "count": 480,
+      "exact": 480,
+      "answers": 15430,
+      "min": 14354,
+      "excess": 346,
+      "seen": 42232,
+      "ms": 40412975,
+      "withReading": 82644975,
+      "forks": 0,
+      "errors": 0,
+      "unfinished": 0,
+      "worst": 0,
+      "forkAnswers": 0
+    },
+    {
+      "group": "new",
+      "method": "pooled",
+      "count": 480,
+      "exact": 480,
+      "answers": 14354,
+      "min": 14354,
+      "excess": 0,
+      "seen": 42505,
+      "ms": 36280875,
+      "withReading": 78785875,
+      "forks": 36035,
+      "errors": 0,
+      "unfinished": 0,
+      "worst": 81,
+      "forkAnswers": 1234565,
+      "comparisons": [
+        {
+          "against": "one",
+          "answers": {
+            "better": 472,
+            "equal": 8,
+            "worse": 0
+          },
+          "ms": {
+            "better": 396,
+            "equal": 8,
+            "worse": 76
+          },
+          "withReading": {
+            "better": 189,
+            "equal": 9,
+            "worse": 282
+          }
+        },
+        {
+          "against": "fixed",
+          "answers": {
+            "better": 346,
+            "equal": 134,
+            "worse": 0
+          },
+          "ms": {
+            "better": 333,
+            "equal": 59,
+            "worse": 88
+          },
+          "withReading": {
+            "better": 319,
+            "equal": 57,
+            "worse": 104
+          }
+        }
+      ]
+    },
+    {
+      "group": "new",
+      "method": "once",
+      "count": 480,
+      "exact": 480,
+      "answers": 9440,
+      "min": 9440,
+      "excess": 0,
+      "seen": 27498,
+      "ms": 30165425,
+      "withReading": 57663425,
+      "forks": 0,
+      "errors": 0,
+      "unfinished": 0,
+      "worst": 0,
+      "forkAnswers": 0
+    },
+    {
+      "group": "all",
+      "method": "one",
+      "count": 1344,
+      "exact": 1344,
+      "answers": 53472,
+      "min": 53472,
+      "excess": 0,
+      "seen": 53472,
+      "ms": 79319375,
+      "withReading": 132791375,
+      "forks": 0,
+      "errors": 0,
+      "unfinished": 0,
+      "worst": 0,
+      "forkAnswers": 0
+    },
+    {
+      "group": "all",
+      "method": "fixed",
+      "count": 1344,
+      "exact": 1344,
+      "answers": 26560,
+      "min": 24824,
+      "excess": 725,
+      "seen": 73092,
+      "ms": 64678575,
+      "withReading": 137770575,
+      "forks": 0,
+      "errors": 0,
+      "unfinished": 0,
+      "worst": 0,
+      "forkAnswers": 0
+    },
+    {
+      "group": "all",
+      "method": "pooled",
+      "count": 1344,
+      "exact": 1344,
+      "answers": 24824,
+      "min": 24824,
+      "excess": 0,
+      "seen": 73365,
+      "ms": 59642375,
+      "withReading": 133007375,
+      "forks": 65203,
+      "errors": 0,
+      "unfinished": 0,
+      "worst": 81,
+      "forkAnswers": 1655845,
+      "comparisons": [
+        {
+          "against": "one",
+          "answers": {
+            "better": 1336,
+            "equal": 8,
+            "worse": 0
+          },
+          "ms": {
+            "better": 1176,
+            "equal": 8,
+            "worse": 160
+          },
+          "withReading": {
+            "better": 696,
+            "equal": 9,
+            "worse": 639
+          }
+        },
+        {
+          "against": "fixed",
+          "answers": {
+            "better": 725,
+            "equal": 619,
+            "worse": 0
+          },
+          "ms": {
+            "better": 637,
+            "equal": 468,
+            "worse": 239
+          },
+          "withReading": {
+            "better": 623,
+            "equal": 466,
+            "worse": 255
+          }
+        }
+      ]
+    },
+    {
+      "group": "all",
+      "method": "once",
+      "count": 1344,
+      "exact": 1344,
+      "answers": 15878,
+      "min": 15878,
+      "excess": 0,
+      "seen": 45938,
+      "ms": 48472525,
+      "withReading": 94410525,
+      "forks": 0,
+      "errors": 0,
+      "unfinished": 0,
+      "worst": 0,
+      "forkAnswers": 0
+    }
+  ]
+}
