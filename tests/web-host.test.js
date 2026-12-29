@@ -41,7 +41,7 @@ function fixture() {
       addEventListener(type,cb){this.listeners[type]=cb},
       getBoundingClientRect:()=>({top:0,bottom:200}),offsetHeight:130}
   }
-  doc.documentElement=create('html');doc.createElement=create
+  doc.documentElement=create('html');doc.body=doc.documentElement;doc.createElement=create
   const add=(name,tag='button',attributes={})=>{
     const b={left:27+100*(actions.length%8),top:30+62*Math.floor(actions.length/8),width:80,height:42}
     const el={
@@ -170,6 +170,9 @@ test('page input respects rejections, timing repair, scrolling, missed frames an
   f.pick('Choose by ring');f.pick('Quick');f.wait(8000)
   assert.ok(!f.bar().hidden&&f.actions.every(el=>el.clicks===0))
   f.pick('List controls');f.pick('Sky')
+  f.events.get('resize')()
+  assert.ok(f.rows().some(b=>b.textContent==='Activate'))
+  f.actions[2].b.top+=1
   f.events.get('resize')()
   assert.ok(!f.rows().some(b=>b.textContent==='Activate'))
   f.send('Escape')

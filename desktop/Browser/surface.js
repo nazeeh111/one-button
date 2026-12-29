@@ -71,8 +71,12 @@ export function clusters(rows){
   return spots
 }
 
+export function sameView(doc,snapshot){
+  return environment(doc)===snapshot.before
+}
+
 export function sameDestination(doc,snapshot,row){
-  if(doc.visibilityState!=='visible'||!doc.hasFocus()||!snapshot.rows.includes(row)||environment(doc)!==snapshot.before)return false
+  if(doc.visibilityState!=='visible'||!doc.hasFocus()||!snapshot.rows.includes(row)||!sameView(doc,snapshot))return false
   const current=inspectElement(row.element,doc)
   return current!==null&&current.signature===row.signature&&current.element===row.element
 }

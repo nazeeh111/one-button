@@ -1,5 +1,5 @@
 import {Contact} from '../Web/rings.js'
-import {capturePage,clusters,sameDestination,sections} from './surface.js'
+import {capturePage,clusters,sameDestination,sameView,sections,inspectElement} from './surface.js'
 
 // Runs in a site's own explicitly installed script or the extension's
 // isolated world. No host API, receives no messages and has no storage.
@@ -17,7 +17,10 @@ export function connect(doc,book,css,release=()=>{}){
   const head=make('header',bar),heading=make('strong',head),state=make('span',head)
   state.setAttribute('role','status')
   const note=make('p',bar),strip=make('section',bar)
-  doc.documentElement.append(root)
+  root.setAttribute('role','group')
+  root.setAttribute('aria-label','One Button page controls')
+  root.setAttribute('aria-keyshortcuts','Space Enter F13 1')
+  doc.body.append(root)
   const abort=new AbortController()
   const now=()=>Math.floor(win.performance.now())
   const row=(text,fn,marker=null)=>({text,fn,marker})
@@ -262,7 +265,14 @@ export function connect(doc,book,css,release=()=>{}){
     raf=win.requestAnimationFrame(frame)
   }
   function changed(){
-    if(!closed&&phase!=='home'&&phase!=='settings')halt('The page moved. Choose again.')
+    // Browser and nested scroll views can deliver no-op geometry events.
+    // Check actual coordinates and referenced objects, including nested panes.
+    if(closed||!snapshot||phase==='home'||phase==='settings')return
+    const unchanged=sameView(doc,snapshot)&&seenWithoutBar(()=>{
+      const relevant=active?[active]:snapshot.rows
+      return relevant.every(row=>inspectElement(row.element,doc)?.signature===row.signature)
+    })
+    if(!unchanged)halt('The page moved. Choose again.')
   }
   listen(win,'keydown',keyboard)
   listen(win,'keyup',keyboard)
