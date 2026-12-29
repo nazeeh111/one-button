@@ -10,6 +10,8 @@ During control the app queries foreground and accessibility metadata including l
 
 The app saves preferences and explicitly saved routes at `~/Library/Application Support/One Button Switch/preferences.json`. This is ordinary unencrypted JSON, not protected storage. Routes can reveal key combinations and individual literal key names. Do not build secrets using key commands. Typed drafts, the previous insertion, teaching in progress and estimates stay in process memory. The practice notebook is temporary. Return to switch setup to release the key. Quit to clear the in-memory session. Remove Accessibility access in System Settings when no longer needed.
 
+A live navigation key is a temporary direct mapping with no per-press dialog. It requires an explicit choice of the key, target and idle limit. Each physical press requests that single key. No other keys, scripts or pointer events can be attached to that mode. Do not arm it where a stray arrow could change a consequential value.
+
 A review is a human check on a requested event. The receiving app decides its meaning. Standard controls can be missing, stale or mislabeled. Points and documents can change between checks. Key events, pointer sequences and OS calls do not form a transaction. Recognized protected input is excluded from ordinary editing, but this is not a password detector. Never use this preview for passwords, privileged prompts, financial decisions, destructive actions or anything requiring guaranteed delivery. Inspect the receiving application before repeating an uncertain request. [Host contract and limits](desktop/HOST.md)
 
 ## Data on the device

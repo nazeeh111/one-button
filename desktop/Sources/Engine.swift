@@ -22,6 +22,7 @@ struct ViewPage {
     var region:Box?
     var spots=[Point]()
     var round:Round?
+    var live:LiveKey?
     var sweep:Aim?
     var frameGuide:Box?
     var aim:Point?
@@ -139,6 +140,7 @@ final class Engine {
     func homeRow()->Row {Row("home","Home","house"){e in e.home()} }
     func pauseRow()->Row {Row("rest","Rest","pause.fill"){e in e.rest()} }
     func rest(_ message:String="Resting. Press once to resume."){
+        if current.live != nil {endLiveKey("Paused. Live key released.");return}
         if current.sweep != nil {abandonLine("Paused. No pointer action was sent.")}
         if current.round != nil {abandonContact("Paused. No action was sent.")}
         paused=true
@@ -154,6 +156,7 @@ final class Engine {
         home(note)
     }
     func tick(){
+        if current.live != nil {liveFrame(time());return}
         if current.sweep != nil {lineFrame(time());return}
         if current.round != nil {contactFrame(time());return}
         if clock.tick(time()) {
@@ -164,6 +167,7 @@ final class Engine {
     func release(){clock.release()}
     func pulse(){
         guard !isWorking else{return}
+        if let key=current.live {livePulse(key);return}
         if let pass=current.sweep {linePress(pass,time());return}
         if current.round != nil {contactPress(time());return}
         let result=clock.press(shown.count,now:time(),checking:current.id=="late")
@@ -304,6 +308,9 @@ final class Engine {
             },
             homeRow(),pauseRow()
         ]
+        if case let .key(k)=intent,LiveKey.canOffer(k,target),guided==nil,recording==nil {
+            rows.append(Row("live-key","Make live key","repeat",detail:"One key per press"){e in e.offerLiveKey(k,target)})
+        }
         if let match=ringProposal {
             if !match.round.code.protect {
                 rows.append(recoveryRow(match.round,target,exclude:match.choice))

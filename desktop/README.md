@@ -56,8 +56,13 @@ Choose the switch key. **F13** avoids taking over Space or Return. Other choices
 | Open or arrange windows | **Apps & windows** switches, opens, chooses windows, tiles, centers and moves to another display. Restore remembers the preceding frame of one window. |
 | Explore a new app | Try **Menus** or **Keys & shortcuts → Focused item**. When controls are missing, try Tab and the pointer. **Build a shortcut** combines four modifiers with a physical key using US key positions. Apps and input layouts interpret the result. |
 | Type and correct text | Focus an ordinary editable field. **Write** builds an English draft with local suggestions from the [studio model](../models/README.md). Check the exact text and the field. A draft holds up to 512 UTF-16 units. **123 • More** has punctuation, case, undo and the last insertion. Return is a separate key. |
+| Repeat navigation in real time | Choose **Keys & shortcuts → Move** and one of the arrows or Page Up or Page Down. On the review screen choose **Make live key**. Check the app, key and idle limit. Each new press now sends just that key. Wait to leave this mode. |
 | Navigate long content | **Scroll** requests 1, 5 or 15 lines in the direction you choose. The pointer must be in the destination. Some apps implement scrolling differently. |
 | Teach an operation | **My routes → Teach a route**. Demonstrate, finish, inspect and save. In another app select the route, **Guide me**, and review one step at a time. Skipping, stopping and unrelated actions remain available. |
+
+### When one press should do one thing
+
+For reading or stepping through a timeline, a **live key** temporarily turns the switch into one of six unmodified navigation keys. This is a separate, explicit choice at review. Arming it sends nothing. Each new press is a direct request. There is no automatic repeat. It expires on 8 or 25 seconds of inactivity, 60 key requests or two minutes, whichever comes first. A changed destination, pause or uncertain response ends the mapping. Check what the key means in the receiving app first. Even an arrow can change a setting. Live control is unavailable during teaching and guided routes.
 
 ### One route, different work
 

@@ -140,6 +140,18 @@ For each profile the interval resamples 24 entire synthetic sessions with replac
 
 The Swift replay and independent Python reconstruction agree on all 38,400 requests and all 3,360 method-by-session records. The native tests also check small exact optima by exhaustive enumeration, history updates and display geometry.
 
+## 4. Repetition in the running controller
+
+The [reading test](../Tests/LiveTests.swift) moves through the practice story by twenty Down-arrow events after the user has entered the app. It drives the same menus, highlights, press guards and confirmation logic as the desktop. It holds the requested sequence fixed, with a fresh session for each path.
+
+| Path | Switch presses |
+| --- | ---: |
+| Choose the key through the full menu every time | 100 |
+| Take the learned suggestion whenever available | 49 |
+| Arm a live key, then press once per arrow | 26 |
+
+All three generated the same sequence. The first path deliberately ignores suggestions. The second starts cold and still reviews each request. The third spends six presses on setup and changes the consent model. Each new press immediately requests one unmodified key in a bounded, reviewed context. That tradeoff matters. The test measures presses only. It does not compare reading speed, waiting for the idle exit, choosing a larger scroll, or the consequences of an accidental press.
+
 ## What remains unknown
 
 The maps, signals and clocks are models. No test here represents a person. A real window can obscure a mark, a switch driver can bunch deliveries, motion can be tiring, and recalculating groups can impede recall. Actual effects depend on application semantics. An initial Mac practice GUI check aimed at Bold returned Undo once, then Bold on the next attempt. No effect was submitted. This motivated the explicit repair path. It is not a timed benchmark or evidence about switch users.

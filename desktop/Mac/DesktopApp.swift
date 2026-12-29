@@ -321,7 +321,7 @@ final class DesktopApp:NSObject,NSApplicationDelegate,NSWindowDelegate {
                 }
             }
         }
-        if e.moving || e.current.sweep != nil || e.current.round != nil {e.tick();bar.progress()}
+        if e.moving || e.current.live != nil || e.current.sweep != nil || e.current.round != nil {e.tick();bar.progress()}
     }
     func hideMarks(){ for p in overlays{p.orderOut(nil)} }
     func present(){

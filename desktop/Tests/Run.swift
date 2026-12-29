@@ -305,6 +305,7 @@ func routes() throws {
         try testStorage()
         testRings()
         testPaired()
+        testLive()
         testAim()
         try blankSteps()
         testInput()
