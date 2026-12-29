@@ -1,0 +1,33 @@
+[
+  {
+    "kind": "small",
+    "strips": 8166,
+    "ambiguous": 5826,
+    "targets": 15862,
+    "short": 8166,
+    "whole": 8166,
+    "earlyExact": 15862,
+    "exact": 15862,
+    "early": 17640,
+    "balanced": 17406,
+    "maxtargets": 6,
+    "maxlongEarly": 5,
+    "maxlongBalanced": 5,
+    "suboptimal": 0
+  },
+  {
+    "kind": "stress",
+    "strips": 1752,
+    "ambiguous": 1656,
+    "targets": 19172,
+    "short": 1752,
+    "whole": 1752,
+    "earlyExact": 19172,
+    "exact": 19172,
+    "early": 156520,
+    "balanced": 156520,
+    "maxtargets": 30,
+    "maxlongEarly": 29,
+    "maxlongBalanced": 29
+  }
+]
