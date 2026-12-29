@@ -16,6 +16,8 @@ final class Bar:Plane {
     private var noteHeight:CGFloat=0
     private var draftHeight:CGFloat=0
     var compact=false
+    var heightLimit:CGFloat?=nil
+    private var previousHeight:CGFloat=0
     var onWake:(()->Void)?
     var onMove:(()->Void)?
     private var previousCompact=false
@@ -53,15 +55,18 @@ final class Bar:Plane {
         noteHeight=extra ? 38:20
         draftHeight=page.draft==nil ? 0:46
         topHeight=52+noteHeight+draftHeight
+        if let limit=heightLimit,currentRows>0 {
+            tileHeight=min(tileHeight,max(44,floor((limit-topHeight-12)/CGFloat(currentRows))-6))
+        }
         return topHeight+CGFloat(currentRows)*(tileHeight+6)+12
     }
     func refresh(width:CGFloat){
         guard let e=engine else{return}
         let p=e.current
         let size=height(width:width)
-        let recreate=e.ticket != previousTicket || displayWidth != width || previousCompact != compact
+        let recreate=e.ticket != previousTicket || displayWidth != width || previousCompact != compact || previousHeight != size
         if recreate {
-            displayWidth=width;previousTicket=e.ticket;previousCompact=compact
+            displayWidth=width;previousTicket=e.ticket;previousCompact=compact;previousHeight=size
             setFrameSize(NSSize(width:width,height:size))
             for b in tiles {b.removeFromSuperview()}
             tiles.removeAll()

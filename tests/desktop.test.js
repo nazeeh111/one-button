@@ -71,7 +71,7 @@ test('a wrong ring can be rejected and repaired without repeating the first thre
     assert.equal(d.effects,0)
     pick(d,'recover')
     assert.deepEqual(d.contact.taps,attempt)
-    for(let i=3;d.mode==='contact'&&i<8;i++)tap(d,d.origin+d.contact.codes[1][i]+250)
+    for(let i=3;d.mode==='contact'&&i<8;i++)tap(d,d.origin+d.contact.codes[1][i]+730)
     assert.equal(d.mode,'review')
     assert.equal(d.proposal.index,1)
     assert.equal(d.effects,0)

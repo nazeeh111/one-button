@@ -9,7 +9,7 @@ The same page controller is available as a self-hosted script and an experimenta
 On the linked page, look for the One Button bar. Press **Space** to start scanning. Press again on **List controls**. Choose a button such as **Change of mind** in the results explorer. Inspect the highlighted control, then select **Activate**. The chart should change. Or try **Choose by ring**.
 
 - **Quick** starts a round for the visible markers. Press as the ring at one location closes on its center. Continue watching the same location. A correct result can take up to four presses after starting. A mistimed press can look like a different choice.
-- **Wrong ring** reuses those observations and admits one outlier. **Allow one slip** starts in that mode. Neither interpretation grants permission to click. Closely spaced items share a mark and may require one more list.
+- **Wrong ring** allows one outlier in the earlier observations and starts fresh timing over the surviving choices. **Allow one slip** starts in that mode. Neither interpretation grants permission to click. Closely spaced items share a mark and may require one more list.
 - Press **Page down** or **Page up** for another part of the document. **Pace and position** adjusts the interval, ring speed and placement. **Release switch** or Escape removes the controller. A fresh invocation is needed to reconnect. If the document has its own scanning interface that may become active again.
 - The reserved switch inputs are Space, F13, Return and 1. The overlay ends if a reserved key reaches an editable field or if you press the pointer outside it. Leave the Mac app disconnected while using the same key for browser control. The two controllers operate separately.
 

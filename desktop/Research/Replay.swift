@@ -33,5 +33,33 @@ import Foundation
             }
         }
         print("Swift and JavaScript agree on \(checked) proposals or abstentions, including how many taps were used.")
+
+        let repairs=try String(contentsOfFile:"work/native/repair-vectors.csv",encoding:.utf8)
+        let retry=repairs.split(separator:"\n").dropFirst()
+        precondition(!retry.isEmpty)
+        for (i,line) in retry.enumerated() {
+            let row=line.split(separator:",")
+            precondition(row.count==5)
+            var attempt=Contact(book:book,count:Int(row[0])!,protect:false)!
+            var answer=Contact.Result.none
+            for tap in row[2].split(separator:" "){answer=attempt.press(Int(tap)!)}
+            var omit:Int?=nil
+            if case .review(let j)=answer {omit=j;precondition(j != Int(row[1])!)}
+            answer=attempt.reconsider(excluding:omit)
+            if row[3] != "-" {
+                for tap in row[3].split(separator:" ") {
+                    precondition(!attempt.done)
+                    answer=attempt.press(Int(tap)!)
+                }
+            }
+            let name:String
+            switch answer {
+            case .review(let j):name=String(j)
+            case .none:name="none"
+            default:preconditionFailure("Unexpected retry state")
+            }
+            precondition(name==row[4],"Retry mismatch at "+String(i))
+        }
+        print("Verified \(retry.count) corrections and post-interruption outcomes.")
     }
 }

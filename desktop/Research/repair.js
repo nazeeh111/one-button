@@ -5,6 +5,7 @@ import {readFileSync,writeFileSync} from 'node:fs'
 import {Contact} from '../Web/rings.js'
 const book=JSON.parse(readFileSync(new URL('../Web/rings.json',import.meta.url)))
 const rows=['n,attempts,quick_ok,quick_wrong,quick_empty,repairs,reused,reused_max,protected_restart,quick_restart,shift_exact,shift_wrong,shift_none']
+const legacy=!process.argv.includes('--reset')
 let sum=Array(12).fill(0)
 const timing=(contact,index,j,shift)=>contact.codes[index][j]+250+30*j+shift
 
@@ -18,7 +19,15 @@ function original(c,index,fault,substitute) {
 }
 function finish(c,index,answer,shift){
   const before=c.taps.length
-  if(answer)answer=c.reconsider(answer.kind==='review'?answer.index:null)
+  if(answer) {
+    const excluded=answer.kind==='review'?answer.index:null
+    if(legacy){
+      // Reproduce the original unbroken-clock calculation.
+      c.protect=true;c.budget=8;c.done=false
+      c.left=c.codes.map((_,i)=>i).filter(i=>i!==excluded)
+      answer=c.decide()
+    }else answer=c.reconsider(excluded)
+  }
   while(!c.done)answer=c.press(timing(c,index,c.taps.length,shift))
   return {extra:c.taps.length-before,ok:answer.kind==='review'&&answer.index===index,none:answer.kind==='none'}
 }
@@ -56,7 +65,7 @@ for(let n=2;n<=64;n++){
   sum=sum.map((value,index)=>index===6?Math.max(value,values[index]):value+values[index])
   rows.push([n,...values].join(','))
 }
-const output=new URL('./repair.csv',import.meta.url)
+const output=new URL(legacy?'./repair.csv':'./repair-reset.csv',import.meta.url)
 if(process.argv.includes('--write'))writeFileSync(output,rows.join('\n')+'\n',{flag:'wx'})
 else assert.equal(readFileSync(output,'utf8'),rows.join('\n')+'\n')
 console.log(rows[0]);console.log(['all',...sum].join(','))

@@ -64,7 +64,7 @@ func testRings(){
         verify(p.e.current.round?.code.taps==sequence,"correction reuses evidence")
         for _ in 3..<8 {
             guard let c=p.e.current.round else{break}
-            let end=c.since+c.code.schedule[1][c.code.taps.count]+250
+            let end=c.since+c.code.schedule[1][c.code.taps.count]+730
             while p.now<end {p.now=min(p.now+25,end);p.e.tick()}
             p.e.pulse();p.e.release()
         }

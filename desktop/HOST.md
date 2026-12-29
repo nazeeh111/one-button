@@ -26,7 +26,7 @@ The snippet assumes a trusted host supplies `schedule`, `snapshot`, `showReview`
 
 - Start measuring only when the corresponding cue is presented. Use monotonic time, a physical release between presses and the user's contact guard. On a missed round end the attempt. Never synthesize a time for the user. A pause, obscured view, clock discontinuity or focus change is a reason to start fresh.
 - Keep every index attached to the exact same item until review. Never compact the indices when candidates disappear. Visually overlapping entries can share a code if the result opens a second explicit list. Always provide a route to every choice without animation.
-- After a Quick attempt, a person's explicit rejection can call `attempt.reconsider(wrongIndex)`. Pass `null` to admit one slip without excluding an item after no match. Original times stay at their original round indices. Handle the returned result just as for a press. A change of target or pause that changes motor timing can break the error model.
+- After a Quick attempt, a person's explicit rejection can call `attempt.reconsider(wrongIndex)`. Pass `null` to admit one slip without excluding an item after no match. The prefix identifies possible targets. Surviving symbols receive new timings for the next three or four presses, indexed after that prefix. Read the new times from the same object. Handle the returned result just as for a press. A change of target, a mistaken rejection or a second outlier can break the error model.
 - The estimator knows nothing about action effects or successful execution. An empty result, a match or a learned preference must never grant authority. Even the exact certificate is a conditional statement about symbols.
 
 ## Application and OS contract

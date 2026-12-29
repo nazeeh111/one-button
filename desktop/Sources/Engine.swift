@@ -313,7 +313,7 @@ final class Engine {
         }
         if let match=ringProposal {
             if !match.round.code.protect {
-                rows.append(recoveryRow(match.round,target,exclude:match.choice))
+                rows.insert(recoveryRow(match.round,target,exclude:match.choice),at:2)
             }
             let taps=match.round.code.taps
             let planned=match.round.code.schedule[match.choice]

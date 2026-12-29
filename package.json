@@ -24,7 +24,8 @@
     "check:research": "node research/experiment.js --check && node research/boundary.js --check && node research/scope.js --check && node research/transfer.js --check && node research/revision.js --check && node research/checks.js --check && node research/proofread.js --check && node research/pairs.js --check && npm run check:rhythm",
     "audit": "python3 -B scripts/audit.py && python3 -B scripts/check_witness.py && python3 -B scripts/check_models.py && python3 -B scripts/audit_spelling.py && python3 -B scripts/audit_reviews.py && python3 -B scripts/check_pairs.py examples/selection.pairs.json && python3 -B scripts/audit_rhythm.py && python3 -B scripts/audit_return.py",
     "check:rhythm": "node research/continuation.js --check && node research/windows.js --check && node research/return.js --check && node research/rhythm-routes.js --check",
-    "check:desktop": "node desktop/Research/design.js && node desktop/Research/rings.js && node desktop/Research/pointing.js && node desktop/Research/pointing.js --paired && python3 -B desktop/Research/certificate.py && python3 -B scripts/page_adapter.py",
+    "check:desktop": "node scripts/harbor-film.js --check && node desktop/Research/design.js && node desktop/Research/rings.js && node desktop/Research/repair.js && node desktop/Research/repair.js --reset && node desktop/Research/restart.js && node desktop/Research/pointing.js && node desktop/Research/pointing.js --paired && python3 -B desktop/Research/certificate.py && python3 -B scripts/page_adapter.py",
+    "demo:desktop": "node scripts/harbor-film.js",
     "test:keyboard": "node scripts/dom-test.js --keyboard",
     "check:typing": "node research/spelling.js --check && node research/spelling.js --check --order"
   },

@@ -331,8 +331,9 @@ final class DesktopApp:NSObject,NSApplicationDelegate,NSWindowDelegate {
         bar.compact=parked
         if !armed,let content=setupWindow.contentView {
             let w=content.bounds.width-32
+            bar.heightLimit=hero ? nil:min(content.bounds.height-258,engine.settings.large ? 408:370)
             let h=bar.height(width:w)
-            let reserved=hero ? h : min(content.bounds.height-270,engine.settings.large ? 408:365)
+            let reserved=bar.heightLimit ?? h
             let space=max(100,content.bounds.height-reserved-51)
             let top=engine.settings.top && !hero
             bar.frame=NSRect(x:16,y:top ? content.bounds.height-h-14:15,width:w,height:h)
@@ -361,6 +362,7 @@ final class DesktopApp:NSObject,NSApplicationDelegate,NSWindowDelegate {
         guard let screen=active else{return}
         let visible=screen.visibleFrame
         let width=parked ? CGFloat(210):min(1110,visible.width-24)
+        bar.heightLimit=visible.height-24
         let height=bar.height(width:width)
         var top=engine.settings.top
         if let point=aim ?? p.frameGuide?.mid {

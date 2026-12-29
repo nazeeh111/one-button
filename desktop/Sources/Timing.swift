@@ -24,12 +24,16 @@ struct Contact {
     enum Result:Equatable {case more(Int),review(Int),none,interrupted}
     let scale:Int
     private(set) var protect:Bool
-    let schedule:[[Int]]
+    private(set) var schedule:[[Int]]
+    private(set) var restarted=0
     let limit:Int,error:Int
     var taps=[Int]()
     var left:[Int]
     var done=false
-    var budget:Int {protect ? 8:4}
+    var budget:Int {
+        if restarted>0,let i=left.first{return schedule[i].count}
+        return protect ? 8:4
+    }
     init?(book:TimingBook,count:Int,protect:Bool,scale:Int=1){
         guard (2...64).contains(count),(1...3).contains(scale),book.valid else{return nil}
         self.protect=protect;self.scale=scale
@@ -46,15 +50,15 @@ struct Contact {
     // to triples. An allowed outlier must hit ALL violating triples.
     private func matches(_ index:Int)->Bool {
         let n=taps.count
-        if n<3 {return true}
+        if n-restarted<3 {return true}
         let delta=taps.indices.map{taps[$0]-schedule[index][$0]}
         var removable=(1<<n)-1
-        for a in 0..<n-2 {
+        for a in restarted..<(n-2) {
             for b in (a+1)..<n-1 {
                 for c in (b+1)..<n {
                     let d=delta[a]*(c-b)+delta[c]*(b-a)-delta[b]*(c-a)
                     if abs(d)>2*error*(c-a) {
-                        if !protect{return false}
+                        if !protect || restarted>0{return false}
                         removable &= (1<<a)|(1<<b)|(1<<c)
                         if removable==0{return false}
                     }
@@ -75,7 +79,32 @@ struct Contact {
         guard done,!protect,!taps.isEmpty,taps.count<=4 else{return .interrupted}
         protect=true;done=false
         left=schedule.indices.filter{$0 != rejected}
-        return decide()
+        let answer=decide()
+        guard !done else{return answer}
+        restarted=taps.count
+        for (rank,index) in left.enumerated() {
+            let fresh=Self.repairMarks(left.count,rank,scale:scale)
+            schedule[index]=Array(schedule[index].prefix(restarted))+fresh
+        }
+        return answer
+    }
+
+    // Preserve the candidate set, not a clock spanning a review pause.
+    // An honest rejection of a wrong Quick answer (or no Quick answer)
+    // means the one permitted outlier has already occurred.
+    static func repairMarks(_ count:Int,_ rank:Int,scale:Int=1)->[Int] {
+        precondition((2...64).contains(count) && (0..<count).contains(rank) && (1...3).contains(scale))
+        let waits:[Int]
+        if count<=10 {
+            let c=330*(2*rank-count+1)
+            waits=[max(c,0),max(-c,0),max(c,0)]
+        }else{
+            let across=Int(ceil(sqrt(Double(count))))
+            let down=(count+across-1)/across
+            let x=rank%across,y=rank/across
+            waits=[x,across-1-x,y,down-1-y].map{$0*440}
+        }
+        return waits.map{(1200+$0)*scale}
     }
 
     private mutating func decide()->Result {

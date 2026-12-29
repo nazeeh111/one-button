@@ -162,7 +162,8 @@ test('page input respects rejections, timing repair, scrolling, missed frames an
   for(const n of [1890,2110,1450]){f.wait(n);f.send()}
   assert.match(f.bar().children[0].children[0].textContent,/Sun/)
   f.pick('Wrong ring')
-  for(let j=3;j<8&&f.bar().hidden;j++) {f.wait(1450+440*book.codes[1][j]);f.send()}
+  // Independent post-review timing. Fresh contact centers plus a 730 ms lag.
+  for(const interval of [1930,2260,1930]) {f.wait(interval);f.send()}
   assert.match(f.bar().children[0].children[0].textContent,/Slope/)
   f.actions[1].b.left+=4
   f.pick('Activate')

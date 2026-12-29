@@ -1,23 +1,23 @@
-# One Button 0.3.0 · The Eleventh Shot
+# One Button 0.4.0 · The Wrong Light
 
-[Direct the film](https://nazeeh111.github.io/one-button/eleven.html) · [Open the studio](https://nazeeh111.github.io/one-button/) · [Write a message](https://nazeeh111.github.io/one-button/?write) · [Find a pace](https://nazeeh111.github.io/one-button/?pace)
+[Try the harbor](https://nazeeh111.github.io/one-button/desktop.html) · [Control a real chart](https://nazeeh111.github.io/one-button/results.html?control) · [Film studio](https://nazeeh111.github.io/one-button/) · [Write a message](https://nazeeh111.github.io/one-button/?write)
 
-A moth has one light left. Should it go to the whale or come home? **The Eleventh Shot** is a 38-second silent, interactive film. Press Space to start scanning. Press again on the highlighted choice. The film waits for you. At the end, **Edit my film** opens your cut and the new move in a temporary studio. Export a copy before closing.
+Watch the lighthouse on the left. Press Space to start scanning. Press again on **Start rings**. Press when the gold ring closes on the white circle. Do that three times and check the result. Only a separate approval changes the scene. To explore without following a moving ring, use **Scan choices**.
 
-## Teach the next shot
+**The Wrong Light** is a 38.875-second silent illustration of an actual correction through the timing decoder. An early press makes the system propose the buoy. Reject the suggestion, keep the possibilities and try again at a different pace. The movie and its [score](https://github.com/nazeeh111/one-button/blob/v0.4.0/demo/the-wrong-light.json) use simulated input. A separate WebVTT file is included.
 
-Choose your own combination of shots, even one outside the computer's suggestions. [Teach a rhythm](https://nazeeh111.github.io/one-button/?trial&rhythm) by describing how you want it to continue. Keep a separate move and borrow its positions on other timelines or a reviewed file list. Excluded files stay out. Nothing is sent.
+## Take the switch beyond the studio
 
-[Pair review](https://nazeeh111.github.io/one-button/results.html#pairs) can recover a single incorrect answer given a fixed intention and correctly displayed independent binary effects. Two consistent mistakes can still look correct. Inspect the result before approval.
+- **One-Button-Mac-0.4.0.zip** contains an experimental Mac app for macOS 14 and newer, with Apple silicon and Intel binaries. Try its four practice tasks without permissions. Connect a switch explicitly to request actions in other apps. The setup guide covers controls, keyboard, windows, menus, a private draft, drag, exact pointing, Live Key and teaching portable routes.
+- **One-Button-Page-0.4.0.zip** contains the optional Chromium developer extension. It uses temporary active-tab access when invoked. The [web adapter guide](https://github.com/nazeeh111/one-button/blob/v0.4.0/desktop/Browser/README.md) explains its boundaries.
+- **Computer-Practice.html** includes the harbor, calculator, star canvas and 64 lights. The browser practice controls only its own page. **One-Button.html** and **The-Eleventh-Shot.html** are the self-contained studio and interactive short.
+- **one-button-0.4.0.zip** includes source, editable films, training code, tests, desktop controller, developer examples, adapter source and research. Separate JSON files contain the two trained models and the timing schedule. The schedule is constructed deterministically.
+- Four MP4s and two caption files accompany this release. **SHA256SUMS** covers the other downloads.
 
-The [rhythm study](https://github.com/nazeeh111/one-button/blob/v0.3.0/research/RHYTHM.md) covers 52,313 simulated interpretations of 12,654 examples. For the repeating patterns studied, the worst case takes at most five truthful follow-up answers after a completed example of up to 60 positions. This excludes teaching the operation, selecting the example, inspection, saving and approval. The [review study](https://github.com/nazeeh111/one-button/blob/v0.3.0/research/REVIEW.md) includes timing costs, explicit assumptions and counterexamples. No participants or switch hardware were tested.
+## Before connecting
 
-## Downloads
+The Mac app has an ad-hoc signature and is not notarized. macOS can block a downloaded copy. [Build and setup guide](https://github.com/nazeeh111/one-button/blob/v0.4.0/desktop/README.md). Only grant Accessibility to software you trust. A key or a click can have real effects. Use a harmless document and keep an independent way to stop. The adapter can refuse a changed target, but generic OS events cannot guarantee the outcome. [Security and privacy](https://github.com/nazeeh111/one-button/blob/v0.4.0/SECURITY.md)
 
-- **One-Button.html** is the full offline application with both models.
-- **The-Eleventh-Shot.html** opens directly into the film and includes the editor. No account or internet connection is required to use either HTML file.
-- **one-button-0.3.0.zip** contains source, editable films, training code, model weights, protocols, tests and raw measurements. The standalone model JSON is also available.
-- The three silent MP4s are *When the Sea Looked Up*, *A Question Takes Wing* and the scripted 31-press replay. The replay has separate WebVTT captions. Use the interactive HTML for the new film.
-- **SHA256SUMS** verifies the eight other downloads against this release. [Verification instructions](https://github.com/nazeeh111/one-button/blob/v0.3.0/VALIDATION.md)
+The [research](https://github.com/nazeeh111/one-button/blob/v0.4.0/desktop/Research/REPORT.md) includes exact separation checks, changing response delays, a failed correction approach and 38,400 simulated menu choices. Quick needed at most four contact presses for 64 symbols under the stated timing model. The longer mode tolerated one outlier. Two replacements produced wrong proposals in 884 of 2,560 simulated tasks. A live key took 26 presses including setup for 20 Down-arrow requests in practice, against 49 with learned suggestions.
 
-Before upgrading, export a private library backup. A library with a new rhythm needs version 0.3.0 or later. Opening a previous library triggers no migration write. [Guide](https://github.com/nazeeh111/one-button/blob/v0.3.0/GUIDE.md) · [Agent protocol](https://github.com/nazeeh111/one-button/blob/v0.3.0/protocol/README.md)
+There was no participant study, hardware switch trial or end-to-end validation of control in third-party Mac apps. Browser testing covered the hosted page controller. The extension was not installed. [Reproduction and verification](https://github.com/nazeeh111/one-button/blob/v0.4.0/VALIDATION.md)

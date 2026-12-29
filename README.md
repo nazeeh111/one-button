@@ -1,12 +1,30 @@
 # One Button
 
-**Direct an animated film with one switch. Draw a line, teach it a meaning and carry it into another project.**
+**Choose a light by watching it. Direct a film. Write a message. Operate an app with a single switch.**
 
-[Open the studio](https://nazeeh111.github.io/one-button/) · [Write a message](https://nazeeh111.github.io/one-button/?write) · [Find your pace](https://nazeeh111.github.io/one-button/?pace) · [Watch the switch replay](https://nazeeh111.github.io/one-button/?trial&demo) · [Download the offline app](https://github.com/nazeeh111/one-button/releases/download/v0.3.0/One-Button.html)
+[**Try computer practice**](https://nazeeh111.github.io/one-button/desktop.html) · [Mac app and setup](desktop/README.md) · [Try the controller on a live chart](https://nazeeh111.github.io/one-button/results.html?control) · [Downloads](https://github.com/nazeeh111/one-button/releases)
+
+[![The Wrong Light. A fishing boat waits in the harbor. The dark lighthouse is marked by a ring.](demo/the-wrong-light.jpg)](https://nazeeh111.github.io/one-button/desktop.html)
+
+In the harbor, look at the lighthouse on the left. Press **Space** once to start scanning and once more on **Start rings**. Press when the gold ring closes on the white circle. Stay with that light for all three presses. The result is a question. **Wrong ring** keeps the evidence, discards the wrong interpretation and lets you return at a different pace. **Scan choices** lets you reach every item without following a moving ring.
+
+Try **Watch a correction** to see an early press send the computer in the wrong direction. The replay uses simulated input and the real decoder. Try the same switch on **Calculator**, **Place a star** or **64 lights**. The web trial runs inside the page. The [native Mac app](desktop/README.md) can request actions in the foreground app with your permission.
+
+## Control what is already on your computer
+
+- Navigate apps, windows, menus and controls. Compose a draft privately, review an insertion or build a shortcut. Use an exact grid or four moving lines to reach a location. Review both endpoints before dragging.
+- Teach a [route](desktop/README.md#one-route-different-work) once. Fill in new apps, controls, words and points on the next run. Use a live key to turn one press into one navigation request for a limited time.
+- Try the [web page adapter](desktop/Browser/README.md). It discovers visible actions on a page you choose. Keep [prediction and approval separate](desktop/HOST.md) when building other hosts.
+
+The Mac build is an **experimental, ad-hoc signed application** for macOS 14 and newer. It is not notarized. Gatekeeper can block a downloaded copy. No human study, hardware trial or end-to-end test against other Mac apps has been conducted. [Setup, build and limitations](desktop/README.md) · [Security](SECURITY.md)
+
+## Direct a film
+
+[Open the studio](https://nazeeh111.github.io/one-button/) · [Write a message](https://nazeeh111.github.io/one-button/?write) · [Find your pace](https://nazeeh111.github.io/one-button/?pace) · [Watch the switch replay](https://nazeeh111.github.io/one-button/?trial&demo) · [Download the offline app](https://github.com/nazeeh111/one-button/releases/download/v0.4.0/One-Button.html)
 
 [![Two possible endings for The Eleventh Shot. A whale crosses the moon or a moth brings the last light home.](demo/last-light.jpg)](https://nazeeh111.github.io/one-button/eleven.html)
 
-[**Play The Eleventh Shot**](https://nazeeh111.github.io/one-button/eleven.html) · [Download the interactive film](https://github.com/nazeeh111/one-button/releases/download/v0.3.0/The-Eleventh-Shot.html)
+[**Play The Eleventh Shot**](https://nazeeh111.github.io/one-button/eleven.html) · [Download the interactive film](https://github.com/nazeeh111/one-button/releases/download/v0.4.0/The-Eleventh-Shot.html)
 
 A moth lends the last light of day to the world. Who gets to keep it? Your choice teaches the studio how the light should return. **Edit my film** takes you straight into your cut with the new move. This screening is temporary. Export what you want to keep.
 
@@ -47,9 +65,11 @@ Each time the keyboard offers a shortcut, the person still needs a reasonable ro
 
 ## Take it home
 
-The [single HTML file](https://github.com/nazeeh111/one-button/releases/download/v0.3.0/One-Button.html) contains the renderer, art, font and both trained models. Open it locally in a current browser. You can also install the web version from a supporting browser. There is no account, telemetry, API key or remote inference service. Browser storage can be cleared or shared with other pages on the same origin. Keep a [private backup](GUIDE.md#keep-a-private-copy).
+[Mac app](https://github.com/nazeeh111/one-button/releases/download/v0.4.0/One-Button-Mac-0.4.0.zip) · [Page adapter](https://github.com/nazeeh111/one-button/releases/download/v0.4.0/One-Button-Page-0.4.0.zip) · [Offline practice](https://github.com/nazeeh111/one-button/releases/download/v0.4.0/Computer-Practice.html) · [Watch The Wrong Light](https://github.com/nazeeh111/one-button/releases/download/v0.4.0/the-wrong-light.mp4) · [Captions](demo/the-wrong-light.vtt)
 
-- [Download the complete source kit](https://github.com/nazeeh111/one-button/releases/download/v0.3.0/one-button-0.3.0.zip) or [get both trained models in JSON](https://github.com/nazeeh111/one-button/releases/download/v0.3.0/one-button-models-0.3.0.json). [Verify the downloads](https://github.com/nazeeh111/one-button/releases/download/v0.3.0/SHA256SUMS).
+The [single HTML file](https://github.com/nazeeh111/one-button/releases/download/v0.4.0/One-Button.html) contains the renderer, art, font and both trained models. Open it locally in a current browser. You can also install the web version from a supporting browser. There is no account, telemetry, API key or remote inference service. Browser storage can be cleared or shared with other pages on the same origin. Keep a [private backup](GUIDE.md#keep-a-private-copy).
+
+- [Download the complete source kit](https://github.com/nazeeh111/one-button/releases/download/v0.4.0/one-button-0.4.0.zip) or [get both trained models in JSON](https://github.com/nazeeh111/one-button/releases/download/v0.4.0/one-button-models-0.4.0.json). [Verify the downloads](https://github.com/nazeeh111/one-button/releases/download/v0.4.0/SHA256SUMS).
 - Watch [When the Sea Looked Up](https://nazeeh111.github.io/one-button/film.html) or [A Question Takes Wing](https://nazeeh111.github.io/one-button/line.html). The [release](https://github.com/nazeeh111/one-button/releases/tag/v0.3.0) includes silent MP4s, a switch replay with on-screen explanations and timed captions.
 - [Read the guide](GUIDE.md) for pacing, spelling, drawing, transferring moves, backups and exporting to other software. The operating system controls file pickers, installation and download prompts.
 
@@ -65,6 +85,7 @@ The [question algorithm](protocol/witness.js) lets a model influence what to ask
 
 **Simulation only.** No people or switch hardware took part. These tests measure the software under scripted intentions. They cannot establish accessibility, independence, fatigue, usefulness or ease of learning for a person.
 
+- The [desktop timing studies](desktop/Research/REPORT.md) give a checkable four-press code for 64 marks under an unknown offset, linear drift and ±160 ms jitter. A longer code allows one arbitrary mistimed press. Under two replaced presses it gave **884 wrong proposals** in 2,560 synthetic attempts. Every proposed action still needs a separate decision. Fixed groups were faster than rings on the stable profiles.
 - On the [500-phrase writing task](https://nazeeh111.github.io/one-button/results.html#writing), Guided + shortcuts used 28.7% fewer presses and 15.5% less ideal scanning time than the original writer. It was slower on 50 phrases. Adding a second of overhead to each changing decision reversed the average speed advantage.
 - In 32 paired scenarios repeating a relative change over 12 edits, a learned rule averaged **76.8 presses**. An exact preset plus corrections averaged **184.3**. With fixed values, the preset saved three presses. [Explore all 512 simulated sessions](https://nazeeh111.github.io/one-button/results.html).
 - In the [rhythm experiments](research/RHYTHM.md), 12,654 strips had 52,313 compatible interpretations. Up to five truthful follow-up answers distinguished a repeating unit of up to the demonstrated length, for strips up to 60 positions. In a 48-shot example, reusing a saved rhythm took five presses from the open move through approval. Rechecking every position took 55. Those are two distinct measurements.

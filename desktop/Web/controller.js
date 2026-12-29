@@ -145,7 +145,7 @@ export class Desk {
   round(contact,sample=false,notice=''){
     const label=sample?'Replay · lighthouse':'Ring '+(contact.taps.length+1)+' of up to '+contact.budget
     this.screen('contact',label,sample?'The second tap lands early. Watch which light the app proposes. Press to end the replay.':
-      'Press as the gold ring closes on your spot. Wait to stop.',[],{contact,sample,notice})
+      contact.restarted?'Keep watching your spot. The timing can change now.':'Press as the gold ring closes on your spot. Wait to stop.',[],{contact,sample,notice})
   }
   acceptContact(ms){
     const {contact,sample}=this
@@ -186,7 +186,7 @@ export class Desk {
   demoRepair(){
     const c=this.contact
     let answer=c.reconsider(this.proposal.index)
-    while(answer.kind==='more')answer=c.press(c.codes[1][c.taps.length]+250)
+    while(answer.kind==='more')answer=c.press(c.codes[1][c.taps.length]+730)
     if(answer.kind!=='review'||answer.index!==1)throw Error('Replay failed')
     this.scanning=false
     this.screen('result','Lighthouse recovered','Three original taps plus '+(c.taps.length-3)+' more identified Lighthouse. The replay sent no action.',[

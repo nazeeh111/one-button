@@ -2,7 +2,7 @@
 // instrument. Anchors live in picture coordinates at every aspect ratio.
 export const anchors=[[.741,.227],[.167,.295],[.401,.635],[.855,.585],[.621,.808]]
 
-export function drawHarbor(canvas,lights,stars,w,h,pixelRatio=1) {
+export function drawHarbor(canvas,lights,stars,w,h,pixelRatio=1,whale=true) {
   const c=canvas.getContext('2d')
   const dpr=Math.min(3,pixelRatio)
   canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr)
@@ -215,7 +215,7 @@ export function drawHarbor(canvas,lights,stars,w,h,pixelRatio=1) {
     c.quadraticCurveTo(x+4*s,b-5*s,x+10*s,b-6*s)
     c.lineWidth=Math.max(.85,1.5*s);c.strokeStyle=ink;c.stroke()
   }
-  if(lights.every(Boolean)){
+  if(whale&&lights.every(Boolean)){
     c.save();c.translate(w*.555,h*.32);c.scale(s,s)
     c.fillStyle=near;c.beginPath()
     c.moveTo(-84,-6);c.bezierCurveTo(-64,-54,28,-10,74,-17)

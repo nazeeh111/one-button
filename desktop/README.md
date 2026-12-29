@@ -10,7 +10,7 @@ In [computer practice](https://nazeeh111.github.io/one-button/desktop.html), pic
 
 1. Press **Space** once. The highlight starts on **Start rings**. Press again to choose it.
 2. Keep looking at the same light. Press as the gold ring meets the white circle. Do this three times. Only a proposal appears.
-3. If it's right, wait until the second option lights up and press. If it's wrong, choose **Wrong ring**. Keep watching the original light. Your earlier presses count toward the correction.
+3. If it's right, wait until the second option lights up and press. If it's wrong, choose **Wrong ring**. Keep watching the original light. Your earlier presses narrow the choices. The next round adapts to a fresh timing pattern.
 4. Try **Switch task → Calculator**. Enter 7 + 5 =. Try the same approach on **64 lights**. To make a picture, use **Place a star**. **More → Save picture** saves your lights and stars without the controls.
 
 **Watch a correction** plays a scripted error with the actual decoder. The early second tap makes Lighthouse look like Buoy. Ask to reuse the three taps. This replay never changes a light. **Scan choices** is the simpler alternative for someone who prefers a regular highlight. Wait through a missed choice and it comes around. A missed timed pass stops that attempt.
@@ -88,6 +88,8 @@ sh desktop/pointing.sh --check
 sh desktop/pointing.sh --paired --check
 node desktop/Research/pointing.js
 node desktop/Research/pointing.js --paired
+node desktop/Research/repair.js
+node desktop/Research/repair.js --reset
 sh desktop/check-rings.sh
 node --test tests/desktop.test.js
 ```

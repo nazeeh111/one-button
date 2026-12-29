@@ -93,6 +93,33 @@ def directional():
     print("RLDU factor",values["RLDU"],"RDLU factor",values["RDLU"])
 
 
+
+def fresh():
+    tests=0
+    for n in range(2,65):
+        short=n<=10
+        if short:
+            # Two independent implementations. Build these schedules from
+            # the centered second difference, with signed integer times.
+            shifts=[(2*i-n+1)*330 for i in range(n)]
+            words=[(max(t,0),max(-t,0),max(t,0)) for t in shifts]
+        else:
+            a=next(x for x in range(1,9) if x*x>=n)
+            b=(n+a-1)//a
+            words=[]
+            for i in range(n):
+                y,x=divmod(i,a)
+                words.append(tuple(440*z for z in (x,a-1-x,y,b-1-y)))
+        for word in words:
+            require(min(word)>=0 and max(word)<=3080,'contact out of range')
+        for left,right in combinations(words,2):
+            delta=[a-b for a,b in zip(left,right)]
+            require(not compatible(delta,range(len(delta)),320),'fresh times collide')
+            tests+=1
+    require(tests==43680 and 10*8*160>4*3080,'three-pass bound')
+    print('Fresh schedules verified on all',tests,'pairs across sizes 2 to 64.')
+
 if __name__=="__main__":
     directional()
     certify()
+    fresh()

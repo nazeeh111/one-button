@@ -7,6 +7,8 @@ from pathlib import Path
 import re
 import subprocess
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
+import page_adapter
+import verify_mac
 
 
 def check(ok, reason):
@@ -35,7 +37,7 @@ def put(path, data):
 def checkout():
     check(not git('status','--porcelain','--untracked-files=normal'), 'Commit all source changes first')
     head = git('rev-parse','HEAD').decode().strip()
-    allowed = {'assets','demo','docs','examples','fixtures','host','models','protocol','research','scripts','src','tests','training'}
+    allowed = {'assets','desktop','demo','docs','examples','fixtures','host','models','protocol','research','scripts','src','tests','training'}
     top = {'.gitignore','README.md','CREDITS.md','LICENSE','package.json','GUIDE.md','SECURITY.md',
            'CONTRIBUTING.md','VALIDATION.md','RELEASE.md'}
     with ZipFile(BytesIO(git('archive','--format=zip',head))) as archive:
@@ -50,7 +52,7 @@ def checkout():
             check(all((not s.startswith('.')) or s in ['.gitignore','.nojekyll'] for s in item.parts), 'Unexpected hidden file')
             check((info.external_attr >> 16) & 0o170000 != 0o120000, 'No linked files in release')
             source[info.filename] = archive.read(info)
-    for name in ['README.md','GUIDE.md','VALIDATION.md','docs/index.html','docs/eleven.html','docs/results.html','models/portable.json','LICENSE']:
+    for name in ['README.md','GUIDE.md','VALIDATION.md','docs/index.html','docs/eleven.html','docs/results.html','docs/desktop.html','docs/one-button-page.js','desktop/Web/rings.json','models/portable.json','LICENSE']:
         check(name in source,'Missing '+name)
     return head, source
 
@@ -58,12 +60,12 @@ def checkout():
 def create_kit(head, source, version):
     data = BytesIO()
     root = 'one-button-'+version+'/'
-    body = {**source, 'One-Button.html':source['docs/index.html'], 'The-Eleventh-Shot.html':source['docs/eleven.html'], 'REVISION.txt':(head+'\n').encode()}
+    body = {**source, 'One-Button.html':source['docs/index.html'], 'The-Eleventh-Shot.html':source['docs/eleven.html'], 'Computer-Practice.html':source['docs/desktop.html'], 'REVISION.txt':(head+'\n').encode()}
     with ZipFile(data, 'w', compression=ZIP_DEFLATED, compresslevel=9) as package:
         for name in sorted(body):
             entry = ZipInfo(root+name, date_time=(2026,12,29,0,0,0))
             entry.create_system = 3
-            entry.external_attr = (0o100644 << 16)
+            entry.external_attr = ((0o100755 if name.startswith('desktop/') and name.endswith('.sh') else 0o100644) << 16)
             package.writestr(entry, body[name], compress_type=ZIP_DEFLATED, compresslevel=9)
     with ZipFile(data) as package:
         check(package.testzip() is None and len(package.infolist()) == len(body), 'Invalid source kit')
@@ -85,11 +87,22 @@ def main(args):
         'one-button-'+version+'.zip':create_kit(head,source,version),
         'one-button-models-'+version+'.json':source['models/portable.json'],
         'switch-replay.vtt':source['demo/replay.vtt'],
+        'the-wrong-light.vtt':source['demo/the-wrong-light.vtt'],
+        'Computer-Practice.html':source['docs/desktop.html'],
+        'one-button-rings-'+version+'.json':source['desktop/Web/rings.json'],
+        'One-Button-Page-'+version+'.zip':page_adapter.create(source, Path('work/native')),
     }
+    if args.mac:
+        path = Path('work/native/One-Button-Mac.zip')
+        check(path.is_file() and not path.is_symlink(),'Build the universal Mac app first')
+        mac = path.read_bytes()
+        verify_mac.verify(mac,version,source)
+        assets['One-Button-Mac-'+version+'.zip']=mac
     if not args.kit_only:
         for name,w,h,n in [('when-the-sea-looked-up.mp4',1920,1080,816),
                            ('a-question-takes-wing.mp4',1920,1080,528),
-                           ('switch-replay.mp4',1280,720,1386)]:
+                           ('switch-replay.mp4',1280,720,1386),
+                           ('the-wrong-light.mp4',1280,720,933)]:
             path = dest/name
             check(path.is_file() and not path.is_symlink(), 'Render '+name+' first')
             command = ['stack+','media'] if args.stack else []
@@ -110,6 +123,7 @@ def main(args):
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--mac',action='store_true',help='include the verified universal app from sh desktop/build.sh --universal')
     parser.add_argument('--stack',action='store_true',help='use Stack+ as the FFmpeg and ffprobe launcher')
     parser.add_argument('--kit-only',action='store_true',help='prepare application, source and weights without any video dependency')
     main(parser.parse_args())

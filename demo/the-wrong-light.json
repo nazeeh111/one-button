@@ -1,0 +1,286 @@
+{
+  "title": "The Wrong Light",
+  "source": "Scripted switch input. No participant recording.",
+  "fps": 24,
+  "frames": 933,
+  "original": [
+    true,
+    false,
+    true,
+    true,
+    true
+  ],
+  "anchors": [
+    [
+      0.741,
+      0.227
+    ],
+    [
+      0.167,
+      0.295
+    ],
+    [
+      0.401,
+      0.635
+    ],
+    [
+      0.855,
+      0.585
+    ],
+    [
+      0.621,
+      0.808
+    ]
+  ],
+  "corrections": [
+    1930,
+    2260,
+    1930
+  ],
+  "effects": 1,
+  "timeline": [
+    {
+      "start": 0,
+      "end": 3600,
+      "kind": "opening",
+      "title": "One light is missing.",
+      "detail": "The keeper has one switch and five places to choose from.",
+      "lights": [
+        true,
+        false,
+        true,
+        true,
+        true
+      ],
+      "mark": 1
+    },
+    {
+      "start": 3600,
+      "end": 7300,
+      "kind": "instruction",
+      "title": "Watch the lighthouse.",
+      "detail": "Press when its gold ring meets the white circle.",
+      "lights": [
+        true,
+        false,
+        true,
+        true,
+        true
+      ],
+      "mark": 1
+    },
+    {
+      "start": 7300,
+      "end": 9190,
+      "kind": "contact",
+      "title": "The first press",
+      "detail": "Right after the rings meet.",
+      "lights": [
+        true,
+        false,
+        true,
+        true,
+        true
+      ],
+      "round": 1,
+      "due": [
+        1200,
+        1640,
+        2080,
+        2520,
+        2960
+      ],
+      "press": 1890
+    },
+    {
+      "start": 9190,
+      "end": 11300,
+      "kind": "contact",
+      "title": "The second press",
+      "detail": "This one arrives early.",
+      "lights": [
+        true,
+        false,
+        true,
+        true,
+        true
+      ],
+      "round": 2,
+      "due": [
+        4280,
+        3840,
+        3400,
+        2960,
+        2520
+      ],
+      "press": 2110
+    },
+    {
+      "start": 11300,
+      "end": 12750,
+      "kind": "contact",
+      "title": "The third press",
+      "detail": "The computer has a guess.",
+      "lights": [
+        true,
+        false,
+        true,
+        true,
+        true
+      ],
+      "round": 3,
+      "due": [
+        1200,
+        1200,
+        1200,
+        1200,
+        1200
+      ],
+      "press": 1450
+    },
+    {
+      "start": 12750,
+      "end": 16550,
+      "kind": "wrong",
+      "title": "“Turn off the buoy?”",
+      "detail": "The wrong light. Nothing has changed.",
+      "lights": [
+        true,
+        false,
+        true,
+        true,
+        true
+      ],
+      "mark": 4
+    },
+    {
+      "start": 16550,
+      "end": 19650,
+      "kind": "correct",
+      "title": "No. Keep the three presses.",
+      "detail": "The switch reopens the other possibilities.",
+      "lights": [
+        true,
+        false,
+        true,
+        true,
+        true
+      ],
+      "mark": 1,
+      "press": 3100
+    },
+    {
+      "start": 19650,
+      "end": 21580,
+      "kind": "contact",
+      "title": "Watch the same light.",
+      "detail": "The timing has changed. The earlier choices still count.",
+      "lights": [
+        true,
+        false,
+        true,
+        true,
+        true
+      ],
+      "round": 4,
+      "due": [
+        1200,
+        1200,
+        1530,
+        2190,
+        -1
+      ],
+      "press": 1930
+    },
+    {
+      "start": 21580,
+      "end": 23840,
+      "kind": "contact",
+      "title": "Watch the same light.",
+      "detail": "The timing has changed. The earlier choices still count.",
+      "lights": [
+        true,
+        false,
+        true,
+        true,
+        true
+      ],
+      "round": 5,
+      "due": [
+        2190,
+        1530,
+        1200,
+        1200,
+        -1
+      ],
+      "press": 2260
+    },
+    {
+      "start": 23840,
+      "end": 25770,
+      "kind": "contact",
+      "title": "Watch the same light.",
+      "detail": "The timing has changed. The earlier choices still count.",
+      "lights": [
+        true,
+        false,
+        true,
+        true,
+        true
+      ],
+      "round": 6,
+      "due": [
+        1200,
+        1200,
+        1530,
+        2190,
+        -1
+      ],
+      "press": 1930
+    },
+    {
+      "start": 25770,
+      "end": 29770,
+      "kind": "confirm",
+      "title": "“Turn on the lighthouse?”",
+      "detail": "The choice is yours. Press to confirm.",
+      "lights": [
+        true,
+        false,
+        true,
+        true,
+        true
+      ],
+      "mark": 1,
+      "press": 4000
+    },
+    {
+      "start": 29770,
+      "end": 34870,
+      "kind": "arrival",
+      "title": "The light comes home.",
+      "detail": "One deliberate change. No instruction to type or say.",
+      "lights": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    {
+      "start": 34870,
+      "end": 38875,
+      "kind": "end",
+      "title": "One Button",
+      "detail": "Try the harbor at nazeeh111.github.io/one-button/desktop.html",
+      "lights": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    }
+  ]
+}

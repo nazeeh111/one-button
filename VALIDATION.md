@@ -1,6 +1,17 @@
 # Release checks
 
-One Button 0.3.0 was developed and checked in a single implementation effort. There was **no participant study, switch hardware trial, independent replication by another team, clinical assessment or accessibility certification**. Separate implementations below refer to different code paths. The public release includes the source and data needed to challenge the results.
+One Button 0.4.0 was developed and checked in a single implementation effort. There was **no participant study, switch hardware trial, independent replication by another team, clinical assessment or accessibility certification**. Separate implementations below refer to different code paths. The public release includes the source and data needed to challenge the results.
+
+## Desktop evidence
+
+The [desktop report](desktop/Research/REPORT.md) contains the assumptions, denominators, comparisons and failure cases. Code and data are available in [desktop](desktop/). To reproduce the Apple-specific software checks, use the [Mac build guide](desktop/README.md#reproduce). The ordinary studio and desktop trial run from single HTML files without a build.
+
+- The Mac test executable drove the switch controller through the practice notebook, calculator, reading room and light table. It checked stale destinations, screen changes, held and bounced contacts, wrong rings, changed timing, one-key expiry and exact pointer coverage. It built and inspected events in memory without posting to other apps. Tests on this build logged 321,713 assertions. Large counts are mostly generated geometry and timing cases.
+- The GUI practice app opened in a Mac desktop session. Space started the scan, entered the notebook, reached controls and approved test actions. The exercise included review, correction, a word completion and a keyboard-and-direct-control path. An initial timed proposal missed its target. A later attempt proposed the intended action. No physical switch or human participant was involved.
+- The Mac build has arm64 and x86_64 slices. Strict ad-hoc signature validation is performed after extraction. No signing identity, notarization, installation in Applications or real Accessibility grant was used. Actual global switch capture and delivery to third-party programs remain unverified. The development host was Apple silicon.
+- On the hosted practice page, Space reached the intended Lighthouse proposal. A separate click lit it. The scripted early press selected the buoy and the earlier recovery implementation proposed Lighthouse. A calculator sequence produced 12 from 7 + 5. Responsive checks covered 390, 768 and 1440 CSS pixel widths. Resizing initially erased the markers until the next interaction. The correction was verified on the published page.
+- The generic page controller was exercised on the real hosted research explorer. It identified eight choices at the tested viewport. The ‘Change of mind’ control remained inactive before explicit activation and changed afterward. Testing exposed internal focus and geometry interruptions. The corrected script passed that activation. The developer extension uses the same handler. Extension installation and browser permissions were not tested.
+- The final [timing schedule](desktop/Web/rings.json) passed an exact-rational verifier. The two decoders agreed across 35,840 primary attempts and 11,036 correction outcomes. A separate Python optimizer reproduced all 3,360 menu rows. Synthetic studies are not evidence of actual human ability, comfort or independence.
 
 ## Reproduce the release evidence
 
@@ -13,6 +24,7 @@ node training/train.js --check
 node scripts/models.js --check
 npm run check:research
 npm run audit
+npm run check:desktop
 python3 -B scripts/links.py
 git diff --exit-code -- docs demo models research/results
 ```
@@ -21,7 +33,7 @@ The build regenerates the studio, an interactive short, two players, demonstrati
 
 | Check | Observed result and boundary |
 |---|---|
-| Core tests | 116 passed. Includes stale saves, locks, lesson ambiguity, restoration, single-error search, malformed proposals, interruption recovery and file readback. |
+| Core tests | 131 passed. Includes stale saves, locks, lesson ambiguity, restoration, single-error search, malformed proposals, interruption recovery and file readback. |
 | Training | Both weight files and evaluation report reproduced. [Diagnostics](models/README.md) include weak performance on the authored film. |
 | Interoperability | A [standard-library Python reader](examples/model.py) matched 6,624 probabilities within 1e-12 and all 91 completion and letter-ranking cases. English examples only. |
 | Film and selection studies | The six original study scripts reproduced their published files. A [separate calculation](scripts/audit.py) checked 512 sessions, four full timing traces, 576 scope cases, 4,608 transfer rows, 256 repair cases, film duration and replay presses. |
@@ -68,6 +80,7 @@ The silent H.264 deliverables use the studio drawing functions and an offline re
 | `when-the-sea-looked-up.mp4` | 1920 × 1080 | 816 | 34 |
 | `a-question-takes-wing.mp4` | 1920 × 1080 | 528 | 22 |
 | `switch-replay.mp4` | 1280 × 720 | 1,386 | 57.75 |
+| `the-wrong-light.mp4` | 1280 × 720 | 933 | 38.875 |
 
 To render them from a source checkout, install the optional dependencies, place FFmpeg and ffprobe on the path and use a fresh output folder. The renderer refuses to overwrite an existing master.
 
@@ -75,8 +88,11 @@ To render them from a source checkout, install the optional dependencies, place 
 node scripts/master.js
 node scripts/master.js --line
 node scripts/master.js --replay
+node scripts/harbor-film.js
 node scripts/film.js my-edited-film.onebutton.json dist/my-edit.mp4
 ```
+
+*The Wrong Light* is a separate programmatic illustration. Its [switch score](demo/the-wrong-light.json) drives the same recovery code as the browser, with an intentional early contact and a changed post-review clock. The score controls timing and confirmation. The [renderer](desktop/Artwork/Replay.swift) uses macOS Core Graphics, Core Text and Image I/O. The harbor artwork comes from the [interactive application](desktop/Web/harbor.js). No participant was recorded. [Captions](demo/the-wrong-light.vtt) are included.
 
 The illustrated replay compresses waiting time. The [score](demo/switch-score.json) uses default timing and an idealized midpoint selection, taking 116.725 seconds before adding reading or viewing delays. A person did not perform the recording.
 
@@ -98,6 +114,6 @@ Follow the [CLI guide](protocol/README.md). The sample Python planner left one d
 
 ### Package integrity
 
-A clean Git checkout can generate the application, models and source kit with `python3 -B scripts/package.py --kit-only`. The full command without that flag expects the three MP4s under `dist/`. The source kit has fixed file order and timestamps. The packager compares every member with the committed source. The studio and screening HTML files each match their own hosted page byte for byte.
+A clean Git checkout can generate the application, models and source kit with `python3 -B scripts/package.py --kit-only`. The full command expects all four MP4s under `dist/`. For the Mac distribution, build the universal app, then use `python3 -B scripts/package.py --mac`. The packager reopens the bundle, compares its embedded resources to the checkout, verifies both architectures and checks the extracted code signature. The source kit has fixed file order and timestamps. The packager compares every member with the committed source. The studio, screening and practice HTML files match their committed Pages source byte for byte.
 
 Download the release assets into a single folder and run `shasum -a 256 -c SHA256SUMS` on macOS or `sha256sum -c SHA256SUMS` on Linux. A checksum only verifies bytes against that reference. The manifest carries no digital signature.

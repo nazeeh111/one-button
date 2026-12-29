@@ -77,7 +77,7 @@ extension Engine {
 
     func ringPage(_ round:Round,_ t:Target,replace:Bool=false) {
         let code=round.code
-        let status="Press as your ring closes. Keep watching the same spot."
+        let status=code.restarted>0 ? "Same spot, fresh timing. Press as your ring closes." : "Press as your ring closes. Keep watching the same spot."
         var p=ViewPage("contact","Round \(code.taps.count+1)  ·  \(code.left.count) possible",status,[],target:t)
         p.spots=round.map.batch(round.from).map{$0.at}
         p.round=round

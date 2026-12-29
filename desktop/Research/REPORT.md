@@ -52,7 +52,32 @@ The last count is 2,016 pairs of symbols times 28 ways to remove two positions. 
 
 ### Correction without throwing away the work
 
-Three received times of 1890, 2110 and 1450 ms can look like symbol 4 even when the user aimed at symbol 1 and pressed early on the second pass. In [the trial](https://nazeeh111.github.io/one-button/desktop.html), **Watch a correction** replays this ambiguity. Explicit rejection rules out the wrong mark. The decoder reopens every other possibility with one omission allowed, keeping the original measurements and continuing at the original round index. It may ask for more. No automatic action follows. If the original target is unchanged, rejection is truthful and the extended timings satisfy the protected model, the same proof applies. The interruption can itself change someone's timing. The list is always available as a fallback.
+Three received times of 1890, 2110 and 1450 ms can look like symbol 4 even when the user aimed at symbol 1 and pressed early on the second pass. In [the trial](https://nazeeh111.github.io/one-button/desktop.html), **Watch a correction** replays this ambiguity. Explicit rejection rules out the wrong mark. The decoder reopens every other possibility with one omission allowed. It keeps all observations as evidence about the possible targets. Then it assigns the surviving choices fresh contact times. The person can return at a different pace. The list is always available as a fallback.
+
+#### Keep the choices and reset the clock
+
+[Follow-up plan](REPAIR-PLAN.md) · [Original failure](repair.csv) · [Paired retest](repair-reset.csv) · [Fresh draws](restart.csv) · [Recovery code](../Web/rings.js)
+
+In the first implementation a person who rejected a Quick proposal continued the same timing trend. We tested every target in every set size from 2 to 64. A deliberately replaced press took one of three fixed times in each of three positions. Of 18,711 attempts, 1,156 were already correct. For the other 17,555 the method recovered every target with an unchanged clock. But adding a 480 ms shift after the interruption gave **4,533 wrong proposals** and 5,434 abstentions. We published this failure before retesting the new approach.
+
+The key observation is conditional. Suppose the person keeps the same target and correctly rejects a wrong Quick answer, or Quick has no candidate. If every press had fit the ordinary timing bound for the intended target, that target could never have been eliminated. So under the single-outlier model the exceptional press must already have occurred. Recompute the possibilities for the original prefix under the wider model and remove the explicitly rejected target. A unique survivor is ready for review. Otherwise the remaining candidates can use a completely fresh offset and slope with ordinary jitter, because the allowed outlier has already been spent. Both clocks are independent. An extra outlier violates the model.
+
+| Recovery policy on the same failed attempts | Mean extra contact taps | Correct after timing shift |
+| --- | ---: | ---: |
+| Continue the original timing trend | 2.29 | 7,588 / 17,555 |
+| Keep surviving choices, fresh timing | 3.87 | 17,555 / 17,555 |
+| Restart protected from the beginning, no further errors | 6.21 | Fresh-start cost reference |
+| Restart Quick from the beginning, no further errors | 3.97 | Fresh-start cost reference |
+
+The practical savings against a clean Quick restart are small. The result of interest is error recovery with a new clock, and a bound of at most four additional contacts. The menu and decision to correct are excluded. The [follow-up](repair.js) reuses the motivating inputs. The restart costs come from separate uncorrupted attempts at the same target, with the initial clock. No claim about time or fatigue follows.
+
+A separate [fresh-clock generator](restart.js), seed 9417003, used all 6,237 combinations of size, target and initial outlier position. It sampled independent offsets, slopes and jitter before and after the break. The initial attempt succeeded on 719. All remaining 5,518 were recovered under the model. In two of those cases a single possibility remained without another press. For the other 5,516, replacing the first new tap again gave **914 correct, 2,264 wrong and 2,338 abstentions**. Swift and JavaScript agreed on all 11,036 post-interruption outcomes. The Mac and web apps keep explicit review and access to the list.
+
+#### Why ten remaining choices fit in three presses
+
+Let the second difference of three times be the first plus the third minus twice the middle. It removes any affine offset. Independent errors bounded by E can change this contrast by up to 4E in either direction. All intermediate contrast values are achievable. Two triples with the same contrast differ by an affine line. Thus, in the unbounded-offset model with observations available and no side information from window edges, contrasts must differ by **more than 8E** for unconditional separation. With E = 160 ms that gap must exceed 1280 ms.
+
+A schedule spanning at most 3080 ms has second difference between −6160 and 6160 ms, a range of 12320 ms. Eleven symbols would need ten gaps totaling more than 12800 ms. At most ten fit. With k choices and rank j starting at zero, take c = 330 × (2j − k + 1) milliseconds. Assign three waits of max(c, 0), max(−c, 0) and max(c, 0) on top of the lead-in. This places contacts in the allowed range for k up to ten. Consecutive contrasts differ by 1320 ms. The construction attains the bound in this model. Larger sets use two complementary pairs. The exact checker tests all **43,680 pairs** over all set sizes 2 through 64. These conclusions exclude adaptive schedule designs, erasures and real-world tracking behavior.
 
 ### Fresh simulated tasks
 

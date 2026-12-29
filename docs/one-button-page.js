@@ -39,6 +39,22 @@ function compatibleTimes(offsets,error,protectedMode) {
   return false
 }
 
+// A fresh clock after an explicit correction. The same visible objects keep
+// their original IDs. Only the contact times of surviving objects change.
+function repairMarks(count,i,scale=1){
+  if(!Number.isInteger(count)||count<2||count>64||!Number.isInteger(i)||i<0||i>=count||![1,2,3].includes(scale))throw Error('Bad correction')
+  let waits
+  if(count<=10){
+    const c=330*(2*i-count+1)
+    waits=[Math.max(c,0),Math.max(-c,0),Math.max(c,0)]
+  }else{
+    const across=Math.ceil(Math.sqrt(count)),down=Math.ceil(count/across)
+    const x=i%across,y=Math.floor(i/across)
+    waits=[x,across-1-x,y,down-1-y].map(v=>440*v)
+  }
+  return waits.map(t=>(1200+t)*scale)
+}
+
 class Contact {
   constructor(book,count,{protect=true,scale=1}={}){
     if(!checkBook(book) || !Number.isInteger(count) || count<2 || count>64 ||
@@ -50,6 +66,7 @@ class Contact {
     this.protect=protect
     this.budget=protect?8:4
     this.taps=[]
+    this.restarted=0
     this.left=this.codes.map((_,i)=>i)
     this.done=false
   }
@@ -68,11 +85,21 @@ class Contact {
     this.budget=8
     this.done=false
     this.left=this.codes.map((_,i)=>i).filter(i=>i!==excluding)
-    return this.decide()
+    const available=this.decide()
+    if(available.kind!=='more')return available
+    // A truthful rejection or an empty Quick set means the one outlier
+    // was already in the prefix. Rebind only the surviving hypotheses.
+    this.restarted=this.taps.length
+    this.left.forEach((index,rank)=>{
+      const next=repairMarks(this.left.length,rank,this.scale)
+      this.codes[index]=this.codes[index].slice(0,this.restarted).concat(next)
+      this.budget=this.restarted+next.length
+    })
+    return available
   }
   decide(){
-    if(this.taps.length>=3){
-      this.left=this.left.filter(i=>compatibleTimes(this.taps.map((t,j)=>t-this.codes[i][j]),this.error,this.protect))
+    if(this.taps.length-this.restarted>=3){
+      this.left=this.left.filter(i=>compatibleTimes(this.taps.map((t,j)=>t-this.codes[i][j]).slice(this.restarted),this.error,this.protect&&!this.restarted))
     }
     if(this.left.length===1){
       this.done=true
@@ -86,7 +113,7 @@ class Contact {
   }
 }
 
-return {checkBook,possible,compatibleTimes,Contact}
+return {checkBook,possible,compatibleTimes,repairMarks,Contact}
 })()
 
 OB["surface"]=(()=>{
