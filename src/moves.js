@@ -1,7 +1,8 @@
 import { hasBend,bend,bendNote } from './gesture.js'
-import { fieldNames, maxPoints, maxWords, tell, same, copy, clamp, makeClip, shared, describe } from './domain.js'
+import { figureStyles, validValue, fieldNames, maxPoints, maxWords, tell, same, copy, clamp, makeClip, shared, describe } from './domain.js'
 import { induce, hypotheses, program, probe, refine, discover, compose, applyWord, explain, maxOps, wordTitle, describeWord } from './language.js'
 import { uniqueName } from './book.js'
+import { batch,shotId } from '../protocol/timeline.js'
 import { option as o, menu, plural, shortening } from './items.js'
 
 function titleFor(word) {
@@ -24,14 +25,14 @@ function drawPage(editor,f) {
     return o(id,label,()=>{path.push([nx,ny])},icon)
   }
   const note=(space?'Add a point. Repeat to hold still.':'Full path. Finish or step back.')+' '+count+' of '+maxPoints+'.'
-  return menu('Draw a path',note,[
+  return menu(f.asInk?'Draw a figure':'Draw a path',f.asInk?'Use the dots to draw one line, then choose how to bring it to life. '+count+' of '+maxPoints+'.':note,[
     next('up','Up',0,-1,'ArrowUp'),next('right','Right',1,0,'ArrowRight'),
     next('down','Down',0,1,'ArrowDown'),next('left','Left',-1,0,'ArrowLeft'),
-    next('hold','Hold here',0,0,'Pause'),
+    !f.asInk&&next('hold','Hold here',0,0,'Pause'),
     count>1&&o('pop','Undo point',()=>{path.pop()},'Undo2'),
-    o('finish','Try this path',()=>editor.go('path-result',{clip:copy(clip)}),'Check'),
+    f.asInk?count>1&&o('finish','Bring it to life',()=>editor.go('ink',{path:copy(path)}),'Sparkles'):o('finish','Try this path',()=>editor.go('path-result',{clip:copy(clip)}),'Check'),
     o('path-tools','More tools',()=>editor.go('path-tools',{parent:f}),'Ellipsis')
-  ],{clip,path,all:true,backLabel:'Cancel path'})
+  ],{clip:f.asInk?c:clip,path,all:true,backLabel:f.asInk?'Cancel drawing':'Cancel path'})
 }
 
 export function moveMenu(e,f) {
@@ -132,8 +133,46 @@ export function moveMenu(e,f) {
       o('play','Watch path',()=>e.effect('clip',{clip:f.clip,kind:p.kind}),'Play'),
       o('keep','Use this path',()=>{b.edit(f.clip,'draw path');e.home('Path applied. Open My moves to teach it.')} ,'Check'),
       hasBend(f.clip.path)&&o('gesture','Borrow the bend',()=>e.go('gesture',{path:f.clip.path}),'Spline','Keep other routes'),
-      words.length<maxWords&&o('teach','Save as a move',()=>practiceWord(e,[{key:'path',how:'set',value:f.clip.path}],f.clip,'This saves the path without changing the shot.'),'BookOpen')
+      words.length<maxWords&&o('teach','Save as a move',()=>practiceWord(e,[{key:'path',how:'set',value:f.clip.path}],f.clip,'This saves the path without changing the shot.'),'BookOpen'),
+      !s.locks.includes('ink')&&validValue('ink',{style:'Wings',points:f.clip.path})&&o('ink','Turn into a figure',()=>e.go('ink',{path:copy(f.clip.path)}),'PencilLine')
     ],{clip:f.clip,caption:'Preview',backLabel:'Keep drawing'})
+    case 'ink':{
+      const path=f.path
+      const original=copy(c)
+      delete original.ink
+      const eligible=p.clips.map((_,i)=>shotId(i)).filter((id,i)=>p.clips[i].ink&&!same(p.clips[i].ink.points,path))
+      const across=()=>{
+        const word={name:'Redraw figures',ops:[{key:'ink',how:'redraw',value:copy(path)}]}
+        e.effect('desk-work',{job:'Trying this line',editorOnly:true,task:()=>batch(p,word,s.locks,eligible),next:value=>e.go('batch',{value})})
+      }
+      const valid=validValue('ink',{style:'Wings',points:path})
+      if(!valid)return menu('Add another point','The line needs two different points. Return to the drawing to add one.',[],{backLabel:'Keep drawing'})
+      return menu('Bring it to life',p.clips.length>1&&eligible.length?'Choose a new form for this shot. Redraw every figure keeps each existing form and replaces its line.':'One drawing, three interpretations. The travel path stays the same.',[
+        ...figureStyles.map((style,i)=>{
+          const ink={style,points:copy(path)},clip={...c,ink}
+          return o('style-'+i,style,()=>e.go('ink-try',{ink}),'PencilLine',['Fold the line into wings','Join the dots with light','Turn the line into fins'][i],clip)
+        }),
+        p.clips.length>1&&eligible.length&&o('across','Redraw every figure',across,'Clapperboard','Preview · '+eligible.length),
+        o('redraw','Edit the line',()=>e.go('draw',{path:copy(path),asInk:true}),'PencilLine'),
+        c.ink&&o('remove','Remove the figure',()=>e.offers(original,'Remove figure'),'Eraser')
+      ])
+    }
+    case 'ink-try':{
+      const ink=f.ink
+      const solo=f.solo&&p.kind==='film'&&!s.locks.includes('actor')
+      const ops=[{key:'ink',how:'set',value:ink}]
+      if(solo)ops.push({key:'actor',how:'set',value:'None'})
+      const clip=applyWord({ops},c,p.kind,s.locks).result
+      const note=p.kind==='message'?'A moving mark above your message. The words are yours.':
+        solo?'Your line becomes the subject. This replaces the existing subject.':c.actor==='None'?'Your line follows the shot’s movement.':'A new companion flies alongside your subject.'
+      return menu(ink.style,note,[
+        o('watch','Watch it move',()=>e.effect('clip',{clip,kind:p.kind}),'Play'),
+        !same(clip,c)&&o('apply','Use this figure',()=>{b.edit(clip,ink.style);e.home('Added '+ink.style)},'Check'),
+        p.kind==='film'&&c.actor!=='None'&&!s.locks.includes('actor')&&o('solo',solo?'Keep both subjects':'Make it the only subject',()=>{f.solo=!f.solo},'Fish'),
+        words.length<maxWords&&o('save','Save as a move',()=>practiceWord(e,ops,clip,'Your mark can travel between projects.'),'BookOpen'),
+        o('again','Try another form',()=>e.back(),'Shuffle')
+      ],{clip,caption:'Preview'})
+    }
     case 'transform':{
       const tools=[
         {key:'path',how:'rewind'},{key:'path',how:'reflect'},{key:'path',how:'upend'},

@@ -191,8 +191,9 @@ export class Editor {
       case 'look':return menu('Look','Change one thing at a time.',(message?['palette','size','light']:['place','actor','palette','weather','light','size']).map(editField))
       case 'movement':return menu('Motion & camera',c.path.length?'Your path takes priority over simple movement.':'Draw your own path or choose a camera move.',[
         editField('path'),editField('action'),editField('lens'),editField('size'),editField('curve'),
-        c.path.length&&!s.locks.includes('path')&&o('remove-path','Remove path',()=>this.offers({...c,path:[]},'Remove path'),'Eraser')
-      ])
+        c.path.length&&!s.locks.includes('path')&&o('remove-path','Remove path',()=>this.offers({...c,path:[]},'Remove path'),'Eraser'),
+        o('ink',c.ink?'Handmade figure':'Draw a figure',()=>s.locks.includes('ink')?this.go('locks'):c.ink?this.go('ink',{path:copy(c.ink.points)}):this.go('draw',{path:[[4,4]],asInk:true}),s.locks.includes('ink')?'Lock':'PencilLine',s.locks.includes('ink')?'Locked':c.ink?.style||'Your own shape')
+      ],{all:true})
       case 'time':return menu('Timing & cuts','A transition leads into this shot from the one before.', ['seconds','curve','cut'].map(editField))
       case 'values':{
         const k=f.key

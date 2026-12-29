@@ -39,6 +39,7 @@ function sample(rand,logits,temp) {
 export function imagine(clip,locks,memory,seed,append=false){
   const rand=rng(seed)
   const base=append?makeClip({...copy(clip),caption:locks.includes('caption')?clip.caption:'',path:locks.includes('path')?copy(clip.path):[]}):copy(clip)
+  if(append&&!locks.includes('ink'))delete base.ink
   const rows=[]
   for(const intent of intentions){
     const logits=scores(clip,intent,memory)

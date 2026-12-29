@@ -1,6 +1,6 @@
 import { validScope } from './patterns.js'
 import { bend, hasBend } from './gesture.js'
-import { fields, fieldNames, clipKeys, shared, clamp, validValue, tell, copy, same, makeClip } from './domain.js'
+import { fields, fieldNames, figureStyles, clipKeys, shared, clamp, validValue, tell, copy, same, makeClip } from './domain.js'
 
 // A small total language. Programs contain data only. They cannot run arbitrary code.
 const scales=['size','seconds','light']
@@ -20,6 +20,9 @@ export function legal(op) {
   if(!op||typeof op!=='object'||!learnable.includes(op.key))return false
   const {how,key,value}=op
   switch(how) {
+    case 'redraw':return key==='ink'&&validValue('ink',{style:'Wings',points:value})
+    case 'restyle':return key==='ink'&&figureStyles.includes(value)
+    case 'erase':return key==='ink'&&value===undefined
     case 'set':return validValue(key,value)
     case 'bend':return key==='path'&&validValue('path',value)&&hasBend(value)
     case 'step':return scales.includes(key)&&Number.isInteger(value)&&Math.abs(value)<fields[key].length&&value!==0
@@ -37,6 +40,9 @@ export function interpret(op,current){
   const {key,how,value}=op
   const items=fields[key]
   switch(how) {
+    case 'redraw':return current?{style:current.style,points:copy(value)}:undefined
+    case 'restyle':return current?{style:value,points:copy(current.points)}:undefined
+    case 'erase':return undefined
     case 'set':return copy(value)
     case 'step':return items[clamp(items.indexOf(current)+value,0,items.length-1)]
     case 'invert':return invert(key,current)
@@ -50,6 +56,9 @@ export function explain(op) {
   const {key,how,value}=op
   const name=fieldNames[key]
   if(how==='bend')return 'Add a bend · '+value.length+' points'
+  if(how==='redraw')return 'Use my line, keep each form'
+  if(how==='restyle')return 'Keep each line, turn it into '+value
+  if(how==='erase')return 'Remove handmade figure'
   if(how==='set')return name+' → '+tell({[key]:value},key)
   if(how==='step')return name+' '+(value>0?'up ':'down ')+Math.abs(value)+' step'+(Math.abs(value)===1?'':'s')
   if(how==='invert')return 'Reverse '+name.toLowerCase()
@@ -69,7 +78,9 @@ export function applyWord(word,clip,kind='film',locks=[]) {
       const {path,gain}=bend(result,op.value,kind)
       gains.push(gain)
       result.path=path
-    }else result[op.key]=interpret(op,result[op.key])
+    }else if((op.how==='redraw'||op.how==='restyle')&&!result.ink)continue
+    else if(op.how==='erase')delete result.ink
+    else result[op.key]=interpret(op,result[op.key])
   }
   return {result,skipped:[...new Set(skipped)],gains}
 }
@@ -77,7 +88,9 @@ export function applyWord(word,clip,kind='film',locks=[]) {
 // Enumerate a version space per changed field. The full version space is their
 // Cartesian product. Factoring it avoids expanding combinations of independent edits.
 function candidates(key,from,to) {
+  if(key==='ink'&&to===undefined)return [{key,how:'erase'}]
   const ops=[{key,how:'set',value:copy(to)}]
+  if(key==='ink'&&from)ops.push({key,how:'redraw',value:copy(to.points)},{key,how:'restyle',value:to.style})
   if(scales.includes(key)){
     const labels=fields[key]
     // A full-range clamped displacement is identical to a constant.
@@ -108,7 +121,10 @@ export function probe(groups,context) {
   for(const ops of groups){
     if(ops.length<2)continue
     const key=ops[0].key
-    const domain=key==='path'?[[[1,1],[2,6],[6,3]],[[4,4],[1,1]],[],[[7,5],[6,4],[5,2]]]:fields[key]
+    const domain=key==='ink'?figureStyles.flatMap(style=>[
+      {style,points:[[4,4],[3,4],[3,5],[3,6],[4,6]]},
+      {style,points:[[3,3],[4,3],[4,2],[5,2],[5,3],[6,3],[6,4]]}
+    ]):key==='path'?[[[1,1],[2,6],[6,3]],[[4,4],[1,1]],[],[[7,5],[6,4],[5,2]]]:fields[key]
     for(const value of domain){
       const outcomes=[]
       for(const op of ops){
@@ -176,7 +192,7 @@ export function compose(a,b) {
   const ops=[]
   for(const op of [...a.ops,...b.ops]){
     // Setting a field erases any dependence on earlier changes to that field.
-    if(op.how==='set'){
+    if(op.how==='set'||op.how==='erase'){
       for(let i=ops.length-1;i>=0;i--)if(ops[i].key===op.key)ops.splice(i,1)
     }
     ops.push(copy(op))
@@ -184,6 +200,6 @@ export function compose(a,b) {
   return ops
 }
 export function wordTitle(ops,index) {
-  const title=ops.some(x=>x.key==='path')?'Flight':ops.some(x=>x.key==='light')?'Light':ops.some(x=>x.key==='seconds')?'Beat':'Turn'
+  const title=ops.some(x=>x.key==='ink')?'Spirit':ops.some(x=>x.key==='path')?'Flight':ops.some(x=>x.key==='light')?'Light':ops.some(x=>x.key==='seconds')?'Beat':'Turn'
   return title+' '+(index+1)
 }

@@ -1,6 +1,6 @@
 import {patternNames,portableScope} from './patterns.js'
 import { menu,option as o,plural,shortening } from './items.js'
-import { same,describe,secondsOf,clockText } from './domain.js'
+import { same,describe,secondsOf,clockText,subjectName } from './domain.js'
 import { applyWord } from './language.js'
 import { request,pending } from '../protocol/review.js'
 import { scopeLesson,scopeCheck,shotId,shotLabel,batch,changeBatch,changes,playback,finalBatch,commitBatch } from '../protocol/timeline.js'
@@ -23,7 +23,7 @@ export function batchMenu(e,f){
   const cancel=o('cancel','Cancel',()=>e.home('Timeline unchanged'),'X')
   switch(f.id){
     case 'scope':{
-      const match=all.filter((_,i)=>p.kind==='film'?p.clips[i].actor===b.clip.actor:p.clips[i].palette===b.clip.palette)
+      const match=all.filter((_,i)=>p.kind==='film'?subjectName(p.clips[i])===subjectName(b.clip):p.clips[i].palette===b.clip.palette)
       return menu('Where does it belong?','Try “'+f.word.name+'” across this '+timeline+'. You can review every change and undo them together.',[
         portableScope(f.word.scope,p.kind)&&o('saved','Try saved pattern',()=>e.go('scope-lesson',{word:f.word,labels:{},prior:f.word.scope}),'Bookmark',plural(f.word.scope.length,'rule')),
         o('check-scope','Check my intention',()=>e.go('check-scope',{word:f.word}),'ListChecks','Allow a slip'),

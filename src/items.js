@@ -11,4 +11,4 @@ export function plural(n,unit) {
 export function shortening(str,n=34){
   return str.length<=n?str:str.slice(0,n-1).trimEnd()+'…'
 }
-export const icons={place:'Mountain',actor:'Fish',palette:'Palette',weather:'CloudMoon',action:'Move',size:'Scaling',light:'Sun',lens:'Camera',curve:'Spline',seconds:'Timer',cut:'Blend',path:'Route',caption:'Captions'}
+export const icons={place:'Mountain',actor:'Fish',palette:'Palette',weather:'CloudMoon',action:'Move',size:'Scaling',light:'Sun',lens:'Camera',curve:'Spline',seconds:'Timer',cut:'Blend',path:'Route',caption:'Captions',ink:'PencilLine'}

@@ -20,11 +20,11 @@ export function fresh() {
 }
 export function cleanProject(raw){
   if(!validProject(raw))throw Error('The project contains an invalid shot or title.')
-  return {title:raw.title,kind:raw.kind,clips:raw.clips.map(c=>makeClip(Object.fromEntries(clipKeys.map(k=>[k,copy(c[k])]))))}
+  return {title:raw.title,kind:raw.kind,clips:raw.clips.map(c=>makeClip(Object.fromEntries(clipKeys.filter(k=>Object.hasOwn(c,k)).map(k=>[k,copy(c[k])]))))}
 }
 export function cleanWord(raw){
   if(!validWord(raw))throw Error('The move has unknown instructions.')
-  return {name:raw.name,...(raw.scope?{scope:copy(raw.scope)}:{}),ops:raw.ops.map(o=>['set','step','bend'].includes(o.how)?{key:o.key,how:o.how,value:copy(o.value)}:{key:o.key,how:o.how})}
+  return {name:raw.name,...(raw.scope?{scope:copy(raw.scope)}:{}),ops:raw.ops.map(o=>['set','step','bend','redraw','restyle'].includes(o.how)?{key:o.key,how:o.how,value:copy(o.value)}:{key:o.key,how:o.how})}
 }
 export function validState(s) {
   return !!s&&Array.isArray(s.projects)&&s.projects.length>0&&s.projects.length<=maxProjects&&s.projects.every(validProject)&&
@@ -162,7 +162,10 @@ export class Book {
     const from=this.clip
     if(!validClip(clip))throw Error('That shot is invalid.')
     const target=copy(clip)
-    for(const k of this.s.locks)target[k]=copy(from[k])
+    for(const k of this.s.locks){
+      if(Object.hasOwn(from,k))target[k]=copy(from[k])
+      else delete target[k]
+    }
     if(!append&&same(from,target))return false
     if(append&&this.project.clips.length>=maxClips)throw Error('This project already has 60 shots.')
     return this.change(label,s=>{

@@ -2,6 +2,7 @@ import { atTime, clamp, camera, motion, rng, fields } from './domain.js'
 import { colors, tint, brush, backdrop, waves, trees } from './paint.js'
 import { island, lamp, framing } from './beacon.js'
 import { subject } from './actors.js'
+import { figure } from './ink.js'
 
 function weather(b,c,clip,sec) {
   const rand=rng(95)
@@ -132,7 +133,7 @@ export function makeRenderer(canvas, createSurface, cacheLimit=3) {
     ctx.lineJoin='round'
     ctx.lineCap='round'
     const id=clip.place+clip.palette
-    if(card)cardArt(b,c,clip,t)
+    if(card){cardArt(b,c,clip,t);figure(b,c,clip,t,true)}
     else {
       const quality=clip.lens==='Wide'?1:1.3
       b.group(800+pan*1600,450,0,zoom,zoom,()=>{
@@ -141,6 +142,7 @@ export function makeRenderer(canvas, createSurface, cacheLimit=3) {
         waves(b,c,sec,clip)
         if(clip.place==='Beacon')lamp(b,c,sec,true)
         subject(b,c,clip,t)
+        figure(b,c,clip,t)
         if(clip.place==='Beacon'){
           layer('shore'+id,p=>island(p,c),quality)
           lamp(b,c,sec)

@@ -1,18 +1,24 @@
 // Render fixed-size sections. Resume only verified sections from the same renderer
 // and timeline. Every section starts at an absolute frame, including dissolves.
 import { createHash } from 'node:crypto'
-import { mkdirSync, readFileSync, existsSync, writeFileSync, renameSync, readdirSync } from 'node:fs'
+import { mkdirSync, readFileSync, existsSync, writeFileSync, renameSync } from 'node:fs'
 import { spawnSync } from 'node:child_process'
-import { resolve } from 'node:path'
+import { lineFilm } from '../src/line.js'
+import { parseImport } from '../src/book.js'
 import { secondsOf, intro } from '../src/domain.js'
 import { rehearsal } from '../src/replay.js'
 const replay=process.argv.includes('--replay')
 const stack=process.argv.includes('--stack')
-const frames=Math.round(24*(replay?rehearsal().duration:secondsOf(intro())))
-const startName=replay?'switch-replay':'when-the-sea-looked-up'
+const line=process.argv.includes('--line')
+if(line&&replay)throw Error('Choose one film.')
+const document='demo/a-question-takes-wing.onebutton.json'
+if(line&&JSON.stringify(parseImport(readFileSync(document,'utf8')).project)!==JSON.stringify(lineFilm()))throw Error('Rebuild the studio before mastering this film.')
+const frames=Math.round(24*(replay?rehearsal().duration:secondsOf(line?lineFilm():intro())))
+const startName=replay?'switch-replay':line?'a-question-takes-wing':'when-the-sea-looked-up'
 const width=Number(process.env.WIDTH||(replay?1280:1920))
 const content=createHash('sha256')
-for(const file of ['src/domain.js','src/paint.js','src/actors.js','src/beacon.js','src/render.js','scripts/film.js','scripts/surfaces.js','assets/InterVariable.woff2'])content.update(readFileSync(file))
+for(const file of ['src/domain.js','src/paint.js','src/actors.js','src/beacon.js','src/render.js','src/ink.js','scripts/film.js','scripts/surfaces.js','assets/InterVariable.woff2'])content.update(readFileSync(file))
+if(line)content.update(readFileSync(document))
 if(replay){content.update(readFileSync('src/replay.js'));content.update(JSON.stringify(rehearsal()))}
 const id=content.digest('hex').slice(0,14)
 const root='work/'+startName+'-'+width+'-'+id
@@ -34,6 +40,7 @@ function safelyMove(path,dest) {
   if(existsSync(dest))throw Error('Existing output, choose another path: '+dest)
   renameSync(path,dest)
 }
+if(existsSync(target))throw Error('Output already exists. Verify it or choose a separate working tree before rendering: '+target)
 let list=''
 const slice=120
 for(let i=0;i<frames;i+=slice){
@@ -41,7 +48,7 @@ for(let i=0;i<frames;i+=slice){
   list+="file '"+name+"'\n"
   if(verify(path,n)){console.log('Verified existing',path);continue}
   const tmp=root+'/writing-'+process.pid+'-'+name
-  const proc=spawnSync(process.execPath,['scripts/film.js',...(stack?['--stack']:[]),...(replay?['--replay']:[]),tmp],{stdio:'inherit',env:{...process.env,WIDTH:String(width),FIRST_FRAME:String(i),FRAME_COUNT:String(n)}})
+  const proc=spawnSync(process.execPath,['scripts/film.js',...(stack?['--stack']:[]),...(replay?['--replay']:[]),...(line?[document]:[]),tmp],{stdio:'inherit',env:{...process.env,WIDTH:String(width),FIRST_FRAME:String(i),FRAME_COUNT:String(n)}})
   if(proc.status!==0||!verify(tmp,n))throw Error('Could not verify '+tmp)
   safelyMove(tmp,path)
   console.log('Checked',i+n,'of',frames)

@@ -3,6 +3,7 @@ import { option as o, menu, plural, shortening } from './items.js'
 import { settings, defaults, resetSelection } from './book.js'
 import { preferenceLabel } from './scan.js'
 import { applyWord } from './language.js'
+import { lineFilm } from './line.js'
 
 export const settingNames={
   boundary:'Check late presses',step:'Time per choice',guard:'Ignore repeats',extra:'Extra first time',cycles:'Rest after',
@@ -35,6 +36,7 @@ export const lessons=[
   ['Keep your work','A local save belongs to this browser and device. Undo and redo last until reload. Export an editable project and each move you want to keep. The file picker and download prompts belong to your device.'],
   ['Borrow a bend','Draw a path that dips or turns. Choose Try this path, then Borrow the bend. Save the gesture. The next shot keeps its route endpoints while the gesture adds a bend in its direction of travel.'],
   ['Where a move applies','Choose a saved move, then Across the project and Learn from examples. Answer for the other positions, correct a mistake, or set exact positions yourself. Remember where keeps possible patterns for another project.'],
+  ['Draw a figure','In Direct shot, choose Motion & camera and Draw a figure. Trace a line and bring it to life as wings, a star map or a fish. Save it as a move to put it on a message.'],
   ['Check a pattern','In Across the project, choose Check my intention. Show which positions to change. Allow one wrong answer can repeat a question. It works only for listed patterns. For free choices, use exact positions.'],
   ['Make a handoff','Open File desk from More. Try the sample files. An agent proposal can offer changes. You can reject each one. Rules exclude files before a request is made. Check each file before you build and download a separate ZIP.'],
   ['Give the film away','Export a film as a standalone player or video. The player includes only this project and its art. No project list, predictions, other messages or preferences travel with it.']
@@ -52,8 +54,15 @@ export function studioMenu(e,f){
       room&&o('new-message','New message',()=>add('message'),'MessageSquare'),
       open('project-tools','Manage this project','Settings2'),
       o('import','Open file',()=>e.effect('import'),'Upload','System file picker'),
-      room&&o('starter','New starter film',()=>{b.addProject(intro());e.home('Started a fresh copy')},'Clapperboard')
-    ])
+      room&&o('starter','New starter film',()=>{b.addProject(intro());e.home('Started a fresh copy')},'Clapperboard'),
+      room&&o('line-film','A Question Takes Wing',()=>{b.addProject(lineFilm());e.show('line')},'PencilLine','Remix')
+    ],{all:true})
+    case 'line':return menu('A Question Takes Wing','One line becomes a star map, a fish and a pair of wings. Draw a new line and choose Redraw every figure to change all five shots.',[
+      o('play','Watch the film',()=>e.play(),'Play','22 s'),
+      o('pencil','Draw a new line',()=>e.go('draw',{path:[[4,4]],asInk:true}),'PencilLine'),
+      o('original-line','Edit this line',()=>e.go('draw',{path:copy(b.clip.ink.points),asInk:true}),'Route'),
+      o('home','Open the studio',()=>e.home(),'House')
+    ],{noBack:true})
     case 'library-projects':return menu('Open project','Your moves are available across all projects.',s.projects.map((project,i)=>
       o('open-'+i,shortening(project.title,32),()=>{b.visit(i);e.home()},project.kind==='message'?'MessageSquare':'Film',clockText(secondsOf(project)),project.clips[0])))
     case 'project-tools':return menu(p.title,plural(p.clips.length,e.type)+' · '+clockText(secondsOf(p)),[

@@ -211,6 +211,31 @@ try{
   assert.ok(demo.$('.undo').disabled)
   demo.close()
   report.pace='No timed navigation, no changes on blur, explicit adoption after a long rest'
+  const line=await app(source,'?trial&line')
+  assert.equal(line.$('#title').textContent,'A Question Takes Wing')
+  line.press()
+  for(const id of ['pencil','up','right','up','right','finish','across'])await line.choose(id)
+  const waitForLine=async()=>{
+    for(let i=0;i<1000&&line.$('[data-command=stop]');i++)await new Promise(r=>setTimeout(r,5))
+    assert.ok(!line.$('[data-command=stop]'))
+  }
+  await waitForLine()
+  assert.equal(line.d.querySelectorAll('.shot[data-proposed="Change"]').length,5)
+  await line.choose('confirm')
+  await waitForLine()
+  await line.choose('commit')
+  await waitForLine()
+  assert.match(line.$('#explain').textContent,/Changed 5 shots/)
+  line.snap('#stage','new-stroke')
+  for(const id of ['studio','export','project'])await line.choose(id)
+  await new Promise(resolve=>setImmediate(resolve))
+  await line.choose('save')
+  const remade=parseImport(await line.files[0].blob.text()).project
+  assert.deepEqual(remade.clips.map(c=>c.ink.style),['Star map','Ribbon fish','Wings','Wings','Star map'])
+  for(const c of remade.clips)assert.deepEqual(c.ink.points,[[4,4],[4,3],[5,3],[5,2],[6,2]])
+  assert.equal(line.w.localStorage.length,0)
+  report.figures='Redrew five figures through the scanner, reviewed and applied, and reparsed the exported project.'
+  line.close()
   const clicker=await app(source,'?switch=click')
   clicker.action('#stage')
   assert.equal(clicker.lit(),'explore')

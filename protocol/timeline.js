@@ -1,7 +1,7 @@
 import { patternNames,portableScope } from '../src/patterns.js'
 import { check,contract,digest,review,prepare,request,decide,validatePlan,pending,formats } from './review.js'
 import {applyWord,validWord} from '../src/language.js'
-import {validProject,copy,same,clipKeys,describe} from '../src/domain.js'
+import {validProject,copy,same,clipKeys,subjectName} from '../src/domain.js'
 import {resolveSet} from './sets.js'
 import {witness,verifyWitness} from './witness.js'
 
@@ -17,10 +17,11 @@ export function scopeRules(anchor,index,kind='film'){
   add('third',r=>(r.i-index)%3===0)
   add('near',r=>Math.abs(r.i-index)<=1)
   const fields=kind==='film'?['actor','place','weather','palette','action','size','light','lens','curve','cut','seconds']:['palette','action','size','light','lens','curve','cut','seconds']
-  for(const key of fields)add(key,r=>r.clip[key]===anchor[key])
+  const subject=r=>subjectName(r.clip)===subjectName(anchor)
+  for(const key of fields)add(key,key==='actor'?subject:r=>r.clip[key]===anchor[key])
   if(kind==='film'){
-    add('either',r=>r.clip.actor===anchor.actor||r.clip.place===anchor.place)
-    add('both',r=>r.clip.actor===anchor.actor&&r.clip.place===anchor.place)
+    add('either',r=>subject(r)||r.clip.place===anchor.place)
+    add('both',r=>subject(r)&&r.clip.place===anchor.place)
   }
   add('pace',r=>(r.clip.seconds>=5)===(anchor.seconds>=5))
   return rules
@@ -58,7 +59,7 @@ export function scopeCheck(project,index,word,locks,answers,allowance){
 }
 export function shotLabel(project,i) {
   const c=project.clips[i]
-  return (project.kind==='film'?'Shot ':'Card ')+(i+1)+(project.kind==='film'?' · '+c.actor+' · '+c.place:'')+' · '+c.seconds+' s'
+  return (project.kind==='film'?'Shot ':'Card ')+(i+1)+(project.kind==='film'?' · '+subjectName(c)+' · '+c.place:'')+' · '+c.seconds+' s'
 }
 // Agent requests offer only two values for each eligible item. No captions,
 // project titles, user-defined move names, project IDs, paths or bytes leave.

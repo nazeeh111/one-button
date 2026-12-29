@@ -15,11 +15,13 @@ export const fields = {
 export const fieldNames = {
   place:'World', actor:'Subject', palette:'Palette', weather:'Atmosphere',
   action:'Movement', size:'Scale', light:'Exposure', lens:'Camera',
-  seconds:'Duration', curve:'Rhythm', cut:'Transition', path:'Handmade path', caption:'Caption'
+  seconds:'Duration', curve:'Rhythm', cut:'Transition', path:'Handmade path', caption:'Caption', ink:'Handmade figure'
 }
-export const shared = ['palette','action','size','light','lens','seconds','curve','cut','path']
+export const shared = ['palette','action','size','light','lens','seconds','curve','cut','path','ink']
 export const modelFields = ['place','actor','palette','weather','action','size','light','lens','seconds','curve','cut']
-export const clipKeys = [...modelFields, 'path', 'caption']
+// The optional figure is separate from the model's fixed vocabulary.
+export const figureStyles=['Wings','Star map','Ribbon fish']
+export const clipKeys = [...modelFields, 'path', 'caption','ink']
 export const maxClips = 60
 export const maxPoints = 24
 export const maxProjects = 20
@@ -48,14 +50,18 @@ export function makeClip(patch={}) {
   }
 }
 export function tell(clip, key) {
+  if(key==='ink')return clip.ink?clip.ink.style+' · '+clip.ink.points.length+' points':'No figure'
   if (key==='seconds') return clip.seconds+' s'
   if (key==='path') return clip.path.length ? clip.path.length+' points' : 'No path'
   if (key==='caption') return clip.caption || 'No caption'
   return clip[key]
 }
+export function subjectName(clip){
+  return clip.ink?[clip.actor==='None'?'':clip.actor,clip.ink.style].filter(Boolean).join(' + '):clip.actor
+}
 export function detail(clip, kind='film') {
   if (kind==='message') return clip.caption || 'Empty message'
-  return [clip.actor==='None'?'Empty scene':clip.actor, clip.place, clip.palette, clip.weather, clip.path.length?'Custom path':clip.action, clip.lens, tell(clip,'seconds'),clip.caption].filter(Boolean).join(' · ')
+  return [clip.actor==='None'?(clip.ink?'':'Empty scene'):clip.actor,clip.ink?.style, clip.place, clip.palette, clip.weather, clip.path.length?'Custom path':clip.action, clip.lens, tell(clip,'seconds'),clip.caption].filter(Boolean).join(' · ')
 }
 export function describe(before,after) {
   return clipKeys.filter(k=>!same(before[k],after[k])).map(k=>fieldNames[k]+' → '+tell(after,k))
@@ -91,11 +97,15 @@ export function blank(kind='film',n=1) {
 }
 export function validValue(k,v) {
   if(k==='path') return Array.isArray(v)&&v.length<=maxPoints&&v.every(pair=>Array.isArray(pair)&&pair.length===2&&pair.every(n=>Number.isFinite(n)&&n>=0&&n<=8))
+  if(k==='ink')return !!v&&Object.keys(v).length===2&&Object.hasOwn(v,'style')&&Object.hasOwn(v,'points')&&
+    figureStyles.includes(v.style)&&validValue('path',v.points)&&v.points.length>=2&&
+    v.points.some(([x,y])=>Math.abs(x-v.points[0][0])+Math.abs(y-v.points[0][1])>=.01)
   if(k==='caption') return typeof v==='string'&&v.length<=maxText
   return Object.hasOwn(fields,k)&&fields[k].includes(v)
 }
 export function validClip(c) {
-  return !!c && typeof c==='object' && Object.keys(c).length===clipKeys.length && clipKeys.every(k=>validValue(k,c[k]))
+  return !!c && typeof c==='object' && !Array.isArray(c)&&Object.keys(c).every(k=>clipKeys.includes(k)) &&
+    clipKeys.every(k=>k==='ink'&&!Object.hasOwn(c,k)||validValue(k,c[k]))
 }
 export function validProject(p) {
   return !!p && ['film','message'].includes(p.kind) && typeof p.title==='string' && p.title.trim().length>0 && p.title.length<=70 &&

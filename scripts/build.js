@@ -3,6 +3,7 @@ import { readFileSync as read, writeFileSync as write, mkdirSync, copyFileSync }
 import { basename, dirname, resolve } from 'node:path'
 import { createHash } from 'node:crypto'
 import { intro } from '../src/domain.js'
+import { lineFilm } from '../src/line.js'
 import { packProject } from '../src/book.js'
 import { playerMarkup } from '../src/export.js'
 
@@ -42,6 +43,8 @@ for(const icon of ['mark.svg','mark-192.png','mark-512.png'])copyFileSync('asset
 write('docs/manifest.webmanifest',JSON.stringify({name:'One Button Studio',short_name:'One Button',id:'./',description:'Direct films, make messages and check file handoffs with a single switch.',icons:[{src:'mark-192.png',type:'image/png',sizes:'192x192'},{src:'mark-512.png',type:'image/png',sizes:'512x512'},{src:'mark.svg',type:'image/svg+xml',sizes:'any'}],start_url:'./',scope:'./',display:'standalone',shortcuts:[{name:'Prepare a handoff',url:'./?desk'},{name:'Practice with one switch',url:'./?trial&practice'}],background_color:'#000000',theme_color:'#000000'},null,2)+'\n')
 write('docs/sw.js',text('src/sw.js').replace('BUILD_ID',key))
 write('demo/when-the-sea-looked-up.onebutton.json',packProject(intro())+'\n')
+write('demo/a-question-takes-wing.onebutton.json',packProject(lineFilm())+'\n')
 const face=page.match(/<style id="face">([^<]*)<\/style>/)[1]
 write('docs/film.html',playerMarkup(intro(),engine,face,licenses))
+write('docs/line.html',playerMarkup(lineFilm(),engine,face,licenses))
 console.log('One Button',key,page.length+' characters')

@@ -2,7 +2,7 @@
 // No project, input file, agent message or export is put into the network cache.
 const version='one-button-BUILD_ID'
 const root=new URL('./',self.location.href)
-const files=['./','index.html','manifest.webmanifest','mark.svg','film.html','mark-192.png','mark-512.png']
+const files=['./','index.html','manifest.webmanifest','mark.svg','film.html','line.html','results.html','mark-192.png','mark-512.png']
 const urls=files.map(file=>new URL(file,root).href)
 self.addEventListener('install',e=>e.waitUntil((async()=>{
   const cache=await caches.open(version)

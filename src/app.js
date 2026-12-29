@@ -10,6 +10,7 @@ import { SwitchScan } from './scan.js'
 import { detail, atTime, secondsOf, clockText, clamp } from './domain.js'
 import { makeRenderer } from './render.js'
 import { rehearsal, replayFrame } from './replay.js'
+import { lineFilm } from './line.js'
 import { surface, makeFile, download, video } from './export.js'
 
 function getStorage(){
@@ -468,6 +469,11 @@ export function mount(){
   else if(q.has('practice')){editor.show('practice',{round:0,good:0});refresh()}
   else if(q.has('desk')){editor.show('desk');refresh()}
   else if(q.has('demo')){editor.show('demonstration',{word:rehearsal().word});refresh()}
+  else if(q.has('trial')&&q.has('line')){
+    book.addProject(lineFilm())
+    editor.show('line')
+    refresh()
+  }
   else if(q.has('trial')&&q.has('check')){
     const word=rehearsal().word
     book.storeWord(word.name,word.ops,['actor'])

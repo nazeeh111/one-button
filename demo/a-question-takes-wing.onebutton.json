@@ -1,0 +1,386 @@
+{
+  "format": "OneButton/film-1",
+  "project": {
+    "title": "A Question Takes Wing",
+    "kind": "film",
+    "clips": [
+      {
+        "place": "Fjords",
+        "actor": "None",
+        "palette": "Midnight",
+        "weather": "Stars",
+        "action": "Stay",
+        "size": "Large",
+        "light": "Soft",
+        "lens": "Push in",
+        "seconds": 4,
+        "curve": "Flow",
+        "cut": "Cut",
+        "path": [],
+        "caption": "Where do questions go?",
+        "ink": {
+          "style": "Star map",
+          "points": [
+            [
+              4,
+              4
+            ],
+            [
+              4,
+              3
+            ],
+            [
+              5,
+              3
+            ],
+            [
+              5,
+              2
+            ],
+            [
+              6,
+              2
+            ],
+            [
+              7,
+              2
+            ],
+            [
+              7,
+              3
+            ],
+            [
+              7,
+              4
+            ],
+            [
+              6,
+              4
+            ],
+            [
+              6,
+              5
+            ],
+            [
+              5,
+              5
+            ],
+            [
+              5,
+              6
+            ],
+            [
+              4,
+              6
+            ]
+          ]
+        }
+      },
+      {
+        "place": "Deep sea",
+        "actor": "None",
+        "palette": "Jade",
+        "weather": "Clear",
+        "action": "Stay",
+        "size": "Immense",
+        "light": "Soft",
+        "lens": "Wide",
+        "seconds": 5,
+        "curve": "Flow",
+        "cut": "Dissolve",
+        "path": [
+          [
+            1,
+            3
+          ],
+          [
+            3,
+            5
+          ],
+          [
+            5,
+            4
+          ],
+          [
+            6,
+            2
+          ]
+        ],
+        "caption": "",
+        "ink": {
+          "style": "Ribbon fish",
+          "points": [
+            [
+              4,
+              4
+            ],
+            [
+              4,
+              3
+            ],
+            [
+              5,
+              3
+            ],
+            [
+              5,
+              2
+            ],
+            [
+              6,
+              2
+            ],
+            [
+              7,
+              2
+            ],
+            [
+              7,
+              3
+            ],
+            [
+              7,
+              4
+            ],
+            [
+              6,
+              4
+            ],
+            [
+              6,
+              5
+            ],
+            [
+              5,
+              5
+            ],
+            [
+              5,
+              6
+            ],
+            [
+              4,
+              6
+            ]
+          ]
+        }
+      },
+      {
+        "place": "Forest",
+        "actor": "None",
+        "palette": "Gold",
+        "weather": "Fireflies",
+        "action": "Rise",
+        "size": "Large",
+        "light": "Soft",
+        "lens": "Pull out",
+        "seconds": 4,
+        "curve": "Flow",
+        "cut": "Dissolve",
+        "path": [],
+        "caption": "",
+        "ink": {
+          "style": "Wings",
+          "points": [
+            [
+              4,
+              4
+            ],
+            [
+              4,
+              3
+            ],
+            [
+              5,
+              3
+            ],
+            [
+              5,
+              2
+            ],
+            [
+              6,
+              2
+            ],
+            [
+              7,
+              2
+            ],
+            [
+              7,
+              3
+            ],
+            [
+              7,
+              4
+            ],
+            [
+              6,
+              4
+            ],
+            [
+              6,
+              5
+            ],
+            [
+              5,
+              5
+            ],
+            [
+              5,
+              6
+            ],
+            [
+              4,
+              6
+            ]
+          ]
+        }
+      },
+      {
+        "place": "Beacon",
+        "actor": "Sky whale",
+        "palette": "Rose",
+        "weather": "Stars",
+        "action": "Float",
+        "size": "Large",
+        "light": "Soft",
+        "lens": "Wide",
+        "seconds": 5,
+        "curve": "Flow",
+        "cut": "Cut",
+        "path": [],
+        "caption": "",
+        "ink": {
+          "style": "Wings",
+          "points": [
+            [
+              4,
+              4
+            ],
+            [
+              4,
+              3
+            ],
+            [
+              5,
+              3
+            ],
+            [
+              5,
+              2
+            ],
+            [
+              6,
+              2
+            ],
+            [
+              7,
+              2
+            ],
+            [
+              7,
+              3
+            ],
+            [
+              7,
+              4
+            ],
+            [
+              6,
+              4
+            ],
+            [
+              6,
+              5
+            ],
+            [
+              5,
+              5
+            ],
+            [
+              5,
+              6
+            ],
+            [
+              4,
+              6
+            ]
+          ]
+        }
+      },
+      {
+        "place": "Orbit",
+        "actor": "None",
+        "palette": "Midnight",
+        "weather": "Stars",
+        "action": "Stay",
+        "size": "Large",
+        "light": "Soft",
+        "lens": "Pull out",
+        "seconds": 4,
+        "curve": "Flow",
+        "cut": "Fade through black",
+        "path": [],
+        "caption": "I keep mine open.",
+        "ink": {
+          "style": "Star map",
+          "points": [
+            [
+              4,
+              4
+            ],
+            [
+              4,
+              3
+            ],
+            [
+              5,
+              3
+            ],
+            [
+              5,
+              2
+            ],
+            [
+              6,
+              2
+            ],
+            [
+              7,
+              2
+            ],
+            [
+              7,
+              3
+            ],
+            [
+              7,
+              4
+            ],
+            [
+              6,
+              4
+            ],
+            [
+              6,
+              5
+            ],
+            [
+              5,
+              5
+            ],
+            [
+              5,
+              6
+            ],
+            [
+              4,
+              6
+            ]
+          ]
+        }
+      }
+    ]
+  }
+}

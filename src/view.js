@@ -172,7 +172,7 @@ export class View {
     const name=kind==='message'?'Play all cards':'Play film from start'
     replace($('transport'),button('Play',v.clip?'Play preview':name,()=>control('watch'),'icon-only play'),earlier,later,time,progress,
       button('Maximize2','Show this frame',()=>control('show')))
-    const words=[c.place,c.actor==='None'?'':c.actor,c.lens,tell(c,'seconds')].filter(Boolean).join(' · ')
+    const words=[c.place,c.actor==='None'?'':c.actor,c.ink?.style,c.lens,tell(c,'seconds')].filter(Boolean).join(' · ')
     const desc=el('span','desc',kind==='message'?c.caption||'Empty message':words)
     desc.title=detail(c,kind)
     const tag=kind==='message'?'Card ':'Shot '
