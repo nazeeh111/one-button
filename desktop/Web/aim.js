@@ -19,7 +19,21 @@ export function decode(b,duration,taps) {
     y:b.y+round((2*down+duration-right-left)/2,b.h),
     delay:(right+left-duration)/2}
 }
-export function lineAt(b,duration,phase,elapsed) {
+export function decodePairs(b,duration,taps) {
+  if(!validBox(b)||!Number.isInteger(duration)||duration<1||duration>120000||
+     !Array.isArray(taps)||taps.length!==4||![0,1,2,3].every(i=>Number.isSafeInteger(taps[i])&&
+     taps[i]>=-lead&&taps[i]<=duration+tail))return null
+  const [r,l,d,u]=taps
+  const x=(4*duration+3*r-5*l+d+u)/8,y=(4*duration-r-l+5*d-3*u)/8
+  const project=(v,n)=>Math.max(0,Math.min(n-1,Math.round(v*((n-1)/duration))))
+  return {x:b.x+project(x,b.w),y:b.y+project(y,b.h),delay:r-x}
+}
+export function lineAt(b,duration,phase,elapsed,balanced=false) {
+  if(balanced){
+    const t=Math.max(0,Math.min(duration,elapsed))
+    const v=(phase%2===0?t:duration-t)/duration
+    return phase<2?b.x+Math.round(v*(b.w-1)):b.y+Math.round(v*(b.h-1))
+  }
   const u=Math.max(0,Math.min(duration,elapsed))
   if(phase===1)return b.y+Math.round(u/duration*(b.h-1))
   return b.x+Math.round((phase===0 ? u:duration-u)/duration*(b.w-1))

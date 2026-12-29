@@ -2,6 +2,16 @@
 
 This release is a creative application and research preview. It is unsuitable as the sole means of communication, an emergency system or an unattended controller for consequential actions. A user can miss a prompt or choose an unintended action. Maintain an accessible alternative.
 
+## Mac control preview
+
+The [native app](desktop/README.md) is experimental. It can issue real keyboard, pointer, application, menu and window requests after you explicitly connect a switch and grant Accessibility. This is broad access. Restrict it to software you have verified and trust. An ad-hoc signature is an integrity check, not a verified publisher identity. The app is not notarized. Do not disable OS protections. [Apple on access](https://support.apple.com/guide/mac-help/allow-accessibility-apps-to-access-your-mac-mh43185/mac) · [Apple on checking software](https://support.apple.com/en-us/102445)
+
+During control the app queries foreground and accessibility metadata including labels, names, identifiers, geometry, focus and action support. It can list applications in standard folders. It reserves one selected accelerator. It does not use a general event tap, capture the screen, log other keyboard input, or read the system clipboard. Choosing the Paste shortcut asks the destination app to use the clipboard. Voice output and visual labels can reveal private content to bystanders.
+
+The app saves preferences and explicitly saved routes at `~/Library/Application Support/One Button Switch/preferences.json`. This is ordinary unencrypted JSON, not protected storage. Routes can reveal key combinations and individual literal key names. Do not build secrets using key commands. Typed drafts, the previous insertion, teaching in progress and estimates stay in process memory. The practice notebook is temporary. Return to switch setup to release the key. Quit to clear the in-memory session. Remove Accessibility access in System Settings when no longer needed.
+
+A review is a human check on a requested event. The receiving app decides its meaning. Standard controls can be missing, stale or mislabeled. Points and documents can change between checks. Key events, pointer sequences and OS calls do not form a transaction. Recognized protected input is excluded from ordinary editing, but this is not a password detector. Never use this preview for passwords, privileged prompts, financial decisions, destructive actions or anything requiring guaranteed delivery. Inspect the receiving application before repeating an uncertain request. [Host contract and limits](desktop/HOST.md)
+
 ## Data on the device
 
 - The web version requests the application and public install files from its host. It contains no analytics endpoint, model service or upload flow. Visiting a website still sends ordinary requests to its host. The downloadable HTML contains all runtime assets.

@@ -112,7 +112,7 @@ final class SystemPort:DesktopPort {
                 guard let self=self,self.readGeneration==gen else{return}
                 guard self.target()==target else{then(Observation([],"The destination changed."));return}
                 self.controls=Dictionary(uniqueKeysWithValues:found.map{($0.value.token,$0)})
-                let detail=limited ? "Partial list. Use Point anywhere to reach other items." :
+                let detail=limited ? "Partial list. Try the grid for other items." :
                     found.isEmpty ? "This app exposes no matching controls. Try keys or the pointer.":"\(found.count) actions in "+target.name
                 then(Observation(found.map{$0.value},detail))
             }

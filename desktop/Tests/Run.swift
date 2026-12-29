@@ -21,6 +21,7 @@ final class Pilot {
         d=Practice()
         d.traceForTests=true
         e=Engine(port:d,profile:profile,model:CompletionModel.read(URL(fileURLWithPath:"models/portable.json")))
+        e.timingBook=TimingBook.read(URL(fileURLWithPath:"desktop/Web/rings.json"))
         e.time={ [weak self] in self?.now ?? 0 }
         e.home()
         wake()
@@ -302,6 +303,8 @@ func routes() throws {
         interruptions()
         try routes()
         try testStorage()
+        testRings()
+        testPaired()
         testAim()
         try blankSteps()
         testInput()

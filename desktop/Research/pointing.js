@@ -1,8 +1,9 @@
 // Independent replay of SWEEP-PLAN.md. Includes the public browser decoder.
 import {readFileSync} from 'node:fs'
 import {strict as assert} from 'node:assert'
-import {decode,lead,tail} from '../Web/aim.js'
-const rows=readFileSync(new URL('./pointing.csv',import.meta.url),'utf8').trimEnd().split('\n')
+import {decode,decodePairs,lead,tail} from '../Web/aim.js'
+const balanced=process.argv.includes('--paired')
+const rows=readFileSync(new URL(balanced?'./paired.csv':'./pointing.csv',import.meta.url),'utf8').trimEnd().split('\n')
 const header='delay,noise,profile,method,trials,rejected,exact,within4,within16,within32,error_sum,p95,presses,ms'
 assert.equal(rows.shift(),header)
 const b={x:0,y:0,w:1512,h:982}, duration=4800, trials=2048
@@ -13,7 +14,7 @@ function rng(){
   t^=t+Math.imul(t^t>>>7,61|t)
   return ((t^t>>>14)>>>0) / (2**32)
 }
-const methods=['direct','calibrated','fixed','opposite','pairs']
+const methods=balanced?['balanced']:['direct','calibrated','fixed','opposite','pairs']
 const profiles=['steady','shift','drift','miss']
 function measure(offset,noise,profile){
   const data=[]
@@ -22,14 +23,14 @@ function measure(offset,noise,profile){
     const delta=rng()*400-200,lost=Math.floor(4*rng())
     const hx=x*duration/(b.w-1),hy=y*duration/(b.h-1)
     const delay=i=>offset+(profile==='shift'?delta:profile==='drift'?i*80:0)
-    const taps=[hx,hy,duration-hx,duration-hy].map((crossing,j)=>
+    const taps=(balanced?[hx,duration-hx,hy,duration-hy]:[hx,hy,duration-hx,duration-hy]).map((crossing,j)=>
       Math.round(crossing+delay(j)+(2*rng()-1)*noise))
     data.push({taps,x,y,miss:profile==='miss'?lost:4})
   }
   return data
 }
 function compare(method,stimuli,offset,profile){
-  const k=method==='opposite'?3:method==='pairs'?4:2
+  const k=method==='opposite'?3:method==='pairs'||balanced?4:2
   let ms=0,presses=0
   const misses=[]
   for(const {taps,x,y,miss} of stimuli){
@@ -37,7 +38,8 @@ function compare(method,stimuli,offset,profile){
     ms+=taps.slice(0,Math.min(k,miss)).reduce((a,v)=>a+lead+v,0)
     if(miss<k){ms+=lead+duration+tail;continue}
     let point
-    if(k===3)point=decode(b,duration,taps.slice(0,3))
+    if(balanced)point=decodePairs(b,duration,taps)
+    else if(k===3)point=decode(b,duration,taps.slice(0,3))
     else{
       const off=method==='fixed'?250:method==='direct'?0:offset
       const px=k===4?(taps[0]-taps[2]+duration)/2:taps[0]-off

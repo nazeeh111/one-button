@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#000000">
+<meta name="description" content="Try controlling a harbor, a calculator and 64 lights with a single switch. Test how One Button recovers from a mistimed press.">
+<meta property="og:title" content="One Button · Computer practice">
+<meta property="og:description" content="Watch one light and press as its ring closes. Your timing is a way to point.">
+<title>One Button · Computer practice</title>
+<link rel="icon" href="data:image/svg+xml,%%FAVICON%%">
+<style>@font-face{font-family:Inter;src:url(data:font/woff2;base64,%%FONT%%) format('woff2');font-style:normal;font-weight:100 900;font-display:swap}
+%%STYLE%%</style>
+</head>
+<body>
+<header class="mast">
+ <a href="https://nazeeh111.github.io/one-button/" class="brand" aria-label="One Button studio">%%MARK%%<span>One Button</span></a>
+ <span class="where">Computer practice</span>
+ <nav aria-label="One Button links">
+ <a class="extras" href="https://github.com/nazeeh111/one-button/blob/main/desktop/Research/REPORT.md">Research</a>
+ <a class="extras" href="https://nazeeh111.github.io/one-button/eleven.html">Film studio</a>
+ <a class="mac" href="https://github.com/nazeeh111/one-button/blob/main/desktop/README.md#get-the-mac-app">Get the Mac app<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 15 15 5M5 5h10v10"/></svg></a>
+ </nav>
+</header>
+<main>
+ <nav id="tasks" aria-label="Practice tasks"></nav>
+ <div id="surface" role="group" aria-label="Practice screen">
+   <canvas id="art" aria-hidden="true"></canvas>
+   <div id="board"></div>
+   <canvas id="overlay" aria-hidden="true"></canvas>
+   <button type="button" id="pulse" hidden>Press switch</button>
+ </div>
+ <section class="panel" aria-label="Switch controls">
+   <div class="top">
+    <div class="question"><h1 id="title">Harbor lights</h1><p id="note">Press Space to start the highlight. Press it again to choose.</p></div>
+    <button type="button" id="trigger"><kbd>Space</kbd><span id="action">Start scanning</span></button>
+   </div>
+   <div id="actions" role="group" aria-label="Available choices"></div>
+   <span class="sr" id="spoken" role="status" aria-atomic="true"></span>
+ </section>
+ <noscript>Practice requires JavaScript. Nothing is sent to another app.</noscript>
+</main>
+<footer>
+ <div><span>Practice stays on this page.</span> <span id="keys">Use Space, Return, 1 or F13. Waiting never chooses.</span></div>
+ <a href="https://github.com/nazeeh111/one-button/blob/main/desktop/README.md">How to control your Mac</a>
+</footer>
+<script>%%SCRIPT%%</script>
+<script type="application/json" id="licenses">%%LICENSES%%</script>
+</body></html>

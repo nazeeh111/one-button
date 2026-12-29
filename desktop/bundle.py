@@ -18,7 +18,7 @@ practice = sys.argv[1:] == ['--practice']
 ident = 'io.github.nazeeh111.onebutton' + ('.practice' if practice else '')
 source = out / 'One Button.app'
 local = out / 'One Button Practice.app' if practice else source
-resources = ('OneButton.icns', 'models.json', 'eleven.html', 'studio.html', 'CREDITS.md', 'LICENSE')
+resources = ('OneButton.icns', 'models.json', 'rings.json', 'eleven.html', 'studio.html', 'CREDITS.md', 'LICENSE')
 binary = 'Contents/MacOS/OneButton'
 signature = 'Contents/_CodeSignature/CodeResources'
 files = ['Contents/Info.plist', binary] + ['Contents/Resources/'+n for n in resources]

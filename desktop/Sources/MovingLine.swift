@@ -18,14 +18,15 @@ extension Engine {
     func lineOptions(_ rect:Box,_ t:Target,from:Point?=nil,replace:Bool=false,notice:String="") {
         let normal=max(3600,min(24000,clock.step*3))
         let slow=min(48000,normal*2)
-        let choices=[normal,slow].enumerated().map {i,n in
-            Row(i==0 ? "start-lines":"slow-lines",i==0 ? "Start lines":"Half speed","move.3d",
-                detail:String(format:"%.1f s per pass",Double(n)/1000)){e in
+        let modes=[("balanced","Four passes",normal,true),("start-lines","Three passes",normal,false),
+                   ("slow-pairs","Slower four",slow,true),("slow-lines","Slower three",slow,false)]
+        let choices=modes.map {id,name,n,pairs in
+            Row(id,name,"scope",detail:String(format:"%.1f s per pass",Double(n)/1000)){e in
                 guard e.fresh(t) != nil else{return}
-                e.showPass(Aim(region:rect,duration:n,since:e.time(),taps:[]),t,from:from)
+                e.showPass(Aim(region:rect,duration:n,since:e.time(),taps:[],balanced:pairs),t,from:from)
             }
         }
-        let message=notice.isEmpty ? "Follow one spot. Press as the line passes it going right, down, then left. Only a mark will appear." : notice
+        let message=notice.isEmpty ? "Press as each line crosses your spot. Four passes allow your timing to change. Three are faster." : notice
         var p=ViewPage("line-setup",from==nil ? "Point by line":"Drag destination",message,choices+[
             Row("use-grid","Use the grid","square.grid.3x3"){e in e.grid(rect,target:t,from:from)},
             backRow(),homeRow()
@@ -36,7 +37,7 @@ extension Engine {
     }
     func showPass(_ pass:Aim,_ t:Target,from:Point?,replace:Bool=false) {
         let message="Press when the line reaches your spot. Wait for it to finish to stop."
-        var p=ViewPage("line","\(pass.phase+1) of 3  ·  "+pass.title,message,[],target:t)
+        var p=ViewPage("line","\(pass.phase+1) of \(pass.passes)  ·  "+pass.title,message,[],target:t)
         p.sweep=pass
         p.frameGuide=pass.region
         p.from=from
@@ -71,11 +72,12 @@ extension Engine {
         guard let t=context else {invalidate("No destination.");return}
         let next=pass.next(now)
         let prior=current.from
-        if next.phase<3 {
+        if next.phase<next.passes {
             showPass(next,t,from:prior,replace:true)
             return
         }
-        guard let guess=Aim.decode(next.region,next.duration,next.taps) else{
+        let decode=next.balanced ? Aim.decodePairs:Aim.decode
+        guard let guess=decode(next.region,next.duration,next.taps) else{
             abandonLine("Could not estimate a point. Try again or use the grid.")
             return
         }
@@ -100,7 +102,7 @@ extension Engine {
         rows.append(Row("again","Try again","arrow.clockwise"){e in
             guard e.fresh(t) != nil else{return}
             e.stack.removeLast()
-            e.showPass(Aim(region:next.region,duration:next.duration,since:e.time(),taps:[]),t,from:prior)
+            e.showPass(Aim(region:next.region,duration:next.duration,since:e.time(),taps:[],balanced:next.balanced),t,from:prior)
         })
         rows += [backRow(),homeRow(),pauseRow()]
         let lead="Check the cross. Estimated timing offset \(Aim.nearest(guess.delay)) ms. No pointer action yet."

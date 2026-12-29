@@ -50,7 +50,7 @@ const screeningPage=page.replace('<html lang="en"','<html data-premiere lang="en
 write('docs/eleven.html',screeningPage)
 write('docs/.nojekyll','')
 for(const icon of ['mark.svg','mark-192.png','mark-512.png'])copyFileSync('assets/'+icon,'docs/'+icon)
-write('docs/manifest.webmanifest',JSON.stringify({name:'One Button Studio',short_name:'One Button',id:'./',description:'Direct films, make messages and check file handoffs with a single switch.',icons:[{src:'mark-192.png',type:'image/png',sizes:'192x192'},{src:'mark-512.png',type:'image/png',sizes:'512x512'},{src:'mark.svg',type:'image/svg+xml',sizes:'any'}],start_url:'./',scope:'./',display:'standalone',shortcuts:[{name:'The Eleventh Shot',url:'./eleven.html'},{name:'Write a message',url:'./?write'},{name:'Prepare a handoff',url:'./?desk'},{name:'Practice with one switch',url:'./?trial&practice'}],background_color:'#000000',theme_color:'#000000'},null,2)+'\n')
+write('docs/manifest.webmanifest',JSON.stringify({name:'One Button Studio',short_name:'One Button',id:'./',description:'Direct films, make messages and check file handoffs with a single switch.',icons:[{src:'mark-192.png',type:'image/png',sizes:'192x192'},{src:'mark-512.png',type:'image/png',sizes:'512x512'},{src:'mark.svg',type:'image/svg+xml',sizes:'any'}],start_url:'./',scope:'./',display:'standalone',shortcuts:[{name:'The Eleventh Shot',url:'./eleven.html'},{name:'Write a message',url:'./?write'},{name:'Computer practice',url:'./desktop.html'},{name:'Prepare a handoff',url:'./?desk'},{name:'Practice with one switch',url:'./?trial&practice'}],background_color:'#000000',theme_color:'#000000'},null,2)+'\n')
 write('demo/when-the-sea-looked-up.onebutton.json',packProject(intro())+'\n')
 write('demo/a-question-takes-wing.onebutton.json',packProject(lineFilm())+'\n')
 for(const ending of ['whale','moth']){
@@ -61,8 +61,17 @@ for(const ending of ['whale','moth']){
 const face=page.match(/<style id="face">([^<]*)<\/style>/)[1]
 write('docs/film.html',playerMarkup(intro(),engine,face,licenses))
 write('docs/line.html',playerMarkup(lineFilm(),engine,face,licenses))
+// Standalone practice has no access to the studio's state or the Mac.
+done.clear()
+const contactBook=JSON.parse(text('desktop/Web/rings.json'))
+const appCode="'use strict'\nconst OB=Object.create(null)\n"+bundle('desktop/Web/mount.js')+
+  '\nOB.mount.mount('+JSON.stringify(contactBook).replaceAll('<','\\u003c')+')'
+new Script(appCode)
+const trialVars={FAVICON:data.FAVICON,FONT:data.FONT,MARK:logo,STYLE:text('desktop/Web/trial.css'),SCRIPT:appCode,
+  LICENSES:JSON.stringify(licenses).replaceAll('<','\\u003c')}
+write('docs/desktop.html',text('desktop/Web/trial.html').replace(/%%([A-Z]+)%%/g,(_,k)=>trialVars[k]))
 const hash=createHash('sha256').update(text('src/sw.js'))
-for(const file of ['index.html','manifest.webmanifest','mark.svg','film.html','line.html','eleven.html','results.html','mark-192.png','mark-512.png']){
+for(const file of ['index.html','manifest.webmanifest','mark.svg','film.html','line.html','eleven.html','results.html','desktop.html','mark-192.png','mark-512.png']){
   hash.update(file).update(read('docs/'+file))
 }
 const key=hash.digest('hex').slice(0,16)

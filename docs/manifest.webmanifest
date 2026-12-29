@@ -33,6 +33,10 @@
       "url": "./?write"
     },
     {
+      "name": "Computer practice",
+      "url": "./desktop.html"
+    },
+    {
       "name": "Prepare a handoff",
       "url": "./?desk"
     },

@@ -8,7 +8,7 @@ final class PracticeView:Plane {
     var level=0
     let advice=NSTextField(labelWithString:"")
     let titles=["Write a note","Calculate a total","Move the light","Read a story"]
-    let descriptions=["Choose Write below. Add a word and choose Review text.","Try 7 + 5. Find each number under Controls.","Choose Point anywhere. Pick a start, then choose Drag.","Choose Scroll, then Down to move through the story."]
+    let descriptions=["Choose Write below. Add a word and choose Review text.","Try 7 + 5. Find each number under Controls.","Choose Point by grid. Pick a start, then choose Drag.","Choose Scroll, then Down to move through the story."]
     let lines=[
         "The keeper opened a door at the top of the lighthouse.",
         "There was a sea on the other side. It had no shore.",

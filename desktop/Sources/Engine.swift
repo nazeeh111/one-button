@@ -20,6 +20,8 @@ struct ViewPage {
     let note:String
     var rows:[Row]
     var region:Box?
+    var spots=[Point]()
+    var round:Round?
     var sweep:Aim?
     var frameGuide:Box?
     var aim:Point?
@@ -48,6 +50,8 @@ final class Engine {
     let port:DesktopPort
     let profile:Profile
     let model:CompletionModel?
+    var timingBook:TimingBook?
+    var ringProposal:(round:Round,choice:Int)?
     var clock=SwitchClock()
     var memory=PlanMemory()
     var next=NextAction()
@@ -136,6 +140,7 @@ final class Engine {
     func pauseRow()->Row {Row("rest","Rest","pause.fill"){e in e.rest()} }
     func rest(_ message:String="Resting. Press once to resume."){
         if current.sweep != nil {abandonLine("Paused. No pointer action was sent.")}
+        if current.round != nil {abandonContact("Paused. No action was sent.")}
         paused=true
         clock.stop()
         status=message
@@ -150,6 +155,7 @@ final class Engine {
     }
     func tick(){
         if current.sweep != nil {lineFrame(time());return}
+        if current.round != nil {contactFrame(time());return}
         if clock.tick(time()) {
             if !clock.active {paused=true;status="Resting. Nothing was selected."}
             display?()
@@ -159,6 +165,7 @@ final class Engine {
     func pulse(){
         guard !isWorking else{return}
         if let pass=current.sweep {linePress(pass,time());return}
+        if current.round != nil {contactPress(time());return}
         let result=clock.press(shown.count,now:time(),checking:current.id=="late")
         switch result {
         case .ignored:break
@@ -210,6 +217,10 @@ final class Engine {
             Row("settings","Setup","slider.horizontal.3"){e in e.setup()},
             pauseRow()
         ]
+        if timingBook != nil {
+            let position=rows.firstIndex(where:{$0.id=="grid"}) ?? 0
+            rows.insert(Row("rings","Choose by ring","circle.dotted"){e in e.load(.controls,rings:true)},at:position)
+        }
         let warning=profile.protected ? "Settings are protected. Existing data is unchanged." : ""
         let info=recording.map{$0.count==16 ? "Teaching full. Finish teaching to review the 16 saved steps." : "Teaching · \($0.count) steps. Text becomes a blank."} ?? "Choose an action. Nothing happens while you wait."
         let message = !note.isEmpty ? note : !warning.isEmpty ? warning : info
@@ -220,7 +231,7 @@ final class Engine {
         guard saved==nil || saved==actual else {invalidate("The target changed. Review it again.");return nil}
         return actual
     }
-    func load(_ area:Area){
+    func load(_ area:Area,rings:Bool=false){
         guard let target=fresh(context) else{return}
         guard !target.secure else {invalidate("Protected field. Choose a different app or leave the field.");return}
         let prior=clock.active
@@ -248,7 +259,11 @@ final class Engine {
                 })
             }
             if !prior {e.clock.stop()}
-            e.catalog(area.rawValue,entries,context:target.app+"."+area.rawValue,note:result.note,target:target)
+            if rings && area == .controls {
+                e.showRings(RingMap(entries,target),target)
+            } else {
+                e.catalog(area.rawValue,entries,context:target.app+"."+area.rawValue,note:result.note,target:target)
+            }
         }
     }
 
@@ -289,6 +304,21 @@ final class Engine {
             },
             homeRow(),pauseRow()
         ]
+        if let match=ringProposal {
+            if !match.round.code.protect {
+                rows.append(recoveryRow(match.round,target,exclude:match.choice))
+            }
+            let taps=match.round.code.taps
+            let planned=match.round.code.schedule[match.choice]
+            rows.append(Row("why","Check timing","waveform",detail:String(taps.count)+" presses"){e in
+                let records=taps.indices.map{i in
+                    let difference=taps[i]-planned[i]
+                    let lag=difference==0 ? "On the mark":String(abs(difference))+" ms "+(difference<0 ? "early":"late")
+                    return Row("stamp-"+String(i),String(i+1)+" · "+lag,"timer",detail:"Press at "+String(taps[i])+" ms"){e in e.pop()}
+                }
+                e.page(ViewPage("trace","Timing for this ring","A match estimates a location. Timing can be wrong. Choose any row to go back.",records+[e.backRow()],target:target))
+            })
+        }
         var note=intent.note
         var inspect=""
         switch intent {

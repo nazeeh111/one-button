@@ -92,7 +92,8 @@ final class Bar:Plane {
         if e.moving && !e.shown.isEmpty {
             let upcoming=e.shown[(lit+1)%e.shown.count].title
             status="\(e.hotName) to choose   ·   \(lit+1) / \(e.shown.count)   ·   Next  "+upcoming
-        }else if p.sweep != nil {status=e.hotName+" at the crossing"}
+        }else if p.round != nil {status=e.hotName+" as the ring closes"}
+        else if p.sweep != nil {status=e.hotName+" at the crossing"}
         else if e.isWorking {status="Waiting for the app"}
         else if !e.status.isEmpty {status=e.status}
         live.stringValue=status
@@ -174,6 +175,18 @@ final class TargetLayer:Plane {
     override func draw(_ rect:NSRect){
         guard let p=viewPage else{return}
         let current=selected
+        for (i,point) in p.spots.enumerated() {
+            let center=local(point)
+            guard bounds.insetBy(dx:-20,dy:-20).contains(center) else{continue}
+            if let round=p.round {
+                let code=round.code
+                guard code.left.contains(i),code.taps.count<code.budget else {continue}
+                let remaining=code.schedule[i][code.taps.count]-(moment-round.since)
+                drawRing(center,remaining:remaining,scale:code.scale)
+            } else {
+                drawRing(center,remaining:1000,scale:1)
+            }
+        }
         if let guide=p.frameGuide {
             let rect=box(guide).insetBy(dx:2,dy:2)
             if rect.width>0 && rect.height>0 {
@@ -216,6 +229,20 @@ final class TargetLayer:Plane {
             if let finish=p.aim {Ink.line(local(start),local(finish),color:Ink.amber,width:3)}
         }
         if let end=current?.cell?.mid ?? p.aim {cross(local(end),color:Ink.amber)}
+    }
+    private func drawRing(_ center:NSPoint,remaining:Int,scale:Int){
+        func stroke(_ radius:CGFloat,_ color:NSColor,_ width:CGFloat) {
+            let rect=NSRect(x:center.x-radius,y:center.y-radius,width:radius*2,height:radius*2)
+            let path=NSBezierPath(ovalIn:rect)
+            color.setStroke();path.lineWidth=width;path.stroke()
+        }
+        let progress=max(0,min(1,CGFloat(remaining)/CGFloat(1200*scale)))
+        let outer:CGFloat=7+11*progress
+        stroke(7,Ink.dark,5)
+        stroke(7,.white,2)
+        stroke(outer,Ink.dark,5)
+        stroke(outer,Ink.amber,3)
+        if remaining<=0 {Ink.circle(center,r:5.3,fill:Ink.amber)}
     }
     private func cross(_ p:NSPoint,color:NSColor){
         for (r,c) in [(CGFloat(2.6),Ink.dark),(CGFloat(1.25),color)] {

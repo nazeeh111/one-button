@@ -46,6 +46,7 @@ final class DesktopApp:NSObject,NSApplicationDelegate,NSWindowDelegate {
     var seenPermission=false
     var welcomeStatus=""
     var model:CompletionModel?
+    var timing:TimingBook?
     var normal:Profile!
     let safeOnly=CommandLine.arguments.contains("--practice-only") ||
         Bundle.main.bundleIdentifier=="io.github.nazeeh111.onebutton.practice"
@@ -56,6 +57,7 @@ final class DesktopApp:NSObject,NSApplicationDelegate,NSWindowDelegate {
         let support=FileManager.default.urls(for:.applicationSupportDirectory,in:.userDomainMask).first
         normal=Profile(at:safeOnly ? nil:support?.appendingPathComponent("One Button Switch",isDirectory:true).appendingPathComponent("preferences.json"))
         model=CompletionModel.read(Bundle.main.url(forResource:"models",withExtension:"json"))
+        timing=TimingBook.read(Bundle.main.url(forResource:"rings",withExtension:"json"))
         if !QA {statusItem()}
         let rect=NSRect(x:0,y:0,width:1060,height:750)
         let win=SetupWindow(contentRect:rect,styleMask:[.titled,.closable,.miniaturizable,.resizable],backing:.buffered,defer:false)
@@ -150,6 +152,7 @@ final class DesktopApp:NSObject,NSApplicationDelegate,NSWindowDelegate {
         engine?.frameDisplay=nil
         engine?.action=nil
         let e=Engine(port:port,profile:profile,model:model)
+        e.timingBook=timing
         engine=e
         e.display={ [weak self] in self?.present() }
         e.frameDisplay={ [weak self,weak e] in
@@ -318,7 +321,7 @@ final class DesktopApp:NSObject,NSApplicationDelegate,NSWindowDelegate {
                 }
             }
         }
-        if e.moving || e.current.sweep != nil {e.tick();bar.progress()}
+        if e.moving || e.current.sweep != nil || e.current.round != nil {e.tick();bar.progress()}
     }
     func hideMarks(){ for p in overlays{p.orderOut(nil)} }
     func present(){
@@ -369,8 +372,11 @@ final class DesktopApp:NSObject,NSApplicationDelegate,NSWindowDelegate {
         let frame=NSRect(x:x,y:top ? visible.maxY-height-10:visible.minY+10,width:width,height:height)
         bar.refresh(width:width)
         overlay.setFrame(frame,display:true)
-        if !overlay.isVisible {overlay.orderFrontRegardless()}
-        if !parked && (p.region != nil || p.aim != nil || p.frameGuide != nil || engine.lit?.marker != nil) {
+        if p.round != nil || p.sweep != nil {
+            // During a timed pass, leave the entire screen visible.
+            if overlay.isVisible {overlay.orderOut(nil)}
+        } else if !overlay.isVisible {overlay.orderFrontRegardless()}
+        if !parked && (p.region != nil || p.aim != nil || !p.spots.isEmpty || p.frameGuide != nil || engine.lit?.marker != nil) {
             while overlays.count<screens.count {
                 let panel=FloatingPanel(clickable:false)
                 panel.level=NSWindow.Level(rawValue:overlay.level.rawValue-1)

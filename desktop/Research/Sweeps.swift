@@ -15,12 +15,13 @@ private let travel=4800
 private let trials=2048
 
 private enum Method:String,CaseIterable {
-    case direct,calibrated,fixed,opposite,pairs
+    case direct,calibrated,fixed,opposite,pairs,balanced
     var needed:Int {
-        switch self {case .opposite:return 3;case .pairs:return 4;default:return 2}
+        switch self {case .opposite:return 3;case .pairs,.balanced:return 4;default:return 2}
     }
     func estimate(_ taps:[Int],_ mean:Int,_ drift:Bool)->Point {
         switch self {
+        case .balanced:return Aim.decodePairs(box,travel,taps)!.point
         case .opposite:return Aim.decode(box,travel,Array(taps.prefix(3)))!.point
         case .pairs:
             return Aim.project(box,travel,x:Double(taps[0]-taps[2]+travel)/2,y:Double(taps[1]-taps[3]+travel)/2)
@@ -55,18 +56,20 @@ private struct Score {
 @main struct SweepStudy {
     static func main() throws {
         var rng=Uniform()
+        let followup=CommandLine.arguments.contains("--paired")
+        let methods:[Method]=followup ? [.balanced]:[.direct,.calibrated,.fixed,.opposite,.pairs]
         var rows=["delay,noise,profile,method,trials,rejected,exact,within4,within16,within32,error_sum,p95,presses,ms"]
         for delay in [0,250,500] {
             for noise in [0,30,100,250] {
                 for profile in ["steady","shift","drift","miss"] {
-                    var records=Array(repeating:Score(),count:5)
+                    var records=Array(repeating:Score(),count:methods.count)
                     for _ in 0..<trials {
                         let target=Point(Int(rng.next()*Double(box.w)),Int(rng.next()*Double(box.h)))
                         let shift=400*rng.next()-200
                         let missing=Int(4*rng.next())
                         let tx=Double(target.x*travel)/Double(box.w-1)
                         let ty=Double(target.y*travel)/Double(box.h-1)
-                        let ideal=[tx,ty,Double(travel)-tx,Double(travel)-ty]
+                        let ideal=followup ? [tx,Double(travel)-tx,ty,Double(travel)-ty] : [tx,ty,Double(travel)-tx,Double(travel)-ty]
                         var times=[Int]()
                         for i in 0..<4 {
                             let jitter=(2*rng.next()-1)*Double(noise)
@@ -75,18 +78,18 @@ private struct Score {
                             precondition((-Aim.lead...travel+Aim.tail).contains(t))
                             times.append(t)
                         }
-                        for (i,method) in Method.allCases.enumerated() {
+                        for (i,method) in methods.enumerated() {
                             records[i].add(target,times,method,delay,profile=="miss" ? missing:-1,profile=="drift")
                         }
                     }
-                    for (i,m) in Method.allCases.enumerated() {
+                    for (i,m) in methods.enumerated() {
                         let prefix=[String(delay),String(noise),profile,m.rawValue]
                         rows.append((prefix+records[i].values).joined(separator:","))
                     }
                 }
             }
         }
-        let file="desktop/Research/pointing.csv"
+        let file=followup ? "desktop/Research/paired.csv":"desktop/Research/pointing.csv"
         let expected=rows.joined(separator:"\n")+"\n"
         if CommandLine.arguments.contains("--check") {
             let saved=try String(contentsOfFile:file,encoding:.utf8)
@@ -94,6 +97,6 @@ private struct Score {
         } else {
             try expected.write(toFile:file,atomically:true,encoding:.utf8)
         }
-        print("98,304 shared synthetic targets. 48 conditions, 5 estimators, \(rows.count-1) summaries.")
+        print("98,304 shared synthetic targets. 48 conditions, \(rows.count-1) summaries.")
     }
 }

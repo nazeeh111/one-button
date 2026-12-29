@@ -1,0 +1,90 @@
+# One Button for Mac
+
+[Try it in a browser](https://nazeeh111.github.io/one-button/desktop.html) · [Reproduce the research](Research/REPORT.md) · [Source](Sources/) · [Releases](https://github.com/nazeeh111/one-button/releases)
+
+**One movement can mean “that one.”** To choose something you can see, follow a ring on the control. Press when the ring closes. To point at something the app can't name, choose a location with a line or a grid. Review the result before the computer acts. A separate scanning menu gives you access to every listed option without having to follow a moving target.
+
+## Start in a minute
+
+In [computer practice](https://nazeeh111.github.io/one-button/desktop.html), pick a light in the harbor. The lighthouse is on the left.
+
+1. Press **Space** once. The highlight starts on **Start rings**. Press again to choose it.
+2. Keep looking at the same light. Press as the gold ring meets the white circle. Do this three times. Only a proposal appears.
+3. If it's right, wait until the second option lights up and press. If it's wrong, choose **Wrong ring**. Keep watching the original light. Your earlier presses count toward the correction.
+4. Try **Switch task → Calculator**. Enter 7 + 5 =. Try the same approach on **64 lights**. To make a picture, use **Place a star**. **More → Save picture** saves your lights and stars without the controls.
+
+**Watch a correction** plays a scripted error with the actual decoder. The early second tap makes Lighthouse look like Buoy. Ask to reuse the three taps. This replay never changes a light. **Scan choices** is the simpler alternative for someone who prefers a regular highlight. Wait through a missed choice and it comes around. A missed timed pass stops that attempt.
+
+The browser demo operates only its own temporary tasks. It accepts Space, Return, 1 or F13, direct activation and touch. It has no desktop permission. Reloading clears the work.
+
+## Get the Mac app
+
+Mac desktop control is an experimental local application for macOS 14 or newer. A switch that sends a keyboard key works without a custom driver in One Button. Setup, installation and granting macOS permission may require another access method or assistance. Apple's [Switch Control](https://support.apple.com/guide/mac-help/use-switch-control-mh43607/mac) is also available. Keep an independent way to exit and recover.
+
+The build uses an **ad-hoc signature**. It has no Developer ID signature or Apple notarization. A downloaded copy may be blocked. Review the source and build locally if appropriate. [How macOS checks software](https://support.apple.com/en-us/102445)
+
+With Xcode command-line tools, a current Swift compiler and Python 3 installed, run these commands from the project root. The models and standalone web pages are in the repository. The app does not need a service, an account or a model download.
+
+```sh
+sh desktop/test.sh
+sh desktop/build.sh
+```
+
+The app and a verified ZIP appear under `work/native`. The ordinary build targets this Mac. `sh desktop/build.sh --universal` builds optimized arm64 and x86_64 slices with a suitable SDK. Keep copies of settings before upgrading. The app does not install itself, enable permissions or add login items.
+
+### Practice and connect
+
+Open **One Button.app**. Select **Try the desktop**. Use the same key twice, once to wake the highlight and once to choose. Start with **Controls → Select all**, then review **Press Select all**. Choose **Write** and complete a word. **Review text** lets you inspect the draft and then insert it. **Apps & windows → Switch app** offers a calculator, a light table for dragging, and a reading room. This sandbox is isolated from real documents and the system clipboard.
+
+For other applications, return to **Setup → Switch setup → Control my Mac**. Only grant Accessibility to software you trust. This is a broad operating system permission. If access is missing, **Show permission request** asks macOS to show its own prompt. You own the decision in System Settings. [Apple's accessibility access guide](https://support.apple.com/guide/mac-help/allow-accessibility-apps-to-access-your-mac-mh43185/mac)
+
+Choose the switch key. **F13** avoids taking over Space or Return. Other choices include Space, Return, 1, F18, F19 and Option-Space. Check the binding and confirm. One Button reserves that combination, then shows its bar over the current app. A conflicting system binding may be unavailable. The reserved key cannot also be sent to an app through the shortcut menu. The switch must emit a key-down and a key-up. A held key does not cause multiple selections.
+
+- **Rest** stops the scan. **Setup → Park the bar** reduces it to a small prompt. One press wakes it without approving an action. Three unattended cycles also stop a scan.
+- **Setup → Switch setup** releases the key. The menu bar has an independent release option and Quit. Sleep and session changes release the global binding. You must reconnect. Quitting discards unsaved material.
+- **Setup → Timing & access** adjusts contact bounce, late-press clarification and the timer. Optional speech may read sensitive labels aloud. It requires a suitable installed voice. Choose a pace from 0.8 to 12 seconds. **Larger type** and **Move bar** change presentation.
+- **Setup → Learning** offers fixed grouping, a zero added-time bound, or a one-interval allowance for each item in a supported list. This is a model of the group path only. **Turn off & forget** clears the session's estimates and stops ranking. Saved routes have their own forget action.
+
+## What can I do?
+
+| Goal | How to do it |
+| --- | --- |
+| Choose a control | **Controls** asks the current app for available actions, including focus, press and increment. Groups retain the original order. Review a specific action before requesting it. |
+| Reach a visible button directly | **Choose by ring → Allow one slip** tolerates a mistimed press under the [timing assumptions](Research/REPORT.md). **Quick** needs at most four received presses for up to 64 marks. **Wrong ring** lets you correct the first answer. **Check timing** shows how the presses lined up. A mark shared by several actions opens a list. |
+| Reach a small drawing handle | **Point by grid**. Narrow the region, choose its center, or go down to one logical point. **Move one point** makes final adjustments. **Point by line** offers four passes for a changing delay and three for a steady delay. Choose **Aim closer** for a smaller area. |
+| Drag | Choose the start point, then **Drag** or **Drag by line**. Pick the end. Inspect both points before approving the gesture. There is no button held down while you decide. |
+| Open or arrange windows | **Apps & windows** switches, opens, chooses windows, tiles, centers and moves to another display. Restore remembers the preceding frame of one window. |
+| Explore a new app | Try **Menus** or **Keys & shortcuts → Focused item**. When controls are missing, try Tab and the pointer. **Build a shortcut** combines four modifiers with a physical key using US key positions. Apps and input layouts interpret the result. |
+| Type and correct text | Focus an ordinary editable field. **Write** builds an English draft with local suggestions from the [studio model](../models/README.md). Check the exact text and the field. A draft holds up to 512 UTF-16 units. **123 • More** has punctuation, case, undo and the last insertion. Return is a separate key. |
+| Navigate long content | **Scroll** requests 1, 5 or 15 lines in the direction you choose. The pointer must be in the destination. Some apps implement scrolling differently. |
+| Teach an operation | **My routes → Teach a route**. Demonstrate, finish, inspect and save. In another app select the route, **Guide me**, and review one step at a time. Skipping, stopping and unrelated actions remain available. |
+
+### One route, different work
+
+Teach **Find** with Command-F, a draft, Command-G and Escape. On replay you supply new words. A route can also contain an app choice, a choice of control or a point. Each is a blank to fill against a fresh surface. Coordinates, app identities, labels and the contents of the draft are never stored in the route. Literal shortcuts and individual key names **are** stored. Avoid entering private words with individual key commands while teaching.
+
+The suggestion at the top of the bar comes from repeated sequences of accepted steps. It uses up to five recent steps as context, requires two supporting examples and a two-thirds majority, and can abstain. It has no permission to act. See the [open integration contract](HOST.md).
+
+## Boundaries
+
+The native app asks the foreground app for accessibility metadata. It does not read the screen, use a general key logger, request microphone input or run an online model. Keep private work out of testing. App and document names, labels and drafts can appear in the bar.
+
+It cannot operate login, authorization and protected input reliably. It excludes recognized password fields. It cannot reliably detect every sensitive surface. It does not reach every system control, custom widget, game, remote session or other user's desktop. It targets the foreground app. Pointing into a different app or dragging between applications is refused. Select the destination first. Menus can be incomplete. Standard keyboard or pointer events can be ignored.
+
+An approval covers a request to one application. The application may interpret that request in unexpected ways. A shortcut could send a message, close a document or delete a selection. There is no universal undo. Use a harmless document first. Read the [security notes](../SECURITY.md) and [verification limits](../VALIDATION.md).
+
+### Reproduce
+
+```sh
+sh desktop/test.sh
+sh desktop/experiment.sh --check
+python3 -B desktop/Research/audit.py
+sh desktop/pointing.sh --check
+sh desktop/pointing.sh --paired --check
+node desktop/Research/pointing.js
+node desktop/Research/pointing.js --paired
+sh desktop/check-rings.sh
+node --test tests/desktop.test.js
+```
+
+The independent menu optimization replay can take substantially longer than the other checks. Use `python3 -B desktop/Research/audit.py --report-only` for a summary without recomputation. For a separate Mac practice application with system controls disabled, build the app, then run `python3 -B desktop/bundle.py --practice`.

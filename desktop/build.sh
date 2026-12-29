@@ -16,6 +16,7 @@ cp desktop/Info.plist "$target/Contents/"
 xcrun swiftc -module-cache-path "$cache" desktop/Build/Icon.swift -o "$out/icon"
 "$out/icon" "$out/OneButton.iconset" "$resources/OneButton.icns"
 cp models/portable.json "$resources/models.json"
+cp desktop/Web/rings.json "$resources/rings.json"
 cp docs/index.html "$resources/studio.html"
 cp docs/eleven.html LICENSE CREDITS.md "$resources/"
 set --
