@@ -14,6 +14,14 @@ Connect a switch that sends Space, Enter, 1 or F13. A [primary-click switch](htt
 
 For direct keyboard navigation, Tab takes focus and stops scanning. Escape stops a preview, pauses scanning, exits click-anywhere mode or backs out of a menu. The toolbar and sidebar provide direct access. The equivalent studio actions are in the scanning list.
 
+## Direct a short film in one decision
+
+[**The Eleventh Shot**](https://nazeeh111.github.io/one-button/eleven.html) also opens without an internet connection from the [downloadable screening](https://github.com/nazeeh111/one-button/releases/download/v0.3.0/The-Eleventh-Shot.html). A [click-switch version](https://nazeeh111.github.io/one-button/eleven.html?switch=click) is available online.
+
+- Press to start scanning. The gold outline marks the active choice. The bar counts down and **Next** shows what follows. Choose **Start the film** or **Go to the choice**. **Pace** cycles through slower and faster choices. The screening starts at 2.2 seconds per choice.
+- Press during play to pause. At the decision, take as long as you like. Start scanning and choose **The whale** or **The moth**. If you miss, pause and select **Go to the choice**. At the end, use **Choose again** or **Play my cut**.
+- **Edit my film** opens your 12-shot project with the learned move, *First light*. **Undo** removes the light pattern. **More → Export → Editable project** keeps the film. Use **More → Projects → Back up library** to keep the move as well. The screening is temporary and never opens a saved library.
+
 ## Find a pace
 
 [Find my pace](https://nazeeh111.github.io/one-button/?pace) starts before any timed menu. A [click-switch version](https://nazeeh111.github.io/one-button/?pace&switch=click) is available. Press to begin, read five short labels and press after each one when ready. A long break is fine. Choose the suggestion, a slower pace, another try or your existing speed. Nothing is written before you choose.
@@ -60,6 +68,21 @@ Choose a saved move, then **Across the project**. Use **Learn from examples** if
 
 If you may have changed your mind, use **Check my intention**. The one-slip mode can repeat a question. It assumes your intention is one of the listed patterns and that at most one Yes or No is wrong. It cannot cover arbitrary selections or mistakes elsewhere in the controls. Look for the Change and Keep labels on the timeline. **Choose exact positions** supports any subset. The preview, final approval and Undo remain available independently of predictions.
 
+### Choose something the studio has never seen
+
+[Try seven shots](https://nazeeh111.github.io/one-button/?trial&pairs), or open **My moves → Use a move → your move → Across the project → Check my intention → Any combination**. The first choice is a suggestion. Each pair has all four answers. You may leave every shot alone, including the one you started from.
+
+Choose **Two at a time** or **One at a time**. Each editable position appears twice. A single mistaken answer can be corrected if you keep the same intention. An extra question may appear when two answers disagree. If you change your mind, use **Undo last answer**, **Start over** or **Adjust positions**. Two consistent mistakes can pass the check. Inspect every relevant effect before **Review & apply → Apply together**. One Undo restores the cut. **Save answer check** contains positions and replies and can reveal a selection. It grants no permission.
+
+### Teach a rhythm
+
+At the end of a check with some positions selected, choose **Teach a rhythm**. Or [start with an example](https://nazeeh111.github.io/one-button/?trial&rhythm). The studio asks about an imaginary longer project when several loops fit. A gold tick means use the move. A dash means keep the original. A question mark is an open choice.
+
+- For the example with changes on 2, 4 and 7, **No, keep shot 11** makes a five-position repeat. **Yes, change shot 11** makes a seven-position repeat. The next position is counted from the beginning, including fixed items.
+- A question about a range asks whether any of those positions should get a change or a rest. A question about the first return asks when the whole pattern should begin again. If that is hard to picture, choose **Ask about one at a time**. **Repeat the original strip** uses the entire example, reduced to its shortest identical unit.
+- **Save a new move** keeps the original. **Keep this choice once** declines to teach. Review the new pattern before reusing it. An incorrect lesson answer can give a different rhythm.
+- Open the new move and choose **Repeat across the project**. You can also choose another move and use **Across the project → Borrow a rhythm**. In a message project this keeps the exact words. In File desk, **Borrow a rhythm** counts the sorted file list from 1, including excluded items. It can only narrow an existing set. Inspect the list and then **Use in file list**. The ZIP requires a separate review.
+
 ## Write a message
 
 [Open the keyboard](https://nazeeh111.github.io/one-button/?write) or choose **More → Write a message**. A blank draft opens. Press to start. Choose an illuminated row, then the character in that row. The small numbers show which choices come first in guided scanning. The lower edge shows the next choice. A plus sign marks a shortcut. With “pl” on screen, choosing “+ ease” appends four characters, giving “please”. **Undo shortcut** removes all four. **Writing options → Delete one character** removes just the last character.
@@ -87,6 +110,8 @@ A card holds up to 180 UTF-16 code units, usually 180 ordinary English character
 
 ## Keep a private copy
 
+Before moving the app or updating, export a private library backup. Opening an existing library does not rewrite it. A library or move containing a new rhythm uses version 2 of the data format and needs One Button 0.3.0 or later. Previous projects, moves and libraries remain readable in this release.
+
 The regular studio saves to this browser when storage is available. Read the state next to the title. If saving fails or another tab changes the library, export your current work before closing. A trial is temporary. **Back up library** and **Editable project** downloads are readable JSON files.
 
 - To move everything you created, choose **More → Projects → Back up library → Prepare private file → Download now**. The file includes all projects, messages, saved phrases, moves and their saved patterns. Store it privately. Device settings, undo history, learned preference scores, file filters and File desk inputs are excluded.
@@ -109,6 +134,6 @@ The regular studio saves to this browser when storage is available. Read the sta
 
 ## Install and work offline
 
-Use the [downloadable HTML application](https://github.com/nazeeh111/one-button/releases/download/v0.2.0/One-Button.html) for a self-contained local copy. Browser behavior for saved files [varies by origin](https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage). Keep backups, especially before moving or renaming the HTML file.
+Use the [downloadable HTML application](https://github.com/nazeeh111/one-button/releases/download/v0.3.0/One-Button.html) for a self-contained local copy. Browser behavior for saved files [varies by origin](https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage). Keep backups, especially before moving or renaming the HTML file.
 
 On the [web version](https://nazeeh111.github.io/one-button/), use [Chrome's web app installation](https://support.google.com/chrome/answer/9658361?co=GENIE.Platform%3DDesktop&hl=en) or [Safari's Add to Dock on supported Macs](https://support.apple.com/en-us/104996). Let the first load finish online, then test opening offline on your device. The web app caches public program files. A new browser profile or installation may start with a separate library. File selection, downloads, device mapping and system installation prompts are outside the studio's scanner.

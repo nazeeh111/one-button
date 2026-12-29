@@ -55,3 +55,11 @@ test('a standalone screening boots only on its own page and contains the editor'
   assert(short.endsWith(app.slice(app.indexOf('<body>'))))
   assert(!short.includes('<script src='))
 })
+
+test('both distributed endings and the two transferable moves are byte-for-byte reproducible',()=>{
+  for(const ending of ['whale','moth']){
+    const {word,project}=screening(ending)
+    assert.equal(readFileSync('demo/eleven-'+ending+'.onebutton.json','utf8'),packProject(project)+'\n')
+    assert.equal(readFileSync('demo/first-light-'+ending+'.move.json','utf8'),packWord(word)+'\n')
+  }
+})

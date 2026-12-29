@@ -127,6 +127,10 @@ A [new experiment](WITNESS.md) gives a prediction influence over question order 
 
 The [next study](REVIEW.md) returns to the unlisted targets with a new question that permits every combination. It trades more replies for wider coverage. Compare individual review, grouped counterexamples and complete pair answers in the [interactive example](https://nazeeh111.github.io/one-button/results.html#pairs).
 
+## When exceptions become reusable
+
+The [continuation study](RHYTHM.md) asks the director about a shot the film does not yet contain. It records the resulting repeat as a new move. The study includes a constructed case where a plausible question policy needs fourteen answers, a restricted five-answer bound with a different question, real editor traces and a case where all available examples hide an exception. [Try deciding who gets the light](https://nazeeh111.github.io/one-button/eleven.html).
+
 ## Writing beyond the phrase board
 
 A [separate writing study](WRITING.md) tests how the scanner should spend time on suggestions. An explicit time limit protects a route to ordinary letters in the timing model, even when the model's shortcut is ignored. The [interactive explorer](https://nazeeh111.github.io/one-button/results.html#writing) lets the reader charge extra time for recognizing changing scan order.

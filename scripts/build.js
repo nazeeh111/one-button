@@ -6,7 +6,8 @@ import { basename, dirname, resolve } from 'node:path'
 import { createHash } from 'node:crypto'
 import { intro } from '../src/domain.js'
 import { lineFilm } from '../src/line.js'
-import { packProject } from '../src/book.js'
+import { packProject,packWord } from '../src/book.js'
+import {screening} from '../src/short.js'
 import { playerMarkup } from '../src/export.js'
 
 // A tiny deterministic packer for this project's named-import-only modules.
@@ -39,19 +40,24 @@ const data={FAVICON:encodeURIComponent(logo),FONT:read('assets/InterVariable.wof
 const page=raw.replace(/%%([A-Z]+)%%/g,(_,k)=>data[k])
 for(const match of page.matchAll(/<script(?: id="engine")?>([\s\S]*?)<\/script>/g))new Script(match[1])
 write('docs/index.html',page)
-const screening=page.replace('<html lang="en"','<html data-premiere lang="en"')
+const screeningPage=page.replace('<html lang="en"','<html data-premiere lang="en"')
   .replace('<title>One Button · Film studio</title>','<title>The Eleventh Shot · One Button</title>')
   .replace('One Button · Direct a film with one switch','The Eleventh Shot · An interactive film')
   .replace('https://nazeeh111.github.io/one-button/cover.jpg','https://nazeeh111.github.io/one-button/eleven.jpg')
   .replace('A whale flies through moonlight past a keeper standing beside a lighthouse.','A whale crosses a sunlit sky above a lighthouse.')
   .replace('Try a complete animated short. Change any shot and teach the studio a new move, one press at a time.','A moth carries the last light of day. Decide who keeps it, then edit the film with a single switch.')
   .replace('property="og:url" content="https://nazeeh111.github.io/one-button/"','property="og:url" content="https://nazeeh111.github.io/one-button/eleven.html"')
-write('docs/eleven.html',screening)
+write('docs/eleven.html',screeningPage)
 write('docs/.nojekyll','')
 for(const icon of ['mark.svg','mark-192.png','mark-512.png'])copyFileSync('assets/'+icon,'docs/'+icon)
-write('docs/manifest.webmanifest',JSON.stringify({name:'One Button Studio',short_name:'One Button',id:'./',description:'Direct films, make messages and check file handoffs with a single switch.',icons:[{src:'mark-192.png',type:'image/png',sizes:'192x192'},{src:'mark-512.png',type:'image/png',sizes:'512x512'},{src:'mark.svg',type:'image/svg+xml',sizes:'any'}],start_url:'./',scope:'./',display:'standalone',shortcuts:[{name:'Write a message',url:'./?write'},{name:'Prepare a handoff',url:'./?desk'},{name:'Practice with one switch',url:'./?trial&practice'}],background_color:'#000000',theme_color:'#000000'},null,2)+'\n')
+write('docs/manifest.webmanifest',JSON.stringify({name:'One Button Studio',short_name:'One Button',id:'./',description:'Direct films, make messages and check file handoffs with a single switch.',icons:[{src:'mark-192.png',type:'image/png',sizes:'192x192'},{src:'mark-512.png',type:'image/png',sizes:'512x512'},{src:'mark.svg',type:'image/svg+xml',sizes:'any'}],start_url:'./',scope:'./',display:'standalone',shortcuts:[{name:'The Eleventh Shot',url:'./eleven.html'},{name:'Write a message',url:'./?write'},{name:'Prepare a handoff',url:'./?desk'},{name:'Practice with one switch',url:'./?trial&practice'}],background_color:'#000000',theme_color:'#000000'},null,2)+'\n')
 write('demo/when-the-sea-looked-up.onebutton.json',packProject(intro())+'\n')
 write('demo/a-question-takes-wing.onebutton.json',packProject(lineFilm())+'\n')
+for(const ending of ['whale','moth']){
+  const {project,word}=screening(ending)
+  write('demo/eleven-'+ending+'.onebutton.json',packProject(project)+'\n')
+  write('demo/first-light-'+ending+'.move.json',packWord(word)+'\n')
+}
 const face=page.match(/<style id="face">([^<]*)<\/style>/)[1]
 write('docs/film.html',playerMarkup(intro(),engine,face,licenses))
 write('docs/line.html',playerMarkup(lineFilm(),engine,face,licenses))

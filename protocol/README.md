@@ -93,6 +93,23 @@ The optional general method `proofread(sizes, initial, options)` accepts 1–64 
 
 Both interfaces handle 1–1,024 rows. Keep the mapping, current policy, session and effect snapshot inside the trusted host. Treat state as immutable. For an externally supplied record, bound bytes and use strict parsing. The [independent reader](../scripts/check_pairs.py) rejects duplicate keys. An attacker can manufacture a plausible transcript. Matching answer vectors are portable across distinct tasks, so a correct replay does **not** identify the original task, authenticate anyone, transfer authorization, or permit changing the host's policy. Neither adapter accepts uploaded answer files as commands. Keep any retraction or final approval separate, and invalidate the view when a policy or project changes.
 
+## Reusing a selection across adapters
+
+The [rhythm learner](rhythm.js) accepts a nonconstant binary strip of 2 to 60 positions. Each switch answer narrows a set of consistent primitive repeats. To try the seven-shot example directly, run this from the repository root with Node 24.
+
+```sh
+node --input-type=module <<'JS'
+import {teachLoop, repeatSelection} from './protocol/rhythm.js'
+const example = '0101001'
+const {next} = teachLoop(example)
+const {choice} = teachLoop(example, [{query:next, value:false}])
+const eligible = [true,false,true,true,true,true]
+console.log(next.i+1, choice, repeatSelection(choice,eligible))
+JS
+```
+
+It asks about position 11 and infers `01010`. Only the fourth row of this six-item list stays selected. The second position is fixed but still consumes a position in the pattern. All state is finite data. The same string can mean applying a film edit, styling message cards or keeping files already approved for inclusion. The host must define the local meaning and must never use a pattern as proof of authorization. See [the teaching experiment](../research/RHYTHM.md) for the question types and assumptions.
+
 ## Host implementation
 
 1. **Measure.** Read only the selected values. Derive a deterministic domain-specific snapshot. Compile all possible effects into finite rows. Use one allowed option for a lock. Inputs must be bounded. Never infer a hard rule merely from a historical choice.

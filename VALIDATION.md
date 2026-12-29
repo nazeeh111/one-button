@@ -1,6 +1,6 @@
 # Release checks
 
-One Button 0.2.0 was developed and checked in a single implementation effort. There was **no participant study, switch hardware trial, independent replication by another team, clinical assessment or accessibility certification**. Separate implementations below refer to different code paths. The public release includes the source and data needed to challenge the results.
+One Button 0.3.0 was developed and checked in a single implementation effort. There was **no participant study, switch hardware trial, independent replication by another team, clinical assessment or accessibility certification**. Separate implementations below refer to different code paths. The public release includes the source and data needed to challenge the results.
 
 ## Reproduce the release evidence
 
@@ -17,18 +17,22 @@ python3 -B scripts/links.py
 git diff --exit-code -- docs demo models research/results
 ```
 
-The build regenerates the studio, two players, demonstration projects, switch score, captions, install files and research explorer. The model check retrains in memory. The research commands regenerate tables in memory and compare bytes. Run experiments without `--check` only in a separate working tree if you want to replace the published tables.
+The build regenerates the studio, an interactive short, two players, demonstration projects, switch score, captions, install files and research explorer. The model check retrains in memory. The research commands regenerate tables in memory and compare bytes. Run experiments without `--check` only in a separate working tree if you want to replace the published tables.
 
 | Check | Observed result and boundary |
 |---|---|
-| Core tests | 83 passed. Includes stale saves, locks, lesson ambiguity, restoration, single-error search, malformed proposals, interruption recovery and file readback. |
+| Core tests | 116 passed. Includes stale saves, locks, lesson ambiguity, restoration, single-error search, malformed proposals, interruption recovery and file readback. |
 | Training | Both weight files and evaluation report reproduced. [Diagnostics](models/README.md) include weak performance on the authored film. |
 | Interoperability | A [standard-library Python reader](examples/model.py) matched 6,624 probabilities within 1e-12 and all 91 completion and letter-ranking cases. English examples only. |
 | Film and selection studies | The six original study scripts reproduced their published files. A [separate calculation](scripts/audit.py) checked 512 sessions, four full timing traces, 576 scope cases, 4,608 transfer rows, 256 repair cases, film duration and replay presses. |
 | Spelling | The two [writing comparisons](research/WRITING.md) contain 5,200 and 8,160 task records, with 4,160 shared. The Python reader recomputes aggregates and exact correction costs. A brute-force comparator checks 96 small optimization problems. |
 | Error checking | [Transcript reader](scripts/check_witness.py) checked 3,456 rows and 12,399 first-error paths across three methods. It exhaustively matched 192 small minimum-length checks. The [failure cases](research/WITNESS.md) include every out-of-language target. |
+| Pair review | The simulator reconstructed 1,944 intended selections and recovered all 135,090 injected one-answer faults. A [separate calculation](scripts/audit_reviews.py) checked route costs and exposure counts, including missed cycles, the 253 old failures and 36 scan settings. [Limits](research/REVIEW.md) include repeated mistakes and attention. |
+| Rhythm teaching | [Independent calculations](scripts/audit_rhythm.py) checked 10,878 point and interval examples. A [second verifier](scripts/audit_return.py) used literal substring search on 12,654 examples and 52,313 compatible continuations including the previous examples. It also checked two lesson traces and 24 editor routes. [Report](research/RHYTHM.md) describes the cuts and costs. |
 | Persistence | A previous version-1 save opened without any write. The state matched the prior data. After deliberately adding a figure, the new state reopened. Unknown versions, malformed data and a newer save in another tab are protected in regression tests. Browser storage is not a transactional database. |
 | Installation | The [test harness](tests/install.test.js) executes the shipped worker against an in-memory offline cache, checks the navigation responses, exclusions, icon sizes and manifest. Actual OS installation, offline browser eviction and device launch after reboot were not measured. |
+
+A migration check used the saved fixture from the preceding development cycle and the actual 0.2.0 bundle. Opening caused no write. That release's explicit save added its missing default for late presses. The current code opened the resulting data unchanged, added a new rhythm as version 2 and preserved the move and 3-second pace. An older reader declined to write over it. Undo restored the version-1 data. [Regression tests](tests/rhythm.test.js) cover readback and portable export.
 
 ### Keyboard evidence
 
@@ -36,7 +40,7 @@ Run `python3 -B scripts/audit_spelling.py` to check both sets of numeric tables.
 
 ### Editor tests
 
-With the optional development dependencies installed, run `npm run test:dom`. The release check used locally available jsdom 29.1.1 and @napi-rs/canvas 0.1.100. The harness executes the shipped HTML with real DOM keyboard and click events, an explicitly simulated clock and Skia rendering. It provides simulated files, storage and download capture. It does not measure layout, accessibility-device timing or operating-system dialogs.
+With the optional development dependencies installed, run `npm run test:dom`. The earlier 0.2.0 integration run used jsdom 29.1.1 and @napi-rs/canvas 0.1.100. The optional jsdom runner was unavailable for 0.3.0. Its results below are historical and are excluded from the current test count. The harness executes the shipped HTML with real DOM keyboard and click events, an explicitly simulated clock and Skia rendering. It provides simulated files, storage and download capture. It does not measure layout, accessibility-device timing or operating-system dialogs.
 
 The test spelled an unfamiliar word with an intentional typo, switched scan styles, showed the full-screen result, canceled a discard and explicitly saved a new card. It also performed the 31-press replay, created the message, opened a separate player, exercised held keys and focus loss, tested untimed pace choice and cancellation, redrew five figures in the second film, restored a library through a fresh file handler, previewed and reversed batch edits and built two ZIPs. It also injected a wrong answer and exported a [selection check](examples/selection.witness.json).
 
@@ -49,9 +53,13 @@ python3 -B scripts/check_witness.py work/qa/studio.witness.json
 
 Separate browser checks used the actual published site during development. They covered direct controls, Space selection, committing and undoing, File desk downloads, a change of intent with a deliberately incorrect first answer, the five-label setup, the second film's five-position redraw, navigation of the results explorer, free spelling with a deliberate correction, keyboard shortcut acceptance and undo at 1280 CSS pixels, inspection of the 390-pixel keyboard and a real WebM download. The landing editor was inspected at 390, 768, 1280 and 1440 CSS pixels. These are task samples across builds. They do not establish support on every browser, screen reader or device.
 
+The 0.3.0 in-app browser checks used the published site. They included an intentional error on the 2, 4, 7 selection, review, commit and undo, the six-file practice list reduced to three then restored, and teaching a five-position rhythm for a new 12-shot timeline. The interactive film and teaching screens were inspected at 1280 and 390 CSS pixels. During one trial a delayed simulated key event reached the following choice. We added time and advance notice to the highlight. We also corrected an issue with a removed button causing a false pause. After the fix both endings finished, **Choose again** worked, and Space opened the resulting editable film with its move. These checks used simulated keyboard events and direct controls, without switch hardware.
+
 An additional `npm run test:browser` script is supplied for an isolated Playwright run. Its controlled Chromium process could not start in the build environment. It is excluded from the passing test count. The live browser checks above ran separately. The optional test expects a locally installed Chromium browser or an executable path in `CHROME`.
 
 ### Media
+
+The interactive short is a self-contained HTML file. It uses a 38-second timeline and waits indefinitely for an ending choice after the first seven shots. [Tests](tests/premiere.test.js) compare each edit to its learned move, check identical opening shots, verify the offline project and move files and exercise undo. It is not included in the MP4 frame counts.
 
 The silent H.264 deliverables use the studio drawing functions and an offline renderer with FFmpeg 7.1. Each master was checked for frame count, dimensions and duration, decoded in full with FFmpeg configured to stop on errors, and sampled visually. Video byte identity across encoders and platforms is not assumed.
 
@@ -90,6 +98,6 @@ Follow the [CLI guide](protocol/README.md). The sample Python planner left one d
 
 ### Package integrity
 
-A clean Git checkout can generate the application, models and source kit with `python3 -B scripts/package.py --kit-only`. The full command without that flag expects the three MP4s under `dist/`. The source kit has fixed file order and timestamps. The packager compares every member with the committed source. The web page and portable HTML are the same bytes.
+A clean Git checkout can generate the application, models and source kit with `python3 -B scripts/package.py --kit-only`. The full command without that flag expects the three MP4s under `dist/`. The source kit has fixed file order and timestamps. The packager compares every member with the committed source. The studio and screening HTML files each match their own hosted page byte for byte.
 
 Download the release assets into a single folder and run `shasum -a 256 -c SHA256SUMS` on macOS or `sha256sum -c SHA256SUMS` on Linux. A checksum only verifies bytes against that reference. The manifest carries no digital signature.

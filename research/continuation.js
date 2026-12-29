@@ -4,15 +4,26 @@ import assert from 'node:assert/strict'
 import {readFileSync,writeFileSync} from 'node:fs'
 import {rhythms,continuation,asRhythm} from '../protocol/rhythm.js'
 
-function simulate(example,truth,early){
-  const answers=[]
-  for(;;){
+// Visit a shared question prefix once, still checking each compatible
+// intention independently at the leaves. Reproduce the original CSV bytes.
+function simulate(example,choices,early){
+  const depths=new Map()
+  function walk(remaining,answers){
     const s=continuation(example,answers,early)
-    if(s.choice)return {word:s.choice,n:answers.length}
+    if(s.choice){
+      assert.deepEqual(remaining,[s.choice])
+      depths.set(s.choice,answers.length)
+      return
+    }
     const i=s.next.i
-    answers.push([i,truth[i%truth.length]==='1'])
-    assert(answers.length<example.length)
+    for(const value of [false,true]){
+      const keep=remaining.filter(u=>(u[i%u.length]==='1')===value)
+      assert(keep.length&&keep.length<remaining.length)
+      walk(keep,[...answers,[i,value]])
+    }
   }
+  walk(choices,[])
+  return depths
 }
 function optimum(n,options){
   // Minimize the worst remaining number of binary membership questions.
@@ -38,16 +49,17 @@ function tryStrip(kind,example){
   const choices=rhythms(example),n=example.length
   const r={kind,example,n,targets:choices.length,short:0,whole:0,earlyExact:0,exact:0,early:0,balanced:0,
     longEarly:0,longBalanced:0,best:kind==='small'?optimum(n,choices):''}
+  const early=simulate(example,choices,true),balanced=simulate(example,choices,false)
   for(const target of choices){
-    const a=simulate(example,target,true),b=simulate(example,target,false)
+    const a=early.get(target),b=balanced.get(target)
     r.short+=Number(target===choices[0])
     r.whole+=Number(target===asRhythm(example))
-    r.earlyExact+=Number(a.word===target)
-    r.exact+=Number(b.word===target)
-    r.early+=a.n
-    r.balanced+=b.n
-    r.longEarly=Math.max(r.longEarly,a.n)
-    r.longBalanced=Math.max(r.longBalanced,b.n)
+    r.earlyExact+=Number(early.has(target))
+    r.exact+=Number(balanced.has(target))
+    r.early+=a
+    r.balanced+=b
+    r.longEarly=Math.max(r.longEarly,a)
+    r.longBalanced=Math.max(r.longBalanced,b)
   }
   rows.push(r)
 }

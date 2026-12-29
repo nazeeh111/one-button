@@ -1,0 +1,19 @@
+{
+  "format": "OneButton/move-2",
+  "word": {
+    "name": "First light",
+    "rhythm": "01010",
+    "ops": [
+      {
+        "key": "palette",
+        "how": "set",
+        "value": "Ember"
+      },
+      {
+        "key": "light",
+        "how": "set",
+        "value": "Radiant"
+      }
+    ]
+  }
+}

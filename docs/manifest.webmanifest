@@ -25,6 +25,10 @@
   "display": "standalone",
   "shortcuts": [
     {
+      "name": "The Eleventh Shot",
+      "url": "./eleven.html"
+    },
+    {
       "name": "Write a message",
       "url": "./?write"
     },

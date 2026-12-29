@@ -50,7 +50,7 @@ def checkout():
             check(all((not s.startswith('.')) or s in ['.gitignore','.nojekyll'] for s in item.parts), 'Unexpected hidden file')
             check((info.external_attr >> 16) & 0o170000 != 0o120000, 'No linked files in release')
             source[info.filename] = archive.read(info)
-    for name in ['README.md','GUIDE.md','VALIDATION.md','docs/index.html','docs/results.html','models/portable.json','LICENSE']:
+    for name in ['README.md','GUIDE.md','VALIDATION.md','docs/index.html','docs/eleven.html','docs/results.html','models/portable.json','LICENSE']:
         check(name in source,'Missing '+name)
     return head, source
 
@@ -58,7 +58,7 @@ def checkout():
 def create_kit(head, source, version):
     data = BytesIO()
     root = 'one-button-'+version+'/'
-    body = {**source, 'One-Button.html':source['docs/index.html'], 'REVISION.txt':(head+'\n').encode()}
+    body = {**source, 'One-Button.html':source['docs/index.html'], 'The-Eleventh-Shot.html':source['docs/eleven.html'], 'REVISION.txt':(head+'\n').encode()}
     with ZipFile(data, 'w', compression=ZIP_DEFLATED, compresslevel=9) as package:
         for name in sorted(body):
             entry = ZipInfo(root+name, date_time=(2026,12,29,0,0,0))
@@ -81,6 +81,7 @@ def main(args):
     dest.mkdir(exist_ok=True)
     assets = {
         'One-Button.html':source['docs/index.html'],
+        'The-Eleventh-Shot.html':source['docs/eleven.html'],
         'one-button-'+version+'.zip':create_kit(head,source,version),
         'one-button-models-'+version+'.json':source['models/portable.json'],
         'switch-replay.vtt':source['demo/replay.vtt'],
