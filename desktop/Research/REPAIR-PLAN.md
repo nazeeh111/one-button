@@ -1,0 +1,13 @@
+# After an interruption, what should a learner keep?
+
+The first repair rechecked every prefix with one possible outlier, removed an explicitly rejected answer, then continued with the next entries in the original eight-pass schedule. The working assumption was a single timing trend across the whole interaction. In a follow-up grid of 18,711 synthetic attempts it took 2.29 additional contact taps on average in the 17,555 cases needing repair. Adding a 480 ms shift after the recovery choice led to 4,533 wrong proposals and 5,434 abstentions. Preserve the baseline and test a stronger model.
+
+The follow-up is a response to that failure. Compare the new code on the same cases, rather than treating them as unseen evidence. Test every control at every size 2 through 64, replace each of the first three taps in turn with 500, 2450 or 5500 ms, and use a 250 ms offset and a 30 ms increase per round otherwise. Report wrong proposals, abstentions, additional presses, and both a Quick restart and a protected restart with no further errors. The person is assumed to recognize an incorrect answer and keep the same goal. Exclude the menu and approval time. Explicitly report any cost for robustness.
+
+## New rule
+
+Preserve the set of controls that still fit if one press was mistimed. Exclude a proposal only when the person rejects it. Under the single-error model, if Quick returned no match or the wrong match, at least one original observation already exceeded the timing bound. Therefore there are no remaining outliers in the model. Start a new timing sequence over the surviving controls. Preserve object identity, location and order. Allow a completely independent offset and linear trend after the interruption.
+
+Keep the original 1200 to 4280 ms range of scheduled contact times and ±160 ms error budget. When ten or fewer possibilities survive, use three passes with a centered second difference. For k survivors and rank j starting at zero, take c = 330 × (2j − k + 1) ms. Delay the first and third contacts by the positive part of c, the second by the positive part of −c. For larger sets use a four-pass rectangular code with as few horizontal and vertical slots as possible within an eight-by-eight grid.
+
+Check every schedule size and pair with rational arithmetic. Verify a bound on how many symbols a fixed three-pass schedule can separate in this timing model. Compare independent decoders after a shifted interruption. For a separate stress test draw fresh offsets, slopes and jitter after the break. Inject a further replacement in a separate condition. Report the resulting failures. Nothing in this study establishes actual comfort, attention, fatigue, legibility or error rates.
