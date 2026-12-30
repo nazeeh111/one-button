@@ -39,8 +39,8 @@ export class Archive{
     if(store){
       try{
         const raw=store.getItem(fileKey)
-        if(raw!==null)this.state=decode(raw)
         this.original=raw
+        if(raw!==null)this.state=decode(raw)
       }catch{
         this.protected=true;this.notice='Existing library protected. This session cannot overwrite it.'
       }

@@ -61,11 +61,35 @@ def exact():
                             q=seen[-1]
                             union.add(q)
                             stack.extend([{**partial,q:v} for v in '01'])
+                    # Independent inverse enumeration over every possible
+                    # output (including impossible grids). Count all assignments
+                    # for each consistent inverse image symbolically. --full
+                    # also enumerates each input assignment explicitly.
                     counts=Counter()
-                    for bits in product('01',repeat=len(union)):
-                        grid,seen=realize(*args,dict(zip(sorted(union),bits)))
-                        require(grid is not None,'incomplete enumeration')
-                        counts[grid]+=1
+                    for cells in map(''.join,product('01',repeat=len(blank))):
+                        if any(pin!='?' and pin!=value for pin,value in zip(pins,cells)):
+                            continue
+                        offered=seed+cells
+                        assignments={}
+                        ok=True
+                        for y in range(1,h):
+                            prev=offered[(y-1)*w:y*w]
+                            last=offered[(y-2)*w:(y-1)*w] if y>1 else '0'*w
+                            ext=(prev[-1] if wrap else '0')+prev+(prev[0] if wrap else '0')
+                            for x in range(w):
+                                if pins[(y-1)*w+x]!='?':continue
+                                k=(ext[x:x+3],last[x],x in (0,w-1),y%2)
+                                v=offered[y*w+x]
+                                if assignments.setdefault(k,v)!=v:ok=False
+                        if ok:
+                            counts[offered]=2**(len(union)-len(assignments))
+                    if '--full' in __import__('sys').argv or len(union)<=12:
+                        inputs=Counter()
+                        for bits in product('01',repeat=len(union)):
+                            grid,seen=realize(*args,dict(zip(sorted(union),bits)))
+                            require(grid is not None,'incomplete enumeration')
+                            inputs[grid]+=1
+                        require(inputs==counts,'inverse multiplicity')
                     require(set(paths)==set(counts),'missing path')
                     for grid,n in paths.items():
                         require(counts[grid]==2**(len(union)-n),'wrong path mass')
