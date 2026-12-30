@@ -36,7 +36,7 @@ def realize(w,h,seed,pins,wrap,law):
     return ''.join(rows),contexts
 
 
-def exact():
+def exact(verify_forward=None):
     # Only situations reachable under some assignment need enumerating.
     # Count all completions of those reachable variables, including variables
     # unobserved for a particular rendered output. Never sample a leaf.
@@ -90,6 +90,7 @@ def exact():
                             require(grid is not None,'incomplete enumeration')
                             inputs[grid]+=1
                         require(inputs==counts,'inverse multiplicity')
+                    if verify_forward:verify_forward(args,union,counts)
                     require(set(paths)==set(counts),'missing path')
                     for grid,n in paths.items():
                         require(counts[grid]==2**(len(union)-n),'wrong path mass')
