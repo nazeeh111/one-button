@@ -1,0 +1,18 @@
+# A person can change their mind
+
+Planned after the first agency benchmark, before the follow-up. At commit 70390ae the original plan froze 96 changed-intention trials. Blind reuse fails 94 of 96. This study responds to those failures. The method is an explicit choice, never an automatically inferred change of mind.
+
+## A bounded alternative
+
+Assume the director wants to change a response when some new condition holds. Learn the condition itself, independently of any specific scene. A probe shows a neighborhood and asks whether its response should reverse. This is a question about the **change**, not about whether a light should turn on. Carry the new intention forward, including to previous inputs that were still unknown. An undecided response remains undecided.
+
+Use all distinct Boolean predicates on zero, one or two of six input features as the compact hypothesis class. Include every pairwise relationship, both constant cases and all one-feature predicates. Use a uniform initial weight. Among unused questions choose one that minimizes the larger remaining set, lowest context on a tie. Stop when one predicate remains, explain it and show the exact effects in a separate review. Never call a fitted rule evidence that the person meant it beyond the examples. At any point let the director discard the hypothesis family, revise a single row or start over. Keep a deterministic full table and literal pins for arbitrary results. Full table predicates can be taught without prediction. Check all predicates exhaustively. Report worst, average and lower bound. Distinguish learning the relation, answering still-open questions, noticing drift, selecting the mode and approving a change.
+
+## Tests
+
+1. Re-evaluate the 96 original changes. Require exact agreement with the private second target. Count all relationship questions plus any remaining structural questions. Compare with the fresh method. This is a retest of motivating cases. Also show an advantaged direct-selector baseline that knows the menu order and intended predicate.
+2. A new 768-pair study. Use one independent Mulberry32 stream with seed 91727. For each pair draw a uniform independent base truth table with 64 bits. Use a fresh width from 6 through 15, height from 8 through 20, random wrap and random seed, then a second row of seed inputs of width one greater and height three greater with reversed wrap. The first 384 pairs change by a uniformly random member of the compact family. The next 384 change by a uniformly random 64-bit table outside that family. Targets never enter the inference functions. Audit exactness, presses, losses, a false-fit rate, the fraction of wrong outputs a director would have to catch, and cost of switching to fresh deterministic answers. Keep out-of-family failures visible. Count neither silent guesses nor a person's assumed attention as a successful interaction.
+3. Follow up separately on a director drawing a perfectly arbitrary grid with no recurring law. Compute an exact minimum-exception representation of each grid and compare against independent reconstruction. Preserve every location that departs from a technique. Do not charge the cost of inventing or drawing the input to the compressor, and do not call saved representation size saved input effort.
+4. A timing stress test should cover involuntary repeat suppression, a slipped answer, slow frames, saved-and-resumed editing and the user disagreeing with both AI proposals.
+
+Comparisons are on modeled members of a finite language. They do not bound general creative effort or imply people find a counterfactual easy to answer.
