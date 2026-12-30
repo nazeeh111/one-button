@@ -1,0 +1,27 @@
+// One synchronous data port. The Mac loads this function from its bundled
+// source and passes inputs as JSON arguments. User data never becomes code.
+import {Session,collection,loadCollection,demonstrations} from './session.js'
+export function createReader(){
+  let session=null
+  return raw=>{
+    try{
+      if(typeof raw!=='string'||raw.length>122880)throw Error('Bad packet')
+      const m=JSON.parse(raw)
+      if(m.op==='clear'){session=null;return '{"ok":true}'}
+      if(m.op==='canonical')return JSON.stringify({ok:true,library:collection(loadCollection(m.library))})
+      if(m.op==='sample')return JSON.stringify({ok:true,text:demonstrations[0].text})
+      if(m.op==='open'){
+        session=null
+        const library=loadCollection(m.library)
+        session=new Session(m.text,{library,step:m.step,mode:m.mode,exports:false})
+      }else if(m.op==='select')session.choose(m.id,m.serial)
+      else if(m.op==='finish')session.resume(m.serial,m.ok)
+      else throw Error('Unsupported call')
+      return JSON.stringify({ok:true,frame:session.state})
+    }catch{
+      // Error messages from a parser can include private source material.
+      session=null
+      return '{"ok":false}'
+    }
+  }
+}

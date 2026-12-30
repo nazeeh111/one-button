@@ -61,7 +61,7 @@ export function meaning(id){
   return label+' '+(+id.slice(1)+1)+(['E','w','n'].includes(k)?' from end':' from start')
 }
 export function validSlot(s){
-  return record(s,['form','via'])&&Array.isArray(s.via)&&
+  return (record(s,['form','via'])||record(s,['form','via','backup'])&&forms.includes(s.form)&&selector(s.backup))&&Array.isArray(s.via)&&
     (forms.includes(s.form)?s.via.length>0&&s.via.length<=limits.candidates&&
       new Set(s.via).size===s.via.length&&range(s.via.length).every(i=>selector(s.via[i])):
       typeof s.form==='string'&&Object.hasOwn(separators,s.form)&&s.via.length===0)
@@ -73,7 +73,7 @@ export function validRecipe(r){
 }
 export function recipe(atoms){
   insist(validRecipe({format:rewriteFormat,atoms}),'Invalid rewrite. Choose at least one field and up to 16 parts.')
-  return Object.freeze({format:rewriteFormat,atoms:Object.freeze(atoms.map(a=>Object.freeze({form:a.form,via:Object.freeze([...a.via])})))})
+  return Object.freeze({format:rewriteFormat,atoms:Object.freeze(atoms.map(a=>Object.freeze({form:a.form,via:Object.freeze([...a.via]),...(a.backup?{backup:a.backup}:{})})))})
 }
 export function loadRecipe(raw){
   insist(typeof raw==='string'&&raw.length<=16384,'Choose a small rewrite JSON file.')
@@ -122,12 +122,16 @@ export function resolve(row,id,form){
   }
   return selected?shape(selected.value,form):null
 }
+export function outputAt(row,id,atom){
+  const v=resolve(row,id,atom.form)
+  return v===null&&atom.backup?resolve(row,atom.backup,atom.form):v
+}
 export function evaluate(row,atom){
   insist(validSlot(atom),'Invalid part.')
   if(!atom.via.length)return [{value:separators[atom.form],via:[]}]
   const by=new Map()
   for(const id of atom.via){
-    const v=resolve(row,id,atom.form)
+    const v=outputAt(row,id,atom)
     if(!by.has(v))by.set(v,[])
     by.get(v).push(id)
   }
@@ -142,7 +146,7 @@ export function opportunity(i,step=1600){
 export function decision(atom,rows,indices,mode='time',step=1600){
   insist(validSlot(atom)&&['time','depth','first','balanced'].includes(mode)&&Number.isInteger(step)&&step>=800&&step<=12000,'Invalid planning options.')
   if(atom.via.length<=1||indices.length===0)return null
-  const matrix=indices.map(i=>atom.via.map(v=>resolve(rows[i],v,atom.form)))
+  const matrix=indices.map(i=>atom.via.map(v=>outputAt(rows[i],v,atom)))
   const cache=new Map()
   const visit=mask=>{
     if(cache.has(mask))return cache.get(mask)
@@ -177,7 +181,7 @@ export function spaceSize(r){
 }
 export function describeAtom(atom){
   if(!atom.via.length)return atom.form
-  return atom.form+' · '+atom.via.map(meaning).join(' or ')
+  return atom.form+' · '+atom.via.map(meaning).join(' or ')+(atom.backup?' · If missing, '+meaning(atom.backup):'')
 }
 export function literals(s){
   return s===null?'No match':s.replaceAll('\t','⇥').replaceAll(' ','·')
@@ -229,20 +233,42 @@ export class Rewrite{
     const p=this.plan().first
     insist(p&&number(option,p.options.length),'Choose a displayed answer.')
     const atoms=this.rule.atoms.slice()
-    atoms[p.slot]={form:atoms[p.slot].form,via:p.options[option].via}
+    atoms[p.slot]={...atoms[p.slot],via:p.options[option].via}
     const next=recipe(atoms)
     this.save()
     this.rule=next
   }
   restrict(k,id,generation){
+    this.narrow(k,[id],generation)
+  }
+  narrow(k,ids,generation){
     this.check(generation)
     const atom=this.rule.atoms[k]
-    insist(atom&&atom.via.includes(id),'Choose a retained meaning.')
+    insist(number(k,this.rule.atoms.length)&&atom&&Array.isArray(ids)&&ids.length&&
+      ids.every(id=>atom.via.includes(id))&&new Set(ids).size===ids.length,'Choose a retained meaning.')
     const atoms=this.rule.atoms.slice()
-    atoms[k]={form:atom.form,via:[id]}
+    atoms[k]={...atom,via:atom.via.filter(v=>ids.includes(v))}
     const next=recipe(atoms)
     this.save()
     this.rule=next
+  }
+  teachAgain(i,k,index,generation){
+    this.check(generation)
+    insist(number(i,this.rows.length)&&number(k,this.rule.atoms.length)&&this.rule.atoms[k].via.length,'Choose a field.')
+    const atoms=this.rule.atoms.slice()
+    atoms[k]=demonstrate(this.rows[i],index,atoms[k].form)
+    const next=recipe(atoms)
+    this.save()
+    this.rule=next
+  }
+  backup(k,id,generation){
+    this.check(generation)
+    const atom=this.rule.atoms[k]
+    insist(number(k,this.rule.atoms.length)&&atom&&atom.via.length&&(id===null||selector(id)),'Choose a backup meaning.')
+    const atoms=this.rule.atoms.slice()
+    atoms[k]={form:atom.form,via:atom.via,...(id===null?{}:{backup:id})}
+    const next=recipe(atoms)
+    this.save();this.rule=next
   }
   protect(i,generation){
     this.check(generation)
@@ -262,6 +288,16 @@ export class Rewrite{
     insist(number(token,this.rows[i].tokens.length)&&shape(this.rows[i].tokens[token].value,this.rule.atoms[k].form)!==null,'Choose a compatible field.')
     this.save();this.changes.set(pos,token)
   }
+  // A deliberately unlearned value. It takes priority even over an
+  // explicit fallback. It is never copied into the transferable recipe.
+  writeOnce(i,k,value,generation){
+    this.check(generation)
+    insist(number(i,this.rows.length)&&this.rows[i].tokens.length&&number(k,this.rule.atoms.length)&&
+      this.rule.atoms[k].via.length&&!this.protected.has(i),'Choose an editable field.')
+    insist(typeof value==='string'&&value.length<=limits.token&&(!value||readable(value))&&!/[\r\n\t]/.test(value),'Use a short, single line.')
+    this.save()
+    this.changes.set(this.key(i,k),value)
+  }
   undo(){
     const p=this.history.pop()
     if(!p)return false
@@ -276,7 +312,7 @@ export class Rewrite{
       let changedHere=false
       for(const [k,atom] of this.rule.atoms.entries()){
         const override=this.changes.get(this.key(i,k))
-        const options=override===undefined?evaluate(r,atom):[{value:shape(r.tokens[override].value,atom.form),via:[]}]
+        const options=override===undefined?evaluate(r,atom):[{value:typeof override==='string'?override:shape(r.tokens[override].value,atom.form),via:[]}]
         if(override!==undefined)changedHere=true
         const value=options.length===1?options[0].value:undefined
         parts.push(value)
