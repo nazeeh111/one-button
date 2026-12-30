@@ -2,6 +2,14 @@
 
 This release is a creative application and research preview. It is unsuitable as the sole means of communication, an emergency system or an unattended controller for consequential actions. A user can miss a prompt or choose an unintended action. Maintain an accessible alternative.
 
+## Workshop and two drafts
+
+Workshop uses a separate browser key, `one-button/workshop-v1`. The reader checks the stored version, fields, lengths and sizes before the first edit. An unreadable or changed library is protected against an ordinary overwrite. A racing write between the comparison and update can still cause data loss. Browser storage can be unavailable, cleared or shared with other scripts on the same origin. Save a backup. A library restore retains current access preferences. Undo is local to the session.
+
+An editable copy includes the project, all of its technique tables, unused scenes' settings and any private text in that project. A player includes the performed rows, visible art, captions, scene names and audio settings. Neither includes unrelated personal projects. A wording record includes both drafts, typed corrections and the final text. Share a finished text file if you do not wish to disclose that information. Local voice output and copying to the clipboard require explicit actions. Optional spoken scanning can reveal private words to bystanders.
+
+Treat downloaded or received HTML and JavaScript as executable software. Check its origin before opening. For exchanging untrusted project data, use validated Workshop JSON with the trusted editor. The public Ink Tide replay accepts only the built-in synthetic trace. A replay uses a temporary editor, with historical downloads captured as in-memory markers. The replay conveys no OS authority. [Developer boundary](workshop/SDK.md)
+
 ## Mac control preview
 
 The [native app](desktop/README.md) is experimental. It can issue real keyboard, pointer, application, menu and window requests after you explicitly connect a switch and grant Accessibility. This is broad access. Restrict it to software you have verified and trust. An ad-hoc signature is an integrity check, not a verified publisher identity. The app is not notarized. Do not disable OS protections. [Apple on access](https://support.apple.com/guide/mac-help/allow-accessibility-apps-to-access-your-mac-mh43185/mac) · [Apple on checking software](https://support.apple.com/en-us/102445)

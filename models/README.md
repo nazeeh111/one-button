@@ -2,6 +2,8 @@
 
 There are two trained artifacts, a local preference table and a symbolic learner. None needs a key or network connection. Training uses synthetic and authored data only. All original weights, examples and training code are under the repository's MIT license.
 
+[Workshop](../workshop/REPORT.md) has a separate trained mixture of 43 feature partitions, with independent [synthetic examples](../workshop/examples.json), [weights](../workshop/model.json) and [training code](../workshop/train.js). Verify this third artifact with `node workshop/train.js --check`. It ranks replies and previews hypothetical completions. It never controls another app.
+
 ## Director
 
 [Weights](director.js) · [Training procedure](../training/train.js) · [Curriculum](../training/director.js) · [Network](../src/net.js) · [Decoding](../src/ideas.js)

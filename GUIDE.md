@@ -1,5 +1,7 @@
 # Directing with one movement
 
+**New in Workshop** · [Take over Ink Tide](https://nazeeh111.github.io/one-button/ink.html), [teach a new rule](workshop/README.md) or [compare two drafts](https://nazeeh111.github.io/one-button/workshop.html?wording). Workshop opens separately and has its own library. This guide covers the original studio.
+
 For **computer control**, open the [Mac guide](desktop/README.md) or [web adapter guide](desktop/Browser/README.md). [Computer practice](https://nazeeh111.github.io/one-button/desktop.html) has four temporary tasks. Choose **Watch a correction** in the harbor. The studio and message keyboard are described below.
 
 [Open the studio](https://nazeeh111.github.io/one-button/) · [Untimed setup](https://nazeeh111.github.io/one-button/?pace) · [Try scanning without editing](https://nazeeh111.github.io/one-button/?trial&practice)

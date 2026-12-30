@@ -1,6 +1,15 @@
 # Release checks
 
-One Button 0.4.0 was developed and checked in a single implementation effort. There was **no participant study, switch hardware trial, independent replication by another team, clinical assessment or accessibility certification**. Separate implementations below refer to different code paths. The public release includes the source and data needed to challenge the results.
+One Button 0.5.0 was developed and checked in a single implementation effort. There was **no participant study, switch hardware trial, independent replication by another team, clinical assessment or accessibility certification**. Separate implementations below refer to different code paths. The public release includes the source and data needed to challenge the results.
+
+## Workshop evidence
+
+[Methods, verifier and limits](workshop/REPORT.md) · [Run the software checks](workshop/SDK.md#reproduce)
+
+- The independent Python mechanics replay checked 1,728 initial score trials, 864 revisions and 384 arbitrary drawings. The claim of minimal exceptions fixes a six-feature language and one table. The family-aware comparison reruns 1,728 cases with privileged distribution information. The open teacher loses to strong restricted representations on their own families.
+- Seven menu policies were replayed across 2,112 scenarios, including 384 new cases. A second solver checked 240 small menu optima against 162,480 ordered alternatives. Production controller trials cover 1,920 paths, including 384 deliberate wrong first selections. Timed wording traces cover 1,536 combinations. See [the raw records](workshop/benchmark/).
+- Ink Tide is a scripted switch performance. Two clock drivers reconstructed the edited movie and print. The 52-second presentation includes the complete 19.575-second film and compresses the longer selection process. The hosted page reached the exact decision before press 258. Choosing the opposite of the recorded decision advanced to beat three. Undo restored beat two and position five. This exposed a status label that listed extra positions. A regression test now limits this label to the positions offered.
+- The live Workshop was checked at desktop and phone sizes. A browser timeout left the decision count unchanged. A later click selected the contrary answer exactly once. Focus loss and waiting did not authorize a choice. A temporary example was used throughout. Offline copies were checked for valid script syntax, round-trip content, repeated saving, unused material and escaping. An actual browser download dialog, voice availability, real-time Workshop movie recording and file-opening behavior on another device are outside these tests.
 
 ## Desktop evidence
 
@@ -25,6 +34,7 @@ node scripts/models.js --check
 npm run check:research
 npm run audit
 npm run check:desktop
+npm run check:workshop
 python3 -B scripts/links.py
 git diff --exit-code -- docs demo models research/results
 ```
@@ -33,8 +43,8 @@ The build regenerates the studio, an interactive short, two players, demonstrati
 
 | Check | Observed result and boundary |
 |---|---|
-| Core tests | 131 passed. Includes stale saves, locks, lesson ambiguity, restoration, single-error search, malformed proposals, interruption recovery and file readback. |
-| Training | Both weight files and evaluation report reproduced. [Diagnostics](models/README.md) include weak performance on the authored film. |
+| Core tests | 165 passed. Includes stale saves, locks, lesson ambiguity, restoration, single-error search, malformed proposals, interruption recovery and file readback. |
+| Training | Both studio weight files, the evaluation report and the Workshop mixture reproduced. [Diagnostics](models/README.md) include weak performance on the authored film. |
 | Interoperability | A [standard-library Python reader](examples/model.py) matched 6,624 probabilities within 1e-12 and all 91 completion and letter-ranking cases. English examples only. |
 | Film and selection studies | The six original study scripts reproduced their published files. A [separate calculation](scripts/audit.py) checked 512 sessions, four full timing traces, 576 scope cases, 4,608 transfer rows, 256 repair cases, film duration and replay presses. |
 | Spelling | The two [writing comparisons](research/WRITING.md) contain 5,200 and 8,160 task records, with 4,160 shared. The Python reader recomputes aggregates and exact correction costs. A brute-force comparator checks 96 small optimization problems. |
@@ -73,7 +83,7 @@ An additional `npm run test:browser` script is supplied for an isolated Playwrig
 
 The interactive short is a self-contained HTML file. It uses a 38-second timeline and waits indefinitely for an ending choice after the first seven shots. [Tests](tests/premiere.test.js) compare each edit to its learned move, check identical opening shots, verify the offline project and move files and exercise undo. It is not included in the MP4 frame counts.
 
-The silent H.264 deliverables use the studio drawing functions and an offline renderer with FFmpeg 7.1. Each master was checked for frame count, dimensions and duration, decoded in full with FFmpeg configured to stop on errors, and sampled visually. Video byte identity across encoders and platforms is not assumed.
+The four earlier silent H.264 deliverables use the studio drawing functions and an offline renderer with FFmpeg 7.1. Each master was checked for frame count, dimensions and duration, decoded in full with FFmpeg configured to stop on errors, and sampled visually. Video byte identity across encoders and platforms is not assumed.
 
 | File | Resolution | Frames at 24 per second | Seconds |
 |---|---|---:|---:|
@@ -81,6 +91,7 @@ The silent H.264 deliverables use the studio drawing functions and an offline re
 | `a-question-takes-wing.mp4` | 1920 × 1080 | 528 | 22 |
 | `switch-replay.mp4` | 1280 × 720 | 1,386 | 57.75 |
 | `the-wrong-light.mp4` | 1280 × 720 | 933 | 38.875 |
+| `ink-tide.mp4` with AAC sound | 1280 × 720 | 1,248 | 52 |
 
 To render them from a source checkout, install the optional dependencies, place FFmpeg and ffprobe on the path and use a fresh output folder. The renderer refuses to overwrite an existing master.
 
@@ -89,6 +100,7 @@ node scripts/master.js
 node scripts/master.js --line
 node scripts/master.js --replay
 node scripts/harbor-film.js
+node scripts/ink-film.js --movie
 node scripts/film.js my-edited-film.onebutton.json dist/my-edit.mp4
 ```
 
@@ -114,6 +126,6 @@ Follow the [CLI guide](protocol/README.md). The sample Python planner left one d
 
 ### Package integrity
 
-A clean Git checkout can generate the application, models and source kit with `python3 -B scripts/package.py --kit-only`. The full command expects all four MP4s under `dist/`. For the Mac distribution, build the universal app, then use `python3 -B scripts/package.py --mac`. The packager reopens the bundle, compares its embedded resources to the checkout, verifies both architectures and checks the extracted code signature. The source kit has fixed file order and timestamps. The packager compares every member with the committed source. The studio, screening and practice HTML files match their committed Pages source byte for byte.
+A clean Git checkout can generate the application, models and source kit with `python3 -B scripts/package.py --kit-only`. The full command expects all five MP4s under `dist/`. For the Mac distribution, build the universal app, then use `python3 -B scripts/package.py --mac`. The packager reopens the bundle, compares its embedded resources to the checkout, verifies both architectures and checks the extracted code signature. The source kit has fixed file order and timestamps. The packager compares every member with the committed source. The studio, screening and practice HTML files match their committed Pages source byte for byte.
 
 Download the release assets into a single folder and run `shasum -a 256 -c SHA256SUMS` on macOS or `sha256sum -c SHA256SUMS` on Linux. A checksum only verifies bytes against that reference. The manifest carries no digital signature.

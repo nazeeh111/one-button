@@ -4,10 +4,10 @@ Start with a task someone wants to complete. Write down what the person must con
 
 ## Change the application
 
-- Edit source under `src` and `protocol`. Run `npm run build` to regenerate the tracked distribution. Keep the runtime self-contained. A normal build or check needs no download.
+- Edit source under `src`, `workshop`, `desktop` and `protocol`. Run `npm run build` to regenerate the tracked distribution. Keep the runtime self-contained. A normal build or check needs no download.
 - Keep every studio operation reachable through scanning, including cancellation and correction. A held key, silence or focus loss must never perform an edit. Verify the smallest usable screen you can test.
 - Keep proposals, hard protections and authorized writes distinct. Add a negative test for stale state and unintended changes. Include interruption and recovery checks when writing files.
-- Run `npm test`, `npm run check:research` and `npm run audit`. Follow [validation instructions](VALIDATION.md) for the optional DOM, browser and media checks. If a menu changes, inspect differences in the actual trace before updating a table.
+- Run `npm test`, `npm run check:workshop`, `npm run check:research` and `npm run audit`. Follow [validation instructions](VALIDATION.md) for the optional DOM, browser and media checks. If a menu changes, inspect differences in the actual trace before updating a table.
 - Provide a short switch route, the expected visible result, the tested device or simulator and any remaining limitations. Call out changed storage formats and verify that old data can be opened without writing first.
 
 ## Change a research claim

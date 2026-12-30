@@ -32,6 +32,8 @@ sh desktop/build.sh
 
 The app and a verified ZIP appear under `work/native`. The ordinary build targets this Mac. `sh desktop/build.sh --universal` builds optimized arm64 and x86_64 slices with a suitable SDK. Keep copies of settings before upgrading. The app does not install itself, enable permissions or add login items.
 
+The start screen includes **Workshop** and the original **Film studio**. They open bundled HTML pages in your default browser without a desktop-control connection. The browser handles storage and file prompts. [Create and transfer a technique](../workshop/README.md).
+
 ### Practice and connect
 
 Open **One Button.app**. Select **Try the desktop**. Use the same key twice, once to wake the highlight and once to choose. Start with **Controls → Select all**, then review **Press Select all**. Choose **Write** and complete a word. **Review text** lets you inspect the draft and then insert it. **Apps & windows → Switch app** offers a calculator, a light table for dragging, and a reading room. This sandbox is isolated from real documents and the system clipboard.

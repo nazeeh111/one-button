@@ -29,7 +29,7 @@ function speak(words){
 }
 function getStore(){try{return window.localStorage}catch{return null}}
 export function launch(params,store,embedded=null,examples=[]){
-  const lesson=params.has('lesson')||params.has('rows'),blank=params.has('empty')
+  const lesson=params.has('lesson')||params.has('rows')||params.has('facts'),blank=params.has('empty')
   const demo=params.has('demo')&&examples.length>0
   const sandbox=params.has('trial')||params.has('wording')||lesson||blank||demo||embedded!==null
   const archive=new Archive(sandbox?null:store)
@@ -320,6 +320,7 @@ export function mount(model,ink=null){
   if(embedded!==null)app.toast=archive.notice
   if(special)storyHome(app,ink,done=>play(documentary(ink),done),take)
   else if(params.has('wording')&&!embedded)app.wordStart(exampleWording())
+  else if(params.has('facts')&&!embedded)app.builder(0,app.work.rules[0],()=>app.home())
   else if(params.has('rows')&&!embedded)app.startGroup()
   else if(params.has('lesson')&&!embedded)app.teach()
   else app.home()

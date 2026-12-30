@@ -1,4 +1,5 @@
-import {Navigation,item,goBack,pad,dots,light,detail} from './navigation.js'
+import {item,goBack,pad,dots,light,detail} from './navigation.js'
+import {Builder} from './builder.js'
 import {known,range,neighborhood,situation,stage} from './core.js'
 import {copy,same,rule,shot,newWork,addProject,limits,composeTrack,forgetRule,mergeRules,revise,transform,rowsFor,suggest,manufacture,modes} from './project.js'
 import {Lesson} from './encounters.js'
@@ -33,7 +34,7 @@ export function localize(before,after,index){
   }
   return {shared,work:next}
 }
-export class Lessons extends Navigation{
+export class Lessons extends Builder{
   teach(){
     if(!this.scene)return this.addScene()
     const current=rowsFor(this.work,this.scene)
@@ -333,6 +334,7 @@ export class Lessons extends Navigation{
         item(op,label,'',()=>this.append(mergeRules(r,this.work.rules[j],op),back))),goBack(back)
     ],{rule:r})
     this.show('Build on this',r.name,[
+      item('facts','Choose what matters','Create a rule from just the facts you select',()=>this.builder(k)),
       this.work.rules.length<limits.rules&&item('combine','Combine two','Create a separate technique',()=>this.pickRule('Second technique',mix,back)),
       item('mirror','Mirror','Swap left and right',()=>change('mirror')),
       item('invert','Invert','Reverse known answers',()=>change('invert')),
