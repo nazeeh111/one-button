@@ -53,7 +53,7 @@ final class Bar:Plane {
         tileHeight=big ? 64:56
         let extra=page.note.count>88 || page.id=="teach"
         noteHeight=extra ? 38:20
-        draftHeight=page.draft==nil ? 0:46
+        draftHeight=page.draft==nil ? 0:page.largeMessage ? 184:46
         topHeight=52+noteHeight+draftHeight
         if let limit=heightLimit,currentRows>0 {
             tileHeight=min(tileHeight,max(44,floor((limit-topHeight-12)/CGFloat(currentRows))-6))
@@ -143,7 +143,8 @@ final class Bar:Plane {
             Ink.card(area,Ink.panel,radius:7)
             let value=text.isEmpty ? "Choose a letter or a word ending" :
                 p.id=="writer" && text.count>40 ? "…"+String(text.suffix(40)) : text
-            Ink.text(value,area.insetBy(dx:10,dy:8),size:17,weight:.medium,color:text.isEmpty ? Ink.muted:.white)
+            Ink.text(value,area.insetBy(dx:10,dy:8),size:p.largeMessage ? 28:17,weight:.medium,
+                     color:text.isEmpty ? Ink.muted:.white,wrap:p.largeMessage)
         }
     }
     override func mouseDown(with event:NSEvent){

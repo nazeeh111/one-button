@@ -1,5 +1,6 @@
 // Shared interaction engine. Both hosts present the same visible options.
 // There is no clipboard, filesystem, application or network interface here.
+import {ChoiceMenu,row,back} from '../protocol/choice.js'
 import {nextProbe} from '../protocol/probes.js'
 import {spellText} from '../protocol/spelling.js'
 import {Rewrite,readable,forms,separators,limits,range,parseSelection,recipe,demonstrate,separator,validRecipe,meaning,shape,describeAtom,evaluate,resolve,literals,insist,spaceSize} from '../protocol/rewrite.js'
@@ -29,8 +30,6 @@ export function loadCollection(raw){
   insist(v&&v.format===captureFormat&&Object.keys(v).length===2,'Unknown rewrite library.')
   return JSON.parse(collection(v.recipes)).recipes
 }
-const row=(id,title,detail,act,extra={})=>({id,title,detail,act,...extra})
-const back=(act,label='Back')=>row('back',label,'',act)
 const preview=s=>[...s].length<=25?s:[...s].slice(0,24).join('')+'…'
 const human=v=>v===null?'No match':literals(v)
 const symbol=form=>form==='space'?'Space':form==='tab'?'Tab':separators[form].trim()
@@ -45,8 +44,9 @@ function segments(text,width=24){
   const values=[...text]
   return values.length?range(Math.ceil(values.length/width)).map(i=>values.slice(i*width,i*width+width).join('')):['']
 }
-export class Session{
+export class Session extends ChoiceMenu{
   constructor(text,{step=1600,mode='time',library=[],exports=true}={}){
+    super(effects)
     this.lines=parseSelection(text)
     this.source=text
     insist(Number.isSafeInteger(step)&&step>=800&&step<=12000&&['first','time','depth'].includes(mode),'Invalid scan settings.')
@@ -57,20 +57,10 @@ export class Session{
     this.index=this.lines.findIndex(r=>r.tokens.length)
     this.atoms=[]
     this.lesson=null
-    this.pending=null
-    this.serial=0
-    this.items=[]
-    this.prompt=null
-    this.toast=''
     this.start()
   }
   get current(){return this.lines[this.index]}
   get parts(){return this.atoms.map(a=>guessFor(this.current,a)).join('')}
-  get state(){
-    const {prompt,serial,items,pending}=this
-    return {serial,...prompt,items:items.map(({id,title,detail,glimpse,draft})=>({id,title,detail,...(glimpse!==undefined?{glimpse}:{}),...(draft!==undefined?{draft}:{})})),
-      effect:pending?.effect??null}
-  }
   page(key,title,note,items,options={}){
     this.items=items.filter(Boolean)
     if(key!=='ask')this.predictions=null
@@ -83,40 +73,6 @@ export class Session{
       status:options.status??(view?.report[i].status||''),review:!!options.review}
     this.toast=''
     this.serial++
-  }
-  list(title,note,items,exit,options={}){
-    insist(items.length>0,'There are no available fields here.')
-    if(items.length<=6)return this.page('list',title,note,[...items,back(exit)],options)
-    let width=6
-    while(Math.ceil(items.length/width)>6)width*=6
-    const groups=[]
-    const again=()=>this.list(title,note,items,exit,options)
-    for(let i=0;i<items.length;i+=width){
-      const subset=items.slice(i,i+width)
-      groups.push(row('set'+i,(i+1)+' – '+(i+subset.length),preview(subset[0].title+' … '+subset.at(-1).title),
-        ()=>this.list(title,note,subset,again,options)))
-    }
-    this.page('groups',title,note,[...groups,back(exit)],options)
-  }
-  choose(id,serial){
-    insist(serial===this.serial&&!this.pending,'The choices changed. Check the current selection.')
-    const item=this.items.find(o=>o.id===id)
-    insist(item,'Choose a visible option.')
-    item.act()
-    return this.state
-  }
-  emit(effect,done){
-    insist(effects.includes(effect.kind)&&!this.pending,'Unknown host request.')
-    this.pending={effect:Object.freeze(effect),done}
-    this.serial++
-  }
-  resume(serial,ok){
-    insist(this.pending&&serial===this.serial&&typeof ok==='boolean','This review expired.')
-    const {done}=this.pending
-    this.pending=null
-    this.serial++
-    done(ok)
-    return this.state
   }
   exit(){
     if(!this.atoms.length&&!this.lesson)return this.emit({kind:'close'},()=>this.start())

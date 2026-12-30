@@ -357,62 +357,220 @@ class Rewrite{
 return {forms,separators,edges,rewriteFormat,limits,insist,range,readable,parseLine,parseSelection,selector,meaning,validSlot,validRecipe,recipe,loadRecipe,shape,demonstrate,separator,resolve,outputAt,evaluate,opportunity,decision,spaceSize,describeAtom,literals,Rewrite}
 })()
 
-OB["probes"]=(()=>{
-// Examples are a fixed public vocabulary independent of the source, saved
-// library, earlier choices and future document. No example is ever inserted.
-const {parseLine,edges,limits,decision,insist,validSlot,range}=OB["rewrite"]
+OB["choice"]=(()=>{
+// Every response refers to a current, visible option and a single menu
+// generation. A pending host effect freezes the menu until it is resolved.
+const {insist}=OB["rewrite"]
 
-const words='Bay Sun Fir Fox Cove Glen Ivy Oak Ray Elm Ink Sky Reed Dawn Oak Fern Peak Vale Tea Wind Pine West Holly Fern Iris Palm Zinc Tide Dune Rail Plum Ash'.split(' ')
-function token(digit,i){
-  return digit?String(i+1).padStart(2,'0'):words[i]
-}
-function examples(){
-  const lines=new Set()
-  for(const digit of [false,true]){
-    const one=token(digit,0),other=token(!digit,0)
-    for(let n=1;n<=limits.fields;n++){
-      const block=range(n).map(i=>token(digit,i))
-      lines.add(block.join(' '))
-      if(n>1){
-        lines.add([other,...block.slice(1)].join(' '))
-        lines.add([...block.slice(0,-1),other].join(' '))
-      }
-    }
-    for(const p of edges){
-      lines.add(p+' '+one);lines.add(one+' '+p)
-      // Short mixed cases are often easier to answer than absence.
-      lines.add(one+' '+p+' '+other)
-      lines.add(one+' '+p+' '+token(digit,1))
-    }
+const preview=s=>[...s].length<=25?s:[...s].slice(0,24).join('')+'…'
+const row=(id,title,detail,act,extra={})=>({id,title,detail,act,...extra})
+const back=(act,label='Back')=>row('back',label,'',act)
+
+class ChoiceMenu{
+  constructor(effects){
+    this.effects=effects
+    this.pending=null
+    this.serial=0
+    this.items=[]
+    this.prompt=null
+    this.toast=''
   }
-  for(let n=2;n<=5;n++){
-    for(let mask=1;mask<(1<<n)-1;mask++){
-      const w=range(n).map(i=>token(!!(mask&(1<<i)),i))
-      lines.add(w.join(' '))
-      if(n<=4)for(let j=1;j<n;j++)lines.add(w.slice(0,j).join(' ')+' / '+w.slice(j).join(' '))
+  get state(){
+    const {prompt,serial,items,pending}=this
+    return {serial,...prompt,items:items.map(({id,title,detail,glimpse,draft})=>({id,title,detail,...(glimpse!==undefined?{glimpse}:{}),...(draft!==undefined?{draft}:{})})),
+      effect:pending?.effect??null}
+  }
+  list(title,note,items,exit,options={}){
+    insist(items.length>0,'There are no available fields here.')
+    if(items.length<=6)return this.page('list',title,note,[...items,back(exit)],options)
+    let width=6
+    while(Math.ceil(items.length/width)>6)width*=6
+    const groups=[]
+    const again=()=>this.list(title,note,items,exit,options)
+    for(let i=0;i<items.length;i+=width){
+      const subset=items.slice(i,i+width)
+      groups.push(row('set'+i,(i+1)+' – '+(i+subset.length),preview(subset[0].title+' … '+subset.at(-1).title),
+        ()=>this.list(title,note,subset,again,options)))
     }
+    this.page('groups',title,note,[...groups,back(exit)],options)
   }
-  return Object.freeze([...lines].sort((a,b)=>a.length-b.length).map(parseLine))
-}
-let rows
-function probeLines(){return rows??=examples()}
-function probeFor(atom,mode='time',step=1600){
-  insist(validSlot(atom),'Check the chosen output part.')
-  if(atom.via.length<2)return null
-  const examples=probeLines()
-  const q=decision(atom,examples,range(examples.length),mode,step)
-  return q?{...q,example:examples[q.row].value}:null
-}
-function nextProbe(rule,mode='time',step=1600){
-  for(const [slot,a] of rule.atoms.entries()){
-    if(a.via.length<2)continue
-    const q=probeFor(a,mode,step)
-    if(q)return {...q,slot}
+  choose(id,serial){
+    insist(serial===this.serial&&!this.pending,'The choices changed. Check the current selection.')
+    const item=this.items.find(o=>o.id===id)
+    insist(item,'Choose a visible option.')
+    item.act()
+    return this.state
   }
-  return null
+  emit(effect,done){
+    insist(this.effects.includes(effect.kind)&&!this.pending,'Unknown host request.')
+    this.pending={effect:Object.freeze(effect),done}
+    this.serial++
+  }
+  resume(serial,ok){
+    insist(this.pending&&serial===this.serial&&typeof ok==='boolean','This review expired.')
+    const {done}=this.pending
+    this.pending=null
+    this.serial++
+    done(ok)
+    return this.state
+  }
 }
 
-return {probeLines,probeFor,nextProbe}
+return {row,back,ChoiceMenu}
+})()
+
+OB["utterance"]=(()=>{
+// A message is a row of literal spans, including the gaps. Only explicitly
+// retained examples inform which spans may change together. No target,
+// credentials, application command or permission belongs in an example.
+const {insist,readable,range}=OB["rewrite"]
+
+const wordLimits=Object.freeze({size:512,words:48,entries:12,examples:12,history:64,bytes:160000})
+const personalFormat='one-button.messages/1'
+const familyFormat='one-button.pattern/1'
+const index=(k,n)=>Number.isSafeInteger(k)&&k>=0&&k<n
+const keys=(o,list)=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).length===list.length&&list.every(k=>Object.hasOwn(o,k))
+const plainWords=(s,cap=wordLimits.size,empty=false)=>typeof s==='string'&&s.length<=cap&&(empty||s.trim().length>0)&&
+  (!s||readable(s)&&!/[\n\t\r]/.test(s))
+
+function spans(text){
+  insist(plainWords(text),'Choose one short printable line.')
+  const matches=[...text.matchAll(/[\p{L}\p{M}\p{N}_]+/gu)]
+  if(!matches.length)return Object.freeze(['',text,''])
+  const result=[]
+  let start=0
+  for(const [i,m] of matches.entries()){
+    const j=m.index,rest=i===wordLimits.words-1&&matches.length>wordLimits.words
+    const token=rest?text.slice(j):m[0]
+    result.push(text.slice(start,j),token)
+    start=j+token.length
+    if(rest)break
+  }
+  result.push(text.slice(start))
+  insist(result.join('')===text,'Message could not be split.')
+  return Object.freeze(result)
+}
+function validRow(row,width){
+  return Array.isArray(row)&&row.length===width&&width>=3&&width<=wordLimits.words*2+1&&width%2===1&&
+    range(width).every(i=>plainWords(row[i],wordLimits.size,true))&&plainWords(row.join(''))
+}
+function family(rows){
+  insist(Array.isArray(rows)&&rows.length>0&&rows.length<=wordLimits.examples,'Choose 1 to 12 personal examples.')
+  const n=rows[0]?.length
+  insist(range(rows.length).every(i=>validRow(rows[i],n))&&new Set(rows.map(r=>JSON.stringify(r))).size===rows.length,
+    'Check the wording and example alignment.')
+  return Object.freeze({format:familyFormat,rows:Object.freeze(rows.map(r=>Object.freeze([...r])))})
+}
+function checkFamily(f){
+  insist(keys(f,['format','rows'])&&f.format===familyFormat,'Unknown message format.')
+  return family(f.rows)
+}
+const startFamily=text=>family([spans(text)])
+function messages(families){
+  insist(Array.isArray(families)&&families.length<=wordLimits.entries,'Store up to 12 message patterns.')
+  const entries=range(families.length).map(i=>checkFamily(families[i]))
+  const raw=JSON.stringify({format:personalFormat,entries})
+  insist(raw.length<=wordLimits.bytes,'This message shelf is full.')
+  return raw
+}
+function readMessages(raw){
+  insist(typeof raw==='string'&&raw.length<=wordLimits.bytes,'The message shelf is too large.')
+  let value
+  try{value=JSON.parse(raw)}catch{throw Error('Could not read the message shelf.')}
+  insist(keys(value,['format','entries'])&&value.format===personalFormat,'Unknown message shelf.')
+  return Object.freeze(JSON.parse(messages(value.entries)).entries.map(checkFamily))
+}
+function forgetExample(f,i){
+  const checked=checkFamily(f)
+  insist(index(i,checked.rows.length),'Choose a saved example.')
+  return checked.rows.length===1?null:family(checked.rows.filter((_,j)=>i!==j))
+}
+const wordNumber=k=>(k+1)/2
+const slotName=k=>k%2?'Word '+wordNumber(k):k?'After word '+(k/2):'Before word 1'
+function partition(f){
+  const {rows}=checkFamily(f)
+  const group=new Map()
+  return Object.freeze(range(rows[0].length).map(i=>{
+    // Never assume an equal word and a punctuation span share a role.
+    const signature=JSON.stringify([i%2,...rows.map(r=>r[i])])
+    if(!group.has(signature))group.set(signature,i)
+    return group.get(signature)
+  }))
+}
+function inspectLink(f,left,right){
+  const {rows}=checkFamily(f)
+  insist(index(left,rows[0].length)&&index(right,rows[0].length),'Choose two positions.')
+  const contrast=rows.findIndex(r=>r[left]!==r[right])
+  return {sameRole:left%2===right%2,contrast,examples:rows.length,compatible:left%2===right%2&&contrast===-1}
+}
+
+class WordDraft{
+  constructor(input,at=0){
+    this.family=typeof input==='string'?startFamily(input):checkFamily(input)
+    insist(index(at,this.family.rows.length),'Choose a message.')
+    this.groups=partition(this.family)
+    this.base=at
+    this.row=this.family.rows[at]
+    this.past=[]
+    this.future=[]
+    this.generation=0
+    this.pending=null
+  }
+  get text(){return this.row.join('')}
+  get original(){return this.family.rows[this.base].join('')}
+  get parts(){return range(this.row.length)}
+  get words(){return this.parts.filter(k=>k%2)}
+  get changed(){return this.parts.filter(i=>this.row[i]!==this.family.rows[this.base][i])}
+  get seen(){return this.family.rows.findIndex(r=>r.every((v,i)=>this.row[i]===v))}
+  remember(){
+    if(this.seen>=0)return this.family
+    return family([...this.family.rows,this.row])
+  }
+  otherValues(k){
+    insist(index(k,this.row.length),'Choose a position.')
+    return [...new Set(this.family.rows.map(r=>r[k]))].filter(v=>v!==this.row[k])
+  }
+  scope(k){
+    insist(index(k,this.row.length),'Choose a position.')
+    const matches=!this.row[k]||!(k%2)?[]:this.words.filter(i=>k!==i&&this.row[k]===this.row[i])
+    const proposal=matches.map(i=>this.groups[k]===this.groups[i]?'1':'0').join('')
+    return Object.freeze({anchor:k,matches:Object.freeze(matches),proposal,generation:this.generation})
+  }
+  check(generation){insist(generation===this.generation,'The wording changed. Check this choice again.')}
+  preview(k,value,mask,generation){
+    this.check(generation)
+    insist(plainWords(value,wordLimits.size,true),'Choose printable text within the message limit.')
+    const scope=this.scope(k)
+    insist(typeof mask==='string'&&mask.length===scope.matches.length&&!/[^01]/.test(mask),'Check each repeated occurrence.')
+    const selected=[k,...scope.matches.filter((_,j)=>mask[j]==='1')].sort((a,b)=>a-b)
+    const row=[...this.row]
+    for(const i of selected)row[i]=value
+    const text=row.join('')
+    return Object.freeze({row:Object.freeze(row),mask,selected:Object.freeze(selected),old:this.text,text,generation,
+      allowed:validRow(row,this.row.length)&&this.row[k]!==value})
+  }
+  apply(k,value,mask,generation){
+    const p=this.preview(k,value,mask,generation)
+    insist(p.allowed,'Choose a change that leaves a nonempty message within the limit.')
+    this.past.push(this.row)
+    if(this.past.length>wordLimits.history)this.past.shift()
+    this.row=p.row
+    this.future=[]
+    this.generation++
+    return p.text
+  }
+  history(back,generation){
+    this.check(generation)
+    const [from,to]=back?[this.past,this.future]:[this.future,this.past]
+    insist(from.length,'No further change in that direction.')
+    to.push(this.row)
+    this.row=from.pop()
+    this.generation++
+    return this.text
+  }
+}
+
+return {wordLimits,personalFormat,familyFormat,plainWords,spans,validRow,family,checkFamily,startFamily,messages,readMessages,forgetExample,wordNumber,slotName,partition,inspectLink,WordDraft}
 })()
 
 OB["spelling"]=(()=>{
@@ -471,9 +629,453 @@ function spellText(host,validText,title,original,cap,save,leave,allowEmpty=false
 return {spellText}
 })()
 
+OB["scope"]=(()=>{
+// A proposal always includes the selected position. The mask describes
+// only the other occurrences in reading order, never hidden fields.
+const {insist,range}=OB["rewrite"]
+const inverse=bit=>bit==='1'?'0':'1'
+const toggle=(proposal,i)=>proposal.slice(0,i)+inverse(proposal[i])+proposal.slice(i+1)
+const valid=s=>typeof s==='string'&&s.length<=47&&!/[^01]/.test(s)
+
+function paths(proposal){
+  insist(valid(proposal)&&proposal,'Choose a nonempty group.')
+  const n=proposal.length,all='1'.repeat(n),none='0'.repeat(n)
+  const rows=[]
+  const add=(id,bits)=>{if(!rows.some(r=>r.bits===bits))rows.push({id,bits})}
+  add('suggested',proposal);add('only',none);add('all',all)
+  if(n>1)rows.push({id:'choose'})
+  if(n>=3)rows.push({id:'one'})
+  return rows
+}
+// Bit pairs are deliberately displayed as concrete word positions.
+// The response that agrees at both positions precedes the two nearby
+// corrections. Reversing the pair is always reachable.
+function pairChoices(bits){
+  insist(valid(bits)&&[1,2].includes(bits.length),'Choose one or two occurrences.')
+  return bits.length===1?[bits,inverse(bits)]:[bits,toggle(bits,0),toggle(bits,1),[...bits].map(inverse).join('')]
+}
+// Expose every correction even when it is also a direct shortcut.
+// Hierarchical ranges keep each search page at six choices plus Back.
+function sets(n){
+  insist(Number.isInteger(n)&&n>=1&&n<=47,'Check the group size.')
+  if(n<=6)return range(n).map(i=>[i])
+  let span=6
+  while(Math.ceil(n/span)>6)span*=6
+  return range(Math.ceil(n/span)).map(i=>range(Math.min(span,n-i*span)).map(j=>i*span+j))
+}
+
+return {inverse,toggle,paths,pairChoices,sets}
+})()
+
+OB["messages"]=(()=>{
+const {ChoiceMenu,row,back}=OB["choice"]
+const {wordLimits,plainWords,WordDraft,startFamily,checkFamily,partition,inspectLink,slotName,wordNumber,forgetExample,messages,readMessages}=OB["utterance"]
+const {range,insist}=OB["rewrite"]
+const {spellText}=OB["spelling"]
+const {paths,pairChoices,toggle}=OB["scope"]
+
+const sampleWords='Paint blue beside blue. Leave blue alone.'
+const trim=(s,width=25)=>[...s].length<=width?s:[...s].slice(0,width-1).join('')+'…'
+const literal=s=>s?s.replaceAll(' ','␣'):'〔empty〕'
+const describe=(r,k)=>r.map((s,j)=>j===k?'〔'+(s||'…')+'〕':s).join('')
+const valueName=s=>trim(literal(s))
+const noteFor=row=>trim(row.join(''),30)
+const address=list=>list.map(k=>wordNumber(k)).join(', ')
+const asLabel=rows=>rows.length+' example'+(rows.length===1?'':'s')
+const scopes=(d,k)=>d.scope(k)
+const actions=['close','useWords','keepWords','forgetWords','exportWords','speakWords']
+
+// This controller presents an individual message. It cannot speak, save,
+// send, open another app, or receive a global keystroke. Those are separate
+// decisions made in a trusted host after the corresponding visible review.
+class WordSession extends ChoiceMenu{
+  constructor({source='',library=[],limit=512,destination='',voice=false,portable=false,temporary=true,protected:locked=false,initial=null}={}){
+    super(actions)
+    insist(Number.isInteger(limit)&&limit>=1&&limit<=wordLimits.size,'Check the message limit.')
+    this.limit=limit
+    this.source=plainWords(source,limit)?source:''
+    this.destination=destination
+    this.voice=voice
+    this.portable=portable
+    this.temporary=temporary
+    this.locked=locked
+    this.library=readMessages(messages(library))
+    this.draft=null
+    this.saved=-1
+    if(initial)this.begin(checkFamily(initial))
+    else this.home()
+  }
+  get text(){return this.draft?.text??''}
+  page(key,title,note,items,opts={}){
+    this.items=items.filter(Boolean)
+    insist(this.items.length>=1&&this.items.length<=11&&new Set(this.items.map(i=>i.id)).size===this.items.length,'Invalid word menu.')
+    const d=this.draft
+    this.prompt={key,title,note:this.toast||note,line:0,maximum:1,review:!!opts.review,words:true,
+      original:opts.original??d?.original??'',proposed:opts.proposed??this.text,emphasis:opts.emphasis??'',
+      parts:opts.parts===undefined?d?.row??null:opts.parts,position:opts.position??null,selected:opts.selected??[],
+      examples:d?.family.rows.length??0,history:d?.past.length??0}
+    this.serial++
+    this.toast=''
+  }
+  home(){
+    this.draft=null
+    this.saved=-1
+    const again=()=>this.home()
+    this.page('words','My words',this.locked?'Existing messages are protected. Write a temporary message.':
+      'Changing one word can change others. You choose which follow. Saving your words is optional.',[
+      this.source&&row('current','Edit current text',trim(this.source),()=>this.begin(this.source),{draft:this.source}),
+      this.library.length&&row('saved','My messages',this.library.length+' patterns',()=>this.savedList()),
+      row('new','New message','Spell a line',()=>this.spell('New message','',s=>this.begin(s),again,false)),
+      row('example','Try a repeated word','An example about color',()=>this.begin(sampleWords),{draft:sampleWords}),
+      row('privacy','Privacy & learning',this.temporary?'Temporary':'Local shelf',()=>this.page('privacy','What changes together?',
+        'Matching words are a suggestion. Only a saved example teaches future messages. Saved examples include your full text.',[
+          this.library.length&&row('manage','Read or forget','Choose an example',()=>this.savedList()),
+          back(again)
+        ])),
+      row('exit','Close My words','Return without changing anything',()=>this.emit({kind:'close'},again))
+    ],{proposed:'',parts:null})
+  }
+  savedList(){
+    if(!this.library.length)return this.home()
+    const options=this.library.map((f,i)=>row('saved'+i,(i+1)+' · '+noteFor(f.rows[0]),asLabel(f.rows),()=>this.showFamily(i),
+      {draft:f.rows[0].join('')}))
+    this.list('My messages','Choose a pattern. You can inspect and forget examples separately.',options,()=>this.home())
+  }
+  showFamily(i){
+    const f=this.library[i]
+    const again=()=>this.showFamily(i)
+    const leave=()=>this.savedList()
+    const inspect=j=>{
+      const text=f.rows[j].join('')
+      this.page('sample','Example '+(j+1),asLabel(f.rows)+'. Your other messages will not change.',[
+        row('use','Use this example','Edit a copy',()=>this.begin(f,i,j)),
+        row('read','Read in parts','Exact wording',()=>this.read(text,()=>inspect(j))),
+        !this.locked&&row('remove','Forget this example','Review first',()=>this.removal(i,j,()=>inspect(j))),back(details)
+      ],{proposed:text,parts:f.rows[j]})
+    }
+    const details=()=>this.list('Saved examples','Read, edit or forget an example.',f.rows.map((r,j)=>
+      row('example'+j,(j+1)+' · '+noteFor(r),'',()=>inspect(j),{draft:r.join('')})),again)
+    this.page('personal','Message '+(i+1),asLabel(f.rows)+'. Your examples are kept exactly as you saved them.',[
+      row('use','Use first example','Make a copy to edit',()=>this.begin(f,i,0)),
+      row('examples','Read examples','Inspect or forget one',details),
+      this.portable&&row('export','Export this pattern','Contains message text',()=>this.export(f,again)),
+      !this.locked&&row('remove','Forget this pattern','Remove all its examples',()=>this.removal(i,null,again)),
+      back(leave)
+    ],{proposed:f.rows[0].join(''),parts:f.rows[0]})
+  }
+  removal(i,j,leave){
+    const current=this.library[i],remaining=j===null?null:forgetExample(current,j)
+    const next=this.library.slice()
+    if(remaining)next[i]=remaining
+    else next.splice(i,1)
+    const raw=messages(next)
+    const selected=j===null?current.rows[0]:current.rows[j]
+    const note=remaining?'Remove one saved example and recompute the links. Other copies and exports stay.':
+      'Remove this pattern and all its saved wording. Copies and exports stay.'
+    this.page('forget','Forget these words?',note,[
+      back(leave,'Cancel'),
+      row('forget','Forget permanently','No undo',()=>this.emit({kind:'forgetWords',library:raw},ok=>{
+        if(!ok)return leave()
+        this.library=readMessages(raw)
+        this.toast='Saved wording removed.'
+        this.savedList()
+      }))
+    ],{review:true,proposed:selected.join(''),parts:selected})
+  }
+  begin(input,saved=-1,at=0){
+    this.draft=new WordDraft(input,at)
+    this.saved=saved
+    this.edit()
+  }
+  edit(){
+    const d=this.draft
+    const again=()=>this.edit()
+    const history=backwards=>{d.history(backwards,d.generation);again()}
+    const canSave=!this.locked&&
+      (this.saved<0&&this.library.length<wordLimits.entries||this.saved>=0&&d.seen<0&&d.family.rows.length<wordLimits.examples)
+    const note=(d.seen>=0?asLabel(d.family.rows):d.changed.length+' parts changed')+'. '+(this.text.length>this.limit?
+      'Shorten this message to use it here.':'Only a saved example will affect future suggestions.')
+    this.page('message','Your message',note,[
+      row('change','Change a word','Keep the rest of the sentence',()=>this.positions(false)),
+      this.destination&&this.text.length<=this.limit&&row('use','Use this message',this.destination,()=>this.confirmText('useWords')),
+      row('show','Show large text','Choose Close to return',()=>this.large(again)),
+      this.voice&&row('speak','Speak aloud','Review first',()=>this.confirmText('speakWords')),
+      canSave&&row('remember',this.saved>=0?'Teach this example':'Save a pattern','Contains your words',()=>this.keep()),
+      d.past.length&&row('undo','Undo last change','Keep saved examples',()=>history(true)),
+      d.future.length&&row('redo','Redo','',()=>history(false)),
+      row('more','Edit & inspect','Gaps, links, exact text, new pattern',()=>this.more()),
+      row('leave','Go back','Return to My words',()=>{
+        if(this.saved>=0&&d.seen>=0)return this.home()
+        this.page('leave','Leave this draft?','Unsaved changes disappear. Saved examples stay.',[
+          back(again,'Keep editing'),row('leave','Leave this draft','',()=>this.home())
+        ],{review:true})
+      })
+    ])
+  }
+  large(exit){
+    const cells=[...this.text],count=Math.ceil(cells.length/54)
+    const page=i=>this.page('large','Show message',(i+1)+' of '+count+' · Choose Close to return.',[
+      i+1<count&&row('next','Next part','',()=>page(i+1)),
+      i&&row('prev','Previous part','',()=>page(i-1)),
+      row('hide','Close message','',exit)
+    ],{proposed:cells.slice(54*i,54*(i+1)).join(''),parts:null})
+    page(0)
+  }
+  more(){
+    const again=()=>this.more()
+    const d=this.draft
+    const start=s=>this.begin(s)
+    this.page('more','Edit & inspect','Every word and the spaces between them can change.',[
+      row('read','Read exact text','In short parts',()=>this.read(this.text,again)),
+      row('gaps','Spaces & punctuation','Also add text between words',()=>this.positions(true)),
+      row('links','Inspect word links','Where examples differ',()=>this.links(again)),
+      row('continue','Continue writing','Append or erase characters',()=>this.spell('Continue writing',this.text,
+        s=>this.reframe(s,start,again),again,false)),
+      row('split','Split words again','Start a new pattern',()=>this.reframe(this.text,start,again)),
+      this.portable&&row('export','Export current text','One personal example',()=>this.export(startFamily(this.text),again)),
+      this.saved>=0&&d.seen<0&&this.library.length<wordLimits.entries&&row('separate','Save as new pattern','Start a separate copy',()=>this.keep(true)),
+      back(()=>this.edit())
+    ])
+  }
+  reframe(text,yes,no){
+    this.page('reframe','Start a new pattern?','Separate the current words again. This clears draft history. Earlier saved examples stay.',[
+      back(no,'Cancel'),row('new','Start a new pattern','This draft only',()=>yes(text))
+    ],{proposed:text,review:true})
+  }
+  read(text,leave,title='Exact wording'){
+    const cells=[...text.replaceAll(' ','␣')]
+    const count=Math.max(1,Math.ceil(cells.length/26))
+    const page=i=>{
+      const value=cells.slice(26*i,26*(i+1)).join('')||'〔empty〕'
+      this.page('read',title,(i+1)+' of '+count+' · ␣ marks a space.',[
+        i+1<count&&row('next','Next part','',()=>page(i+1)),
+        i&&row('prev','Previous part','',()=>page(i-1)),back(leave,'Close text')
+      ],{proposed:value,emphasis:value,parts:null})
+    }
+    page(0)
+  }
+  confirmText(kind){
+    const text=this.text,speak=kind==='speakWords'
+    const leave=()=>this.edit()
+    const check=()=>this.page('confirm',speak?'Speak these words?':'Use these words?',
+      speak?'People nearby can hear this message. Press the switch again to stop.':
+      'Put a copy in '+this.destination+'. This does not send it.',[
+        back(leave,'Cancel'),
+        row('read','Read the full text','',()=>this.read(text,check)),
+        row('confirm',speak?'Speak now':'Use this wording',speak?'Local voice':this.destination,
+          ()=>this.emit({kind,after:text},()=>leave()))
+      ],{review:true})
+    check()
+  }
+  keep(separate=false){
+    const d=this.draft,existing=this.saved>=0&&!separate
+    let f
+    if(separate)f=startFamily(this.text)
+    else if(existing)f=d.remember()
+    else f=d.seen>=0?d.family:d.family.rows.length<wordLimits.examples?d.remember():startFamily(this.text)
+    const next=this.library.slice()
+    if(existing)next[this.saved]=f
+    else next.unshift(f)
+    let raw
+    try{raw=messages(next)}
+    catch{return this.page('full','Message shelf full','Forget an example or use this draft once.',[back(()=>this.edit())])}
+    const place=this.temporary?'in memory until this session ends':'on this device in readable form'
+    const save=()=>this.emit({kind:'keepWords',library:raw},ok=>{
+      if(ok){
+        this.library=readMessages(raw)
+        if(!existing)this.saved=0
+        if(separate)this.draft=new WordDraft(f)
+        else{d.family=f;d.groups=partition(f)}
+        this.toast='Saved '+asLabel(f.rows)+'. You can inspect or forget them in My messages.'
+      }
+      this.edit()
+    })
+    const read=()=>this.list('All examples','Every line shown here will be saved.',f.rows.map((r,i)=>
+      row('part'+i,(i+1)+' · '+noteFor(r),'',()=>this.read(r.join(''),read))),check)
+    const check=()=>this.page('save',existing?'Teach this example?':'Keep this pattern?',
+      'Store '+asLabel(f.rows)+' including all words '+place+'. This may change which words are suggested together.',[
+        back(()=>this.edit(),'Cancel'),row('read','Read all examples','',read),
+        row('confirm',existing?'Teach this example':'Save these words','Full wording',save)
+      ],{review:true})
+    check()
+  }
+  export(f,exit){
+    this.page('export','Save a private file?',asLabel(f.rows)+' including the full wording. Anyone with the file can read it.',[
+      back(exit,'Cancel'),row('export','Save this file','Personal JSON',()=>this.emit({kind:'exportWords',library:JSON.stringify(f)},exit))
+    ],{review:true})
+  }
+  spell(title,original,save,exit,empty=true){
+    const convert=items=>items.filter(Boolean).map(v=>row(v.id,v.label,v.hint,v.act))
+    const temp={
+      show:(heading,note,items,{writing})=>{
+        this.page('writing',heading,temp.toast||note,convert(items),{proposed:writing+'▏',parts:null})
+        temp.toast=''
+      },
+      list:(heading,note,items,back,{writing})=>this.list(heading,note,convert(items),back,{proposed:writing+'▏'}),
+      toast:''
+    }
+    spellText(temp,plainWords,title,original,wordLimits.size,save,exit,empty)
+  }
+  positions(gaps){
+    const d=this.draft
+    const options=d.parts.filter(i=>gaps?i%2===0:i%2===1)
+    const again=()=>this.positions(gaps)
+    const items=options.map(k=>row('at'+k,gaps?slotName(k):wordNumber(k)+' · '+valueName(d.row[k]),
+      gaps?valueName(d.row[k]):scopes(d,k).matches.length?'Repeated word':'',()=>this.position(k,again),
+      {draft:describe(d.row,k)}))
+    this.list(gaps?'Choose a gap':'Choose a word',gaps?'Edit text between the words.':'Choose a specific occurrence. Numbers count words from the start.',
+      items,gaps?()=>this.more():()=>this.edit())
+  }
+  position(k,exit){
+    const d=this.draft,value=d.row[k]
+    const again=()=>this.position(k,exit)
+    const change=x=>this.startScope(k,x,again)
+    const options=d.otherValues(k).map((v,j)=>row('value'+j,valueName(v),'From an example',()=>change(v),{draft:describe(d.row.map((s,i)=>i===k?v:s),k)}))
+    const borrowed=[...new Set(d.words.map(i=>d.row[i]).filter(v=>v&&v!==value))]
+    this.page('position',slotName(k)+' · '+valueName(value),'Change one position, then decide which others follow.',[
+      ...options.slice(0,2),
+      row('spell','Spell new text','Keep later words',()=>this.spell('New text','',change,again,false)),
+      row('edit','Edit this part','Append or erase letters',()=>this.spell('Edit this part',value,change,again)),
+      value&&row('remove','Remove this part','Leave other words in place',()=>change('')),
+      borrowed.length&&row('borrow','Use another word','Already in this message',()=>this.list('Choose its new value','Words from this message.',borrowed.map((v,j)=>
+        row('word'+j,valueName(v),'',()=>change(v))),again)),
+      options.length>2&&row('values','All previous values',options.length+' available',()=>this.list('Values in examples','',options,again)),
+      row('read','Read this part','',()=>this.read(value,again,slotName(k))),back(exit)
+    ],{position:k,proposed:describe(d.row,k)})
+  }
+  links(exit){
+    const d=this.draft
+    const options=d.words.map(k=>{
+      const q=d.scope(k),n=q.matches.length
+      const select=()=>this.page('link',slotName(k)+' · '+valueName(d.row[k]),
+        n?'A difference in any saved example keeps that occurrence separate. A match is only a suggestion.':'No identical words elsewhere in the current text.',[
+          n&&row('inspect','Check each occurrence','',()=>this.list('Where they differ','Only saved examples count.',q.matches.map(j=>{
+            const proof=inspectLink(d.family,k,j)
+            const text=proof.contrast<0?'Agree in all examples':'Differ in example '+(proof.contrast+1)
+            const source=d.family.rows[Math.max(0,proof.contrast)]
+            return row('link'+j,slotName(j),text,()=>this.read(source.join(''),select,text))
+          }),select)),
+          row('change','Change this word','',()=>this.position(k,select)),back(again)
+        ],{position:k,proposed:describe(d.row,k)})
+      return row('at'+k,slotName(k)+' · '+valueName(d.row[k]),n?q.proposal.split('1').length+' together':'Only here',select)
+    })
+    const again=()=>this.links(exit)
+    this.list('Word links','Choose a word to see the examples behind the suggestion.',options,exit)
+  }
+  startScope(k,value,exit){
+    const d=this.draft,q=d.scope(k)
+    const n=q.matches.length
+    const apply=bits=>{
+      const p=d.preview(k,value,bits,q.generation)
+      if(!p.allowed)return this.page('invalid','Check this change','Make a different change and keep the entire message within 512 units.',[back(exit)])
+      d.apply(k,value,bits,q.generation)
+      this.edit()
+    }
+    if(!n)return apply('')
+    const variant=bits=>d.preview(k,value,bits,q.generation)
+    const note='Change '+valueName(d.row[k])+' to '+valueName(value)+'. The preview includes the selected word.'
+    const titleFor=bits=>bits===q.proposal&&bits.includes('1')&&bits.includes('0')?'Likely group':
+      !bits.includes('1')?'Only here':!bits.includes('0')?'All matches':'Selected words'
+    const opt=(bits,id)=>{
+      const p=variant(bits)
+      return row(id,titleFor(bits),'Words '+address(p.selected),()=>apply(bits),{draft:p.text})
+    }
+    const again=()=>this.page('scope','Which words follow?',note,[
+      ...paths(q.proposal).map(r=>r.id==='choose'?row('choose','Choose each','Every combination',()=>pairs('')):
+        r.id==='one'?row('one','One exception','Flip a single suggestion',single):opt(r.bits,r.id)),
+      row('read','Read suggestion','No new wording yet',()=>this.read(variant(q.proposal).text,again,'Proposed wording')),
+      back(exit)
+    ],{proposed:variant(q.proposal).text,position:k,selected:variant(q.proposal).selected})
+    const single=()=>this.list('Which one is different?','Toggle an occurrence in the suggested group.',q.matches.map((j,i)=>{
+      const bits=toggle(q.proposal,i)
+      return row('flip'+i,slotName(j),bits[i]==='1'?'Also change':'Leave alone',()=>apply(bits),{draft:variant(bits).text})
+    }),again)
+    const pairs=prefix=>{
+      if(prefix.length===n)return apply(prefix)
+      const j=prefix.length
+      const positions=q.matches.slice(j,j+2),shown=address(positions)
+      const options=pairChoices(q.proposal.slice(j,j+2)).map((bits,i)=>{
+        const current=prefix+bits,full=current+q.proposal.slice(current.length)
+        const change=positions.filter((_,m)=>bits[m]==='1')
+        const label=change.length?'Change '+address(change):'Keep as written'
+        return row('pair'+i,label,'Decide '+shown,()=>pairs(current),{draft:variant(full).text})
+      })
+      const preview=variant(prefix+q.proposal.slice(prefix.length))
+      this.page('pair','Words '+shown,'Choose these positions. Later ones still show the suggestion.',[
+        ...options,
+        j&&row('undo','Previous pair','',()=>pairs(prefix.slice(0,-2))),
+        back(again,'Restart scope')
+      ],{original:d.text,proposed:preview.text,position:k,selected:positions})
+    }
+    again()
+  }
+}
+
+return {sampleWords,WordSession}
+})()
+
+OB["probes"]=(()=>{
+// Examples are a fixed public vocabulary independent of the source, saved
+// library, earlier choices and future document. No example is ever inserted.
+const {parseLine,edges,limits,decision,insist,validSlot,range}=OB["rewrite"]
+
+const words='Bay Sun Fir Fox Cove Glen Ivy Oak Ray Elm Ink Sky Reed Dawn Oak Fern Peak Vale Tea Wind Pine West Holly Fern Iris Palm Zinc Tide Dune Rail Plum Ash'.split(' ')
+function token(digit,i){
+  return digit?String(i+1).padStart(2,'0'):words[i]
+}
+function examples(){
+  const lines=new Set()
+  for(const digit of [false,true]){
+    const one=token(digit,0),other=token(!digit,0)
+    for(let n=1;n<=limits.fields;n++){
+      const block=range(n).map(i=>token(digit,i))
+      lines.add(block.join(' '))
+      if(n>1){
+        lines.add([other,...block.slice(1)].join(' '))
+        lines.add([...block.slice(0,-1),other].join(' '))
+      }
+    }
+    for(const p of edges){
+      lines.add(p+' '+one);lines.add(one+' '+p)
+      // Short mixed cases are often easier to answer than absence.
+      lines.add(one+' '+p+' '+other)
+      lines.add(one+' '+p+' '+token(digit,1))
+    }
+  }
+  for(let n=2;n<=5;n++){
+    for(let mask=1;mask<(1<<n)-1;mask++){
+      const w=range(n).map(i=>token(!!(mask&(1<<i)),i))
+      lines.add(w.join(' '))
+      if(n<=4)for(let j=1;j<n;j++)lines.add(w.slice(0,j).join(' ')+' / '+w.slice(j).join(' '))
+    }
+  }
+  return Object.freeze([...lines].sort((a,b)=>a.length-b.length).map(parseLine))
+}
+let rows
+function probeLines(){return rows??=examples()}
+function probeFor(atom,mode='time',step=1600){
+  insist(validSlot(atom),'Check the chosen output part.')
+  if(atom.via.length<2)return null
+  const examples=probeLines()
+  const q=decision(atom,examples,range(examples.length),mode,step)
+  return q?{...q,example:examples[q.row].value}:null
+}
+function nextProbe(rule,mode='time',step=1600){
+  for(const [slot,a] of rule.atoms.entries()){
+    if(a.via.length<2)continue
+    const q=probeFor(a,mode,step)
+    if(q)return {...q,slot}
+  }
+  return null
+}
+
+return {probeLines,probeFor,nextProbe}
+})()
+
 OB["session"]=(()=>{
 // Shared interaction engine. Both hosts present the same visible options.
 // There is no clipboard, filesystem, application or network interface here.
+const {ChoiceMenu,row,back}=OB["choice"]
 const {nextProbe}=OB["probes"]
 const {spellText}=OB["spelling"]
 const {Rewrite,readable,forms,separators,limits,range,parseSelection,recipe,demonstrate,separator,validRecipe,meaning,shape,describeAtom,evaluate,resolve,literals,insist,spaceSize}=OB["rewrite"]
@@ -503,8 +1105,6 @@ function loadCollection(raw){
   insist(v&&v.format===captureFormat&&Object.keys(v).length===2,'Unknown rewrite library.')
   return JSON.parse(collection(v.recipes)).recipes
 }
-const row=(id,title,detail,act,extra={})=>({id,title,detail,act,...extra})
-const back=(act,label='Back')=>row('back',label,'',act)
 const preview=s=>[...s].length<=25?s:[...s].slice(0,24).join('')+'…'
 const human=v=>v===null?'No match':literals(v)
 const symbol=form=>form==='space'?'Space':form==='tab'?'Tab':separators[form].trim()
@@ -519,8 +1119,9 @@ function segments(text,width=24){
   const values=[...text]
   return values.length?range(Math.ceil(values.length/width)).map(i=>values.slice(i*width,i*width+width).join('')):['']
 }
-class Session{
+class Session extends ChoiceMenu{
   constructor(text,{step=1600,mode='time',library=[],exports=true}={}){
+    super(effects)
     this.lines=parseSelection(text)
     this.source=text
     insist(Number.isSafeInteger(step)&&step>=800&&step<=12000&&['first','time','depth'].includes(mode),'Invalid scan settings.')
@@ -531,20 +1132,10 @@ class Session{
     this.index=this.lines.findIndex(r=>r.tokens.length)
     this.atoms=[]
     this.lesson=null
-    this.pending=null
-    this.serial=0
-    this.items=[]
-    this.prompt=null
-    this.toast=''
     this.start()
   }
   get current(){return this.lines[this.index]}
   get parts(){return this.atoms.map(a=>guessFor(this.current,a)).join('')}
-  get state(){
-    const {prompt,serial,items,pending}=this
-    return {serial,...prompt,items:items.map(({id,title,detail,glimpse,draft})=>({id,title,detail,...(glimpse!==undefined?{glimpse}:{}),...(draft!==undefined?{draft}:{})})),
-      effect:pending?.effect??null}
-  }
   page(key,title,note,items,options={}){
     this.items=items.filter(Boolean)
     if(key!=='ask')this.predictions=null
@@ -557,40 +1148,6 @@ class Session{
       status:options.status??(view?.report[i].status||''),review:!!options.review}
     this.toast=''
     this.serial++
-  }
-  list(title,note,items,exit,options={}){
-    insist(items.length>0,'There are no available fields here.')
-    if(items.length<=6)return this.page('list',title,note,[...items,back(exit)],options)
-    let width=6
-    while(Math.ceil(items.length/width)>6)width*=6
-    const groups=[]
-    const again=()=>this.list(title,note,items,exit,options)
-    for(let i=0;i<items.length;i+=width){
-      const subset=items.slice(i,i+width)
-      groups.push(row('set'+i,(i+1)+' – '+(i+subset.length),preview(subset[0].title+' … '+subset.at(-1).title),
-        ()=>this.list(title,note,subset,again,options)))
-    }
-    this.page('groups',title,note,[...groups,back(exit)],options)
-  }
-  choose(id,serial){
-    insist(serial===this.serial&&!this.pending,'The choices changed. Check the current selection.')
-    const item=this.items.find(o=>o.id===id)
-    insist(item,'Choose a visible option.')
-    item.act()
-    return this.state
-  }
-  emit(effect,done){
-    insist(effects.includes(effect.kind)&&!this.pending,'Unknown host request.')
-    this.pending={effect:Object.freeze(effect),done}
-    this.serial++
-  }
-  resume(serial,ok){
-    insist(this.pending&&serial===this.serial&&typeof ok==='boolean','This review expired.')
-    const {done}=this.pending
-    this.pending=null
-    this.serial++
-    done(ok)
-    return this.state
   }
   exit(){
     if(!this.atoms.length&&!this.lesson)return this.emit({kind:'close'},()=>this.start())
@@ -960,15 +1517,18 @@ return {demonstrations,captureFormat,visibleLine,collection,loadCollection,Sessi
 OB["mac"]=(()=>{
 // One synchronous data port. The Mac loads this function from its bundled
 // source and passes inputs as JSON arguments. User data never becomes code.
+const {WordSession}=OB["messages"]
+const {readMessages,messages}=OB["utterance"]
 const {Session,collection,loadCollection,demonstrations}=OB["session"]
 const {describeAtom}=OB["rewrite"]
 function createReader(){
   let session=null
   return raw=>{
     try{
-      if(typeof raw!=='string'||raw.length>122880)throw Error('Bad packet')
+      if(typeof raw!=='string'||raw.length>620000)throw Error('Bad packet')
       const m=JSON.parse(raw)
       if(m.op==='clear'){session=null;return '{"ok":true}'}
+      if(m.op==='messages')return JSON.stringify({ok:true,library:messages(readMessages(m.library))})
       if(m.op==='canonical')return JSON.stringify({ok:true,library:collection(loadCollection(m.library))})
       if(m.op==='catalog'){
         const saved=loadCollection(m.library)
@@ -980,7 +1540,11 @@ function createReader(){
         return JSON.stringify({ok:true,library:collection(saved.filter((_,i)=>i!==m.index))})
       }
       if(m.op==='sample')return JSON.stringify({ok:true,text:demonstrations[0].text})
-      if(m.op==='open'){
+      if(m.op==='words'){
+        session=null
+        session=new WordSession({source:m.text,library:readMessages(m.library),destination:m.writing?'the writing draft':'',
+          temporary:m.temporary===true,protected:m.protected===true,voice:m.voice===true,portable:false})
+      }else if(m.op==='open'){
         session=null
         const library=loadCollection(m.library)
         session=new Session(m.text,{library,step:m.step,mode:m.mode,exports:false})

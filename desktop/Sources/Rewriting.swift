@@ -98,6 +98,12 @@ final class RewriteRuntime {
         return value
     }
     func check(_ library:String) -> String? {call(["op":"canonical","library":library])?.library}
+    func words(_ text:String,shelf:RewriteShelf,writer:Bool,voice:Bool)->RewriteFrame? {
+        guard shelf.personal else{return nil}
+        return call(["op":"words","text":text,"library":shelf.value,"temporary":shelf.temporary,
+                     "protected":shelf.protected,"writing":writer,"voice":voice])?.frame
+    }
+    func checkWords(_ raw:String)->String?{call(["op":"messages","library":raw])?.library}
     func catalog(_ value:String)->[[String]]?{call(["op":"catalog","library":value])?.catalog}
     func removing(_ value:String,_ index:Int)->String?{call(["op":"remove","index":index,"library":value])?.library}
     func sample()->String? {call(["op":"sample"])?.text}
@@ -117,29 +123,38 @@ final class RewriteRuntime {
 // does not require rewriting or copying a single existing profile.
 final class RewriteShelf {
     static let blank="{\"format\":\"one-button.rewrites/1\",\"recipes\":[]}"
+    static let noMessages="{\"format\":\"one-button.messages/1\",\"entries\":[]}"
+    let personal:Bool
+    var temporary:Bool{file==nil}
+    private var limit:Int{personal ? 524288:65536}
     private let file:URL?
+    private func validate(_ input:String,_ runtime:RewriteRuntime)->String?{
+        personal ? runtime.checkWords(input):runtime.check(input)
+    }
     private var original:Data?
     private(set) var protected=false
     private(set) var value=RewriteShelf.blank
     private func read(_ path:URL) throws->Data{
         let attributes=try FileManager.default.attributesOfItem(atPath:path.path)
         guard (attributes[.type] as? FileAttributeType) == .typeRegular,
-              let n=attributes[.size] as? NSNumber,n.intValue<=65536 else {throw Profile.Issue.invalid}
+              let n=attributes[.size] as? NSNumber,n.intValue<=limit else {throw Profile.Issue.invalid}
         return try Data(contentsOf:path)
     }
-    init(at url:URL?,runtime:RewriteRuntime){
+    init(at url:URL?,runtime:RewriteRuntime,personal:Bool=false){
+        self.personal=personal
         file=url
+        if personal {value=Self.noMessages}
         guard let path=url,FileManager.default.fileExists(atPath:path.path) else{return}
         do{
             let raw=try read(path)
-            guard let input=String(data:raw,encoding:.utf8),let canonical=runtime.check(input) else {throw Profile.Issue.invalid}
+            guard let input=String(data:raw,encoding:.utf8),let canonical=validate(input,runtime) else {throw Profile.Issue.invalid}
             value=canonical
             original=raw
         }catch{protected=true}
     }
     func update(_ proposed:String,runtime:RewriteRuntime)throws {
-        guard !protected,let canonical=runtime.check(proposed),sameUnits(canonical,proposed),
-              canonical.utf8.count<=65536 else{throw Profile.Issue.invalid}
+        guard !protected,let canonical=validate(proposed,runtime),sameUnits(canonical,proposed),
+              canonical.utf8.count<=limit else{throw Profile.Issue.invalid}
         if let path=file {
             let fm=FileManager.default
             let directory=path.deletingLastPathComponent()

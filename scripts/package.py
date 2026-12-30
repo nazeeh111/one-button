@@ -37,7 +37,7 @@ def put(path, data):
 def checkout():
     check(not git('status','--porcelain','--untracked-files=normal'), 'Commit all source changes first')
     head = git('rev-parse','HEAD').decode().strip()
-    allowed = {'assets','desktop','demo','docs','examples','fixtures','host','models','protocol','research','scripts','src','tests','training','workshop','rewrite'}
+    allowed = {'assets','desktop','demo','docs','examples','fixtures','host','models','protocol','research','scripts','src','tests','training','workshop','rewrite','words'}
     top = {'.gitignore','README.md','CREDITS.md','LICENSE','package.json','GUIDE.md','SECURITY.md',
            'CONTRIBUTING.md','VALIDATION.md','RELEASE.md'}
     with ZipFile(BytesIO(git('archive','--format=zip',head))) as archive:

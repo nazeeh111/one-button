@@ -1,14 +1,17 @@
 // One synchronous data port. The Mac loads this function from its bundled
 // source and passes inputs as JSON arguments. User data never becomes code.
+import {WordSession} from '../words/messages.js'
+import {readMessages,messages} from '../protocol/utterance.js'
 import {Session,collection,loadCollection,demonstrations} from './session.js'
 import {describeAtom} from '../protocol/rewrite.js'
 export function createReader(){
   let session=null
   return raw=>{
     try{
-      if(typeof raw!=='string'||raw.length>122880)throw Error('Bad packet')
+      if(typeof raw!=='string'||raw.length>620000)throw Error('Bad packet')
       const m=JSON.parse(raw)
       if(m.op==='clear'){session=null;return '{"ok":true}'}
+      if(m.op==='messages')return JSON.stringify({ok:true,library:messages(readMessages(m.library))})
       if(m.op==='canonical')return JSON.stringify({ok:true,library:collection(loadCollection(m.library))})
       if(m.op==='catalog'){
         const saved=loadCollection(m.library)
@@ -20,7 +23,11 @@ export function createReader(){
         return JSON.stringify({ok:true,library:collection(saved.filter((_,i)=>i!==m.index))})
       }
       if(m.op==='sample')return JSON.stringify({ok:true,text:demonstrations[0].text})
-      if(m.op==='open'){
+      if(m.op==='words'){
+        session=null
+        session=new WordSession({source:m.text,library:readMessages(m.library),destination:m.writing?'the writing draft':'',
+          temporary:m.temporary===true,protected:m.protected===true,voice:m.voice===true,portable:false})
+      }else if(m.op==='open'){
         session=null
         const library=loadCollection(m.library)
         session=new Session(m.text,{library,step:m.step,mode:m.mode,exports:false})

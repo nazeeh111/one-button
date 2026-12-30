@@ -54,6 +54,7 @@ extension Engine {
                 e.page(p)
             })
         }
+        if wordStorage != nil {rows.append(wordButton(t))}
         rows.append(Row("extras","123 • More","ellipsis"){e in e.extras(t)})
         rows.append(Row("return","Save for later","arrow.uturn.left"){e in e.routeStart=false;e.home("Draft kept in memory.")})
         var p=ViewPage("writer","Writing for "+t.name,"No clipboard. A separate review inserts the exact text.",rows,target:t)

@@ -1,5 +1,6 @@
 import {Navigation,item,goBack} from '../workshop/navigation.js'
 import {preferenceLabel} from '../src/scan.js'
+import {useMessages,receivedFamily} from '../words/host.js'
 import {Session,demonstrations} from './session.js'
 import {parseSelection,loadRecipe,describeAtom,limits,insist} from '../protocol/rewrite.js'
 
@@ -46,6 +47,7 @@ export class Station extends Navigation{
     this.show(first?'Teach by example':'Your text',
       first?'Try a credit style, then decide what to do with an extra name.':'Choose one line as an example. Change the order, formatting or meaning of each part.',[
       first&&item('credits','Try the credits',homeCredit,()=>this.begin('credits')),
+      item('words','My words','Speak, revise or save messages',()=>this.words()),
       library&&item('library','Use a saved rewrite',library+' available',()=>this.begin('library')),
       item('teach','Teach a rewrite','Choose the fields yourself',()=>this.begin()),
       this.pad.past.length&&item('undo','Undo','Restore previous text',()=>undo(true)),
@@ -56,6 +58,19 @@ export class Station extends Navigation{
       item('access','Access settings',clock(this.prefs.step)+' per choice',()=>this.access(()=>this.home())),
       item('rest','Pause','Resume when ready',()=>this.io.pause?.())
     ],{home:true,preview})
+  }
+  words(initial=null){
+    const pad=this.pad,first=pad.current
+    const close=()=>this.home()
+    return useMessages(this,{source:this.text,destination:'this text pad',store:pad.shelf.store,initial,close,apply:(text,version,back)=>{
+      if(version!==pad.version||first!==pad.current)return this.home('This pad changed. No message applied.')
+      if(text===first.text)return this.home('The wording is already on the pad.')
+      return this.confirm('Replace the pad?','This changes only your text here. Undo is available.','Replace pad',()=>{
+        if(pad.version!==version||pad.current!==first)return this.home('The source changed.')
+        pad.set({name:'My message',text})
+        this.home('Wording on the pad. Undo is available.')
+      },back,{preview:{before:short(first.text),after:short(text),label:'On this pad'},incoming:text})
+    }})
   }
   begin(kind=''){
     const text=this.pad.gate.read()
@@ -199,7 +214,9 @@ export class Station extends Navigation{
     const exit=()=>this.home()
     if(asRecipe){
       let value
-      try{value=loadRecipe(raw)}catch{throw Error('Choose a One Button rewrite file.')}
+      const personal=receivedFamily(raw)
+      if(personal)return this.confirm('Open a personal pattern?',personal.rows.length+' examples. The full wording will be visible. Nothing is saved automatically.','Inspect pattern',()=>this.words(personal),exit)
+      try{value=loadRecipe(raw)}catch{throw Error('Choose a One Button rewrite or personal pattern.')}
       const parts=value.atoms.map((a,i)=>item('part'+i,'Part '+(i+1),short(describeAtom(a)),()=>this.read(describeAtom(a),'Part '+(i+1),inspect)))
       const inspect=()=>this.list('Inspect technique','Read any part.',parts,open)
       const open=()=>this.show('Use this technique?',parts.length+' parts. It can only propose changes on this pad.',[

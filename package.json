@@ -1,6 +1,6 @@
 {
   "name": "one-button-studio",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "Control Mac apps, choose web controls, create films and write messages with one switch.",
   "private": true,
   "type": "module",

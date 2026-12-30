@@ -314,6 +314,7 @@ func routes() throws {
         testGeometry()
         testPlanner()
         try testRewriting()
+        try testMessages()
         print("\(checks) assertions passed. All effects isolated.")
     }
 }

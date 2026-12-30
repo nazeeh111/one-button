@@ -31,6 +31,7 @@ struct ViewPage {
     var draft:String?
     var emphasis:String?
     var isReview=false
+    var largeMessage=false
     var target:Target?
     init(_ id:String,_ title:String,_ note:String,_ rows:[Row],target:Target?=nil) {
         self.id=id;self.title=title;self.note=note;self.rows=rows;self.target=target
@@ -77,6 +78,11 @@ final class Engine {
     var recording:[Cue]?
     var guided:(route:Route,index:Int)?
     var previousText:(text:String,forTarget:Target)?
+    var wordStorage:(()->RewriteShelf?)?
+    var activeWords:RewriteShelf?
+    var speakMessage:((String,@escaping (Bool)->Void)->Void)?
+    var stopMessage:(()->Void)?
+    var voiceReturn:((Bool)->Void)?
     var rewriteRuntime:RewriteRuntime?
     var rewriteShelf:RewriteShelf?
     var rewriteSelection:Selection?
@@ -149,6 +155,7 @@ final class Engine {
     func homeRow()->Row {Row("home","Home","house"){e in e.home()} }
     func pauseRow()->Row {Row("rest","Rest","pause.fill"){e in e.rest()} }
     func rest(_ message:String="Resting. Press once to resume."){
+        if voiceReturn != nil {finishVoice(false);return}
         if current.live != nil {endLiveKey("Paused. Live key released.");return}
         if current.sweep != nil {abandonLine("Paused. No pointer action was sent.")}
         if current.round != nil {abandonContact("Paused. No action was sent.")}
@@ -179,6 +186,7 @@ final class Engine {
     func release(){clock.release()}
     func pulse(){
         guard !isWorking else{return}
+        if voiceReturn != nil {if clock.accept(now:time()){finishVoice(false)};return}
         if let key=current.live {livePulse(key);return}
         if let pass=current.sweep {linePress(pass,time());return}
         if current.round != nil {contactPress(time());return}
@@ -250,6 +258,7 @@ final class Engine {
         isWorking=false
         routeStart=false
         let target=port.target()
+        if activeWords != nil {closeWords()}
         if rewriteSelection != nil {rewriteRuntime?.clear();rewriteSelection=nil}
         if let saved=recovery,saved.after.target != target {recovery=nil}
         if lastApp != target?.app {next.observe(nil);lastApp=target?.app}
@@ -274,6 +283,10 @@ final class Engine {
             Row("settings","Setup","slider.horizontal.3"){e in e.setup()},
             pauseRow()
         ]
+        if wordStorage != nil,recording==nil,guided==nil,let t=target,!t.secure {
+            let position=rows.firstIndex(where:{$0.id=="grid"}) ?? rows.count
+            rows.insert(wordButton(t),at:position)
+        }
         if rewriteRuntime != nil,rewriteShelf != nil,port is SelectionPort,recording==nil,guided==nil {
             let position=rows.firstIndex(where:{$0.id=="routes"}) ?? rows.count
             rows.insert(Row("rewrite","Rewrite selection","text.badge.checkmark",detail:"Teach or reuse"){e in e.rewrites()},at:position)

@@ -1,6 +1,7 @@
 import {Lessons} from './lessons.js'
 import {item,goBack,detail,light,pad,dots} from './navigation.js'
 import {range,known,replaceChar,stage,cellEdit,gridFor} from './core.js'
+import {useMessages} from '../words/host.js'
 import {copy,limits,rule,shot,rowsFor,compiled,worlds,characters,colors,tempos,movements,cameras,takes,effects,instruments,pinsFromDrawing,emptyDrawing,iconDrawing,resizeScene,seconds,modes} from './project.js'
 import {pitch} from './sound.js'
 
@@ -97,7 +98,14 @@ export class Scenes extends Lessons{
       item('wording','Compare two drafts','Choose your own wording',()=>this.wording()),
       item('sound','Sound & notes',c.sound,()=>this.sound()),
       item('name','Name this scene','',()=>this.spell('Scene name',c.name,48,t=>this.updateScene(s=>{s.name=t},back),back)),
-      goBack(()=>this.home(),'Back to project')
+      goBack(()=>this.home(),'Back to project'),
+      item('words','My words','Use or teach a personal caption',()=>useMessages(this,{
+        store:this.archive.temporary?null:this.archive.store,source:c.caption,limit:160,destination:'this scene’s caption',close:back,
+        apply:(value,version,leave)=>{
+          if(this.archive.version!==version)return this.home()
+          this.confirm('Replace this caption?','A is the current caption. Undo restores it.','Use this caption',()=>caption(value),leave,{texts:[c.caption,value]})
+        }
+      }))
     ])
   }
   look(){

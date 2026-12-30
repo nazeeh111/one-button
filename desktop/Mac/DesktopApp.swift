@@ -21,7 +21,7 @@ final class SetupWindow:NSWindow {
 
 // The only two environments are the in-process practice desk and an
 // explicitly armed, permission-gated host. Entering setup unregisters it.
-final class DesktopApp:NSObject,NSApplicationDelegate,NSWindowDelegate {
+@MainActor final class DesktopApp:NSObject,NSApplicationDelegate,NSWindowDelegate {
     var setupWindow:SetupWindow!
     let practiceView=PracticeView(frame:.zero)
     let overlay=FloatingPanel(clickable:true)
@@ -49,6 +49,9 @@ final class DesktopApp:NSObject,NSApplicationDelegate,NSWindowDelegate {
     var timing:TimingBook?
     var rewriteRuntime:RewriteRuntime?
     var practiceShelf:RewriteShelf?
+    var practiceMessages:RewriteShelf?
+    var wordsFile:URL?
+    let messageVoice=MessageVoice()
     var savedShelf:RewriteShelf?
     var normal:Profile!
     let safeOnly=CommandLine.arguments.contains("--practice-only") ||
@@ -64,7 +67,9 @@ final class DesktopApp:NSObject,NSApplicationDelegate,NSWindowDelegate {
         if let reader=RewriteRuntime(bundled:Bundle.main.url(forResource:"rewrite",withExtension:"js")){
             rewriteRuntime=reader
             practiceShelf=RewriteShelf(at:nil,runtime:reader)
+            practiceMessages=RewriteShelf(at:nil,runtime:reader,personal:true)
             let folder=support?.appendingPathComponent("One Button Switch",isDirectory:true)
+            if !safeOnly {wordsFile=folder?.appendingPathComponent("messages.json")}
             savedShelf=RewriteShelf(at:safeOnly ? nil:folder?.appendingPathComponent("rewrites.json"),runtime:reader)
         }
         if !QA {statusItem()}
@@ -89,25 +94,31 @@ final class DesktopApp:NSObject,NSApplicationDelegate,NSWindowDelegate {
         input.changed={ [weak self] down in self?.switchEvent(down) }
         let center=NSWorkspace.shared.notificationCenter
         observers.append(center.addObserver(forName:NSWorkspace.didActivateApplicationNotification,object:nil,queue:.main){ [weak self] note in
-            guard let self=self,let app=note.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication,
-                  app.processIdentifier != getpid(),app.activationPolicy == .regular else{return}
-            self.lastExternal=app
-            if self.armed,!self.engine.isWorking,self.engine.context?.pid != app.processIdentifier {
-                self.engine.invalidate("App changed. Press to resume.")
+            MainActor.assumeIsolated {
+                guard let self=self,let app=note.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication,
+                      app.processIdentifier != getpid(),app.activationPolicy == .regular else{return}
+                self.lastExternal=app
+                if self.armed,!self.engine.isWorking,self.engine.context?.pid != app.processIdentifier {
+                    self.engine.invalidate("App changed. Press to resume.")
+                }
             }
         })
         for event in [NSWorkspace.willSleepNotification,NSWorkspace.sessionDidResignActiveNotification] {
             observers.append(center.addObserver(forName:event,object:nil,queue:.main){ [weak self] _ in
-                guard let self=self else{return}
-                if self.armed {self.welcome("Switch released. Reconnect when ready.",front:false)}
+                MainActor.assumeIsolated {
+                    guard let self=self else{return}
+                    if self.armed {self.welcome("Switch released. Reconnect when ready.",front:false)}
+                }
             })
         }
         observers.append(NotificationCenter.default.addObserver(forName:NSApplication.didChangeScreenParametersNotification,object:nil,queue:.main){[weak self] _ in
-            guard let self=self,self.armed else{return}
-            self.hideMarks()
-            self.engine.invalidate("Displays changed. Choose the target again.")
+            MainActor.assumeIsolated {
+                guard let self=self,self.armed else{return}
+                self.hideMarks()
+                self.engine.invalidate("Displays changed. Choose the target again.")
+            }
         })
-        let t=Timer(timeInterval:1/30,repeats:true){ [weak self] _ in self?.tick() }
+        let t=Timer(timeInterval:1/30,repeats:true){ [weak self] _ in MainActor.assumeIsolated { self?.tick() } }
         RunLoop.main.add(t,forMode:.common)
         timer=t
         if let previous=NSWorkspace.shared.frontmostApplication,previous.processIdentifier != getpid(){lastExternal=previous}
@@ -119,8 +130,9 @@ final class DesktopApp:NSObject,NSApplicationDelegate,NSWindowDelegate {
         if !armed && setupWindow != nil {setupWindow.makeKeyAndOrderFront(nil)}
         return true
     }
-    func applicationWillTerminate(_ n:Notification){ input.detach();bar?.silence();timer?.invalidate() }
+    func applicationWillTerminate(_ n:Notification){ input.detach();bar?.silence();messageVoice.stop();timer?.invalidate() }
     func windowShouldClose(_ sender:NSWindow)->Bool {
+        if engine?.voiceReturn != nil {engine.finishVoice(false)}
         if armed {welcome()}else {engine.quitPage()}
         return false
     }
@@ -156,6 +168,7 @@ final class DesktopApp:NSObject,NSApplicationDelegate,NSWindowDelegate {
         if down {engine.pulse()}else{engine.release()}
     }
     func attach(_ port:DesktopPort,profile:Profile){
+        messageVoice.stop()
         bar?.silence();bar?.removeFromSuperview()
         engine?.display=nil
         engine?.frameDisplay=nil
@@ -165,6 +178,22 @@ final class DesktopApp:NSObject,NSApplicationDelegate,NSWindowDelegate {
         rewriteRuntime?.clear()
         e.rewriteRuntime=rewriteRuntime
         e.rewriteShelf=port.practice ? practiceShelf:savedShelf
+        if let core=rewriteRuntime {
+            let temporary=safeOnly || (port.practice && !hero)
+            e.wordStorage={ [weak self] in
+                guard let self=self else{return nil}
+                if temporary {return self.practiceMessages}
+                return RewriteShelf(at:self.wordsFile,runtime:core,personal:true)
+            }
+        }
+        if messageVoice.available {
+            e.speakMessage={ [weak self] text,done in
+                guard let self=self else{done(false);return}
+                self.bar?.silence()
+                self.messageVoice.say(text,done)
+            }
+            e.stopMessage={ [weak self] in self?.messageVoice.stop() }
+        }
         engine=e
         e.display={ [weak self] in self?.present() }
         e.frameDisplay={ [weak self,weak e] in
@@ -210,6 +239,7 @@ final class DesktopApp:NSObject,NSApplicationDelegate,NSWindowDelegate {
         if !safeOnly {
             rows.append(Row("access","Control my Mac","macwindow",detail:seenPermission ? "Connect a switch":"Set up access"){e in e.action?(.begin(""))})
         }
+        if engine.wordStorage != nil {rows.append(engine.wordButton())}
         rows.append(Row("pace","Pace","timer",detail:String(format:"%.1f s",Double(engine.clock.step)/1000)){[weak self] _ in self?.pace()})
         if !safeOnly {
             rows.append(Row("film","Film studio","film",detail:"Bundled offline"){e in e.action?(.studio)})

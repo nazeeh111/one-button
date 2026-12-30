@@ -41,6 +41,18 @@ function save(data,name,type){
 
 export function preview(pad,p,lit){
   const v=p.view,f=v.frame,sample=lit?.view?.sample
+  if(v.message){
+    const f=v.message
+    const future=lit?.view?.draft
+    const updated=future??f.proposed
+    const base=f.parts?f.parts.join(''):f.original
+    const editing=['writing','read'].includes(f.key)
+    const shown=editing?f.proposed:base||updated||'Your words will appear here.'
+    return {name:'My words',rows:[{before:shown}],split:false,line:undefined,word:f,shown,
+      label:editing?f.title:future!==undefined?'If you choose '+lit.label:f.key==='words'?'Private display':'Your wording',
+      left:editing?'':updated&&base!==updated?updated:f.original!==base?f.original:'Choose a word to change it.',
+      right:'',count:0}
+  }
   let line=lit?.view?.line??v.line??f?.line
   const invented=f?.key==='probe'
   const before=sample?.text??v.incoming??pad.current.text
@@ -80,23 +92,53 @@ export function preview(pad,p,lit){
 
 export function mount(){
   let store=null
-  const ephemeral=new URLSearchParams(location.search).has('trial')
+  const params=new URLSearchParams(location.search)
+  const ephemeral=params.has('trial')||params.has('words')
   if(!ephemeral)try{store=window.localStorage}catch{}
   const pad=new Pad(demonstrations[0],new Shelf(store))
   const buttons=[]
-  let previous=-1,request=0,drive,tabbing=false,reading=false
+  let previous=-1,request=0,drive,tabbing=false,reading=false,speaking=null
   const held=new Set()
   const editor=new Station(pad,{
     changed:page=>drive.open(page),
     pause:()=>drive.rest(),
     speech:()=>!!localVoice(),
     retime:()=>{drive.stepFloor=0},
+    personalFile:body=>save(body+'\n','My-words.message.json','application/json'),
+    speakMessage:(message,done)=>{
+      const v=localVoice()
+      if(!v)return done(false)
+      drive.rest('ready')
+      const utterance=new SpeechSynthesisUtterance(message)
+      utterance.voice=v;utterance.lang=v.lang
+      const seat={done,start:now()}
+      speaking=seat
+      utterance.onend=()=>{if(speaking===seat)stopVoice(true)}
+      utterance.onerror=()=>{if(speaking===seat)stopVoice(false)}
+      by('speaking').hidden=false
+      text('said',message)
+      try{window.speechSynthesis.speak(utterance)}catch{stopVoice(false)}
+    },
     save
   })
+  function stopVoice(ok=false){
+    if(!speaking)return
+    const last=speaking
+    speaking=null
+    if(!ok)silence()
+    by('speaking').hidden=true
+    text('said','')
+    drive.scan.last=now()
+    last.done(ok)
+  }
   function documentView(p,lit){
     const view=preview(pad,p,lit)
     text('name',view.name)
-    text('size',view.rows.length===1?'1 line':view.rows.length+' lines')
+    const words=view.word
+    document.body.classList.toggle('word-view',!!words)
+    document.body.classList.toggle('full-message',words?.key==='large')
+    text('place',words?'Messages':'Rewrite')
+    text('size',words?(words.examples?words.examples+(words.examples===1?' example':' examples'):'One switch'):view.rows.length===1?'1 line':view.rows.length+' lines')
     text('label',view.label)
     text('original',view.left)
     text('proposed',view.right)
@@ -123,8 +165,23 @@ export function mount(){
       }
       return n
     })
-    scroller.replaceChildren(...entries)
-    scroller.scrollTop=oldTop
+    if(words){
+      const body=element('div',undefined,'message')
+      if(words.parts&&words.key!=='large'&&words.key!=='read'&&words.key!=='writing'){
+        words.parts.forEach((s,k)=>{
+          const token=element('span',s||'')
+          if(k%2===1){
+            token.className='term'
+            token.dataset.number=String((k+1)/2)
+            if(!s)token.textContent='∅'
+          }
+          if(words.selected.includes(k)||words.position===k)token.classList.toggle('marked',true)
+          body.append(token)
+        })
+      }else body.textContent=view.shown
+      scroller.replaceChildren(body)
+    }else scroller.replaceChildren(...entries)
+    scroller.scrollTop=words?.key==='writing'?scroller.scrollHeight:oldTop
     if(view.line!==undefined)reveal(scroller,entries[view.line])
     const compare=by('compare')
     compare.scrollTop=p.view.writing!==undefined||p.view.frame?.key==='writing'?compare.scrollHeight:0
@@ -143,7 +200,7 @@ export function mount(){
       by('rows').scrollTop=0
       text('mode',drive.layer==='recover'?'Rest & resume':drive.layer==='clarify'?'Check your choice':
         p.view.review?'Review':p.view.frame?.key==='probe'?'Optional test':p.view.frame?.key==='ask'?'Your decision':
-        p.view.frame?.key==='ready'?'Preview':p.view.home?'One switch':'Rewrite')
+        p.view.frame?.key==='ready'?'Preview':p.view.home?'One switch':p.view.message?'My words':'Rewrite')
       text('title',p.title)
       text('lead',p.toast||p.lead)
       buttons.length=0
@@ -182,7 +239,8 @@ export function mount(){
       rest?'Paused. Press once for slower options.':'Press Space or the button to start. Press again to choose.')
     text('privacy',pad.shelf.protected?'Saved library protected':pad.shelf.store?'Text stays in this tab · Saved rules stay in this browser':'Text and rules stay in this tab')
     if(editor.prefs.click)text('hint',running?'Click anywhere to choose. Wait to rest.':'Click anywhere to start or resume.')
-    const full=[p.title,p.toast||p.lead,p.view.passage,p.view.frame?.original,p.view.frame?.proposed].filter(Boolean).join('. ').replace(/([.?!])\. /g,'$1 ')
+    if(p.view.message)text('privacy',editor.messageShelf?.protected?'Saved words protected':editor.messageShelf?.store?'Saved messages contain full wording':'Messages in this tab only')
+    const full=[p.title,p.toast||p.lead,p.view.passage,p.view.message?.proposed,p.view.frame?.original,p.view.frame?.proposed].filter(Boolean).join('. ').replace(/([.?!])\. /g,'$1 ')
     const spoken=lit?[lit.label,lit.hint].filter(Boolean).join('. '):rest?'Paused. Press once to resume.':''
     text('notice',[kind==='page'?full:'',spoken].filter(Boolean).join('. '))
     if(editor.prefs.read&&spoken){
@@ -204,11 +262,13 @@ export function mount(){
   function schedule(){if(!request&&drive.scan.running)request=requestAnimationFrame(frame)}
   function pulse(){
     if(document.hidden||!drive.page)return
+    if(speaking){if(now()-speaking.start>=editor.prefs.guard)stopVoice(false);return}
     drive.press()
     schedule()
   }
   function pause(){
     held.clear()
+    if(speaking)stopVoice(false)
     if(reading){silence();reading=false}
     if(drive.scan.running)drive.rest('blur')
   }
@@ -219,7 +279,7 @@ export function mount(){
   }
   window.addEventListener('keydown',e=>{
     if(e.key==='Tab'){tabbing=true;return}
-    if(e.key==='Escape'){drive.rest();return}
+    if(e.key==='Escape'){if(speaking)stopVoice(false);else drive.rest();return}
     if(![' ','1','Enter','F13'].includes(e.key)||e.isComposing||e.ctrlKey||e.metaKey||e.altKey)return
     if(tabbing&&e.key==='Enter'&&e.target?.localName==='button')return
     tabbing=false
@@ -233,6 +293,7 @@ export function mount(){
   window.addEventListener('blur',pause)
   document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
   document.addEventListener('click',e=>{
+    if(speaking){e.stopImmediatePropagation();e.preventDefault();pulse();return}
     if(!editor.prefs.click||e.target===by('file')||e.target.closest?.('a[download]'))return
     e.stopImmediatePropagation();e.preventDefault()
     pulse()
@@ -255,7 +316,7 @@ export function mount(){
       file.value=''
       if(!selected||serial!==drive.serial)return
       try{
-        if(selected.size>16384)throw Error('too large')
+        if(selected.size>66000)throw Error('too large')
         const value=new TextDecoder('utf-8',{fatal:true}).decode(await selected.arrayBuffer())
         chooseFile(value,/\.json$/i.test(selected.name),serial)
       }catch{if(serial===drive.serial)editor.home('Choose a small UTF-8 text or rewrite file.')}
@@ -268,7 +329,8 @@ export function mount(){
     pause()
     chooseFile(e.clipboardData.getData('text/plain'),false,drive.serial)
   })
-  editor.home(pad.shelf.protected?'Existing library protected. Your text remains available.':'')
+  if(params.has('words'))editor.words()
+  else editor.home(pad.shelf.protected?'Existing library protected. Your text remains available.':'')
   if(location.protocol==='https:'&&location.hostname==='nazeeh111.github.io'&&location.pathname==='/one-button/rewrite.html'){
     const l=element('link')
     l.rel='manifest';l.href='./manifest.webmanifest';document.head.append(l)
