@@ -2,7 +2,7 @@ import Foundation
 
 // An isolated, functional desktop for learning the same controls. No external
 // windows, global key listener, saved documents, network or real clipboard.
-final class Practice:DesktopPort {
+class Practice:SelectionPort {
     var practice:Bool {true}
     var trusted=true
     var appIndex=0
@@ -134,6 +134,29 @@ final class Practice:DesktopPort {
             if s=="Last line"{lines=20}
         }
         onUpdate?()
+    }
+    private(set) var selectionReads=0
+    private(set) var replacementCount=0
+    func loadCredits(_ example:String){
+        guard appIndex==0,!secure,plainRewrite(example) else{return}
+        save();text=example;selected=true;focus="Body";revision+=1
+        onUpdate?()
+    }
+    func selectedText(at t:Target,checking expected:Selection?)->Selection?{
+        guard appIndex==0,selected,focus=="Body",!secure,target()==t else{return nil}
+        if let old=expected {
+            guard old.target==t,old.start==0,text.utf16.count==old.text.utf16.count else{return nil}
+        }
+        selectionReads+=1
+        return Selection(t,0,text)
+    }
+    func rewrite(_ old:Selection,with text:String)->Receipt{
+        guard plainRewrite(text),!sameUnits(text,old.text),
+              selectedText(at:old.target,checking:old)==old else{return .no("Practice selection changed.")}
+        save()
+        self.text=text;selected=true;replacementCount+=1
+        onUpdate?()
+        return .observed("The practice selection was replaced.")
     }
     func act(_ intent:Intent,at t:Target,then:@escaping (Receipt)->Void) {
         guard t==target(),trusted else{then(.no("Stale practice target."));return}

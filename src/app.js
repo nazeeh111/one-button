@@ -337,14 +337,16 @@ export function mount(cut=null){
   }
   function effect(action,data={}) {
     switch(action){
+      case 'rewrite':
       case 'workshop':{
         const local=location.protocol==='file:'
         const packaged=local&&/\/(One-Button|The-Eleventh-Shot)\.html$/.test(location.pathname)
-        const name=packaged?'Workshop.html':'workshop.html'
+        const title=action==='rewrite'?'Rewrite':'Workshop'
+        const name=(packaged?title:action)+'.html'
         const url=new URL(name,location.href)
         window.open(url.href,'_blank','noopener,noreferrer')
         rest()
-        editor.home('Workshop opens separately. Keep the Workshop file alongside the offline studio.')
+        editor.home(title+' opens separately. Keep the '+title+' file alongside the offline studio.')
         return
       }
       case 'desk-work':deskWork(data);return

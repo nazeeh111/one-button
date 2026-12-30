@@ -1,0 +1,158 @@
+import Foundation
+import JavaScriptCore
+
+// A separate capability. General control discovery never reads a text value.
+// Implementations must re-read both the anchored selection and the target
+// before a request. Swift String equality alone equates canonically equivalent
+// strings, which is too weak for document edits.
+func sameUnits(_ a:String,_ b:String)->Bool {a.utf16.elementsEqual(b.utf16)}
+func plainRewrite(_ text:String)->Bool {
+    guard !text.isEmpty,text.utf16.count<=4096 else{return false}
+    return text.unicodeScalars.allSatisfy{c in
+        switch c.value{
+        case 9,10,13:return true
+        case 0...8,11,12,14...31,127...159,0x2028...0x202e,0x2066...0x2069:return false
+        default:return true
+        }
+    }
+}
+struct Selection: Equatable {
+    let target:Target
+    let start:Int
+    let text:String
+    init?(_ t:Target,_ first:Int,_ value:String){
+        guard !t.secure,t.pid>0,first>=0,first<=Int.max-4096,plainRewrite(value) else{return nil}
+        target=t;start=first;text=value
+    }
+    static func ==(a:Selection,b:Selection)->Bool{
+        a.target==b.target && a.start==b.start && sameUnits(a.text,b.text)
+    }
+}
+protocol SelectionPort:DesktopPort {
+    func selectedText(at t:Target,checking expected:Selection?) -> Selection?
+    func rewrite(_ old:Selection,with text:String) -> Receipt
+}
+struct Recovery {
+    let after:Selection
+    let original:String
+}
+struct RewriteItem: Decodable {
+    let id:String
+    let title:String
+    let detail:String
+}
+struct RewriteRequest: Decodable {
+    let kind:String
+    let after:String?
+    let library:String?
+    let changed:Int?
+    let missing:Int?
+    let remaining:Int?
+    let parts:Int?
+    let number:Int?
+}
+struct RewriteFrame: Decodable {
+    let serial:Int
+    let key:String
+    let title:String
+    let note:String
+    let original:String
+    let proposed:String
+    let emphasis:String
+    let line:Int
+    let maximum:Int
+    let items:[RewriteItem]
+    let effect:RewriteRequest?
+    let review:Bool
+}
+private struct RewriteReply:Decodable {
+    let ok:Bool
+    let frame:RewriteFrame?
+    let library:String?
+    let text:String?
+}
+
+// A private interpreter, with no native callbacks or access to host APIs.
+// The only script is a built-in resource. No document, recipe, input or
+// label ever enters evaluateScript. All messages are plain JSON arguments.
+final class RewriteRuntime {
+    private let context:JSContext
+    private let bridge:JSValue
+    init?(bundled script:URL?) {
+        guard let path=script,let source=try? String(contentsOf:path,encoding:.utf8),
+              let ctx=JSContext(),let fn=ctx.evaluateScript(source),
+              ctx.exception==nil,fn.isObject else{return nil}
+        context=ctx
+        bridge=fn
+    }
+    private func call(_ data:[String:Any])->RewriteReply? {
+        guard JSONSerialization.isValidJSONObject(data),
+              let bytes=try? JSONSerialization.data(withJSONObject:data),
+              let argument=String(data:bytes,encoding:.utf8) else{return nil}
+        context.exception=nil
+        guard let result=bridge.call(withArguments:[argument]),context.exception==nil,result.isString,
+              let raw=result.toString(),raw.utf8.count<=512000,
+              let value=try? JSONDecoder().decode(RewriteReply.self,from:Data(raw.utf8)),value.ok else{return nil}
+        return value
+    }
+    func check(_ library:String) -> String? {call(["op":"canonical","library":library])?.library}
+    func sample()->String? {call(["op":"sample"])?.text}
+    func open(_ text:String,library:String,step:Int,mode:String="time")->RewriteFrame? {
+        call(["op":"open","text":text,"library":library,"step":step,"mode":mode])?.frame
+    }
+    func pick(_ id:String,_ serial:Int)->RewriteFrame?{
+        call(["op":"select","id":id,"serial":serial])?.frame
+    }
+    func finish(_ ok:Bool,_ serial:Int)->RewriteFrame?{
+        call(["op":"finish","serial":serial,"ok":ok])?.frame
+    }
+    func clear(){_ = call(["op":"clear"])}
+}
+
+// The library is distinct from the existing settings file so that upgrading
+// does not require rewriting or copying a single existing profile.
+final class RewriteShelf {
+    static let blank="{\"format\":\"one-button.rewrites/1\",\"recipes\":[]}"
+    private let file:URL?
+    private var original:Data?
+    private(set) var protected=false
+    private(set) var value=RewriteShelf.blank
+    private func read(_ path:URL) throws->Data{
+        let attributes=try FileManager.default.attributesOfItem(atPath:path.path)
+        guard (attributes[.type] as? FileAttributeType) == .typeRegular,
+              let n=attributes[.size] as? NSNumber,n.intValue<=65536 else {throw Profile.Issue.invalid}
+        return try Data(contentsOf:path)
+    }
+    init(at url:URL?,runtime:RewriteRuntime){
+        file=url
+        guard let path=url,FileManager.default.fileExists(atPath:path.path) else{return}
+        do{
+            let raw=try read(path)
+            guard let input=String(data:raw,encoding:.utf8),let canonical=runtime.check(input) else {throw Profile.Issue.invalid}
+            value=canonical
+            original=raw
+        }catch{protected=true}
+    }
+    func update(_ proposed:String,runtime:RewriteRuntime)throws {
+        guard !protected,let canonical=runtime.check(proposed),sameUnits(canonical,proposed),
+              canonical.utf8.count<=65536 else{throw Profile.Issue.invalid}
+        if let path=file {
+            let fm=FileManager.default
+            let directory=path.deletingLastPathComponent()
+            try fm.createDirectory(at:directory,withIntermediateDirectories:true,attributes:[.posixPermissions:0o700])
+            do {
+                let attrs=try fm.attributesOfItem(atPath:directory.path)
+                guard (attrs[.type] as? FileAttributeType) == .typeDirectory else{throw Profile.Issue.invalid}
+                let found:Data?
+                if (try? fm.attributesOfItem(atPath:path.path)) != nil {found=try read(path)}
+                else {found=nil}
+                guard found==original else{throw Profile.Issue.stale}
+                let bytes=Data(canonical.utf8)
+                try bytes.write(to:path,options:.atomic)
+                guard try read(path)==bytes else{throw Profile.Issue.stale}
+                original=bytes
+            }catch{protected=true;throw error}
+        }
+        value=canonical
+    }
+}

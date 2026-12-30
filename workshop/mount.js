@@ -3,6 +3,7 @@ import {newWork,teachingExample,compiled,rowsFor,palettes,limits,copy} from './p
 import {requireThat} from './core.js'
 import {item,goBack} from './navigation.js'
 import {Editor} from './editor.js'
+import {creditFilm,timelineText} from './credits.js'
 import {exampleWording} from '../protocol/wording.js'
 import {Surface,clockText} from './surface.js'
 import {Conductor} from './conductor.js'
@@ -31,14 +32,15 @@ function getStore(){try{return window.localStorage}catch{return null}}
 export function launch(params,store,embedded=null,examples=[]){
   const lesson=params.has('lesson')||params.has('rows')||params.has('facts'),blank=params.has('empty')
   const demo=params.has('demo')&&examples.length>0
-  const sandbox=params.has('trial')||params.has('wording')||lesson||blank||demo||embedded!==null
+  const sandbox=params.has('trial')||params.has('credits')||params.has('wording')||lesson||blank||demo||embedded!==null
   const archive=new Archive(sandbox?null:store)
   if(embedded!==null){
     const value=readPacket(embedded)
     requireThat(value.kind==='project','Choose a portable project.')
     archive.state.projects=[value.value]
     archive.notice='Portable copy. Save another editable copy to keep changes.'
-  }else if(demo)archive.state.projects=[examples[0]()]
+  }else if(params.has('credits'))archive.state.projects=[creditFilm()]
+  else if(demo)archive.state.projects=[examples[0]()]
   else if(lesson)archive.state.projects=[teachingExample()]
   else if(blank)archive.state.projects=[newWork()]
   return archive
@@ -319,6 +321,7 @@ export function mount(model,ink=null){
   if(archive.protected)app.toast=archive.notice
   if(embedded!==null)app.toast=archive.notice
   if(special)storyHome(app,ink,done=>play(documentary(ink),done),take)
+  else if(params.has('credits')&&!embedded)timelineText(app)
   else if(params.has('wording')&&!embedded)app.wordStart(exampleWording())
   else if(params.has('facts')&&!embedded)app.builder(0,app.work.rules[0],()=>app.home())
   else if(params.has('rows')&&!embedded)app.startGroup()

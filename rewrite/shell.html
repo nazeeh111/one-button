@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090a0a">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; worker-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Rewrite · One Button</title>
+<meta name="description" content="Show how one line should read, settle differences, then reuse your technique. A private text editor for one switch.">
+<meta property="og:title" content="Rewrite · One Button">
+<meta property="og:description" content="A private editor that learns a text operation from one example.">
+<meta property="og:url" content="https://nazeeh111.github.io/one-button/rewrite.html">
+<link rel="icon" href="data:image/svg+xml,%%FAVICON%%">
+<style id="face">%%FACE%%</style>
+<style>%%STYLE%%</style>
+</head>
+<body>
+<header>
+  <div id="identity">%%MARK%%<span>One Button</span></div>
+  <span id="place">Rewrite</span>
+  <nav aria-label="Shortcuts">
+    <button type="button" id="open" title="Optional file picker for plain text or a rewrite">Open file</button>
+    <button type="button" id="settings" aria-label="Access settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h4m4 0h8M4 17h8m4 0h4"/><circle cx="10" cy="7" r="2.5"/><circle cx="14" cy="17" r="2.5"/></svg><span>Access</span></button>
+    <button type="button" id="pause" aria-label="Pause scanning"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg><span>Pause</span></button>
+  </nav>
+</header>
+<main>
+  <section id="document" aria-label="Text and preview">
+    <div id="doc-head"><h1 id="name"></h1><span id="size"></span></div>
+    <div id="paper">
+      <div id="columns" hidden><span>Original</span><span>Proposed</span></div>
+      <div id="rows" tabindex="0" role="region" aria-label="Text on the pad"></div>
+    </div>
+    <div id="lens">
+      <div class="eyebrow"><span id="label"></span><span id="count"></span></div>
+      <div id="compare"><bdi id="original"></bdi><span id="arrow" aria-hidden="true">→</span><bdi id="proposed"></bdi></div>
+    </div>
+  </section>
+  <section id="panel" aria-label="Choices">
+    <div id="question">
+      <div class="eyebrow"><span id="mode"></span><span id="position"></span></div>
+      <h2 id="title"></h2>
+      <p id="lead"></p>
+    </div>
+    <div id="list" role="group" aria-labelledby="title"></div>
+    <button id="switch" type="button">
+      <span id="dot" aria-hidden="true"><span></span></span>
+      <span id="verb">Start highlight</span><kbd>Space</kbd>
+      <span id="track" aria-hidden="true"><span id="fill"></span></span>
+    </button>
+  </section>
+</main>
+<footer>
+  <span id="hint">Press Space to start. Press again to choose.</span>
+  <span id="privacy"></span>
+</footer>
+<p class="sr" role="status" aria-live="polite" aria-atomic="true" id="notice"></p>
+<input id="file" type="file" hidden accept=".txt,.json,text/plain,application/json">
+<noscript>Enable JavaScript to operate the switch and display your text.</noscript>
+<script id="licenses" type="application/json">%%LICENSES%%</script>
+<script>%%SCRIPT%%</script>
+</body>
+</html>

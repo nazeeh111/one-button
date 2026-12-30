@@ -1,6 +1,6 @@
 {
   "name": "one-button-studio",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Control Mac apps, choose web controls, create films and write messages with one switch.",
   "private": true,
   "type": "module",
@@ -21,6 +21,8 @@
     "test:timing": "node research/boundary.js --check",
     "master": "node scripts/master.js",
     "desk": "node host/one-button.js",
+    "check:rewrite": "node rewrite/score.js && node rewrite/backup.js && node rewrite/probes.js && python3 -B rewrite/audit.py && python3 -B rewrite/backup.py && python3 -B rewrite/probes.py",
+    "check:forward": "python3 -B workshop/benchmark/forward.py",
     "check:workshop": "node workshop/train.js --check && node workshop/benchmark/run.js && node workshop/benchmark/revision.js && node workshop/benchmark/reject.js && node workshop/benchmark/encounters.js && python3 -B workshop/benchmark/check.py && python3 -B workshop/benchmark/revisions.py && python3 -B workshop/benchmark/reject.py && node workshop/benchmark/dialogues.js && python3 -B workshop/benchmark/dialogues.py && node workshop/benchmark/controller.js && node workshop/benchmark/text.js && python3 -B workshop/benchmark/costs.py && node workshop/benchmark/oracles.js && python3 -B workshop/benchmark/oracles.py && node scripts/ink.js && node scripts/ink-film.js",
     "check:research": "node research/experiment.js --check && node research/boundary.js --check && node research/scope.js --check && node research/transfer.js --check && node research/revision.js --check && node research/checks.js --check && node research/proofread.js --check && node research/pairs.js --check && npm run check:rhythm",
     "audit": "python3 -B scripts/audit.py && python3 -B scripts/check_witness.py && python3 -B scripts/check_models.py && python3 -B scripts/audit_spelling.py && python3 -B scripts/audit_reviews.py && python3 -B scripts/check_pairs.py examples/selection.pairs.json && python3 -B scripts/audit_rhythm.py && python3 -B scripts/audit_return.py",

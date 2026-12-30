@@ -1,3 +1,4 @@
+import {timelineText} from './credits.js'
 import {Compare} from './compare.js'
 import {item,goBack,detail} from './navigation.js'
 import {copy,limits,newWork,addProject,example,teachingExample,modes,duration,rowsFor,compiled,renderable} from './project.js'
@@ -121,6 +122,7 @@ export class Editor extends Compare{
       item('memory','Saved techniques','Inspect, use or forget',()=>this.memory()),
       item('storage','Privacy & storage','This device only',()=>this.privacy()),
       item('rest','Pause scanning','Return with one press',()=>{this.home();this.io.rest?.()}),
+      this.scene&&item('rewrite','Rewrite scene text','Teach a change across the timeline',()=>timelineText(this)),
       this.io.studio&&item('studio','Film studio & writing','Leave Workshop',()=>this.confirm('Leave Workshop?',a.temporary?'Temporary work will be lost unless you export a copy.':'This project stays in this browser.','Open studio',this.io.studio,back)),
       goBack(()=>this.home())
     ])

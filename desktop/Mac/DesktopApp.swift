@@ -47,6 +47,9 @@ final class DesktopApp:NSObject,NSApplicationDelegate,NSWindowDelegate {
     var welcomeStatus=""
     var model:CompletionModel?
     var timing:TimingBook?
+    var rewriteRuntime:RewriteRuntime?
+    var practiceShelf:RewriteShelf?
+    var savedShelf:RewriteShelf?
     var normal:Profile!
     let safeOnly=CommandLine.arguments.contains("--practice-only") ||
         Bundle.main.bundleIdentifier=="io.github.nazeeh111.onebutton.practice"
@@ -58,6 +61,12 @@ final class DesktopApp:NSObject,NSApplicationDelegate,NSWindowDelegate {
         normal=Profile(at:safeOnly ? nil:support?.appendingPathComponent("One Button Switch",isDirectory:true).appendingPathComponent("preferences.json"))
         model=CompletionModel.read(Bundle.main.url(forResource:"models",withExtension:"json"))
         timing=TimingBook.read(Bundle.main.url(forResource:"rings",withExtension:"json"))
+        if let reader=RewriteRuntime(bundled:Bundle.main.url(forResource:"rewrite",withExtension:"js")){
+            rewriteRuntime=reader
+            practiceShelf=RewriteShelf(at:nil,runtime:reader)
+            let folder=support?.appendingPathComponent("One Button Switch",isDirectory:true)
+            savedShelf=RewriteShelf(at:safeOnly ? nil:folder?.appendingPathComponent("rewrites.json"),runtime:reader)
+        }
         if !QA {statusItem()}
         let rect=NSRect(x:0,y:0,width:1060,height:750)
         let win=SetupWindow(contentRect:rect,styleMask:[.titled,.closable,.miniaturizable,.resizable],backing:.buffered,defer:false)
@@ -153,6 +162,9 @@ final class DesktopApp:NSObject,NSApplicationDelegate,NSWindowDelegate {
         engine?.action=nil
         let e=Engine(port:port,profile:profile,model:model)
         e.timingBook=timing
+        rewriteRuntime?.clear()
+        e.rewriteRuntime=rewriteRuntime
+        e.rewriteShelf=port.practice ? practiceShelf:savedShelf
         engine=e
         e.display={ [weak self] in self?.present() }
         e.frameDisplay={ [weak self,weak e] in
@@ -202,6 +214,7 @@ final class DesktopApp:NSObject,NSApplicationDelegate,NSWindowDelegate {
         if !safeOnly {
             rows.append(Row("film","Film studio","film",detail:"Bundled offline"){e in e.action?(.studio)})
             rows.append(Row("workshop","Workshop","lightbulb",detail:"Invent a technique"){e in e.action?(.workshop)})
+            rows.append(Row("rewrite","Rewrite text","text.badge.checkmark",detail:"Local text pad"){e in e.action?(.rewrite)})
             rows.append(Row("screening","Direct a film","play.rectangle",detail:"The Eleventh Shot"){e in e.action?(.demo)})
         }
         rows.append(Row("quit","Quit","power"){e in e.quitPage()})
@@ -300,10 +313,10 @@ final class DesktopApp:NSObject,NSApplicationDelegate,NSWindowDelegate {
         case .quit:quit()
         case .settings:engine.setup()
         case .minimize:parked=true;engine.rest("Press to resume.");present()
-        case .studio,.workshop,.demo:
+        case .studio,.workshop,.demo,.rewrite:
             guard !safeOnly else{return}
             let name:String
-            if case .demo=op {name="eleven"}else if case .workshop=op {name="workshop"}else{name="studio"}
+            if case .demo=op {name="eleven"}else if case .workshop=op {name="workshop"}else if case .rewrite=op {name="rewrite"}else{name="studio"}
             if let url=Bundle.main.url(forResource:name,withExtension:"html"){
                 engine.rest("Opened a local page. Return here for setup.")
                 NSWorkspace.shared.open(url)

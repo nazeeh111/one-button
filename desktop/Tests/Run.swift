@@ -17,8 +17,8 @@ final class Pilot {
     var presses=0
     let d:Practice
     let e:Engine
-    init(_ profile:Profile=Profile(at:nil)){
-        d=Practice()
+    init(_ profile:Profile=Profile(at:nil),desk:Practice=Practice()){
+        d=desk
         d.traceForTests=true
         e=Engine(port:d,profile:profile,model:CompletionModel.read(URL(fileURLWithPath:"models/portable.json")))
         e.timingBook=TimingBook.read(URL(fileURLWithPath:"desktop/Web/rings.json"))
@@ -123,7 +123,9 @@ func testClock(){
     verify(p.e.lit?.id=="cancel","resting at confirmation resets to cancel")
     for _ in 0..<12 {p.now=p.e.clock.due;p.e.tick()}
     verify(!p.e.moving && p.d.calls.isEmpty,"silence")
-    p.go("cancel","home")
+    p.wake()
+    verify(p.e.current.id=="resume-scan" && p.e.clock.step>=4500,"automatic rest offers a slower path")
+    p.go("continue-here","cancel","home")
     print("Timing · held, bounced, late, missed and idle input")
 }
 
@@ -311,6 +313,7 @@ func routes() throws {
         testInput()
         testGeometry()
         testPlanner()
+        try testRewriting()
         print("\(checks) assertions passed. All effects isolated.")
     }
 }

@@ -6231,6 +6231,10 @@ function studioMenu(e,f){
       o('stay','Stay here',()=>e.home(),'ArrowLeft'),
       o('switch','Open Workshop',()=>e.effect('workshop'),'Lightbulb','New tab or local page')
     ],{noBack:true})
+    case 'rewrite':return menu('Rewrite','Teach a text operation from one example. Rewrite opens separately and sees only the text you give it.',[
+      o('stay','Stay here',()=>e.home(),'ArrowLeft'),
+      o('switch','Open Rewrite',()=>e.effect('rewrite'),'PencilLine','New tab or local page')
+    ],{noBack:true})
     case 'projects':return menu('Projects',plural(s.projects.length,'project')+' here. Open a project or create a separate copy.',[
       open('library-projects','Open project','FolderOpen'),
       room&&o('new-film','New film',()=>add('film'),'Film'),
@@ -6240,7 +6244,8 @@ function studioMenu(e,f){
       o('import','Open file',()=>e.effect('import'),'Upload','System file picker'),
       open('backup','Back up library','Download','Private file'),
       room&&o('starter','New starter film',()=>{b.addProject(intro());e.home('Started a fresh copy')},'Clapperboard'),
-      room&&o('line-film','A Question Takes Wing',()=>{b.addProject(lineFilm());e.show('line')},'PencilLine','Remix')
+      room&&o('line-film','A Question Takes Wing',()=>{b.addProject(lineFilm());e.show('line')},'PencilLine','Remix'),
+      open('rewrite','Rewrite text','PencilLine','Teach a text operation')
     ],{all:true})
     case 'line':return menu('A Question Takes Wing','One line becomes a star map, a fish and a pair of wings. Draw a new line and choose Redraw every figure to change all five shots.',[
       o('play','Watch the film',()=>e.play(),'Play','22 s'),
@@ -7735,14 +7740,16 @@ function mount(cut=null){
   }
   function effect(action,data={}) {
     switch(action){
+      case 'rewrite':
       case 'workshop':{
         const local=location.protocol==='file:'
         const packaged=local&&/\/(One-Button|The-Eleventh-Shot)\.html$/.test(location.pathname)
-        const name=packaged?'Workshop.html':'workshop.html'
+        const title=action==='rewrite'?'Rewrite':'Workshop'
+        const name=(packaged?title:action)+'.html'
         const url=new URL(name,location.href)
         window.open(url.href,'_blank','noopener,noreferrer')
         rest()
-        editor.home('Workshop opens separately. Keep the Workshop file alongside the offline studio.')
+        editor.home(title+' opens separately. Keep the '+title+' file alongside the offline studio.')
         return
       }
       case 'desk-work':deskWork(data);return

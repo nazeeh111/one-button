@@ -14,7 +14,9 @@ SOURCES = {
     'Resources/LICENSE':'LICENSE',
     'Resources/models.json':'models/portable.json',
     'Resources/rings.json':'desktop/Web/rings.json',
+    'Resources/rewrite.js':'desktop/Web/rewrite.js',
     'Resources/studio.html':'docs/index.html',
+    'Resources/rewrite.html':'docs/rewrite.html',
     'Resources/workshop.html':'docs/workshop.html',
     'Resources/eleven.html':'docs/eleven.html',
 }

@@ -33,7 +33,7 @@ enum Geometry {
     }
 }
 
-final class SystemPort:DesktopPort {
+final class SystemPort:SelectionPort {
     var practice:Bool {false}
     var trusted:Bool {AXIsProcessTrusted()}
     var foregroundID:Int32 {NSWorkspace.shared.frontmostApplication?.processIdentifier ?? 0}
@@ -216,6 +216,61 @@ final class SystemPort:DesktopPort {
             post([event],t,"Scroll sent",then:then)
         case .open:break
         }
+    }
+    // Only the dedicated "Read selection" and "Review replacement"
+    // paths request text. No AXValue, full document or clipboard is used.
+    // Fail closed on multiple selections, protected fields and ambiguous
+    // ranges. A generic AX client cannot promise atomicity or formatting.
+    private func selectedRange(_ node:AXUIElement)->CFRange?{
+        if let multiple=AX.attr(node,kAXSelectedTextRangesAttribute) {
+            guard let selections=multiple as? [AnyObject],selections.count==1 else{return nil}
+        }
+        guard let range=AX.attr(node,kAXSelectedTextRangeAttribute),
+              CFGetTypeID(range)==AXValueGetTypeID() else{return nil}
+        var value=CFRange(location:0,length:0)
+        guard AXValueGetValue(unsafeBitCast(range,to:AXValue.self),.cfRange,&value),
+              value.location>=0,value.location<=Int.max-4096,(1...4096).contains(value.length) else{return nil}
+        return value
+    }
+    private func textTarget(_ t:Target)->AXUIElement?{
+        guard trusted,!t.secure,!denied.contains(t.app),t.focus != "none",t.window != "none",
+              target()==t,let field=lastFocus,AX.pid(field)==t.pid,AX.enabled(field),!AX.secure(field),
+              AX.role(field)==kAXTextAreaRole,AX.writable(field,kAXSelectedTextAttribute),
+              (AX.attr(field,kAXFocusedAttribute) as? Bool)==true,
+              (AX.attr(field,"AXHidden") as? Bool) != true else{return nil}
+        return field
+    }
+    func selectedText(at t:Target,checking expected:Selection?)->Selection? {
+        guard let f=textTarget(t),let span=selectedRange(f),!AX.secure(f) else{return nil}
+        if let previous=expected {
+            guard previous.target==t,previous.start==span.location,
+                  previous.text.utf16.count==span.length else{return nil}
+        }
+        guard let text=AX.attr(f,kAXSelectedTextAttribute) as? String,text.utf16.count==span.length,
+              let second=selectedRange(f),span.location==second.location,span.length==second.length,
+              let after=textTarget(t),CFEqual(f,after) else{return nil}
+        return Selection(t,span.location,text)
+    }
+    func rewrite(_ old:Selection,with text:String)->Receipt {
+        let destination=old.target
+        guard plainRewrite(text),!sameUnits(text,old.text),
+              let current=selectedText(at:destination,checking:old),current==old,
+              let field=textTarget(destination),
+              let range=selectedRange(field),range.location==old.start,range.length==old.text.utf16.count,
+              !AX.secure(field),foregroundID==destination.pid else{
+            return .no("The selection changed or is unavailable. Nothing sent.")
+        }
+        let result=AXUIElementSetAttributeValue(field,kAXSelectedTextAttribute as CFString,text as CFString)
+        guard result == .success else{return .unknown("Check the selection. Replacement unconfirmed. No retry.")}
+        // A successful call often collapses the selection. Do not read an
+        // arbitrary new selection to verify it. Check only the expected span.
+        if let last=textTarget(destination),CFEqual(field,last),let span=selectedRange(last),
+           span.location==old.start,span.length==text.utf16.count,
+           let value=AX.attr(last,kAXSelectedTextAttribute) as? String,sameUnits(text,value),
+           target()==destination {
+            return .observed("Selected text matched the new wording. Check formatting.")
+        }
+        return .sent("Replacement requested. Inspect the result before continuing.")
     }
     private func activated(_ id:String,then:@escaping (Receipt)->Void){
         DispatchQueue.main.asyncAfter(deadline:.now()+0.25) {

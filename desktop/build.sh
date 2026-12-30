@@ -17,8 +17,9 @@ xcrun swiftc -module-cache-path "$cache" desktop/Build/Icon.swift -o "$out/icon"
 "$out/icon" "$out/OneButton.iconset" "$resources/OneButton.icns"
 cp models/portable.json "$resources/models.json"
 cp desktop/Web/rings.json "$resources/rings.json"
+cp desktop/Web/rewrite.js "$resources/rewrite.js"
 cp docs/index.html "$resources/studio.html"
-cp docs/eleven.html docs/workshop.html LICENSE CREDITS.md "$resources/"
+cp docs/eleven.html docs/workshop.html docs/rewrite.html LICENSE CREDITS.md "$resources/"
 set --
 for arch in $archs; do
     echo "Compiling for $arch"

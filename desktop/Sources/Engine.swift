@@ -45,6 +45,7 @@ enum LocalOperation {
     case minimize
     case studio
     case workshop
+    case rewrite
     case demo
 }
 
@@ -65,6 +66,8 @@ final class Engine {
     var status=""
     var ticket=0
     var paused=true
+    private var missedScan:Int?
+    private var resumeSpeed:Int?
     var isWorking=false
     var time:()->Int={Int(ProcessInfo.processInfo.systemUptime*1000)}
     var lastAction:Receipt?
@@ -73,6 +76,10 @@ final class Engine {
     var recording:[Cue]?
     var guided:(route:Route,index:Int)?
     var previousText:(text:String,forTarget:Target)?
+    var rewriteRuntime:RewriteRuntime?
+    var rewriteShelf:RewriteShelf?
+    var rewriteSelection:Selection?
+    var recovery:Recovery?
     var draft=""
     var draftHistory=[String]()
     var upper=false
@@ -161,7 +168,10 @@ final class Engine {
         if current.sweep != nil {lineFrame(time());return}
         if current.round != nil {contactFrame(time());return}
         if clock.tick(time()) {
-            if !clock.active {paused=true;status="Resting. Nothing was selected."}
+            if !clock.active {
+                paused=true;missedScan=ticket
+                status="Resting. Press once for slower choices. Nothing selected."
+            }
             display?()
         }
     }
@@ -174,7 +184,12 @@ final class Engine {
         let result=clock.press(shown.count,now:time(),checking:current.id=="late")
         switch result {
         case .ignored:break
-        case .wake:paused=false;status="";display?()
+        case .wake:
+            paused=false;status=""
+            if missedScan==ticket && (resumeSpeed==nil || current.id=="resume-scan") {
+                missedScan=nil
+                offerTime()
+            }else{display?()}
         case .pick(let i):select(i)
         case let .check(a,b):
             let choices=[shown[a],shown[b]]
@@ -189,6 +204,38 @@ final class Engine {
             page(p)
         }
     }
+    // A missed scan is not an answer. Start a separate, slower menu on the
+    // next edge. All of these changes are temporary and the draft stays put.
+    private func offerTime(){
+        let returning=current.id=="resume-scan"
+        if !returning {resumeSpeed=clock.step}
+        let prior=resumeSpeed ?? settings.step
+        let slower=SwitchClock.speeds.first(where:{$0>=4500 && $0>clock.step}) ?? 12000
+        clock.step=returning ? slower:max(prior,4500)
+        let nextSpeed=max(slower,clock.step)
+        let time=String(format:"%.1f seconds",Double(nextSpeed)/1000)
+        let same=Row("continue-here","Continue here","play"){e in
+            e.clock.step=prior;e.resumeSpeed=nil;e.pop()
+        }
+        var rows=[same]
+        if nextSpeed>prior {
+            rows.append(Row("more-time","Give me more time","tortoise",detail:time){e in
+                e.clock.step=nextSpeed;e.resumeSpeed=nil;e.pop()
+            })
+        }
+        rows.append(pauseRow())
+        if action != nil {
+            rows.append(Row("setup-again","Return to setup","switch.2",detail:"Review first"){e in
+                var p=ViewPage("leave-step","Return to setup?",
+                    "Release the switch and leave this step. Unconfirmed choices may be lost.",[
+                    e.backRow("Stay"),
+                    Row("leave","Leave this step","arrow.left"){e in e.action?(.setup)}
+                ],target:e.context)
+                p.isReview=true;e.page(p)
+            })
+        }
+        page(ViewPage("resume-scan","Take your time","Return at your usual pace or slow this session. Nothing has been approved.",rows,target:context),replace:returning)
+    }
     func select(_ i:Int,direct:Bool=false){
         guard shown.indices.contains(i) else {return}
         if direct {clock.stop()}
@@ -197,9 +244,13 @@ final class Engine {
         row.run(self)
     }
     func home(_ note:String=""){
+        missedScan=nil
+        if let prior=resumeSpeed {clock.step=prior;resumeSpeed=nil}
         isWorking=false
         routeStart=false
         let target=port.target()
+        if rewriteSelection != nil {rewriteRuntime?.clear();rewriteSelection=nil}
+        if let saved=recovery,saved.after.target != target {recovery=nil}
         if lastApp != target?.app {next.observe(nil);lastApp=target?.app}
         var rows=[Row]()
         if let plan=guided,plan.route.steps.indices.contains(plan.index) {
@@ -222,6 +273,10 @@ final class Engine {
             Row("settings","Setup","slider.horizontal.3"){e in e.setup()},
             pauseRow()
         ]
+        if rewriteRuntime != nil,rewriteShelf != nil,port is SelectionPort,recording==nil,guided==nil {
+            let position=rows.firstIndex(where:{$0.id=="routes"}) ?? rows.count
+            rows.insert(Row("rewrite","Rewrite selection","text.badge.checkmark",detail:"Teach or reuse"){e in e.rewrites()},at:position)
+        }
         if timingBook != nil {
             let position=rows.firstIndex(where:{$0.id=="grid"}) ?? 0
             rows.insert(Row("rings","Choose by ring","circle.dotted"){e in e.load(.controls,rings:true)},at:position)
