@@ -21,6 +21,7 @@ export class Conductor{
     this.page=page
     this.layer=layer
     this.serial++
+    if(this.scan.prefs.step!==this.editor.prefs.step)this.stepFloor=0
     this.scan.prefs=this.editor.prefs
     this.scan.floor=Math.max(this.stepFloor,layer==='recover'?4500:0,this.editor.prefs.read?3400:0)
     const size=page.items.length

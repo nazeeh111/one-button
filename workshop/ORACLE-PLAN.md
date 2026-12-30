@@ -1,0 +1,17 @@
+# How strong is the alternative if it knows the kind of idea?
+
+An exploratory analysis frozen after the main simulation, on the same projects. A limitation of the first autonomous baseline is that it draws on the fitted examples. Its ability to predict the task distribution is modest. A limitation of the open teacher is spending 30.6 questions on average on the second cold project even when some intentions could be expressed with a full eight-entry truth table. We should ask how much certainty costs and make tighter representations available by explicit choice.
+
+## Strong alternatives
+
+Give a comparator the hidden family, the public stage and, during transfer, all of the confirmed responses from the first project. Withhold the actual hidden choices and desired rendering. On the change-of-mind family give it even the exact change operator, including which feature matters. For each finite family enumerate the conditional distribution exactly. Neighborhood and exception projects have 256 equiprobable rules. Three-feature cases start with a mixture of 20 equally likely subsets times 256 equiprobable truth tables. Keep the multiplicity of functionally identical tables. The deliberately contrary family uses a single table shared across trials, so a family-aware model knows it in full. Condition on each observed first-project answer, then carry the rule through the specified change if any.
+
+Compare two optimal guesses. One maximizes the probability of a completely right grid. The other minimizes expected number of wrong cells, with no requirement that its cells be consistent with any rule. Compare empirical realized success to predicted probabilities. Charge an oracle corrector just one press per wrong cell with perfect error localization and direct replacement. Also compute the number of honest replies a teacher restricted to that correct finite family needs when asking only on the first situation on which all still-possible rules do not agree. This is a feasible privileged strategy. Do not call its query order globally optimal.
+
+In the uniform 64-bit family a full distribution may be intractable to enumerate. Use a provable upper bound on the best exact-guess probability by enumerating truthful binary paths through depth ten or the shortest finished path, whichever comes first. Report it separately. The family-aware teacher there is the ordinary universal teacher. Do not impute unknown Hamming costs or count an upper bound as a success.
+
+## Author-selected simplification
+
+Find a minimum number of input features consistent with a person's current answer table. Enumerate every equally small choice. Re-answer open combinations exactly, giving the person a way to say which facts matter on future projects. An implied choice is marked as derived, not a direct response. Declining the assumption must leave all original evidence intact.
+
+Audit every first-project table in the six original families. Check the smallest evidence-compatible features and the true features of the withheld table separately. How often does blindly choosing the first simplest compatible restriction make the second work impossible? Count membership across all tied restrictions and report the opportunity to select the actual full behavior by giving the correct set explicitly. Report how many questions it takes to complete a transferable rule under that user-supplied choice. No claim that a person knows the smallest set, can resolve invisible intent without explanation, or would favor this interface.

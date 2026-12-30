@@ -58,9 +58,10 @@ export class Lessons extends Navigation{
     const plan=lesson.choices(this.model,this.archive.learning,this.prefs.assist,this.prefs)
     if(!plan)return this.finishLesson(lesson)
     const first=plan.open[0]
+    const offered=plan.open.slice(0,Math.max(...plan.leaves.map(l=>l.bits.length)))
     const back=()=>this.question(lesson)
     const view={work:lesson.work,index:lesson.index,edit:true,row:first.y,column:first.x,
-      selected:plan.open.flatMap(q=>q.columns),groups:plan.open,decision:first,
+      selected:offered.flatMap(q=>q.columns),groups:offered,decision:first,
       summary:lesson.answered+' answered · '+lesson.history.length+' choices'}
     const places=q=>q.columns.map(x=>x+1).join(', ')
     const options=plan.leaves.map(leaf=>{

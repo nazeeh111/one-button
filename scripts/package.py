@@ -37,7 +37,7 @@ def put(path, data):
 def checkout():
     check(not git('status','--porcelain','--untracked-files=normal'), 'Commit all source changes first')
     head = git('rev-parse','HEAD').decode().strip()
-    allowed = {'assets','desktop','demo','docs','examples','fixtures','host','models','protocol','research','scripts','src','tests','training'}
+    allowed = {'assets','desktop','demo','docs','examples','fixtures','host','models','protocol','research','scripts','src','tests','training','workshop'}
     top = {'.gitignore','README.md','CREDITS.md','LICENSE','package.json','GUIDE.md','SECURITY.md',
            'CONTRIBUTING.md','VALIDATION.md','RELEASE.md'}
     with ZipFile(BytesIO(git('archive','--format=zip',head))) as archive:
@@ -52,7 +52,7 @@ def checkout():
             check(all((not s.startswith('.')) or s in ['.gitignore','.nojekyll'] for s in item.parts), 'Unexpected hidden file')
             check((info.external_attr >> 16) & 0o170000 != 0o120000, 'No linked files in release')
             source[info.filename] = archive.read(info)
-    for name in ['README.md','GUIDE.md','VALIDATION.md','docs/index.html','docs/eleven.html','docs/results.html','docs/desktop.html','docs/one-button-page.js','desktop/Web/rings.json','models/portable.json','LICENSE']:
+    for name in ['README.md','GUIDE.md','VALIDATION.md','docs/index.html','docs/eleven.html','docs/results.html','docs/desktop.html','docs/workshop.html','docs/ink.html','workshop/model.json','docs/one-button-page.js','desktop/Web/rings.json','models/portable.json','LICENSE']:
         check(name in source,'Missing '+name)
     return head, source
 
@@ -60,7 +60,7 @@ def checkout():
 def create_kit(head, source, version):
     data = BytesIO()
     root = 'one-button-'+version+'/'
-    body = {**source, 'One-Button.html':source['docs/index.html'], 'The-Eleventh-Shot.html':source['docs/eleven.html'], 'Computer-Practice.html':source['docs/desktop.html'], 'REVISION.txt':(head+'\n').encode()}
+    body = {**source, 'One-Button.html':source['docs/index.html'], 'The-Eleventh-Shot.html':source['docs/eleven.html'], 'Computer-Practice.html':source['docs/desktop.html'], 'Workshop.html':source['docs/workshop.html'], 'Ink-Tide.html':source['docs/ink.html'], 'REVISION.txt':(head+'\n').encode()}
     with ZipFile(data, 'w', compression=ZIP_DEFLATED, compresslevel=9) as package:
         for name in sorted(body):
             entry = ZipInfo(root+name, date_time=(2026,12,29,0,0,0))
@@ -83,6 +83,10 @@ def main(args):
     dest.mkdir(exist_ok=True)
     assets = {
         'One-Button.html':source['docs/index.html'],
+        'Workshop.html':source['docs/workshop.html'],
+        'Ink-Tide.html':source['docs/ink.html'],
+        'one-button-workshop-'+version+'.json':source['workshop/model.json'],
+        'ink-tide-making.vtt':source['demo/ink-tide-making.vtt'],
         'The-Eleventh-Shot.html':source['docs/eleven.html'],
         'one-button-'+version+'.zip':create_kit(head,source,version),
         'one-button-models-'+version+'.json':source['models/portable.json'],
@@ -102,13 +106,18 @@ def main(args):
         for name,w,h,n in [('when-the-sea-looked-up.mp4',1920,1080,816),
                            ('a-question-takes-wing.mp4',1920,1080,528),
                            ('switch-replay.mp4',1280,720,1386),
-                           ('the-wrong-light.mp4',1280,720,933)]:
+                           ('the-wrong-light.mp4',1280,720,933),
+                           ('ink-tide.mp4',1280,720,1248)]:
             path = dest/name
             check(path.is_file() and not path.is_symlink(), 'Render '+name+' first')
             command = ['stack+','media'] if args.stack else []
             probe = json.loads(subprocess.check_output(command+['ffprobe','-v','error','-show_entries',
                 'stream=codec_name,width,height,nb_frames,duration,r_frame_rate','-of','json',str(path)]))
-            stream, = probe['streams']
+            if name=='ink-tide.mp4':
+                stream,audio=probe['streams']
+                check(audio['codec_name']=='aac' and abs(float(audio['duration'])-52)<.001, 'Unexpected sound design track')
+            else:
+                stream,=probe['streams']
             check(stream['codec_name']=='h264' and stream['r_frame_rate']=='24/1' and
                   (stream['width'], stream['height'],int(stream['nb_frames']))==(w,h,n)
                   and abs(float(stream['duration'])-n/24)<.001, 'Unexpected media stream in '+name)

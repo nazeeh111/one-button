@@ -21,6 +21,10 @@ nav button{justify-content:center;border-radius:9px;min-width:44px;color:#d0d0d0
 nav button:not(:disabled):hover,#play:not(:disabled):hover,#pause:hover{background:#242424;color:#fff}
 #export{font-size:14px;font-weight:600;margin-left:14px;gap:8px;background:#202020;color:#f6f6f6;padding:9px 16px;border-radius:24px}
 #export svg{width:18px;height:18px}
+.in-step nav{visibility:hidden}
+#transport[hidden]+#info:not([hidden]){margin-top:18px}
+#transport[hidden]~#sequence{margin-top:16px}
+@media(max-width:640px){#transport[hidden]+#info:not([hidden]){margin-top:12px}}
 #export:hover{background:#333}
 main{display:grid;grid-template-columns:minmax(0,1fr) clamp(330px,29.4vw,438px);gap:var(--gap);padding-top:clamp(22px,3.1vw,48px);align-items:start}
 #desk{min-width:0}

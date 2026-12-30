@@ -12,7 +12,7 @@ const names={play:'Play',resume:'Play',pause:'Pause',back:'ArrowLeft',projects:'
   grid:'Columns2',look:'Palette',action:'Move',caption:'Captions',sound:'AudioLines',name:'PencilLine',access:'SlidersHorizontal',open:'FolderOpen',
   copy:'GitBranch',mode:'Blend',example:'BookOpen',forget:'Trash2',pin:'Lock',seed:'Sun',release:'LockOpen',size:'Scaling',visit:'ArrowRight',
   transfer:'Route',inspect:'ScanSearch',manage:'Settings2',borrow:'SquarePlus',revise:'PencilLine',save:'Bookmark',recording:'Video',viewer:'MonitorPlay',
-  wording:'MessagesSquare',own:'PencilLine',group:'ListChecks','1':'Sun','0':'Moon',what:'ArrowLeftRight',off:'Moon',finish:'Lightbulb'}
+  wording:'MessagesSquare',own:'PencilLine',film:'Film',branch:'GitBranch',draw:'PencilLine',learn:'Lightbulb',print:'Image',pick:'Clock',single:'Dot',group:'ListChecks','1':'Sun','0':'Moon',what:'ArrowLeftRight',off:'Moon',finish:'Lightbulb'}
 const $=id=>document.getElementById(id)
 const node=(tag,cls='',str='')=>{
   const element=document.createElement(tag)
@@ -135,6 +135,7 @@ export class Surface{
     $('redo').disabled=!home||!a.future.length
     $('access').disabled=!home
     $('export').disabled=!home
+    $('mast').classList.toggle('in-step',!home)
     this.cards=[]
     const opt=(r,i)=>{
       const row=node('button','option')
@@ -222,6 +223,7 @@ export class Surface{
     const total=duration(w)*1000
     const full=renderable(w)
     this.transport(secs,total)
+    $('transport').hidden=!view.home&&!view.paused
     $('play').disabled=!view.home||!w.scenes.length
     $('play').dataset.open=String(!full)
     $('play').replaceChildren(icon(full?'Play':'Lightbulb'))
@@ -334,6 +336,7 @@ export class Surface{
     const active=!!kind
     document.body.dataset.playback=String(active)
     $('rows').hidden=active
+    $('transport').hidden=false
     $('bounce').hidden=true
     $('press').disabled=false
     $('pause').hidden=!active

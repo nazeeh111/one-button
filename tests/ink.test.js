@@ -51,6 +51,8 @@ test('takeover at the first disagreement makes a different cut and leaves the dr
   assert.equal(e.page.view.work.rules[1].law[11],'1')
   assert.equal(ink.film.rules[1].law[11],'0')
   assert.equal(took.archive.scene.name,'the orchard')
+  const size=Math.max(...e.page.items.filter(i=>i.view?.reply).map(i=>i.view.reply.length))
+  assert.equal(e.page.view.groups.length,size)
   assert.deepEqual(rowsFor(e.work,e.work.scenes[0]).rows,unchanged)
   assert.equal(e.work.rules[1].law[11],'?')
   assert.deepEqual(took.outputs,[])
