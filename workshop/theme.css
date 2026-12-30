@@ -168,5 +168,25 @@ body[data-large="true"] :is(h1,#heading){font-size:28px}
   #writing{padding:14px}
 }
 @media(max-width:364px){#rows{grid-template-columns:minmax(0,1fr)}#press{max-width:50%}}
+.responses{display:flex;align-items:center;gap:4px;margin-top:8px;min-height:15px}
+.responses i{flex:1 1 0;max-width:14px;position:relative;aspect-ratio:1/1;color:#aaa}
+.responses i::before{content:'';inset:13%;border:1.5px solid currentColor;border-radius:100%;position:absolute}
+.responses i.on::before{background:currentColor;border:0}
+.responses i.off::before{border:0;background:currentColor;inset:33%}
+.responses i.chosen{color:var(--gold)}
+.responses i.chosen::after{content:'';position:absolute;inset:-2px;border:1.5px solid currentColor;border-radius:3px}
+.lit .responses i{color:#666}
+.lit .responses i.chosen{color:#523100}
+.option.reply{min-height:72px}
+.option.reply .mark{display:none}
+@media(max-width:640px){
+  .responses{gap:2.5px}
+  .responses i.chosen::after{inset:-1px;border-width:1px}
+  #rows:has(.option.reply){grid-template-columns:minmax(0,1fr)}
+  #rows:has(.option.reply) .option{min-height:46px}
+  #rows .option.reply .words{display:grid;grid-template-columns:1fr 1fr;gap:3px 10px;align-items:center}
+  .option.reply small{grid-column:1;grid-row:2}
+  .responses{grid-row:1/3;grid-column:2;margin:0}
+}
 @media(prefers-reduced-motion:reduce){.option.lit::after{display:none}}
 @media(forced-colors:active){.option{border:1px solid ButtonText}.option.lit{outline:4px solid Highlight}.tile[aria-current="true"]{outline:3px solid Highlight}#press{border:2px solid ButtonText}}

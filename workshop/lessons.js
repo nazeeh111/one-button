@@ -2,6 +2,7 @@ import {Navigation,item,goBack,pad,dots,light,detail} from './navigation.js'
 import {known,range,neighborhood,situation,stage} from './core.js'
 import {copy,same,rule,shot,newWork,addProject,limits,composeTrack,forgetRule,mergeRules,revise,transform,rowsFor,suggest,manufacture,modes} from './project.js'
 import {Lesson} from './encounters.js'
+import {GroupLesson} from './groups.js'
 import {twoFutures} from './learner.js'
 import {nextProbe,editByExample,explanation} from './revise.js'
 import {repliesOnly} from './reject.js'
@@ -41,6 +42,7 @@ export class Lessons extends Navigation{
     const ruleCount=this.work.rules.length
     this.show('Teach a technique',current.complete?'Every light here has an answer. You can change any of them.':'Choose when lights appear. Matching situations will share your answer.',[
       !current.complete&&item('next','Decide what happens','One new situation at a time',()=>this.startLesson('extend')),
+      !current.complete&&this.prefs.assist&&item('group','Choose by row','Answer up to four situations together',()=>this.startGroup()),
       current.complete&&item('revise','Teach a change','Show when to reverse a response',()=>this.probe(first)),
       item('empty','Ask from scratch','No suggestions. Keep the first row and pins.',()=>this.startLesson('empty')),
       item('check','Check every choice','Ask again in the order situations appear',()=>this.startLesson('check')),
@@ -51,7 +53,34 @@ export class Lessons extends Navigation{
     ],{edit:true,row:current.ask?.y??-1,column:current.ask?.x??-1,selected:current.ask?.columns})
   }
   startLesson(mode='extend'){this.question(new Lesson(this.work,this.index,mode))}
+  startGroup(){this.question(new GroupLesson(this.work,this.index))}
+  groupQuestion(lesson){
+    const plan=lesson.choices(this.model,this.archive.learning,this.prefs.assist,this.prefs)
+    if(!plan)return this.finishLesson(lesson)
+    const first=plan.open[0]
+    const back=()=>this.question(lesson)
+    const view={work:lesson.work,index:lesson.index,edit:true,row:first.y,column:first.x,
+      selected:plan.open.flatMap(q=>q.columns),groups:plan.open,decision:first,
+      summary:lesson.answered+' answered · '+lesson.history.length+' choices'}
+    const places=q=>q.columns.map(x=>x+1).join(', ')
+    const options=plan.leaves.map(leaf=>{
+      const summary=leaf.questions.map((q,i)=>light(leaf.bits[i])+' at '+places(q)).join(' · ')
+      const spoken=leaf.questions.map((q,i)=>'Position '+places(q)+' '+light(leaf.bits[i])).join('. ')
+      const columns=leaf.questions.flatMap(q=>q.columns)
+      const preview={future:leaf.rows,reply:leaf.bits,rowBits:leaf.rows[first.y],column:columns[0],selected:columns,spoken}
+      return item('group'+leaf.bits,summary,'',()=>{lesson.chooseLeaf(leaf);back()},preview)
+    })
+    const breakHere=()=>this.lessonBreak(lesson,view,back)
+    const single=()=>{lesson.oneAtATime();back()}
+    this.show('Beat '+first.y+' · Choose a row','Each choice sets just the marked positions. Open rings wait for you.',[
+      ...options,
+      lesson.answered&&item('undo','Undo last group','Take back the whole choice',()=>{lesson.undo();back()}),
+      item('single','One at a time','Keep the earlier choices',single),
+      item('pause','Finish or take a break','Review, rest or leave',breakHere)
+    ],view)
+  }
   question(lesson){
+    if(lesson instanceof GroupLesson&&lesson.policy!=='single'&&this.prefs.assist)return this.groupQuestion(lesson)
     const q=lesson.result.ask
     const back=()=>this.question(lesson)
     if(!q)return this.finishLesson(lesson)
@@ -67,13 +96,13 @@ export class Lessons extends Navigation{
     const choices=ordered.map((n,index)=>{
       const a=alternatives[n]
       const proof=advised&&index===0?(prediction.context==='relationship'?'Pattern match':'Suggested first'):''
-      const result=detail(proof,dots(a.result.rows[q.y]))
+      const result=proof
       return item(a.value,n?'Light up':'Stay dark',result,()=>{lesson.reply(a.value);this.question(lesson)},
-        {future:a.result.rows,reply:a.value,alt:n?'On':'Off'})
+        {future:a.result.rows,reply:a.value,rowBits:a.result.rows[q.y],spoken:(n?'On':'Off')+' at '+q.columns.map(x=>x+1).join(', ')})
     })
     this.show('Beat '+q.y+' · '+q.columns.length+' '+plural,table.name+' · '+situation(q.code),[
       ...choices,
-      lesson.answered&&item('undo','Undo one answer','Change your last response',()=>{lesson.undo();back()}),
+      lesson.answered&&item('undo',lesson.history?.at(-1)?.size>1?'Undo last group':'Undo one answer','Change your last response',()=>{lesson.undo();back()}),
       item('what','See both outcomes',advised?'How suggestions work':'Compare without guessing',()=>this.explain(lesson,view,prediction,alternatives,back)),
       item('pause','Finish or take a break','Keep progress, rest or leave',()=>this.lessonBreak(lesson,view,back))
     ],view)
@@ -127,12 +156,12 @@ export class Lessons extends Navigation{
   finishLesson(lesson){
     const again=()=>this.question(lesson)
     const back=()=>this.show('Keep teaching?',lesson.answered+' replies in this draft.',[
-      lesson.answered&&item('undo','Undo last answer','',()=>{lesson.undo();again()}),
+      lesson.answered&&item('undo',lesson.history?.at(-1)?.size>1?'Undo last group':'Undo last answer','',()=>{lesson.undo();again()}),
       !lesson.result.complete&&item('continue','Continue','',again),
       item('cancel','Discard draft','Leave the project unchanged',()=>this.teach()),
       goBack(()=>this.finishLesson(lesson),'Return to review')
     ],{work:lesson.work,edit:true})
-    const note=lesson.answered+' replies. '+(lesson.mode==='extend'?'Earlier answers remain.':'Unasked answers become open in the techniques used here.')
+    const note=lesson.answered+' answers. '+(lesson.mode==='extend'?'Earlier answers remain.':'Unasked answers become open in the techniques used here.')
     this.reviewTechnique(lesson.work,lesson.result.complete?'Scene ready':'Keep these answers?',note,back)
   }
   reviewTechnique(work,title,note,back,then=()=>this.home(),preferLocal=true){

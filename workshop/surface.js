@@ -12,7 +12,7 @@ const names={play:'Play',resume:'Play',pause:'Pause',back:'ArrowLeft',projects:'
   grid:'Columns2',look:'Palette',action:'Move',caption:'Captions',sound:'AudioLines',name:'PencilLine',access:'SlidersHorizontal',open:'FolderOpen',
   copy:'GitBranch',mode:'Blend',example:'BookOpen',forget:'Trash2',pin:'Lock',seed:'Sun',release:'LockOpen',size:'Scaling',visit:'ArrowRight',
   transfer:'Route',inspect:'ScanSearch',manage:'Settings2',borrow:'SquarePlus',revise:'PencilLine',save:'Bookmark',recording:'Video',viewer:'MonitorPlay',
-  '1':'Sun','0':'Moon',what:'ArrowLeftRight',off:'Moon',finish:'Lightbulb'}
+  group:'ListChecks','1':'Sun','0':'Moon',what:'ArrowLeftRight',off:'Moon',finish:'Lightbulb'}
 const $=id=>document.getElementById(id)
 const node=(tag,cls='',str='')=>{
   const element=document.createElement(tag)
@@ -145,6 +145,15 @@ export class Surface{
       else marker.textContent=pad(i+1)
       const text=node('span','words',r.label)
       if(r.hint)text.append(node('small','',r.hint))
+      if(r.view?.rowBits){
+        const line=node('span','responses')
+        line.setAttribute('aria-hidden','true')
+        const several=r.view.selected||view.selected||[]
+        for(const [i,v] of [...r.view.rowBits].entries())line.append(node('i',(v==='1'?'on':v==='0'?'off':'open')+(several.includes(i)?' chosen':'')))
+        text.append(line)
+        row.classList.add('reply')
+        if(r.view.spoken)row.setAttribute('aria-label',r.view.spoken+(r.hint?'. '+r.hint:''))
+      }
       row.append(marker,text,icon('ChevronRight','next'))
       row.addEventListener('click',()=>this.handlers.pick(i,serial))
       const glimpse=()=>{if(!this.handlers.busy()&&serial===this.serial)this.preview(r.view)}
@@ -195,6 +204,7 @@ export class Surface{
     $('play').dataset.open=String(!full)
     $('play').replaceChildren(icon(full?'Play':'Lightbulb'))
     $('play').setAttribute('aria-label',full?'Play from beginning':'Continue teaching')
+    if(view.paused)return
     if(view.rule)table(g,view.rule,view.block,view.code)
     else if(view.probe&&view.code!==undefined)plotPattern(g,view.code)
     else if(view.path)plotPath(g,view.path,view.point)
@@ -227,7 +237,8 @@ export class Surface{
     if(view.notes)describe(view.notes.map((v,i)=>(i+1)+' · '+pitch(v)).join('    '))
     if(view.summary)describe(view.summary,'small')
     if(view.labels?.length)describe(view.labels.join('    '),'small')
-    if(view.decision)describe('Matching positions · '+view.decision.columns.map(i=>i+1).join(', ')+'. Rings are undecided.','small')
+    if(view.groups)describe('Position groups · '+view.groups.map(q=>q.columns.map(i=>i+1).join(', ')).join('   /   '),'small')
+    else if(view.decision)describe('Matching positions · '+view.decision.columns.map(i=>i+1).join(', ')+'. Rings are undecided.','small')
     if(this.editor.archive.protected)describe(this.editor.archive.notice)
     const alt=empty?'Empty project':written?view.writing:view.pattern||view.rule?.name||
       (c?detail(c.name,detail(c.caption,c.world)):'')
@@ -288,7 +299,7 @@ export class Surface{
     button.style.setProperty('--remaining','1')
     const rect=button.getBoundingClientRect()
     if(rect.top<0||rect.bottom>window.innerHeight)button.scrollIntoView({block:'nearest',behavior:'instant'})
-    this.announce(row.label+'. '+row.hint)
+    this.announce((row.view?.spoken||row.label)+'. '+row.hint)
   }
   media(kind,film){
     const active=!!kind

@@ -337,7 +337,7 @@ export function draw(c,clip,elapsed,options={}){
   const beat=Math.max(0,Math.min(clip.height-.0001,elapsed/clip.tempo))
   const current=Math.floor(beat),u=unit(beat/clip.height),local=beat-current
   if(mode!=='Movie'||options.edit){
-    diagram(c,clip,{row:current,guides:mode!=='Poster',poster:mode==='Poster',...options})
+    diagram(c,clip,{row:current,guides:!!options.edit||mode!=='Poster',poster:!options.edit&&mode==='Poster',...options})
     c.restore();return
   }
   const t=elapsed/1000

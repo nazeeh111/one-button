@@ -26,7 +26,7 @@ function speak(words){
 }
 function getStore(){try{return window.localStorage}catch{return null}}
 export function launch(params,store,embedded=null,examples=[]){
-  const lesson=params.has('lesson'),blank=params.has('empty')
+  const lesson=params.has('lesson')||params.has('rows'),blank=params.has('empty')
   const demo=params.has('demo')&&examples.length>0
   const sandbox=params.has('trial')||lesson||blank||demo||embedded!==null
   const archive=new Archive(sandbox?null:store)
@@ -73,7 +73,8 @@ export function mount(model,examples=[]){
     if(drive.scan.running){
       const row=drive.page.items[drive.scan.index]
       if(app.prefs.read){
-        const words=(drive.scan.index===0?[drive.page.title,drive.page.view.pattern||drive.page.lead,row.label]:[row.label]).join('. ')
+        const spoken=row.view?.spoken||row.label
+        const words=(drive.scan.index===0?[drive.page.title,drive.page.view.pattern||drive.page.lead,spoken]:[spoken]).join('. ')
         const seconds=words.trim().split(/\s+/).length*.49+.9
         drive.scan.floor=Math.min(30000,Math.max(drive.stepFloor,3400,Math.ceil(seconds*1000)))
         speak(words)
@@ -268,7 +269,8 @@ export function mount(model,examples=[]){
   shortcut('export',()=>app.exports())
   if(archive.protected)app.toast=archive.notice
   if(embedded!==null)app.toast=archive.notice
-  if(params.has('lesson')&&!embedded)app.teach()
+  if(params.has('rows')&&!embedded)app.startGroup()
+  else if(params.has('lesson')&&!embedded)app.teach()
   else app.home()
   document.fonts?.ready.then(()=>{if(!playing)surface.preview(drive.scan.running?drive.page.items[drive.scan.index]?.view:null)})
   if(!embedded&&location.protocol==='https:'&&location.hostname==='nazeeh111.github.io'&&location.pathname==='/one-button/workshop.html'){
