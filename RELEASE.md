@@ -23,11 +23,22 @@ The 52-second presentation includes the full 19.575-second film with synthesized
 
 ## Downloads
 
+| Get started | Download |
+| --- | --- |
+| Film studio, Workshop, Rewrite and practice | [Offline apps for any computer](https://github.com/nazeeh111/one-button/raw/refs/heads/downloads/v0.6.0/One-Button-Offline-0.6.0.zip) |
+| Native desktop controller | [Mac, Apple silicon and Intel](https://github.com/nazeeh111/one-button/raw/refs/heads/downloads/v0.6.0/One-Button-Mac-0.6.0.zip) |
+| Control a trusted web page | [Chromium developer adapter](https://github.com/nazeeh111/one-button/raw/refs/heads/downloads/v0.6.0/One-Button-Page-0.6.0.zip) |
+| Experience the demonstration | [Ink Tide video](https://github.com/nazeeh111/one-button/raw/refs/heads/downloads/v0.6.0/ink-tide.mp4) · [Captions](https://github.com/nazeeh111/one-button/raw/refs/heads/downloads/v0.6.0/ink-tide-making.vtt) |
+| Code, research, models and SDK | [Complete source kit](https://github.com/nazeeh111/one-button/raw/refs/heads/downloads/v0.6.0/one-button-0.6.0.zip) |
+| Inspect every file | [Versioned directory](https://github.com/nazeeh111/one-button/tree/downloads/v0.6.0) · [SHA-256 checksums](https://github.com/nazeeh111/one-button/raw/refs/heads/downloads/v0.6.0/SHA256SUMS) |
+
+The download links point to the **v0.6.0** directory in this repository's downloads branch. Unzip the offline apps together and read **START.txt**.
+
 **Rewrite.html** is the offline text pad. **Workshop.html** is the film and technique editor. **Ink-Tide.html** is the interactive demonstration. **ink-tide.mp4** and **ink-tide-making.vtt** are the video and captions. **One-Button.html** is the original film and writing studio. Keep Workshop.html and Rewrite.html alongside it for the shortcuts. The Eleventh Shot and Computer Practice also work independently.
 
 The Mac ZIP contains the experimental macOS 14+ app for Apple silicon and Intel. It includes Workshop. It has an ad-hoc signature and no notarization. macOS may block a download. The optional Chromium developer adapter uses temporary access to the chosen tab. [Mac setup](https://github.com/nazeeh111/one-button/blob/v0.6.0/desktop/README.md) · [Page controls](https://github.com/nazeeh111/one-button/blob/v0.6.0/desktop/Browser/README.md) · [Access and privacy limits](https://github.com/nazeeh111/one-button/blob/v0.6.0/SECURITY.md)
 
-**one-button-0.6.0.zip** contains source, the offline apps, worked examples, tests, research and the original model training code. Separate JSON files provide the two studio models, the Workshop model and the timing schedule. SHA256SUMS covers the other 20 downloads.
+**one-button-0.6.0.zip** contains source, the offline apps, worked examples, tests, research and the original model training code. Separate JSON files provide the two studio models, the Workshop model and the timing schedule. SHA256SUMS covers the other 21 downloads.
 
 ## What the evidence says
 

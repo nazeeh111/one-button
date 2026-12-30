@@ -42,11 +42,11 @@ The Mac build is an **experimental, ad-hoc signed application** for macOS 14 and
 
 ## Direct a film
 
-[Open the studio](https://nazeeh111.github.io/one-button/) · [Write a message](https://nazeeh111.github.io/one-button/?write) · [Find your pace](https://nazeeh111.github.io/one-button/?pace) · [Watch the switch replay](https://nazeeh111.github.io/one-button/?trial&demo) · [Download the offline app](https://github.com/nazeeh111/one-button/releases/download/v0.6.0/One-Button.html)
+[Open the studio](https://nazeeh111.github.io/one-button/) · [Write a message](https://nazeeh111.github.io/one-button/?write) · [Find your pace](https://nazeeh111.github.io/one-button/?pace) · [Watch the switch replay](https://nazeeh111.github.io/one-button/?trial&demo) · [Download the offline app](https://github.com/nazeeh111/one-button/raw/refs/heads/downloads/v0.6.0/One-Button-Offline-0.6.0.zip)
 
 [![Two possible endings for The Eleventh Shot. A whale crosses the moon or a moth brings the last light home.](demo/last-light.jpg)](https://nazeeh111.github.io/one-button/eleven.html)
 
-[**Play The Eleventh Shot**](https://nazeeh111.github.io/one-button/eleven.html) · [Download the interactive film](https://github.com/nazeeh111/one-button/releases/download/v0.6.0/The-Eleventh-Shot.html)
+[**Play The Eleventh Shot**](https://nazeeh111.github.io/one-button/eleven.html) · [Get the offline collection](https://github.com/nazeeh111/one-button/raw/refs/heads/downloads/v0.6.0/One-Button-Offline-0.6.0.zip)
 
 A moth lends the last light of day to the world. Who gets to keep it? Your choice teaches the studio how the light should return. **Edit my film** takes you straight into your cut with the new move. This screening is temporary. Export what you want to keep.
 
@@ -87,14 +87,13 @@ Each time the keyboard offers a shortcut, the person still needs a reasonable ro
 
 ## Take it home
 
-[Offline Rewrite](https://github.com/nazeeh111/one-button/releases/download/v0.6.0/Rewrite.html) · [Offline Workshop](https://github.com/nazeeh111/one-button/releases/download/v0.6.0/Workshop.html) · [Interactive Ink Tide](https://github.com/nazeeh111/one-button/releases/download/v0.6.0/Ink-Tide.html) · [Video](https://github.com/nazeeh111/one-button/releases/download/v0.6.0/ink-tide.mp4) · [Captions](demo/ink-tide-making.vtt) · [Workshop weights](workshop/model.json)
+[**Offline apps for any computer**](https://github.com/nazeeh111/one-button/raw/refs/heads/downloads/v0.6.0/One-Button-Offline-0.6.0.zip) · [**Mac app**](https://github.com/nazeeh111/one-button/raw/refs/heads/downloads/v0.6.0/One-Button-Mac-0.6.0.zip) · [Chromium page adapter](https://github.com/nazeeh111/one-button/raw/refs/heads/downloads/v0.6.0/One-Button-Page-0.6.0.zip) · [All versioned files](https://github.com/nazeeh111/one-button/tree/downloads/v0.6.0)
 
-[Mac app](https://github.com/nazeeh111/one-button/releases/download/v0.6.0/One-Button-Mac-0.6.0.zip) · [Page adapter](https://github.com/nazeeh111/one-button/releases/download/v0.6.0/One-Button-Page-0.6.0.zip) · [Offline practice](https://github.com/nazeeh111/one-button/releases/download/v0.6.0/Computer-Practice.html) · [Watch The Wrong Light](https://github.com/nazeeh111/one-button/releases/download/v0.6.0/the-wrong-light.mp4) · [Captions](demo/the-wrong-light.vtt)
+Unzip the offline apps and open **One-Button.html** in a current browser. Keep the six apps together for the shortcuts. You can start directly with **Workshop.html**, **Ink-Tide.html** or **Rewrite.html**. For the desktop controller, read [Mac setup and signing limits](desktop/README.md). The hosted studio can also be installed from a supporting browser. There is no account, telemetry, API key or remote inference service. Browser storage can be cleared or shared with other pages on the same origin. Keep a [private backup](GUIDE.md#keep-a-private-copy).
 
-The [single HTML file](https://github.com/nazeeh111/one-button/releases/download/v0.6.0/One-Button.html) contains the renderer, art, font and both trained models. Open it locally in a current browser. You can also install the web version from a supporting browser. There is no account, telemetry, API key or remote inference service. Browser storage can be cleared or shared with other pages on the same origin. Keep a [private backup](GUIDE.md#keep-a-private-copy).
-
-- [Download the complete source kit](https://github.com/nazeeh111/one-button/releases/download/v0.6.0/one-button-0.6.0.zip) or [get both trained models in JSON](https://github.com/nazeeh111/one-button/releases/download/v0.6.0/one-button-models-0.6.0.json). [Verify the downloads](https://github.com/nazeeh111/one-button/releases/download/v0.6.0/SHA256SUMS).
-- Watch [When the Sea Looked Up](https://nazeeh111.github.io/one-button/film.html) or [A Question Takes Wing](https://nazeeh111.github.io/one-button/line.html). The [release](https://github.com/nazeeh111/one-button/releases/tag/v0.3.0) includes silent MP4s, a switch replay with on-screen explanations and timed captions.
+- Watch [Ink Tide](https://github.com/nazeeh111/one-button/raw/refs/heads/downloads/v0.6.0/ink-tide.mp4) with [captions](demo/ink-tide-making.vtt) or [The Wrong Light](https://github.com/nazeeh111/one-button/raw/refs/heads/downloads/v0.6.0/the-wrong-light.mp4) with [captions](demo/the-wrong-light.vtt).
+- [Download the complete source kit](https://github.com/nazeeh111/one-button/raw/refs/heads/downloads/v0.6.0/one-button-0.6.0.zip) or [get both trained models in JSON](https://github.com/nazeeh111/one-button/raw/refs/heads/downloads/v0.6.0/one-button-models-0.6.0.json). [Verify the downloads](https://github.com/nazeeh111/one-button/raw/refs/heads/downloads/v0.6.0/SHA256SUMS).
+- Watch [When the Sea Looked Up](https://nazeeh111.github.io/one-button/film.html) or [A Question Takes Wing](https://nazeeh111.github.io/one-button/line.html). The [release](https://github.com/nazeeh111/one-button/releases/tag/v0.6.0) includes silent MP4s, a switch replay with on-screen explanations and timed captions.
 - [Read the guide](GUIDE.md) for pacing, spelling, drawing, transferring moves, backups and exporting to other software. The operating system controls file pickers, installation and download prompts.
 
 ## For people building agents and operating systems

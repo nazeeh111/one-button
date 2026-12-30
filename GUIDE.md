@@ -22,7 +22,7 @@ For direct keyboard navigation, Tab takes focus and stops scanning. Escape stops
 
 ## Direct a short film in one decision
 
-[**The Eleventh Shot**](https://nazeeh111.github.io/one-button/eleven.html) also opens without an internet connection from the [downloadable screening](https://github.com/nazeeh111/one-button/releases/download/v0.3.0/The-Eleventh-Shot.html). A [click-switch version](https://nazeeh111.github.io/one-button/eleven.html?switch=click) is available online.
+[**The Eleventh Shot**](https://nazeeh111.github.io/one-button/eleven.html) also opens without an internet connection from the [offline app collection](https://github.com/nazeeh111/one-button/raw/refs/heads/downloads/v0.6.0/One-Button-Offline-0.6.0.zip). A [click-switch version](https://nazeeh111.github.io/one-button/eleven.html?switch=click) is available online.
 
 - Press to start scanning. The gold outline marks the active choice. The bar counts down and **Next** shows what follows. Choose **Start the film** or **Go to the choice**. **Pace** cycles through slower and faster choices. The screening starts at 2.2 seconds per choice.
 - Press during play to pause. At the decision, take as long as you like. Start scanning and choose **The whale** or **The moth**. If you miss, pause and select **Go to the choice**. At the end, use **Choose again** or **Play my cut**.
@@ -140,6 +140,6 @@ The regular studio saves to this browser when storage is available. Read the sta
 
 ## Install and work offline
 
-Use the [downloadable HTML application](https://github.com/nazeeh111/one-button/releases/download/v0.3.0/One-Button.html) for a self-contained local copy. Browser behavior for saved files [varies by origin](https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage). Keep backups, especially before moving or renaming the HTML file.
+Use the [offline app collection](https://github.com/nazeeh111/one-button/raw/refs/heads/downloads/v0.6.0/One-Button-Offline-0.6.0.zip) for a self-contained local copy. Browser behavior for saved files [varies by origin](https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage). Keep backups, especially before moving or renaming the HTML file.
 
 On the [web version](https://nazeeh111.github.io/one-button/), use [Chrome's web app installation](https://support.google.com/chrome/answer/9658361?co=GENIE.Platform%3DDesktop&hl=en) or [Safari's Add to Dock on supported Macs](https://support.apple.com/en-us/104996). Let the first load finish online, then test opening offline on your device. The web app caches public program files. A new browser profile or installation may start with a separate library. File selection, downloads, device mapping and system installation prompts are outside the studio's scanner.

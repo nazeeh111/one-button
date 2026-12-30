@@ -75,6 +75,32 @@ def create_kit(head, source, version):
     return data.getvalue()
 
 
+def create_offline(head, assets, source, version):
+    root = 'One-Button-Offline-'+version+'/'
+    content = {name:body for name,body in assets.items() if name.endswith('.html')}
+    check(len(content)==6, 'Expected six self-contained applications')
+    content.update({'LICENSE':source['LICENSE'], 'CREDITS.md':source['CREDITS.md'],
+                    'REVISION.txt':(head+'\n').encode(),
+                    'START.txt':('Open One-Button.html for the studio or Workshop.html for the creative editor.\n'
+                                 'Try Ink-Tide.html to take over a film. Rewrite.html teaches a change to text.\n'
+                                 'Computer-Practice.html lets you practice without system access.\n'
+                                 'The-Eleventh-Shot.html is an interactive film. Keep the six files together.\n'
+                                 'Press Space once to start scanning and again to select. You can wait.\n').encode()})
+    data = BytesIO()
+    with ZipFile(data,'w',compression=ZIP_DEFLATED,compresslevel=9) as z:
+        for name, payload in sorted(content.items()):
+            entry = ZipInfo(root+name,date_time=(2026,12,29,0,0,0))
+            entry.create_system = 3
+            entry.external_attr = 0o100644 << 16
+            z.writestr(entry,payload,compress_type=ZIP_DEFLATED,compresslevel=9)
+    with ZipFile(data) as z:
+        check(z.testzip() is None and len(z.namelist())==len(content),'Offline kit damaged')
+        for name,payload in content.items():
+            check(z.read(root+name)==payload,'Bad offline file '+name)
+    print('Verified offline kit with',len(content),'entries.')
+    return data.getvalue()
+
+
 def main(args):
     head,source = checkout()
     version = json.loads(source['package.json'])['version']
@@ -97,6 +123,7 @@ def main(args):
         'one-button-rings-'+version+'.json':source['desktop/Web/rings.json'],
         'One-Button-Page-'+version+'.zip':page_adapter.create(source, Path('work/native')),
     }
+    assets['One-Button-Offline-'+version+'.zip']=create_offline(head,assets,source,version)
     if args.mac:
         path = Path('work/native/One-Button-Mac.zip')
         check(path.is_file() and not path.is_symlink(),'Build the universal Mac app first')
