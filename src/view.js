@@ -128,7 +128,7 @@ export class View {
     const current=this.v.desk?'desk':['projects','words','settings','help'].includes(route.id)?route.id:p.kind
     const nav=(id,name,label)=>mark(button(name,label,()=>control(id),'nav-link'),current===id)
     replace($('links'),nav('film','Clapperboard','Film studio'),nav('message','MessageSquare','Messages'),
-      nav('pad','Type','Keyboard'),nav('words','Spline','My moves'),nav('desk','Folder','File desk'),nav('projects','FolderOpen','Projects'))
+      nav('pad','Type','Keyboard'),nav('words','Spline','My moves'),nav('desk','Folder','File desk'),nav('workshop','Lightbulb','Workshop'),nav('projects','FolderOpen','Projects'))
     const list=b.s.projects.map((p,i)=>[p,i]).reverse()
     const recents=list.slice(0,4).map(([p,i])=>{
       const n=mark(button('',p.title,()=>control('visit',i),'recent-item'),i===b.s.active)

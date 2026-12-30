@@ -44,6 +44,7 @@ enum LocalOperation {
     case quit
     case minimize
     case studio
+    case workshop
     case demo
 }
 

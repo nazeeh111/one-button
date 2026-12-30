@@ -51,11 +51,16 @@ export function studioMenu(e,f){
   const add=kind=>{b.create(kind);e.home()}
   const room=s.projects.length<maxProjects
   switch(f.id) {
+    case 'workshop':return menu('Creative Workshop','Invent a rule by choosing what happens, then try it in a film, a print or an instrument. Your studio and Workshop have separate libraries.',[
+      o('stay','Stay here',()=>e.home(),'ArrowLeft'),
+      o('switch','Open Workshop',()=>e.effect('workshop'),'Lightbulb','New tab or local page')
+    ],{noBack:true})
     case 'projects':return menu('Projects',plural(s.projects.length,'project')+' here. Open a project or create a separate copy.',[
       open('library-projects','Open project','FolderOpen'),
       room&&o('new-film','New film',()=>add('film'),'Film'),
       room&&o('new-message','New message',()=>add('message'),'MessageSquare'),
       open('project-tools','Manage this project','Settings2'),
+      open('workshop','Creative Workshop','Lightbulb','Invent a technique'),
       o('import','Open file',()=>e.effect('import'),'Upload','System file picker'),
       open('backup','Back up library','Download','Private file'),
       room&&o('starter','New starter film',()=>{b.addProject(intro());e.home('Started a fresh copy')},'Clapperboard'),

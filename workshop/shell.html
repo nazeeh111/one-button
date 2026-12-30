@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; img-src data: blob:; media-src blob:; font-src data:; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Workshop · One Button</title>
+<meta name="description" content="Invent a rule by showing what you want. Direct a film, turn a drawing into a program and reuse it in a new project with one switch.">
+<meta property="og:title" content="Workshop · One Button">
+<meta property="og:description" content="Teach your own creative technique, one choice at a time.">
+<meta property="og:url" content="https://nazeeh111.github.io/one-button/workshop.html">
+<meta property="og:image" content="https://nazeeh111.github.io/one-button/cover.jpg">
+<link rel="icon" href="data:image/svg+xml,%%FAVICON%%">
+<style id="face">%%FACE%%</style>
+<style>%%STYLE%%</style>
+</head>
+<body>
+<noscript>Workshop needs JavaScript to operate the switch and display your work.</noscript>
+<header id="mast">
+  <div id="identity">%%MARK%%<span>One Button</span></div>
+  <span class="separator"></span>
+  <div id="location">Workshop</div>
+  <nav aria-label="Project shortcuts">
+    <button id="undo" type="button" aria-label="Undo"></button>
+    <button id="redo" type="button" aria-label="Redo"></button>
+    <button id="access" type="button" aria-label="Access settings"></button>
+    <button id="export" type="button">Save a copy</button>
+  </nav>
+</header>
+<main>
+  <section id="desk" aria-label="Your project">
+    <div id="titleline"><h1 id="name" dir="auto"></h1><span id="storage"></span></div>
+    <div id="theater">
+      <canvas id="screen" width="1280" height="720" role="img" aria-label="Current scene"></canvas>
+      <span id="flag" hidden></span>
+      <div id="blank" hidden></div>
+      <div id="writing" hidden><bdi></bdi></div>
+    </div>
+    <div id="transport">
+      <button id="play" type="button" aria-label="Play from beginning"></button>
+      <span id="time"></span>
+      <div id="ruler" aria-hidden="true"><span id="elapsed"></span></div>
+      <span id="total"></span>
+      <button id="pause" type="button" hidden>Pause</button>
+    </div>
+    <div id="info" hidden></div>
+    <div id="sequence">
+      <div id="strip-head"><h2 id="strip-title">Scenes</h2><span id="strip-meta"></span></div>
+      <div id="strip" aria-label="Scene list"></div>
+    </div>
+  </section>
+  <section id="choices" aria-labelledby="heading">
+    <div id="intro">
+      <span id="bounce" hidden></span>
+      <h2 id="heading" tabindex="-1"></h2>
+      <p id="lead"></p>
+    </div>
+    <div id="rows"></div>
+    <div id="foot">
+      <button id="press" type="button"><kbd>Space</kbd><span id="label">Start scanning</span><span id="pulse"></span></button>
+      <p id="tip">Press once to start. Press again to choose.</p>
+    </div>
+  </section>
+</main>
+<div id="status" role="status" aria-live="polite" class="sr"></div>
+<input id="file" type="file" accept=".json,application/json" hidden>
+<script type="application/json" id="viewer">%%VIEWER%%</script>
+<script type="application/json" id="credits">%%LICENSES%%</script>
+<script type="application/json" id="document">%%EMBED%%</script>
+<script type="application/json" id="frame">%%FRAME%%</script>
+<script>%%SCRIPT%%</script>
+</body>
+</html>

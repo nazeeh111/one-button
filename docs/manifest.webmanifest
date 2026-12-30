@@ -25,6 +25,10 @@
   "display": "standalone",
   "shortcuts": [
     {
+      "name": "Creative Workshop",
+      "url": "./workshop.html"
+    },
+    {
       "name": "The Eleventh Shot",
       "url": "./eleven.html"
     },

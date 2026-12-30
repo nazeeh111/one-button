@@ -1,0 +1,280 @@
+import {Archive,readPacket,packet} from './archive.js'
+import {newWork,teachingExample,compiled,rowsFor,palettes,limits} from './project.js'
+import {requireThat} from './core.js'
+import {item,goBack} from './navigation.js'
+import {Editor} from './editor.js'
+import {Surface,clockText} from './surface.js'
+import {Conductor} from './conductor.js'
+import {draw,milliseconds,filmAt} from './art.js'
+import {Voice,hasSound,midiFile,waveFile} from './sound.js'
+import {safeName,playerFile,portableFile,saveFile,movieType,recordMovie,textTrack,csvScore,svgPrint,codeFile} from './output.js'
+
+const $=id=>document.getElementById(id)
+const now=()=>performance.now()
+const singleKeys=[' ','F13','1','Enter']
+function localVoice(){
+  return window.speechSynthesis?.getVoices().filter(v=>v.localService).sort((a,b)=>Number(b.lang.startsWith('en'))-Number(a.lang.startsWith('en')))[0]
+}
+function silence(){window.speechSynthesis?.cancel()}
+function speak(words){
+  const voice=localVoice()
+  if(!voice)return
+  silence()
+  const line=new SpeechSynthesisUtterance(words)
+  line.voice=voice;line.lang=voice.lang;line.rate=1
+  speechSynthesis.speak(line)
+}
+function getStore(){try{return window.localStorage}catch{return null}}
+export function launch(params,store,embedded=null,examples=[]){
+  const lesson=params.has('lesson'),blank=params.has('empty')
+  const demo=params.has('demo')&&examples.length>0
+  const sandbox=params.has('trial')||lesson||blank||demo||embedded!==null
+  const archive=new Archive(sandbox?null:store)
+  if(embedded!==null){
+    const value=readPacket(embedded)
+    requireThat(value.kind==='project','Choose a portable project.')
+    archive.state.projects=[value.value]
+    archive.notice='Portable copy. Save another editable copy to keep changes.'
+  }else if(demo)archive.state.projects=[examples[0]()]
+  else if(lesson)archive.state.projects=[teachingExample()]
+  else if(blank)archive.state.projects=[newWork()]
+  return archive
+}
+export function mount(model,examples=[]){
+  const params=new URLSearchParams(location.search)
+  const embedded=JSON.parse($('document').textContent)
+  const archive=launch(params,embedded===null?getStore():null,embedded,examples)
+  const output=new Voice()
+  let playing=null,frame=0,waiting=false,held=new Set()
+  let app,drive,surface
+  const io={changed:page=>drive.open(page),rest:()=>drive.rest(),speech:()=>!!localVoice(),
+    movie:()=>!!movieType(hasSound(compiled(app.work))),play,save,open,examples,
+    studio:location.protocol==='https:'&&!embedded?()=>location.assign('./'):null}
+  const finger=()=>app.prefs.click
+  const pressed=()=>playing||waiting||document.hidden
+  const valid=()=>!playing&&!waiting&&drive.page.view.home&&!drive.layer
+  function run(act){
+    if(pressed())return
+    if(drive.scan.running)drive.rest('ready')
+    try{act()}catch(err){app.problem(err)}
+  }
+  const handlers={
+    busy:()=>!!pressed()||drive.scan.running,
+    pick:(i,serial)=>run(()=>drive.direct(i,serial)),
+    scene:i=>{if(valid())run(()=>app.edit(s=>{s.scene=i},()=>app.direct()))}
+  }
+  app=new Editor(archive,model,io)
+  surface=new Surface(app,handlers)
+  drive=new Conductor(app,now,display)
+  function display(kind){
+    if(playing)return
+    if(kind==='page')surface.show(drive.page,drive.serial)
+    surface.select(drive.scan)
+    if(drive.scan.running){
+      const row=drive.page.items[drive.scan.index]
+      if(app.prefs.read){
+        const words=(drive.scan.index===0?[drive.page.title,drive.page.view.pattern||drive.page.lead,row.label]:[row.label]).join('. ')
+        const seconds=words.trim().split(/\s+/).length*.49+.9
+        drive.scan.floor=Math.min(30000,Math.max(drive.stepFloor,3400,Math.ceil(seconds*1000)))
+        speak(words)
+      }
+      schedule()
+    }else silence()
+  }
+  function animate(){
+    frame=0
+    if(playing||!drive.scan.running)return
+    drive.tick(now())
+    if(drive.scan.running&&!app.prefs.still)surface.active?.style.setProperty('--remaining',String(1-drive.scan.progress(now())))
+    schedule()
+  }
+  function schedule(){
+    if(!frame&&drive.scan.running&&!playing)frame=requestAnimationFrame(animate)
+  }
+  function pulse(){
+    if(waiting||document.hidden)return
+    const scan=drive.scan,t=now()
+    if(playing){
+      if(t-scan.last<app.prefs.guard)return
+      scan.last=t;pauseMedia();return
+    }
+    drive.press(t)
+  }
+  function dark(){
+    held.clear()
+    if(playing)pauseMedia(true)
+    if(drive.scan.running)drive.rest('blur')
+    silence()
+  }
+  // Playback always yields to a single edge. A paused film offers a normal
+  // switch menu, even if audio startup failed or there is no audio device.
+  function enter(kind,film,done){
+    const previous=drive.scan.running
+    drive.rest('ready')
+    playing={kind,film,done,previous,abort:new AbortController(),elapsed:0}
+    surface.media(kind,film)
+    surface.announce(kind==='record'?'Recording. Press to cancel.':'Playing. Press to pause.')
+    return playing
+  }
+  function leave(seat,auto=false){
+    if(playing!==seat)return false
+    output.stop()
+    playing=null
+    surface.media(null)
+    if(!auto&&seat.previous&&!document.hidden)drive.scan.running=true
+    else drive.scan.pause(auto?'blur':'ready')
+    return true
+  }
+  function pauseMedia(auto=false){
+    const seat=playing
+    if(!seat)return
+    if(seat.kind==='record'){
+      seat.abort.abort()
+      return
+    }
+    if(!leave(seat,auto))return
+    const {film,elapsed,done}=seat
+    const c=filmAt(film,elapsed)
+    app.show('Paused at '+clockText(elapsed),c.scene.name,[
+      item('resume','Resume','From this moment',()=>play(film,done,elapsed)),
+      item('play','Play again','Start from the beginning',()=>play(film,done)),
+      goBack(done,'Finish watching')
+    ],{paused:true,index:film.scenes.length===app.work.scenes.length?c.index:app.index})
+    draw(surface.ctx,c.scene,c.elapsed,{mode:film.mode,still:true})
+    surface.transport(elapsed,milliseconds(film))
+  }
+  async function play(film,done,offset=0){
+    const seat=enter('play',film,done)
+    seat.elapsed=offset
+    let message=''
+    if(hasSound(film)){
+      try{
+        await output.unlock()
+        if(playing!==seat)return
+        output.start(film,offset)
+      }catch{message='No audio device ready. Playing the visual track.'}
+    }
+    if(playing!==seat)return
+    const origin=now()-offset,total=milliseconds(film)
+    if(message)$('lead').textContent=message
+    let previous=-1
+    const tick=()=>{
+      if(playing!==seat)return
+      try{
+        const t=Math.min(total,now()-origin)
+        seat.elapsed=t
+        const c=filmAt(film,t)
+        if(previous!==c.index){
+          previous=c.index
+          $('screen').setAttribute('aria-label',c.scene.name+'. '+c.scene.caption)
+        }
+        draw(surface.ctx,c.scene,c.elapsed,{mode:film.mode,still:app.prefs.still})
+        surface.transport(t,total)
+        if(t<total)requestAnimationFrame(tick)
+        else if(leave(seat)){
+          app.toast='Playback finished.'
+          done()
+        }
+      }catch(err){if(leave(seat))app.problem(err)}
+    }
+    tick()
+  }
+  async function save({kind,value,index},done){
+    const name=safeName(value.name||'Library')
+    const write=(suffix,data,mime)=>saveFile(name+suffix,data,mime)
+    try{
+      if(['technique','project','library'].includes(kind))write('.'+kind+'.json',packet(kind,value),'application/json')
+      else if(kind==='raw')write('.original.txt',value,'text/plain')
+      else if(kind==='code')write('.mjs',codeFile(value),'text/javascript')
+      else if(kind==='data')write('.csv',csvScore(value),'text/csv')
+      else if(kind==='wave')write('.wav',waveFile(compiled(value)),'audio/wav')
+      else if(kind==='midi')write('.mid',midiFile(compiled(value)),'audio/midi')
+      else if(kind==='captions')write('.vtt',textTrack(value),'text/vtt')
+      else if(kind==='svg'){
+        const c=value.scenes[index]
+        write('.svg',svgPrint(c.stage,rowsFor(value,c).rows,palettes[c.color][0]),'image/svg+xml')
+      }else if(kind==='viewer'){
+        const viewer=JSON.parse($('viewer').textContent)
+        const license=JSON.parse($('credits').textContent)
+        write('.html',playerFile(value,viewer,$('face').textContent,license),'text/html')
+      }else if(kind==='portable'){
+        write('.workshop.html',portableFile(JSON.parse($('frame').textContent),value),'text/html')
+      }else if(kind==='recording'){
+        const film=compiled(value)
+        const seat=enter('record',film,done)
+        let result
+        try{
+          result=await recordMovie(film,output,(canvas,t,total)=>{
+            surface.ctx.drawImage(canvas,0,0)
+            surface.transport(t,total)
+          },seat.abort.signal)
+        }finally{leave(seat,document.hidden)}
+        write('.'+result.extension,result.blob)
+      }else throw Error('Unavailable format.')
+      done()
+    }catch(err){
+      if(err.message==='No recording kept.'||err.message==='Canceled')done('Recording canceled. No file kept.')
+      else app.problem(err)
+    }
+  }
+  function open(_,done){
+    const file=$('file')
+    drive.rest()
+    waiting=true
+    file.value=''
+    file.oncancel=()=>{if(waiting){waiting=false;done(null)}}
+    file.onchange=async()=>{
+      if(!waiting)return
+      const selected=file.files[0]
+      try{
+        if(!selected){waiting=false;done(null);return}
+        requireThat(selected.size<=limits.bytes+512,'This file is too large.')
+        const raw=await selected.text()
+        waiting=false
+        done(raw)
+      }catch(err){waiting=false;app.problem(err)}
+    }
+    try{file.click()}catch(err){waiting=false;throw err}
+  }
+  window.addEventListener('keydown',e=>{
+    if(e.key==='Escape'){
+      if(playing)pauseMedia()
+      else if(!waiting)drive.rest()
+      return
+    }
+    if(!singleKeys.includes(e.key)||e.ctrlKey||e.altKey||e.metaKey||e.isComposing)return
+    e.preventDefault()
+    const code=e.code||e.key
+    if(e.repeat||held.has(code))return
+    held.add(code)
+    pulse()
+  },true)
+  window.addEventListener('keyup',e=>held.delete(e.code||e.key),true)
+  window.addEventListener('blur',dark)
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)dark()})
+  document.addEventListener('click',e=>{
+    if(!finger()||e.target===$('file')||e.target.closest?.('a[download]'))return
+    e.stopImmediatePropagation();e.preventDefault()
+    pulse()
+  },true)
+  $('press').addEventListener('click',pulse)
+  $('pause').addEventListener('click',pulse)
+  $('screen').addEventListener('click',()=>{if(playing)pulse()})
+  const shortcut=(id,act)=>$(id).addEventListener('click',()=>{if(valid())run(act)})
+  shortcut('play',()=>app.play())
+  shortcut('undo',()=>{archive.undo();app.toast='Edit undone.';app.home()})
+  shortcut('redo',()=>{archive.redo();app.toast='Edit restored.';app.home()})
+  shortcut('access',()=>app.access(()=>app.home()))
+  shortcut('export',()=>app.exports())
+  if(archive.protected)app.toast=archive.notice
+  if(embedded!==null)app.toast=archive.notice
+  if(params.has('lesson')&&!embedded)app.teach()
+  else app.home()
+  document.fonts?.ready.then(()=>{if(!playing)surface.preview(drive.scan.running?drive.page.items[drive.scan.index]?.view:null)})
+  if(!embedded&&location.protocol==='https:'&&location.hostname==='nazeeh111.github.io'&&location.pathname==='/one-button/workshop.html'){
+    const l=document.createElement('link')
+    l.rel='manifest';l.href='manifest.webmanifest'
+    document.head.append(l)
+    navigator.serviceWorker?.register('./sw.js').catch(()=>{})
+  }
+}

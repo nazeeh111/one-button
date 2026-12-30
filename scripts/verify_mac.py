@@ -15,6 +15,7 @@ SOURCES = {
     'Resources/models.json':'models/portable.json',
     'Resources/rings.json':'desktop/Web/rings.json',
     'Resources/studio.html':'docs/index.html',
+    'Resources/workshop.html':'docs/workshop.html',
     'Resources/eleven.html':'docs/eleven.html',
 }
 EXECUTABLE = 'MacOS/OneButton'

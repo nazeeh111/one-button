@@ -9,6 +9,8 @@ import { lineFilm } from '../src/line.js'
 import { packProject,packWord } from '../src/book.js'
 import {screening} from '../src/short.js'
 import { playerMarkup } from '../src/export.js'
+import {safeText,playerFile} from '../workshop/output.js'
+import {example} from '../workshop/project.js'
 
 // A tiny deterministic packer for this project's named-import-only modules.
 // No npm install, network calls or dynamic evaluation are needed to use the studio.
@@ -50,7 +52,7 @@ const screeningPage=page.replace('<html lang="en"','<html data-premiere lang="en
 write('docs/eleven.html',screeningPage)
 write('docs/.nojekyll','')
 for(const icon of ['mark.svg','mark-192.png','mark-512.png'])copyFileSync('assets/'+icon,'docs/'+icon)
-write('docs/manifest.webmanifest',JSON.stringify({name:'One Button Studio',short_name:'One Button',id:'./',description:'Direct films, make messages and check file handoffs with a single switch.',icons:[{src:'mark-192.png',type:'image/png',sizes:'192x192'},{src:'mark-512.png',type:'image/png',sizes:'512x512'},{src:'mark.svg',type:'image/svg+xml',sizes:'any'}],start_url:'./',scope:'./',display:'standalone',shortcuts:[{name:'The Eleventh Shot',url:'./eleven.html'},{name:'Write a message',url:'./?write'},{name:'Computer practice',url:'./desktop.html'},{name:'Prepare a handoff',url:'./?desk'},{name:'Practice with one switch',url:'./?trial&practice'}],background_color:'#000000',theme_color:'#000000'},null,2)+'\n')
+write('docs/manifest.webmanifest',JSON.stringify({name:'One Button Studio',short_name:'One Button',id:'./',description:'Direct films, make messages and check file handoffs with a single switch.',icons:[{src:'mark-192.png',type:'image/png',sizes:'192x192'},{src:'mark-512.png',type:'image/png',sizes:'512x512'},{src:'mark.svg',type:'image/svg+xml',sizes:'any'}],start_url:'./',scope:'./',display:'standalone',shortcuts:[{name:'Creative Workshop',url:'./workshop.html'},{name:'The Eleventh Shot',url:'./eleven.html'},{name:'Write a message',url:'./?write'},{name:'Computer practice',url:'./desktop.html'},{name:'Prepare a handoff',url:'./?desk'},{name:'Practice with one switch',url:'./?trial&practice'}],background_color:'#000000',theme_color:'#000000'},null,2)+'\n')
 write('demo/when-the-sea-looked-up.onebutton.json',packProject(intro())+'\n')
 write('demo/a-question-takes-wing.onebutton.json',packProject(lineFilm())+'\n')
 for(const ending of ['whale','moth']){
@@ -84,8 +86,25 @@ if(/<\/script/i.test(layer))throw Error('Unexpected tag in browser bundle')
 write('docs/one-button-page.js',layer+'\n')
 const explorer=text('docs/results.html').replace('</body>',()=>'<script data-ob-embedded>if(new URLSearchParams(location.search).has("control")){\n'+layer+'\n}</script></body>')
 write('docs/results.html',explorer)
+// A clean template carries the editor and one explicit JSON payload. Never
+// serialize the live document or the host browser's personal library.
+done.clear()
+const viewer="'use strict'\nconst OB=Object.create(null)\n"+bundle('workshop/player.js')
+new Script(viewer)
+done.clear()
+const workshop="'use strict'\nconst OB=Object.create(null)\n"+bundle('workshop/mount.js')+
+  '\nOB.mount.mount('+safeText(JSON.parse(text('workshop/model.json')))+')'
+new Script(workshop)
+const workshopVars={FAVICON:data.FAVICON,FACE:face,MARK:logo,STYLE:text('workshop/theme.css'),VIEWER:safeText(viewer),
+  LICENSES:safeText(licenses),SCRIPT:workshop,EMBED:'@@PROJECT@@',FRAME:'@@BASE@@'}
+const frame=text('workshop/shell.html').replace(/%%([A-Z]+)%%/g,(_,k)=>workshopVars[k])
+if((frame.match(/@@(PROJECT|BASE)@@/g)||[]).length!==2)throw Error('Workshop frame marker collision')
+const workshopPage=frame.replace(/@@(PROJECT|BASE)@@/g,(_,k)=>k==='PROJECT'?'null':safeText(frame))
+for(const match of workshopPage.matchAll(/<script>([\s\S]*?)<\/script>/g))new Script(match[1])
+write('docs/workshop.html',workshopPage)
+write('docs/lights.html',playerFile(example(),viewer,face,licenses))
 const hash=createHash('sha256').update(text('src/sw.js'))
-for(const file of ['index.html','manifest.webmanifest','mark.svg','film.html','line.html','eleven.html','results.html','desktop.html','mark-192.png','mark-512.png']){
+for(const file of ['index.html','manifest.webmanifest','mark.svg','film.html','line.html','eleven.html','results.html','desktop.html','workshop.html','lights.html','mark-192.png','mark-512.png']){
   hash.update(file).update(read('docs/'+file))
 }
 const key=hash.digest('hex').slice(0,16)

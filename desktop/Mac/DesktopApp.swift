@@ -201,6 +201,7 @@ final class DesktopApp:NSObject,NSApplicationDelegate,NSWindowDelegate {
         rows.append(Row("pace","Pace","timer",detail:String(format:"%.1f s",Double(engine.clock.step)/1000)){[weak self] _ in self?.pace()})
         if !safeOnly {
             rows.append(Row("film","Film studio","film",detail:"Bundled offline"){e in e.action?(.studio)})
+            rows.append(Row("workshop","Workshop","lightbulb",detail:"Invent a technique"){e in e.action?(.workshop)})
             rows.append(Row("screening","Direct a film","play.rectangle",detail:"The Eleventh Shot"){e in e.action?(.demo)})
         }
         rows.append(Row("quit","Quit","power"){e in e.quitPage()})
@@ -299,10 +300,10 @@ final class DesktopApp:NSObject,NSApplicationDelegate,NSWindowDelegate {
         case .quit:quit()
         case .settings:engine.setup()
         case .minimize:parked=true;engine.rest("Press to resume.");present()
-        case .studio,.demo:
+        case .studio,.workshop,.demo:
             guard !safeOnly else{return}
             let name:String
-            if case .demo=op {name="eleven"}else{name="studio"}
+            if case .demo=op {name="eleven"}else if case .workshop=op {name="workshop"}else{name="studio"}
             if let url=Bundle.main.url(forResource:name,withExtension:"html"){
                 engine.rest("Opened a local page. Return here for setup.")
                 NSWorkspace.shared.open(url)
