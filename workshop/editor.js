@@ -1,4 +1,4 @@
-import {Scenes} from './scenes.js'
+import {Compare} from './compare.js'
 import {item,goBack,detail} from './navigation.js'
 import {copy,limits,newWork,addProject,example,teachingExample,modes,duration,rowsFor,compiled,renderable} from './project.js'
 import {readPacket} from './archive.js'
@@ -6,6 +6,8 @@ import {preferenceLabel} from '../src/scan.js'
 import {hasSound} from './sound.js'
 
 export const fileTypes={
+  words:['Your words','A plain text file. It contains only your finished wording.'],
+  reading:['Private reading','A JSON record with both full drafts, all your decisions and the final text. Keep it private.'],
   viewer:['Offline player','Anyone can play the finished work in a browser. Includes all performed rows, names, captions, visible art and sound settings.'],
   recording:['Record movie','Capture playback in real time. Includes captions and enabled sound. One press cancels. Keep the window active.'],
   svg:['Print as SVG','An image of this scene’s grid.'],
@@ -27,7 +29,7 @@ const settings={
   cycles:['Pause after',[2,3,5]]
 }
 const modeDescriptions=['Animate the lights','Create a graphic print','Investigate a rule','Build a musical instrument']
-export class Editor extends Scenes{
+export class Editor extends Compare{
   home(){
     const w=this.work,c=this.scene,n=w.scenes.length
     const empty=n===0
@@ -114,6 +116,7 @@ export class Editor extends Scenes{
       a.past.length&&item('undo','Undo last edit',a.past.length+' available',()=>{a.undo();this.toast='Undone. Redo is available.';this.home()}),
       a.future.length&&item('redo','Redo',a.future.length+' available',()=>{a.redo();this.toast='Redone.';this.home()}),
       item('access','Access settings','Timing, speech & display',()=>this.access(back)),
+      item('wording','Compare two drafts','Mix, revise or reject the wording',()=>this.wording()),
       item('guide','How it works','Learn to teach a technique',()=>this.lessonGuide(back)),
       item('memory','Saved techniques','Inspect, use or forget',()=>this.memory()),
       item('storage','Privacy & storage','This device only',()=>this.privacy()),
@@ -201,8 +204,8 @@ export class Editor extends Scenes{
       this.confirm('Add '+value.name+'?',value.scenes.length+' scenes · '+value.rules.length+' techniques. Existing projects stay in place.',
         'Add local project',()=>this.edit(s=>addProject(s,value),()=>this.home(),'Project imported.'),back,{work:value,index:0})
     }else if(kind==='technique')this.append(value,back)
-    else this.confirm('Restore this entire library?',value.projects.length+' projects, '+value.library.length+' techniques and access settings. Replaces this library and clears undo history.',
+    else this.confirm('Restore this entire library?',value.projects.length+' projects, '+value.library.length+' techniques. Replaces this library and clears undo history. Current access settings stay in place.',
       'Review replacement',()=>this.confirm('Replace all local projects?', 'Export a backup first if you want your current work. This cannot be undone.',
-        'Replace library',()=>this.edit(s=>Object.assign(s,copy(value)),()=>this.home(),'Library restored.',{forget:true}),back),back)
+        'Replace library',()=>this.edit(s=>Object.assign(s,copy(value),{preferences:s.preferences}),()=>this.home(),'Library restored.',{forget:true}),back),back)
   }
 }

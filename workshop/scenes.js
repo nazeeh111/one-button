@@ -94,6 +94,7 @@ export class Scenes extends Lessons{
       item('look','Picture & character',c.world+' · '+c.character,()=>this.look()),
       item('action','Motion & timing',c.movement+' · '+c.tempo+' ms',()=>this.motion()),
       item('caption','Write a caption',c.caption||'Up to 160 characters',()=>this.spell('Write a caption',c.caption,160,caption,back,true)),
+      item('wording','Compare two drafts','Choose your own wording',()=>this.wording()),
       item('sound','Sound & notes',c.sound,()=>this.sound()),
       item('name','Name this scene','',()=>this.spell('Scene name',c.name,48,t=>this.updateScene(s=>{s.name=t},back),back)),
       goBack(()=>this.home(),'Back to project')

@@ -93,7 +93,7 @@ const viewer="'use strict'\nconst OB=Object.create(null)\n"+bundle('workshop/pla
 new Script(viewer)
 done.clear()
 const workshop="'use strict'\nconst OB=Object.create(null)\n"+bundle('workshop/mount.js')+
-  '\nOB.mount.mount('+safeText(JSON.parse(text('workshop/model.json')))+')'
+  '\nOB.mount.mount('+safeText(JSON.parse(text('workshop/model.json')))+','+safeText(JSON.parse(text('workshop/ink.json')))+')'
 new Script(workshop)
 const workshopVars={FAVICON:data.FAVICON,FACE:face,MARK:logo,STYLE:text('workshop/theme.css'),VIEWER:safeText(viewer),
   LICENSES:safeText(licenses),SCRIPT:workshop,EMBED:'@@PROJECT@@',FRAME:'@@BASE@@'}
@@ -102,9 +102,15 @@ if((frame.match(/@@(PROJECT|BASE)@@/g)||[]).length!==2)throw Error('Workshop fra
 const workshopPage=frame.replace(/@@(PROJECT|BASE)@@/g,(_,k)=>k==='PROJECT'?'null':safeText(frame))
 for(const match of workshopPage.matchAll(/<script>([\s\S]*?)<\/script>/g))new Script(match[1])
 write('docs/workshop.html',workshopPage)
+write('docs/ink.html',workshopPage.replace('<html lang="en">','<html data-ink lang="en">')
+  .replace('<title>Workshop · One Button</title>','<title>Ink Tide · One Button</title>')
+  .replace('property="og:title" content="Workshop · One Button"','property="og:title" content="Ink Tide · One Button"')
+  .replace('https://nazeeh111.github.io/one-button/workshop.html','https://nazeeh111.github.io/one-button/ink.html')
+  .replace('https://nazeeh111.github.io/one-button/cover.jpg','https://nazeeh111.github.io/one-button/ink-tide.jpg'))
+copyFileSync('demo/ink-tide.jpg','docs/ink-tide.jpg')
 write('docs/lights.html',playerFile(example(),viewer,face,licenses))
 const hash=createHash('sha256').update(text('src/sw.js'))
-for(const file of ['index.html','manifest.webmanifest','mark.svg','film.html','line.html','eleven.html','results.html','desktop.html','workshop.html','lights.html','mark-192.png','mark-512.png']){
+for(const file of ['index.html','manifest.webmanifest','mark.svg','film.html','line.html','eleven.html','results.html','desktop.html','workshop.html','ink.html','lights.html','mark-192.png','mark-512.png']){
   hash.update(file).update(read('docs/'+file))
 }
 const key=hash.digest('hex').slice(0,16)

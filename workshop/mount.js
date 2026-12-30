@@ -1,10 +1,13 @@
 import {Archive,readPacket,packet} from './archive.js'
-import {newWork,teachingExample,compiled,rowsFor,palettes,limits} from './project.js'
+import {newWork,teachingExample,compiled,rowsFor,palettes,limits,copy} from './project.js'
 import {requireThat} from './core.js'
 import {item,goBack} from './navigation.js'
 import {Editor} from './editor.js'
+import {exampleWording} from '../protocol/wording.js'
 import {Surface,clockText} from './surface.js'
 import {Conductor} from './conductor.js'
+import {reconstruct,storyHome} from './reprise.js'
+import {documentary,showInk} from './documentary.js'
 import {draw,milliseconds,filmAt} from './art.js'
 import {Voice,hasSound,midiFile,waveFile} from './sound.js'
 import {safeName,playerFile,portableFile,saveFile,movieType,recordMovie,textTrack,csvScore,svgPrint,codeFile} from './output.js'
@@ -28,7 +31,7 @@ function getStore(){try{return window.localStorage}catch{return null}}
 export function launch(params,store,embedded=null,examples=[]){
   const lesson=params.has('lesson')||params.has('rows'),blank=params.has('empty')
   const demo=params.has('demo')&&examples.length>0
-  const sandbox=params.has('trial')||lesson||blank||demo||embedded!==null
+  const sandbox=params.has('trial')||params.has('wording')||lesson||blank||demo||embedded!==null
   const archive=new Archive(sandbox?null:store)
   if(embedded!==null){
     const value=readPacket(embedded)
@@ -40,15 +43,23 @@ export function launch(params,store,embedded=null,examples=[]){
   else if(blank)archive.state.projects=[newWork()]
   return archive
 }
-export function mount(model,examples=[]){
+export function mount(model,ink=null){
+  const examples=ink?[()=>copy(ink.film),()=>copy(ink.print)]:[]
   const params=new URLSearchParams(location.search)
   const embedded=JSON.parse($('document').textContent)
-  const archive=launch(params,embedded===null?getStore():null,embedded,examples)
+  const special=ink&&embedded===null&&(params.has('ink')||document.documentElement.hasAttribute('data-ink'))
+  let archive=launch(special?new URLSearchParams('trial'):params,embedded===null&&!special?getStore():null,embedded,examples)
+  if(special)archive.state.projects=[copy(ink.film),copy(ink.print)]
   const output=new Voice()
   let playing=null,frame=0,waiting=false,held=new Set()
   let app,drive,surface
   const io={changed:page=>drive.open(page),rest:()=>drive.rest(),speech:()=>!!localVoice(),
-    movie:()=>!!movieType(hasSound(compiled(app.work))),play,save,open,examples,
+    movie:()=>!!movieType(hasSound(compiled(app.work))),play,save,open,examples,say,
+    copyText:navigator.clipboard?.writeText?(text,done)=>{
+      drive.rest('ready')
+      waiting=true
+      navigator.clipboard.writeText(text).then(()=>{waiting=false;done('Copied your words.')},()=>{waiting=false;done('Clipboard unavailable. Save a text file instead.')})
+    }:null,
     studio:location.protocol==='https:'&&!embedded?()=>location.assign('./'):null}
   const finger=()=>app.prefs.click
   const pressed=()=>playing||waiting||document.hidden
@@ -66,6 +77,23 @@ export function mount(model,examples=[]){
   app=new Editor(archive,model,io)
   surface=new Surface(app,handlers)
   drive=new Conductor(app,now,display)
+  // From this point onward a new director acts on an isolated editor.
+  // Historical save events hit only reconstruct's in-memory recorder.
+  function take(at){
+    const snapshot=reconstruct(model,ink.times,at)
+    const last=drive.scan.last
+    const running=drive.scan.running
+    archive=snapshot.archive
+    app=snapshot.editor
+    app.io=io
+    surface=new Surface(app,handlers)
+    drive=new Conductor(app,now,display)
+    drive.scan.last=last
+    drive.scan.running=running
+    app.toast='Your turn after press '+at+'. Temporary cut. Save an editable copy to keep it.'
+    const p=app.page
+    app.show(p.title,p.lead,p.items,p.view)
+  }
   function display(kind){
     if(playing)return
     if(kind==='page')surface.show(drive.page,drive.serial)
@@ -129,6 +157,13 @@ export function mount(model,examples=[]){
   function pauseMedia(auto=false){
     const seat=playing
     if(!seat)return
+    if(seat.kind==='speech'){
+      if(leave(seat,auto)){
+        silence()
+        seat.done()
+      }
+      return
+    }
     if(seat.kind==='record'){
       seat.abort.abort()
       return
@@ -141,8 +176,19 @@ export function mount(model,examples=[]){
       item('play','Play again','Start from the beginning',()=>play(film,done)),
       goBack(done,'Finish watching')
     ],{paused:true,index:film.scenes.length===app.work.scenes.length?c.index:app.index})
-    draw(surface.ctx,c.scene,c.elapsed,{mode:film.mode,still:true})
+    if(film.ink)showInk(surface.ctx,film,elapsed)
+    else draw(surface.ctx,c.scene,c.elapsed,{mode:film.mode,still:true})
     surface.transport(elapsed,milliseconds(film))
+  }
+  function say(text,done){
+    const voice=localVoice()
+    if(!voice){app.toast='No local voice ready. Reading remains available.';done();return}
+    const line=new SpeechSynthesisUtterance(text)
+    line.voice=voice;line.lang=voice.lang
+    const seat=enter('speech',null,done)
+    line.onend=()=>{if(leave(seat))done()}
+    line.onerror=()=>{if(leave(seat)){app.toast='Could not complete speech.';done()}}
+    try{speechSynthesis.speak(line)}catch(err){leave(seat);throw err}
   }
   async function play(film,done,offset=0){
     const seat=enter('play',film,done)
@@ -169,7 +215,8 @@ export function mount(model,examples=[]){
           previous=c.index
           $('screen').setAttribute('aria-label',c.scene.name+'. '+c.scene.caption)
         }
-        draw(surface.ctx,c.scene,c.elapsed,{mode:film.mode,still:app.prefs.still})
+        if(film.ink)showInk(surface.ctx,film,t)
+        else draw(surface.ctx,c.scene,c.elapsed,{mode:film.mode,still:app.prefs.still})
         surface.transport(t,total)
         if(t<total)requestAnimationFrame(tick)
         else if(leave(seat)){
@@ -184,7 +231,9 @@ export function mount(model,examples=[]){
     const name=safeName(value.name||'Library')
     const write=(suffix,data,mime)=>saveFile(name+suffix,data,mime)
     try{
-      if(['technique','project','library'].includes(kind))write('.'+kind+'.json',packet(kind,value),'application/json')
+      if(kind==='words')write('.txt',value,'text/plain;charset=utf-8')
+      else if(kind==='reading')write('.reading.json',JSON.stringify(value),'application/json')
+      else if(['technique','project','library'].includes(kind))write('.'+kind+'.json',packet(kind,value),'application/json')
       else if(kind==='raw')write('.original.txt',value,'text/plain')
       else if(kind==='code')write('.mjs',codeFile(value),'text/javascript')
       else if(kind==='data')write('.csv',csvScore(value),'text/csv')
@@ -269,7 +318,9 @@ export function mount(model,examples=[]){
   shortcut('export',()=>app.exports())
   if(archive.protected)app.toast=archive.notice
   if(embedded!==null)app.toast=archive.notice
-  if(params.has('rows')&&!embedded)app.startGroup()
+  if(special)storyHome(app,ink,done=>play(documentary(ink),done),take)
+  else if(params.has('wording')&&!embedded)app.wordStart(exampleWording())
+  else if(params.has('rows')&&!embedded)app.startGroup()
   else if(params.has('lesson')&&!embedded)app.teach()
   else app.home()
   document.fonts?.ready.then(()=>{if(!playing)surface.preview(drive.scan.running?drive.page.items[drive.scan.index]?.view:null)})

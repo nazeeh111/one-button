@@ -39,7 +39,9 @@ export function underBudget(leaves,credit=0,clock=regular){
   }
   return output
 }
-export function offer({depth,query,policy='reserve',credit=0,clock=regular}){
+export function offer({depth,query,policy='reserve',credit=0,clock=regular,reading=null}){
+  if(reading!==null)requireThat(['attention','reserve'].includes(policy)&&
+    Number.isFinite(reading.cost)&&reading.cost>=0&&Number.isFinite(reading.balance)&&reading.balance>=0,'Invalid reading allowance')
   requireThat(integer(depth,1,4)&&typeof query==='function'&&policies.includes(policy)&&
     Number.isFinite(credit)&&credit>=0&&Number.isFinite(clock.step)&&clock.step>0&&Number.isFinite(clock.extra)&&clock.extra>=0,'Invalid dialogue')
   const root={bits:'',mass:1,reference:0,children:null}
@@ -68,7 +70,9 @@ export function offer({depth,query,policy='reserve',credit=0,clock=regular}){
       const ms=slotTime(i,clock)
       weighted+=ms*mass
       letters+=bits.length*mass
-      return {bits,mass,reference,ms,nextCredit:credit+reference-ms}
+      const nextCredit=credit+reference-ms
+      const nextReading=reading===null?null:reading.balance+reference-ms-reading.cost*(rows.length-2)
+      return {bits,mass,reference,ms,nextCredit,nextReading}
     })
     const load=policy==='attention'?900+400*(leaves.length-2):0
     return {leaves,rate:(weighted+load)/letters,weighted,letters}
@@ -85,7 +89,8 @@ export function offer({depth,query,policy='reserve',credit=0,clock=regular}){
   const allowance=policy==='separate'?0:credit
   let best=summarize(binary)
   for(const tree of options[depth-1]){
-    const order=underBudget(tree.map(visit),allowance,clock)
+    const effective=reading?Math.min(allowance,reading.balance-reading.cost*(tree.length-2)):allowance
+    const order=underBudget(tree.map(visit),effective,clock)
     if(!order)continue
     const proposal=summarize(order)
     if(proposal.rate<best.rate-1e-7)best=proposal

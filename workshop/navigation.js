@@ -74,12 +74,14 @@ export class Navigation{
     requireThat(rows.length>0,'No available choices')
     if(rows.length<=group)return this.show(title,note,[...rows,goBack(back)],view)
     const groups=[]
-    for(let i=0;i<rows.length;i+=group){
-      const subset=rows.slice(i,i+group)
+    let span=group
+    while(Math.ceil(rows.length/span)>group)span*=group
+    for(let i=0;i<rows.length;i+=span){
+      const subset=rows.slice(i,i+span)
       groups.push(item(prefix+i,subset.length===1?subset[0].label:subset[0].label+' – '+subset.at(-1).label,
         subset.length+' choices',()=>this.list(title,note,subset,()=>this.list(title,note,rows,back,view,group,prefix),view,group,prefix)))
     }
-    return this.list(title,note,groups,back,view,Math.max(group,Math.ceil(rows.length/group)),prefix+'-')
+    return this.list(title,note,groups,back,view,group,prefix+'-')
   }
   number(title,note,first,last,select,back,view={},describe=i=>String(i),glimpse=i=>null){
     return this.list(title,note,range(last-first+1).map(j=>{

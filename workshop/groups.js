@@ -20,18 +20,20 @@ export function fromRow(laws,prior,questions,model,library=[],assist=true){
     if(!predictions.has(prefix))predictions.set(prefix,questionOrder(after(prefix),open[prefix.length].code,prior[k],model,library,assist))
     return predictions.get(prefix)
   }
-  const menu=(policy='reserve',credit=0,clock=regular)=>{
-    const plan=offer({depth:open.length,query,policy,credit,clock})
+  const menu=(policy='reserve',credit=0,clock=regular,reading=null)=>{
+    const plan=offer({depth:open.length,query,policy,credit,clock,reading})
     reviewOffer(plan,open.length)
     return plan
   }
   return {open,query,menu,after}
 }
 export class GroupLesson extends Lesson{
-  constructor(w,i,mode='extend',policy='attention'){
+  constructor(w,i,mode='extend',policy='attention',readingCost=500){
     super(w,i,mode)
     requireThat(['reserve','separate','contrary','attention','single'].includes(policy),'Select a bounded policy')
     this.policy=policy
+    this.readingCost=readingCost
+    this.balance=null
     this.credit=0
     this.history=[]
     this.pace=''
@@ -41,10 +43,11 @@ export class GroupLesson extends Lesson{
     const result=this.result
     if(!result.ask)return null
     const pace=String(clock.step)+'/'+clock.extra
-    if(this.pace!==pace){this.credit=0;this.pace=pace}
+    if(this.pace!==pace){this.credit=0;this.balance=this.pace?0:clock.step;this.pace=pace}
     const laws=this.work.rules.map(r=>r.law)
     const next=fromRow(laws,this.before,result.questions,model,library,assist&&this.assist)
-    const menu=next.menu(this.policy,this.credit,clock)
+    const reading=this.readingCost&&['attention','reserve'].includes(this.policy)?{cost:this.readingCost,balance:this.balance}:null
+    const menu=next.menu(this.policy,this.credit,clock,reading)
     const bank=result.ask.bank
     const leaves=menu.leaves.map(leaf=>{
       const candidate=laws.slice()
@@ -57,14 +60,16 @@ export class GroupLesson extends Lesson{
   }
   chooseLeaf(leaf){
     requireThat(this.last?.stamp===this.answered&&this.last.leaves.includes(leaf)&&leaf.nextCredit>=0,'Review the current row')
-    this.history.push({size:leaf.bits.length,pace:this.pace,credit:this.credit})
+    requireThat(leaf.nextReading===null||leaf.nextReading>=0,'The available reading time changed')
+    this.history.push({size:leaf.bits.length,pace:this.pace,credit:this.credit,balance:this.balance})
     this.last=null
     for(const bit of leaf.bits)super.reply(bit)
     this.credit=leaf.nextCredit
+    this.balance=leaf.nextReading??this.balance
   }
   reply(bit){
     super.reply(bit)
-    this.history.push({size:1,pace:this.pace,credit:this.credit})
+    this.history.push({size:1,pace:this.pace,credit:this.credit,balance:this.balance})
     this.last=null
   }
   undo(){
@@ -72,6 +77,7 @@ export class GroupLesson extends Lesson{
     const previous=this.history.pop()
     for(let j=0;j<previous.size;j++)super.undo()
     this.credit=this.pace===previous.pace?previous.credit:0
+    this.balance=this.pace===previous.pace?previous.balance:0
     this.last=null
     return true
   }

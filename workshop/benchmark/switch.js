@@ -66,7 +66,13 @@ export class SwitchActor {
   teach(hidden){
     while(this.question){
       const {bank,code}=this.question
-      this.path((typeof hidden==='string'?hidden:hidden[bank])[code])
+      const target=typeof hidden==='string'?hidden:hidden[bank]
+      if(this.page.view.groups){
+        const sequence=this.page.view.groups.map(q=>target[q.code]).join('')
+        const matches=this.ids.filter(id=>id.startsWith('group')&&sequence.startsWith(id.slice(5)))
+        if(matches.length!==1)throw Error('No unique row')
+        this.path(matches[0])
+      }else this.path(target[code])
     }
     return this
   }

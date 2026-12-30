@@ -17,7 +17,7 @@ test('desktop installation starts at the studio and every declared asset exists'
       assert.equal(png.readUInt32BE(16)+'x'+png.readUInt32BE(20),entry.sizes)
     }
   }
-  for(const name of ['index.html','film.html','line.html','eleven.html','results.html','desktop.html','workshop.html','lights.html']){
+  for(const name of ['index.html','film.html','line.html','eleven.html','results.html','desktop.html','workshop.html','ink.html','lights.html']){
     const page=String(file(name))
     assert.doesNotMatch(page,/%%[A-Z]+%%|<script[^>]+src=|<link[^>]+rel="stylesheet"/i)
     assert.ok(page.includes('Inter'))
@@ -63,7 +63,7 @@ test('a cold offline navigation resolves only bundled assets and never stores lo
     hooks.fetch({request:{url:new URL(path,root).href,method,mode:'navigate'},respondWith(p){value=p}})
     return value
   }
-  for(const name of ['','film.html','line.html','eleven.html','results.html','desktop.html','workshop.html','lights.html','index.html']){
+  for(const name of ['','film.html','line.html','eleven.html','results.html','desktop.html','workshop.html','ink.html','lights.html','index.html']){
     assert.deepEqual(await go(name+'?trial&line'),file(name))
   }
   for(const path of ['../','studio.private','private.json','https://other.test/one-button/'])assert.equal(await go(path),undefined)
@@ -71,5 +71,5 @@ test('a cold offline navigation resolves only bundled assets and never stores lo
   live=true
   assert.equal(await (await go('')).text(),'Next release')
   assert.deepEqual([...saved.keys()].map(k=>k.slice(root.length)).sort(),
-    ['','desktop.html','eleven.html','film.html','index.html','lights.html','line.html','manifest.webmanifest','mark-192.png','mark-512.png','mark.svg','results.html','workshop.html'])
+    ['','desktop.html','eleven.html','film.html','index.html','ink.html','lights.html','line.html','manifest.webmanifest','mark-192.png','mark-512.png','mark.svg','results.html','workshop.html'])
 })

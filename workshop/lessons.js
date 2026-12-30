@@ -53,7 +53,7 @@ export class Lessons extends Navigation{
     ],{edit:true,row:current.ask?.y??-1,column:current.ask?.x??-1,selected:current.ask?.columns})
   }
   startLesson(mode='extend'){this.question(new Lesson(this.work,this.index,mode))}
-  startGroup(){this.question(new GroupLesson(this.work,this.index))}
+  startGroup(cost=500){this.question(new GroupLesson(this.work,this.index,'extend','attention',cost))}
   groupQuestion(lesson){
     const plan=lesson.choices(this.model,this.archive.learning,this.prefs.assist,this.prefs)
     if(!plan)return this.finishLesson(lesson)
@@ -76,8 +76,16 @@ export class Lessons extends Navigation{
       ...options,
       lesson.answered&&item('undo','Undo last group','Take back the whole choice',()=>{lesson.undo();back()}),
       item('single','One at a time','Keep the earlier choices',single),
+      !lesson.answered&&item('cost','Reading time','Change how many choices you see',()=>this.groupCost(back)),
       item('pause','Finish or take a break','Review, rest or leave',breakHere)
     ],view)
+  }
+  groupCost(back){
+    this.show('How much time to compare?', 'Larger estimates make the editor offer fewer alternatives when they add too much reading. Your scan speed stays the same.',[
+      ...[500,1000,250,0].map((ms,i)=>item('cost'+ms,['Standard','More time','Less time','No reading limit'][i],
+        ms?ms+' ms per extra alternative':'Keep only the scan-time limit',()=>this.startGroup(ms))),
+      goBack(back)
+    ],{edit:true})
   }
   question(lesson){
     if(lesson instanceof GroupLesson&&lesson.policy!=='single'&&this.prefs.assist)return this.groupQuestion(lesson)

@@ -1,8 +1,8 @@
 // Only the public, self-contained studio and its own install assets are cached.
 // No project, input file, agent message or export is put into the network cache.
-const version='one-button-55d056f70fed3d65'
+const version='one-button-377cf38326028d7f'
 const root=new URL('./',self.location.href)
-const files=['./','index.html','manifest.webmanifest','mark.svg','film.html','line.html','eleven.html','results.html','desktop.html','workshop.html','lights.html','mark-192.png','mark-512.png']
+const files=['./','index.html','manifest.webmanifest','mark.svg','film.html','line.html','eleven.html','results.html','desktop.html','workshop.html','ink.html','lights.html','mark-192.png','mark-512.png']
 const urls=files.map(file=>new URL(file,root).href)
 self.addEventListener('install',e=>e.waitUntil((async()=>{
   const cache=await caches.open(version)

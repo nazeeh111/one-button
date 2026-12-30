@@ -12,7 +12,7 @@ const names={play:'Play',resume:'Play',pause:'Pause',back:'ArrowLeft',projects:'
   grid:'Columns2',look:'Palette',action:'Move',caption:'Captions',sound:'AudioLines',name:'PencilLine',access:'SlidersHorizontal',open:'FolderOpen',
   copy:'GitBranch',mode:'Blend',example:'BookOpen',forget:'Trash2',pin:'Lock',seed:'Sun',release:'LockOpen',size:'Scaling',visit:'ArrowRight',
   transfer:'Route',inspect:'ScanSearch',manage:'Settings2',borrow:'SquarePlus',revise:'PencilLine',save:'Bookmark',recording:'Video',viewer:'MonitorPlay',
-  group:'ListChecks','1':'Sun','0':'Moon',what:'ArrowLeftRight',off:'Moon',finish:'Lightbulb'}
+  wording:'MessagesSquare',own:'PencilLine',group:'ListChecks','1':'Sun','0':'Moon',what:'ArrowLeftRight',off:'Moon',finish:'Lightbulb'}
 const $=id=>document.getElementById(id)
 const node=(tag,cls='',str='')=>{
   const element=document.createElement(tag)
@@ -113,7 +113,7 @@ export class Surface{
     $('undo').replaceChildren(icon('Undo2'))
     $('redo').replaceChildren(icon('Redo2'))
     $('access').replaceChildren(icon('SlidersHorizontal'))
-    $('export').prepend(icon('Download'))
+    if(!$('export').querySelector('svg'))$('export').prepend(icon('Download'))
   }
   show(page,serial){
     this.page=page
@@ -123,6 +123,7 @@ export class Surface{
     document.body.dataset.large=p.large?'true':'false'
     document.body.dataset.compact=page.items.length>=8?'true':'false'
     $('heading').textContent=page.title
+    $('heading').setAttribute('dir','auto')
     $('lead').textContent=page.lead
     $('bounce').hidden=!page.toast
     $('bounce').textContent=page.toast||''
@@ -178,6 +179,7 @@ export class Surface{
     const index=view.index??this.editor.index
     const c=view.ghost||w.scenes[index]
     const isReview=!!view.review
+    const reading=!!view.draftRows||!!view.texts
     const written=typeof view.writing==='string'
     const empty=!!view.blank||(!c&&!view.rule)
     const mode=view.mode||w.mode
@@ -185,9 +187,29 @@ export class Surface{
     $('name').textContent=view.blank?'New project':w.name
     $('blank').hidden=!empty
     if(empty)$('blank').replaceChildren(node('b','','An empty canvas'),node('span','','Start with a scene or a technique.'))
-    $('flag').hidden=empty||written||(!isReview&&!behind&&!view.edit&&!view.rule&&!view.path&&!view.drawing)
+    $('flag').hidden=empty||written||reading||(!isReview&&!behind&&!view.edit&&!view.rule&&!view.path&&!view.drawing)
     $('flag').textContent=behind?'Preview':isReview?'Review':view.rule?'Technique':view.drawing?'Drawing':view.path?'Path':'Grid'
     $('writing').hidden=!written
+    $('drafts').hidden=!reading
+    if(reading){
+      $('drafts').replaceChildren()
+      const heads=node('div','revision heads')
+      heads.append(node('span','','A · Original'),node('span','','B · Proposed'))
+      $('drafts').append(heads)
+      const choices=view.draftRows||[{original:view.texts[0],alternative:view.texts[1]}]
+      for(const [i,pair] of choices.entries()){
+        const line=node('div','revision')
+        for(const [k,t] of [pair.original,pair.alternative].entries()){
+          const unit=node('div','fragment')
+          if(view.wordBits?.[i]===String(k))unit.classList.add('chosen')
+          if(pair.ordinal)unit.append(node('small','',String(pair.ordinal)))
+          const full=node('bdi','',t||'∅')
+          unit.append(full)
+          line.append(unit)
+        }
+        $('drafts').append(line)
+      }
+    }
     if(written){
       $('writing').firstElementChild.textContent=view.writing
       $('writing').scrollTop=$('writing').scrollHeight
@@ -205,7 +227,8 @@ export class Surface{
     $('play').replaceChildren(icon(full?'Play':'Lightbulb'))
     $('play').setAttribute('aria-label',full?'Play from beginning':'Continue teaching')
     if(view.paused)return
-    if(view.rule)table(g,view.rule,view.block,view.code)
+    if(reading)plane(g)
+    else if(view.rule)table(g,view.rule,view.block,view.code)
     else if(view.probe&&view.code!==undefined)plotPattern(g,view.code)
     else if(view.path)plotPath(g,view.path,view.point)
     else if(!empty&&!written){
@@ -234,6 +257,11 @@ export class Surface{
       }
     }
     if(view.pattern)describe(view.pattern)
+    if(view.partial){
+      const part=[...view.partial]
+      const cut=part.slice(0,160).join('')
+      describe(cut+(part.length>160?'…':''),'preview-words')
+    }
     if(view.notes)describe(view.notes.map((v,i)=>(i+1)+' · '+pitch(v)).join('    '))
     if(view.summary)describe(view.summary,'small')
     if(view.labels?.length)describe(view.labels.join('    '),'small')
@@ -243,12 +271,13 @@ export class Surface{
     const alt=empty?'Empty project':written?view.writing:view.pattern||view.rule?.name||
       (c?detail(c.name,detail(c.caption,c.world)):'')
     $('screen').setAttribute('aria-label',alt||'New text')
+    $('screen').setAttribute('aria-hidden',String(reading||written))
     info.hidden=!info.childElementCount
     this.timeline(w,index,mode,view)
   }
   timeline(w,index,mode,view){
     const wrap=$('strip')
-    $('sequence').hidden=!w.scenes.length||!!view.blank||!!view.rule
+    $('sequence').hidden=!w.scenes.length||!!view.blank||!!view.rule||!!view.draftRows||!!view.texts||typeof view.writing==='string'
     if($('sequence').hidden)return
     const total=duration(w)
     $('strip-meta').textContent=w.scenes.length+' scene'+(w.scenes.length===1?'':'s')+' · '+Math.round(total*10)/10+' s'
@@ -313,9 +342,18 @@ export class Surface{
     $('info').hidden=true
     $('flag').hidden=true
     $('blank').hidden=true
-    $('writing').hidden=true
+    $('drafts').hidden=true
+    $('writing').hidden=kind!=='speech'
     for(const id of ['access','export','undo','redo','play'])$(id).disabled=true
     const record=kind==='record'
+    if(kind==='speech'){
+      $('heading').textContent='Speaking'
+      $('lead').textContent='Reading the exact words using a local voice.'
+      $('label').textContent='Stop speaking'
+      $('tip').textContent='One press stops speech.'
+      $('pause').textContent='Stop'
+      return
+    }
     $('heading').textContent=record?'Recording':film.title
     $('lead').textContent=record?'Keep this tab active. One press cancels.':'Playing · press to pause at any time.'
     $('label').textContent=record?'Cancel recording':'Pause'
