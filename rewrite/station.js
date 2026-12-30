@@ -81,7 +81,7 @@ export class Station extends Navigation{
     const view={frame,table:frame.table||rows,review:frame.review}
     const call=fn=>{try{return this.present(fn())}catch(e){this.home('The choices changed. No further request sent.')}}
     if(!frame.effect){
-      return this.show(frame.title,frame.note,frame.items.map(v=>item(v.id,v.title,v.detail,()=>call(()=>s.choose(v.id,frame.serial)),{glimpse:v.glimpse})),view)
+      return this.show(frame.title,frame.note,frame.items.map((v,i)=>item(v.id,v.title,v.detail,()=>call(()=>s.choose(v.id,frame.serial)),{glimpse:v.glimpse,draft:v.draft,forecast:s.predictions?.[i]?.report})),view)
     }
     const fx=frame.effect
     const done=ok=>call(()=>s.resume(frame.serial,ok))
@@ -229,7 +229,8 @@ export class Station extends Navigation{
       set('guard','Ignore bounce',[150,280,420,600]),
       set('cycles','Rounds before rest',[1,2,3,4]),
       item('large','Larger labels',this.prefs.large?'On':'Off',()=>change('large',!this.prefs.large)),
-      this.io.speech?.()&&item('speech','Read choices aloud',this.prefs.read?'On':'Local voice',()=>change('read',!this.prefs.read)),
+      this.io.speech?.()&&item('speech','Read choices aloud',this.prefs.read?'On':'Local voice',()=>this.prefs.read?change('read',false):this.confirm('Speak your choices?','Text from this pad can be heard by people nearby. A local voice will read each choice.','Use local voice',()=>change('read',true),again)),
+      item('click','Click anywhere',this.prefs.click?'On · turn off':'For a mouse switch',()=>this.prefs.click?change('click',false):this.confirm('Use every click?','A click anywhere will press the switch. To turn this off, scan to Access settings.','Use every click',()=>change('click',true),again)),
       goBack(back,'Done')
     ])
   }

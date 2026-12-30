@@ -115,13 +115,17 @@ extension Engine {
             return
         }
         let rows=view.items.map{item in
-            Row("rw-"+item.id,item.title,"arrow.right",detail:item.detail){e in
+            var row=Row("rw-"+item.id,item.title,"arrow.right",detail:item.detail){e in
                 guard let previous=e.rewriteSelection,e.fresh(previous.target) != nil else{return}
                 guard let frame=e.rewriteRuntime?.pick(item.id,view.serial) else{
                     e.home("These choices are no longer current. Original text kept.");return
                 }
                 e.rewritePage(frame)
             }
+            if let draft=item.draft {
+                row.preview=String(view.original.prefix(34))+"   →   "+String(draft.prefix(42))
+            }
+            return row
         }
         var p=ViewPage("rewrite-editor",view.title,view.note,rows,target:s.target)
         p.isReview=view.review

@@ -310,12 +310,23 @@ class Rewrite{
     this.cached=null;this.generation++
     return true
   }
-  preview(){
+  preview(){return this.render(this.rule)}
+  previewAnswer(index,generation){
+    this.check(generation)
+    const q=this.plan().first
+    insist(q&&number(index,q.options.length),'Choose a displayed answer.')
+    const atoms=this.rule.atoms.slice()
+    atoms[q.slot]={...atoms[q.slot],via:q.options[index].via}
+    const view=this.render(recipe(atoms))
+    // A forecast is neither an answer nor authority to write.
+    return {...view,allowed:false,hypothetical:true}
+  }
+  render(rule){
     const report=this.rows.map((r,i)=>{
       let status=this.protected.has(i)||!r.tokens.length?'kept':'ready'
       const parts=[]
       let changedHere=false
-      for(const [k,atom] of this.rule.atoms.entries()){
+      for(const [k,atom] of rule.atoms.entries()){
         const override=this.changes.get(this.key(i,k))
         const options=override===undefined?evaluate(r,atom):[{value:typeof override==='string'?override:shape(r.tokens[override].value,atom.form),via:[]}]
         if(override!==undefined)changedHere=true
@@ -477,6 +488,11 @@ const demonstrations=[
   {name:'Different scripts',text:'Leila Noor / 11\n一樹 森 / 12\nMariam صافي / 13\nSofía Sol / 14'}
 ]
 const captureFormat='one-button.rewrites/1'
+function visibleLine(line){
+  if(line.status==='missing'||line.status==='kept')return line.before
+  if(line.status==='open')return line.parts.map(v=>v===null?'∅':v===undefined?'…':v).join('')
+  return line.after
+}
 function collection(values){
   insist(Array.isArray(values)&&values.length<=12&&range(values.length).every(i=>validRecipe(values[i])),'Unknown saved rewrite.')
   return JSON.stringify({format:captureFormat,recipes:values.map(r=>recipe(r.atoms))})
@@ -526,11 +542,12 @@ class Session{
   get parts(){return this.atoms.map(a=>guessFor(this.current,a)).join('')}
   get state(){
     const {prompt,serial,items,pending}=this
-    return {serial,...prompt,items:items.map(({id,title,detail,glimpse})=>({id,title,detail,...(glimpse!==undefined?{glimpse}:{})})),
+    return {serial,...prompt,items:items.map(({id,title,detail,glimpse,draft})=>({id,title,detail,...(glimpse!==undefined?{glimpse}:{}),...(draft!==undefined?{draft}:{})})),
       effect:pending?.effect??null}
   }
   page(key,title,note,items,options={}){
     this.items=items.filter(Boolean)
+    if(key!=='ask')this.predictions=null
     insist(this.items.length>=1&&this.items.length<=11&&new Set(this.items.map(i=>i.id)).size===this.items.length,'Invalid display.')
     const i=options.line??this.index
     const view=this.lesson?.preview()
@@ -710,13 +727,15 @@ class Session{
     if(!q)return this.review()
     const i=q.row,k=q.slot
     const again=()=>this.continue()
+    const views=q.options.map((o,j)=>r.previewAnswer(j,p.generation))
+    this.predictions=views
     const choices=q.options.map((o,j)=>{
       const phrase=o.value===null?'No match':preview(human(o.value))
       return row('reply'+j,phrase,o.via.length===1?meaning(o.via[0]):o.via.length+' meanings fit',()=>{
         r.answer(j,p.generation);again()
-      },{glimpse:o.value===null?'Keep original line':o.value})
+      },{glimpse:o.value===null?'Keep original line':o.value,draft:visibleLine(views[j].report[i])})
     })
-    const note='The example fits several meanings. Which value belongs in part '+(k+1)+' on line '+(i+1)+'?'
+    const note='Which value belongs here? Highlight an answer to see its effect. Dots mark open parts.'
     this.page('ask','Line '+(i+1)+' · Part '+(k+1),note,[
       ...choices,
       row('except','Just this line','Use a different field or keep the line',()=>this.exception(i,k,again)),
@@ -935,13 +954,14 @@ class Session{
 }
 function detail(a,b){return a+' '+b}
 
-return {demonstrations,captureFormat,collection,loadCollection,Session}
+return {demonstrations,captureFormat,visibleLine,collection,loadCollection,Session}
 })()
 
 OB["mac"]=(()=>{
 // One synchronous data port. The Mac loads this function from its bundled
 // source and passes inputs as JSON arguments. User data never becomes code.
 const {Session,collection,loadCollection,demonstrations}=OB["session"]
+const {describeAtom}=OB["rewrite"]
 function createReader(){
   let session=null
   return raw=>{
@@ -950,6 +970,15 @@ function createReader(){
       const m=JSON.parse(raw)
       if(m.op==='clear'){session=null;return '{"ok":true}'}
       if(m.op==='canonical')return JSON.stringify({ok:true,library:collection(loadCollection(m.library))})
+      if(m.op==='catalog'){
+        const saved=loadCollection(m.library)
+        return JSON.stringify({ok:true,catalog:saved.map(r=>r.atoms.map(describeAtom))})
+      }
+      if(m.op==='remove'){
+        const saved=loadCollection(m.library)
+        if(!Number.isInteger(m.index)||m.index<0||m.index>=saved.length)throw Error('Missing entry')
+        return JSON.stringify({ok:true,library:collection(saved.filter((_,i)=>i!==m.index))})
+      }
       if(m.op==='sample')return JSON.stringify({ok:true,text:demonstrations[0].text})
       if(m.op==='open'){
         session=null

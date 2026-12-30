@@ -14,6 +14,11 @@ export const demonstrations=[
   {name:'Different scripts',text:'Leila Noor / 11\n一樹 森 / 12\nMariam صافي / 13\nSofía Sol / 14'}
 ]
 export const captureFormat='one-button.rewrites/1'
+export function visibleLine(line){
+  if(line.status==='missing'||line.status==='kept')return line.before
+  if(line.status==='open')return line.parts.map(v=>v===null?'∅':v===undefined?'…':v).join('')
+  return line.after
+}
 export function collection(values){
   insist(Array.isArray(values)&&values.length<=12&&range(values.length).every(i=>validRecipe(values[i])),'Unknown saved rewrite.')
   return JSON.stringify({format:captureFormat,recipes:values.map(r=>recipe(r.atoms))})
@@ -63,11 +68,12 @@ export class Session{
   get parts(){return this.atoms.map(a=>guessFor(this.current,a)).join('')}
   get state(){
     const {prompt,serial,items,pending}=this
-    return {serial,...prompt,items:items.map(({id,title,detail,glimpse})=>({id,title,detail,...(glimpse!==undefined?{glimpse}:{})})),
+    return {serial,...prompt,items:items.map(({id,title,detail,glimpse,draft})=>({id,title,detail,...(glimpse!==undefined?{glimpse}:{}),...(draft!==undefined?{draft}:{})})),
       effect:pending?.effect??null}
   }
   page(key,title,note,items,options={}){
     this.items=items.filter(Boolean)
+    if(key!=='ask')this.predictions=null
     insist(this.items.length>=1&&this.items.length<=11&&new Set(this.items.map(i=>i.id)).size===this.items.length,'Invalid display.')
     const i=options.line??this.index
     const view=this.lesson?.preview()
@@ -247,13 +253,15 @@ export class Session{
     if(!q)return this.review()
     const i=q.row,k=q.slot
     const again=()=>this.continue()
+    const views=q.options.map((o,j)=>r.previewAnswer(j,p.generation))
+    this.predictions=views
     const choices=q.options.map((o,j)=>{
       const phrase=o.value===null?'No match':preview(human(o.value))
       return row('reply'+j,phrase,o.via.length===1?meaning(o.via[0]):o.via.length+' meanings fit',()=>{
         r.answer(j,p.generation);again()
-      },{glimpse:o.value===null?'Keep original line':o.value})
+      },{glimpse:o.value===null?'Keep original line':o.value,draft:visibleLine(views[j].report[i])})
     })
-    const note='The example fits several meanings. Which value belongs in part '+(k+1)+' on line '+(i+1)+'?'
+    const note='Which value belongs here? Highlight an answer to see its effect. Dots mark open parts.'
     this.page('ask','Line '+(i+1)+' · Part '+(k+1),note,[
       ...choices,
       row('except','Just this line','Use a different field or keep the line',()=>this.exception(i,k,again)),

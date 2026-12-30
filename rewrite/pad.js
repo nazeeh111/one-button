@@ -43,7 +43,7 @@ export class Pad {
     this.current=Object.freeze({...first})
     this.shelf=shelf
     this.version=0
-    this.state={preferences:{step:1600,guard:280,boundary:220,cycles:2,extra:650,read:false,large:false}}
+    this.state={preferences:{step:1600,guard:280,boundary:220,cycles:2,extra:650,read:false,large:false,click:false}}
     this.past=[]
     this.future=[]
     this.gate=new SelectionGate({

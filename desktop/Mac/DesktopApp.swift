@@ -215,6 +215,7 @@ final class DesktopApp:NSObject,NSApplicationDelegate,NSWindowDelegate {
             rows.append(Row("film","Film studio","film",detail:"Bundled offline"){e in e.action?(.studio)})
             rows.append(Row("workshop","Workshop","lightbulb",detail:"Invent a technique"){e in e.action?(.workshop)})
             rows.append(Row("rewrite","Rewrite text","text.badge.checkmark",detail:"Local text pad"){e in e.action?(.rewrite)})
+            if let shelf=savedShelf {rows.append(engine.libraryButton(shelf))}
             rows.append(Row("screening","Direct a film","play.rectangle",detail:"The Eleventh Shot"){e in e.action?(.demo)})
         }
         rows.append(Row("quit","Quit","power"){e in e.quitPage()})

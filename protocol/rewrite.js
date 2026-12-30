@@ -305,12 +305,23 @@ export class Rewrite{
     this.cached=null;this.generation++
     return true
   }
-  preview(){
+  preview(){return this.render(this.rule)}
+  previewAnswer(index,generation){
+    this.check(generation)
+    const q=this.plan().first
+    insist(q&&number(index,q.options.length),'Choose a displayed answer.')
+    const atoms=this.rule.atoms.slice()
+    atoms[q.slot]={...atoms[q.slot],via:q.options[index].via}
+    const view=this.render(recipe(atoms))
+    // A forecast is neither an answer nor authority to write.
+    return {...view,allowed:false,hypothetical:true}
+  }
+  render(rule){
     const report=this.rows.map((r,i)=>{
       let status=this.protected.has(i)||!r.tokens.length?'kept':'ready'
       const parts=[]
       let changedHere=false
-      for(const [k,atom] of this.rule.atoms.entries()){
+      for(const [k,atom] of rule.atoms.entries()){
         const override=this.changes.get(this.key(i,k))
         const options=override===undefined?evaluate(r,atom):[{value:typeof override==='string'?override:shape(r.tokens[override].value,atom.form),via:[]}]
         if(override!==undefined)changedHere=true

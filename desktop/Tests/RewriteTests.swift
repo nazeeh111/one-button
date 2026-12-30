@@ -119,6 +119,17 @@ func testRewriting() throws {
     verify(test.d.selectedText(at:limited,checking:moved)==nil && test.d.selectionReads==count,"reject moved range before reading its text")
     print("Unconfirmed write · \(test.presses) switch movements, two full rests, one-off spelling, no automatic retry")
 
+    // A saved technique can be inspected and forgotten with no active
+    // selection, document read, file picker, or system access grant.
+    try library.update(stored,runtime:core)
+    let initialReads=d.selectionReads
+    d.selected=false;d.trusted=false
+    e.home()
+    p.go("settings","saved-rewrites","entry-0","next","prev","forget","cancel")
+    verify(library.value==stored,"cancel library removal without reading another document")
+    p.go("forget","confirm","back","home")
+    verify(d.selectionReads==initialReads && library.value==RewriteShelf.blank,"forget without an accessible target")
+    verify(core.removing(stored,-1)==nil && core.removing(stored,1)==nil,"refuse unlisted removal")
     let directory=URL(fileURLWithPath:FileManager.default.currentDirectoryPath)
         .appendingPathComponent("work/native/rewrite-"+UUID().uuidString)
     let path=directory.appendingPathComponent("rewrites.json")

@@ -171,6 +171,7 @@ extension Engine {
         rows.append(Row("predict","Learning","brain",detail:settings.learning ? settings.mode:"Off"){e in e.preferences()})
         rows.append(Row("place","Move bar","rectangle.topthird.inset.filled",detail:settings.top ? "At top":"At bottom"){e in e.update{$0.top.toggle()}})
         rows.append(Row("size","Larger type","textformat.size",detail:settings.large ? "On":"Off"){e in e.update{$0.large.toggle()}})
+        if let shelf=rewriteShelf {rows.append(libraryButton(shelf))}
         rows.append(Row("rest-small","Park the bar","minus.circle"){e in e.action?(.minimize)})
         rows.append(Row("welcome","Switch setup","switch.2"){e in e.action?(.setup)})
         rows.append(Row("quit","Quit One Button","power"){e in e.quitPage()})

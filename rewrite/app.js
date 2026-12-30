@@ -1,6 +1,6 @@
 import {Station,linesOf} from './station.js'
 import {Pad,Shelf} from './pad.js'
-import {demonstrations} from './session.js'
+import {demonstrations,visibleLine} from './session.js'
 import {Conductor} from '../workshop/conductor.js'
 
 const by=id=>document.getElementById(id)
@@ -44,7 +44,7 @@ export function preview(pad,p,lit){
   let line=lit?.view?.line??v.line??f?.line
   const invented=f?.key==='probe'
   const before=sample?.text??v.incoming??pad.current.text
-  let rows=sample?null:v.table
+  let rows=sample?null:(lit?.view?.forecast??v.table)
   if(invented){
     rows=[{before:f.original}]
     line=0
@@ -61,8 +61,9 @@ export function preview(pad,p,lit){
     label=invented?'Invented · never inserted':f.key==='writing'?'Just this line':f.key==='read'?'Reading':
       f.key==='ready'?'Before and after':f.emphasis||'Line '+(f.line+1)
     left=f.key==='read'?f.emphasis:f.original
-    right=f.key==='read'?'':value??f.proposed
+    right=f.key==='read'?'':lit?.view?.draft??value??f.proposed
     if(focus&&!invented)label='Line '+(f.line+1)+' · '+f.emphasis
+    if(lit?.view?.draft!==undefined)label='If you choose '+lit.label
     if(v.approval)label='Check both versions'
     if(f.key==='writing'){left=f.proposed;right=''}
   }else if(typeof line==='number'){
@@ -74,7 +75,7 @@ export function preview(pad,p,lit){
   }else{
     label='On this pad';left=pad.current.name
   }
-  return {rows,split,line,label,left,right,count:f?.remaining||0,name:invented?'What if?':sample?.name??(v.incoming?'New text':pad.current.name)}
+  return {rows,split,line,label,left,right,invented,forecast:!!lit?.view?.forecast,count:f?.remaining||0,name:invented?'What if?':sample?.name??(v.incoming?'New text':pad.current.name)}
 }
 
 export function mount(){
@@ -105,6 +106,8 @@ export function mount(){
     text('count',view.count>1?view.count.toLocaleString('en')+' meanings':'')
     const scroller=by('rows')
     by('paper').classList.toggle('split',view.split)
+    by('paper').classList.toggle('invented',view.invented)
+    by('columns').lastElementChild.textContent=view.forecast?'If you choose this':'Proposed'
     by('columns').hidden=!view.split
     const oldTop=scroller.scrollTop
     const entries=view.rows.map((r,i)=>{
@@ -112,7 +115,7 @@ export function mount(){
       n.append(element('span',String(i+1).padStart(2,'0'),'index'),element('bdi',r.before||' '))
       if(view.split){
         const waiting=r.status==='open'
-        const after=element('bdi',waiting?'…':r.after||' ')
+        const after=element('bdi',waiting?visibleLine(r):r.after||' ')
         if(r.status==='missing')after.append(element('em','Kept · missing field'))
         else if(r.status==='kept')after.append(element('em','Kept'))
         else if(r.override)after.append(element('em','Only here'))
@@ -174,11 +177,12 @@ export function mount(){
     by('switch').classList.toggle('running',running)
     by('switch').setAttribute('aria-label',running?'Choose '+lit.label:caption)
     text('verb',caption)
-    text('position',running?(scan.index+1)+' / '+p.items.length:p.items.length+' choices')
+    text('position',running?(scan.index+1)+' / '+p.items.length:p.items.length+(p.items.length===1?' choice':' choices'))
     text('hint',running?'Press Space to choose. Wait '+editor.prefs.cycles+(editor.prefs.cycles===1?' round':' rounds')+' to rest.':
       rest?'Paused. Press once for slower options.':'Press Space or the button to start. Press again to choose.')
     text('privacy',pad.shelf.protected?'Saved library protected':pad.shelf.store?'Text stays in this tab · Saved rules stay in this browser':'Text and rules stay in this tab')
-    const full=[p.title,p.toast||p.lead,p.view.passage,p.view.frame?.original,p.view.frame?.proposed].filter(Boolean).join('. ')
+    if(editor.prefs.click)text('hint',running?'Click anywhere to choose. Wait to rest.':'Click anywhere to start or resume.')
+    const full=[p.title,p.toast||p.lead,p.view.passage,p.view.frame?.original,p.view.frame?.proposed].filter(Boolean).join('. ').replace(/([.?!])\. /g,'$1 ')
     const spoken=lit?[lit.label,lit.hint].filter(Boolean).join('. '):rest?'Paused. Press once to resume.':''
     text('notice',[kind==='page'?full:'',spoken].filter(Boolean).join('. '))
     if(editor.prefs.read&&spoken){
@@ -228,6 +232,11 @@ export function mount(){
   window.addEventListener('keyup',e=>held.delete(e.code||e.key),true)
   window.addEventListener('blur',pause)
   document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
+  document.addEventListener('click',e=>{
+    if(!editor.prefs.click||e.target===by('file')||e.target.closest?.('a[download]'))return
+    e.stopImmediatePropagation();e.preventDefault()
+    pulse()
+  },true)
   by('switch').addEventListener('click',pulse)
   by('pause').addEventListener('click',()=>drive.rest())
   by('settings').addEventListener('click',()=>{

@@ -40,6 +40,7 @@ struct RewriteItem: Decodable {
     let id:String
     let title:String
     let detail:String
+    let draft:String?
 }
 struct RewriteRequest: Decodable {
     let kind:String
@@ -70,6 +71,7 @@ private struct RewriteReply:Decodable {
     let frame:RewriteFrame?
     let library:String?
     let text:String?
+    let catalog:[[String]]?
 }
 
 // A private interpreter, with no native callbacks or access to host APIs.
@@ -96,6 +98,8 @@ final class RewriteRuntime {
         return value
     }
     func check(_ library:String) -> String? {call(["op":"canonical","library":library])?.library}
+    func catalog(_ value:String)->[[String]]?{call(["op":"catalog","library":value])?.catalog}
+    func removing(_ value:String,_ index:Int)->String?{call(["op":"remove","index":index,"library":value])?.library}
     func sample()->String? {call(["op":"sample"])?.text}
     func open(_ text:String,library:String,step:Int,mode:String="time")->RewriteFrame? {
         call(["op":"open","text":text,"library":library,"step":step,"mode":mode])?.frame

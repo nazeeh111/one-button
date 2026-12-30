@@ -41,7 +41,7 @@ h1,h2{font-size:clamp(25px,2.35vw,39px);letter-spacing:-.045em;line-height:1.14;
 .row,#columns{display:grid;align-items:baseline;grid-template-columns:clamp(42px,4.8vw,82px) minmax(0,1fr);padding:0 clamp(12px,1.8vw,34px) 0 0}
 .row{position:relative;min-height:2.9em;font-size:clamp(var(--text),1.64vw,28px);letter-spacing:-.03em}
 .row bdi{font-weight:500;white-space:pre-wrap;overflow-wrap:anywhere;border-bottom:1px solid #d6d3ca;padding:.73em 0;line-height:1.44;tab-size:3;min-height:2.9em;align-self:stretch}
-.row .index{font:500 .68em var(--mono);letter-spacing:0;text-align:center;color:#62645f}
+.row .index{align-self:center;font:500 .68em var(--mono);letter-spacing:0;text-align:center;color:#62645f}
 .row.active{background:#ffdda8;color:#161616}
 .row.active::before{content:'';background:#754419;position:absolute;inset:0 auto 0 0;width:4px}
 .row.active .index{color:#65390d}
@@ -52,6 +52,10 @@ h1,h2{font-size:clamp(25px,2.35vw,39px);letter-spacing:-.045em;line-height:1.14;
 .split .row{font-size:clamp(var(--text),1.26vw,22px)}
 .split .row bdi:last-child{font-weight:650}
 .row em{display:block;font:540 13px Inter,sans-serif;color:#613d10;margin-top:4px}
+#paper.invented #rows{margin:auto 0}
+#paper.invented .row{display:block;text-align:center;font-size:clamp(22px,4.6vw,64px);letter-spacing:-.046em;padding:12px 24px;background:transparent}
+#paper.invented .index,#paper.invented .row::before{display:none}
+#paper.invented .row bdi{border-bottom:0}
 #lens{padding:clamp(4px,1vh,12px) 0;min-width:0}
 .eyebrow{color:var(--amber);font-weight:570;font-size:calc(var(--text) - 2px);min-height:20px}
 #compare{display:flex;align-items:baseline;gap:clamp(10px,1.35vw,24px);min-height:1.5em;max-height:17vh;overflow:auto;font-size:clamp(calc(var(--text) + 3px),1.92vw,33px);letter-spacing:-.036em;margin-top:10px;line-height:1.38}
@@ -96,7 +100,7 @@ footer{min-height:clamp(42px,7.2vh,70px);font-size:14px;line-height:1.35;color:v
  #document,#panel{gap:8px}#panel{padding:0;border:0}
  #doc-head{height:23px}h1{font-size:19px}h2{font-size:23px}
  #question{max-height:27vh;overflow:auto}#question h2{margin-top:3px}
- #paper{padding:6px 0;border-radius:10px}.row,.split .row{font-size:calc(var(--text) - 1px);min-height:2.25em;grid-template-columns:36px minmax(0,1fr)}
+ #paper{padding:6px 0;border-radius:10px}#paper.invented .row{padding:0 8px;min-height:0}.row,.split .row{font-size:calc(var(--text) - 1px);min-height:2.25em;grid-template-columns:36px minmax(0,1fr)}
  .row bdi{min-height:2.25em;padding:.4em 0}#columns{display:none}
  .split .row{grid-template-columns:30px minmax(0,1fr) minmax(0,1fr);column-gap:6px;padding-right:8px}
  #lens{padding:0}#lens .eyebrow{min-height:17px}#compare{max-height:8vh;gap:10px;font-size:calc(var(--text) + 2px);margin-top:3px}
@@ -1283,12 +1287,23 @@ class Rewrite{
     this.cached=null;this.generation++
     return true
   }
-  preview(){
+  preview(){return this.render(this.rule)}
+  previewAnswer(index,generation){
+    this.check(generation)
+    const q=this.plan().first
+    insist(q&&number(index,q.options.length),'Choose a displayed answer.')
+    const atoms=this.rule.atoms.slice()
+    atoms[q.slot]={...atoms[q.slot],via:q.options[index].via}
+    const view=this.render(recipe(atoms))
+    // A forecast is neither an answer nor authority to write.
+    return {...view,allowed:false,hypothetical:true}
+  }
+  render(rule){
     const report=this.rows.map((r,i)=>{
       let status=this.protected.has(i)||!r.tokens.length?'kept':'ready'
       const parts=[]
       let changedHere=false
-      for(const [k,atom] of this.rule.atoms.entries()){
+      for(const [k,atom] of rule.atoms.entries()){
         const override=this.changes.get(this.key(i,k))
         const options=override===undefined?evaluate(r,atom):[{value:typeof override==='string'?override:shape(r.tokens[override].value,atom.form),via:[]}]
         if(override!==undefined)changedHere=true
@@ -1394,6 +1409,11 @@ const demonstrations=[
   {name:'Different scripts',text:'Leila Noor / 11\n一樹 森 / 12\nMariam صافي / 13\nSofía Sol / 14'}
 ]
 const captureFormat='one-button.rewrites/1'
+function visibleLine(line){
+  if(line.status==='missing'||line.status==='kept')return line.before
+  if(line.status==='open')return line.parts.map(v=>v===null?'∅':v===undefined?'…':v).join('')
+  return line.after
+}
 function collection(values){
   insist(Array.isArray(values)&&values.length<=12&&range(values.length).every(i=>validRecipe(values[i])),'Unknown saved rewrite.')
   return JSON.stringify({format:captureFormat,recipes:values.map(r=>recipe(r.atoms))})
@@ -1443,11 +1463,12 @@ class Session{
   get parts(){return this.atoms.map(a=>guessFor(this.current,a)).join('')}
   get state(){
     const {prompt,serial,items,pending}=this
-    return {serial,...prompt,items:items.map(({id,title,detail,glimpse})=>({id,title,detail,...(glimpse!==undefined?{glimpse}:{})})),
+    return {serial,...prompt,items:items.map(({id,title,detail,glimpse,draft})=>({id,title,detail,...(glimpse!==undefined?{glimpse}:{}),...(draft!==undefined?{draft}:{})})),
       effect:pending?.effect??null}
   }
   page(key,title,note,items,options={}){
     this.items=items.filter(Boolean)
+    if(key!=='ask')this.predictions=null
     insist(this.items.length>=1&&this.items.length<=11&&new Set(this.items.map(i=>i.id)).size===this.items.length,'Invalid display.')
     const i=options.line??this.index
     const view=this.lesson?.preview()
@@ -1627,13 +1648,15 @@ class Session{
     if(!q)return this.review()
     const i=q.row,k=q.slot
     const again=()=>this.continue()
+    const views=q.options.map((o,j)=>r.previewAnswer(j,p.generation))
+    this.predictions=views
     const choices=q.options.map((o,j)=>{
       const phrase=o.value===null?'No match':preview(human(o.value))
       return row('reply'+j,phrase,o.via.length===1?meaning(o.via[0]):o.via.length+' meanings fit',()=>{
         r.answer(j,p.generation);again()
-      },{glimpse:o.value===null?'Keep original line':o.value})
+      },{glimpse:o.value===null?'Keep original line':o.value,draft:visibleLine(views[j].report[i])})
     })
-    const note='The example fits several meanings. Which value belongs in part '+(k+1)+' on line '+(i+1)+'?'
+    const note='Which value belongs here? Highlight an answer to see its effect. Dots mark open parts.'
     this.page('ask','Line '+(i+1)+' · Part '+(k+1),note,[
       ...choices,
       row('except','Just this line','Use a different field or keep the line',()=>this.exception(i,k,again)),
@@ -1852,7 +1875,7 @@ class Session{
 }
 function detail(a,b){return a+' '+b}
 
-return {demonstrations,captureFormat,collection,loadCollection,Session}
+return {demonstrations,captureFormat,visibleLine,collection,loadCollection,Session}
 })()
 
 OB["station"]=(()=>{
@@ -1939,7 +1962,7 @@ class Station extends Navigation{
     const view={frame,table:frame.table||rows,review:frame.review}
     const call=fn=>{try{return this.present(fn())}catch(e){this.home('The choices changed. No further request sent.')}}
     if(!frame.effect){
-      return this.show(frame.title,frame.note,frame.items.map(v=>item(v.id,v.title,v.detail,()=>call(()=>s.choose(v.id,frame.serial)),{glimpse:v.glimpse})),view)
+      return this.show(frame.title,frame.note,frame.items.map((v,i)=>item(v.id,v.title,v.detail,()=>call(()=>s.choose(v.id,frame.serial)),{glimpse:v.glimpse,draft:v.draft,forecast:s.predictions?.[i]?.report})),view)
     }
     const fx=frame.effect
     const done=ok=>call(()=>s.resume(frame.serial,ok))
@@ -2087,7 +2110,8 @@ class Station extends Navigation{
       set('guard','Ignore bounce',[150,280,420,600]),
       set('cycles','Rounds before rest',[1,2,3,4]),
       item('large','Larger labels',this.prefs.large?'On':'Off',()=>change('large',!this.prefs.large)),
-      this.io.speech?.()&&item('speech','Read choices aloud',this.prefs.read?'On':'Local voice',()=>change('read',!this.prefs.read)),
+      this.io.speech?.()&&item('speech','Read choices aloud',this.prefs.read?'On':'Local voice',()=>this.prefs.read?change('read',false):this.confirm('Speak your choices?','Text from this pad can be heard by people nearby. A local voice will read each choice.','Use local voice',()=>change('read',true),again)),
+      item('click','Click anywhere',this.prefs.click?'On · turn off':'For a mouse switch',()=>this.prefs.click?change('click',false):this.confirm('Use every click?','A click anywhere will press the switch. To turn this off, scan to Access settings.','Use every click',()=>change('click',true),again)),
       goBack(back,'Done')
     ])
   }
@@ -2236,7 +2260,7 @@ class Pad {
     this.current=Object.freeze({...first})
     this.shelf=shelf
     this.version=0
-    this.state={preferences:{step:1600,guard:280,boundary:220,cycles:2,extra:650,read:false,large:false}}
+    this.state={preferences:{step:1600,guard:280,boundary:220,cycles:2,extra:650,read:false,large:false,click:false}}
     this.past=[]
     this.future=[]
     this.gate=new SelectionGate({
@@ -2394,7 +2418,7 @@ return {Conductor}
 OB["app"]=(()=>{
 const {Station,linesOf}=OB["station"]
 const {Pad,Shelf}=OB["pad"]
-const {demonstrations}=OB["session"]
+const {demonstrations,visibleLine}=OB["session"]
 const {Conductor}=OB["conductor"]
 
 const by=id=>document.getElementById(id)
@@ -2438,7 +2462,7 @@ function preview(pad,p,lit){
   let line=lit?.view?.line??v.line??f?.line
   const invented=f?.key==='probe'
   const before=sample?.text??v.incoming??pad.current.text
-  let rows=sample?null:v.table
+  let rows=sample?null:(lit?.view?.forecast??v.table)
   if(invented){
     rows=[{before:f.original}]
     line=0
@@ -2455,8 +2479,9 @@ function preview(pad,p,lit){
     label=invented?'Invented · never inserted':f.key==='writing'?'Just this line':f.key==='read'?'Reading':
       f.key==='ready'?'Before and after':f.emphasis||'Line '+(f.line+1)
     left=f.key==='read'?f.emphasis:f.original
-    right=f.key==='read'?'':value??f.proposed
+    right=f.key==='read'?'':lit?.view?.draft??value??f.proposed
     if(focus&&!invented)label='Line '+(f.line+1)+' · '+f.emphasis
+    if(lit?.view?.draft!==undefined)label='If you choose '+lit.label
     if(v.approval)label='Check both versions'
     if(f.key==='writing'){left=f.proposed;right=''}
   }else if(typeof line==='number'){
@@ -2468,7 +2493,7 @@ function preview(pad,p,lit){
   }else{
     label='On this pad';left=pad.current.name
   }
-  return {rows,split,line,label,left,right,count:f?.remaining||0,name:invented?'What if?':sample?.name??(v.incoming?'New text':pad.current.name)}
+  return {rows,split,line,label,left,right,invented,forecast:!!lit?.view?.forecast,count:f?.remaining||0,name:invented?'What if?':sample?.name??(v.incoming?'New text':pad.current.name)}
 }
 
 function mount(){
@@ -2499,6 +2524,8 @@ function mount(){
     text('count',view.count>1?view.count.toLocaleString('en')+' meanings':'')
     const scroller=by('rows')
     by('paper').classList.toggle('split',view.split)
+    by('paper').classList.toggle('invented',view.invented)
+    by('columns').lastElementChild.textContent=view.forecast?'If you choose this':'Proposed'
     by('columns').hidden=!view.split
     const oldTop=scroller.scrollTop
     const entries=view.rows.map((r,i)=>{
@@ -2506,7 +2533,7 @@ function mount(){
       n.append(element('span',String(i+1).padStart(2,'0'),'index'),element('bdi',r.before||' '))
       if(view.split){
         const waiting=r.status==='open'
-        const after=element('bdi',waiting?'…':r.after||' ')
+        const after=element('bdi',waiting?visibleLine(r):r.after||' ')
         if(r.status==='missing')after.append(element('em','Kept · missing field'))
         else if(r.status==='kept')after.append(element('em','Kept'))
         else if(r.override)after.append(element('em','Only here'))
@@ -2568,11 +2595,12 @@ function mount(){
     by('switch').classList.toggle('running',running)
     by('switch').setAttribute('aria-label',running?'Choose '+lit.label:caption)
     text('verb',caption)
-    text('position',running?(scan.index+1)+' / '+p.items.length:p.items.length+' choices')
+    text('position',running?(scan.index+1)+' / '+p.items.length:p.items.length+(p.items.length===1?' choice':' choices'))
     text('hint',running?'Press Space to choose. Wait '+editor.prefs.cycles+(editor.prefs.cycles===1?' round':' rounds')+' to rest.':
       rest?'Paused. Press once for slower options.':'Press Space or the button to start. Press again to choose.')
     text('privacy',pad.shelf.protected?'Saved library protected':pad.shelf.store?'Text stays in this tab · Saved rules stay in this browser':'Text and rules stay in this tab')
-    const full=[p.title,p.toast||p.lead,p.view.passage,p.view.frame?.original,p.view.frame?.proposed].filter(Boolean).join('. ')
+    if(editor.prefs.click)text('hint',running?'Click anywhere to choose. Wait to rest.':'Click anywhere to start or resume.')
+    const full=[p.title,p.toast||p.lead,p.view.passage,p.view.frame?.original,p.view.frame?.proposed].filter(Boolean).join('. ').replace(/([.?!])\. /g,'$1 ')
     const spoken=lit?[lit.label,lit.hint].filter(Boolean).join('. '):rest?'Paused. Press once to resume.':''
     text('notice',[kind==='page'?full:'',spoken].filter(Boolean).join('. '))
     if(editor.prefs.read&&spoken){
@@ -2622,6 +2650,11 @@ function mount(){
   window.addEventListener('keyup',e=>held.delete(e.code||e.key),true)
   window.addEventListener('blur',pause)
   document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
+  document.addEventListener('click',e=>{
+    if(!editor.prefs.click||e.target===by('file')||e.target.closest?.('a[download]'))return
+    e.stopImmediatePropagation();e.preventDefault()
+    pulse()
+  },true)
   by('switch').addEventListener('click',pulse)
   by('pause').addEventListener('click',()=>drive.rest())
   by('settings').addEventListener('click',()=>{

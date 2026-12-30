@@ -42,7 +42,7 @@ function attach(e,source,dest,train){
         const rows=f.items.map(v=>{
           const transfer=lesson&&v.id==='review'
           return item(v.id,transfer?'Try on the scenes':v.title,transfer?'Move only the rules':v.detail,()=>present(s.choose(v.id,f.serial)),
-            v.glimpse!==undefined&&!f.table?{texts:[f.original,v.glimpse]}:null)
+            v.glimpse!==undefined&&!f.table?{texts:[f.original,v.draft??v.glimpse]}:null)
         })
         return e.show(name,f.note,rows,{...view,review:f.review})
       }

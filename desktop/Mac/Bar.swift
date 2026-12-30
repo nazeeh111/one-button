@@ -103,7 +103,7 @@ final class Bar:Plane {
         else if !e.status.isEmpty {status=e.status}
         live.stringValue=status
         let current=e.lit.map{"Highlighted. "+$0.title} ?? ""
-        let description=[p.title,p.note,p.draft ?? "",current].filter{!$0.isEmpty}.joined(separator:". ")
+        let description=[p.title,p.note,e.lit?.preview ?? p.draft ?? "",current].filter{!$0.isEmpty}.joined(separator:". ")
         setAccessibilityLabel(compact ? e.hotName+" to resume":description)
         let spoken=(e.lit?.title ?? "")+" "+(e.lit?.detail ?? "")
         if e.settings.speak,e.moving,spoken != currentVoice,!compact {
@@ -138,7 +138,7 @@ final class Bar:Plane {
         Ink.text(p.title,NSRect(x:52,y:12,width:bounds.width*0.51-56,height:27),size:19,weight:.semibold)
         let info=p.note
         Ink.text(info,NSRect(x:17,y:43,width:bounds.width-34,height:noteHeight),size:14,color:p.isReview ? Ink.amber : Ink.muted,wrap:true)
-        if let text=p.draft {
+        if let text=e.lit?.preview ?? p.draft {
             let area=NSRect(x:15,y:46+noteHeight,width:bounds.width-30,height:draftHeight-7)
             Ink.card(area,Ink.panel,radius:7)
             let value=text.isEmpty ? "Choose a letter or a word ending" :

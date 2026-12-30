@@ -8,6 +8,7 @@ struct Row {
     var marker:Box?
     var cell:Box?
     var key:String?
+    var preview:String?
     let run:(Engine)->Void
     init(_ id:String,_ title:String,_ symbol:String="chevron.right",detail:String="",marker:Box?=nil,cell:Box?=nil,key:String?=nil,_ run:@escaping (Engine)->Void) {
         self.id=id;self.title=title;self.symbol=symbol;self.detail=detail;self.marker=marker;self.cell=cell;self.key=key;self.run=run
