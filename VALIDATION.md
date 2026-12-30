@@ -1,11 +1,21 @@
 # Release checks
 
-One Button 0.5.0 was developed and checked in a single implementation effort. There was **no participant study, switch hardware trial, independent replication by another team, clinical assessment or accessibility certification**. Separate implementations below refer to different code paths. The public release includes the source and data needed to challenge the results.
+One Button 0.6.0 was developed and checked in a single implementation effort. There was **no participant study, switch hardware trial, independent replication by another team, clinical assessment or accessibility certification**. Separate implementations below refer to different code paths. The public release includes the source and data needed to challenge the results.
+
+## Rewrite evidence
+
+[Results, comparisons, code paths and failures](rewrite/REPORT.md) · [Reproduction commands](rewrite/SDK.md#verify)
+
+- The verifier independently checked 5,391 output fields and 217,214 ordered candidate questions. A second checker evaluated all 136,305 within-style pairs for the public example set. The code under test uses the same question solver on the web and in the Apple JavaScriptCore runtime.
+- Switch-path tests composed an example without a suggested pattern, overrode the suggested values with new wording, reviewed and reversed replacements, applied a rule to captions and verified the resulting WebVTT. A stale destination, a concurrent revision or an absent field cannot authorize a replacement through the tested adapters.
+- The native practice run included 116 switch movements through a rewrite, refusal, recovery, transfer, and removal without document access. A separate 31-movement run forced an ambiguous reply after a write, checked two unattended scans, spelled an exception and restored the original through a separate decision. The test does not connect to a third-party application.
+- On the hosted pad the displayed alternatives, three answers, resulting 24 meanings, invented example, temporary save, exact-text inspection and cancellation were checked. Browser service interruption prevented further live checks in that run. The later per-answer preview was checked on the native GUI and by running the bundled page script with a deterministic DOM fixture. The fixture drives key down, release, repeat, late choices, blur, deliberate paste, recovery, approval, undo and protected library events. It cannot check layout or physical event delivery.
 
 ## Workshop evidence
 
 [Methods, verifier and limits](workshop/REPORT.md) · [Run the software checks](workshop/SDK.md#reproduce)
 
+- The [compiled forward checker](workshop/benchmark/forward.c) enumerated all 546,662,028 effective input assignments on 144 tiny stages. Their counts for 2,622 distinct outputs matched the separate Python inverse calculation. This finite check does not generalize to a claim about unconstrained creativity.
 - The independent Python mechanics replay checked 1,728 initial score trials, 864 revisions and 384 arbitrary drawings. The claim of minimal exceptions fixes a six-feature language and one table. The family-aware comparison reruns 1,728 cases with privileged distribution information. The open teacher loses to strong restricted representations on their own families.
 - Seven menu policies were replayed across 2,112 scenarios, including 384 new cases. A second solver checked 240 small menu optima against 162,480 ordered alternatives. Production controller trials cover 1,920 paths, including 384 deliberate wrong first selections. Timed wording traces cover 1,536 combinations. See [the raw records](workshop/benchmark/).
 - Ink Tide is a scripted switch performance. Two clock drivers reconstructed the edited movie and print. The 52-second presentation includes the complete 19.575-second film and compresses the longer selection process. The hosted page reached the exact decision before press 258. Choosing the opposite of the recorded decision advanced to beat three. Undo restored beat two and position five. This exposed a status label that listed extra positions. A regression test now limits this label to the positions offered.
@@ -15,8 +25,8 @@ One Button 0.5.0 was developed and checked in a single implementation effort. Th
 
 The [desktop report](desktop/Research/REPORT.md) contains the assumptions, denominators, comparisons and failure cases. Code and data are available in [desktop](desktop/). To reproduce the Apple-specific software checks, use the [Mac build guide](desktop/README.md#reproduce). The ordinary studio and desktop trial run from single HTML files without a build.
 
-- The Mac test executable drove the switch controller through the practice notebook, calculator, reading room and light table. It checked stale destinations, screen changes, held and bounced contacts, wrong rings, changed timing, one-key expiry and exact pointer coverage. It built and inspected events in memory without posting to other apps. Tests on this build logged 321,713 assertions. Large counts are mostly generated geometry and timing cases.
-- The GUI practice app opened in a Mac desktop session. Space started the scan, entered the notebook, reached controls and approved test actions. The exercise included review, correction, a word completion and a keyboard-and-direct-control path. An initial timed proposal missed its target. A later attempt proposed the intended action. No physical switch or human participant was involved.
+- The Mac test executable drove the switch controller through the practice notebook, calculator, reading room and light table. It checked stale destinations, screen changes, held and bounced contacts, wrong rings, changed timing, one-key expiry and exact pointer coverage. It built and inspected events in memory without posting to other apps. Tests on this build logged 322,045 assertions. Large counts are mostly generated geometry and timing cases.
+- In the isolated GUI build, Space started the scanner and selected Practice. The Rewrite path used a mix of Space and direct accessibility actions on visible buttons. The app previewed the partial credit, applied four complete lines, restored the original four and removed the saved technique. The exercise exposed a misleading one-line selection highlight, corrected to cover the whole note. The earlier GUI practice app opened in a Mac desktop session. Space started the scan, entered the notebook, reached controls and approved test actions. The exercise included review, correction, a word completion and a keyboard-and-direct-control path. An initial timed proposal missed its target. A later attempt proposed the intended action. No physical switch or human participant was involved.
 - The Mac build has arm64 and x86_64 slices. Strict ad-hoc signature validation is performed after extraction. No signing identity, notarization, installation in Applications or real Accessibility grant was used. Actual global switch capture and delivery to third-party programs remain unverified. The development host was Apple silicon.
 - On the hosted practice page, Space reached the intended Lighthouse proposal. A separate click lit it. The scripted early press selected the buoy and the earlier recovery implementation proposed Lighthouse. A calculator sequence produced 12 from 7 + 5. Responsive checks covered 390, 768 and 1440 CSS pixel widths. Resizing initially erased the markers until the next interaction. The correction was verified on the published page.
 - The generic page controller was exercised on the real hosted research explorer. It identified eight choices at the tested viewport. The ‘Change of mind’ control remained inactive before explicit activation and changed afterward. Testing exposed internal focus and geometry interruptions. The corrected script passed that activation. The developer extension uses the same handler. Extension installation and browser permissions were not tested.
@@ -35,15 +45,17 @@ npm run check:research
 npm run audit
 npm run check:desktop
 npm run check:workshop
+npm run check:rewrite
+npm run check:forward
 python3 -B scripts/links.py
 git diff --exit-code -- docs demo models research/results
 ```
 
-The build regenerates the studio, an interactive short, two players, demonstration projects, switch score, captions, install files and research explorer. The model check retrains in memory. The research commands regenerate tables in memory and compare bytes. Run experiments without `--check` only in a separate working tree if you want to replace the published tables.
+The optional forward enumeration uses a C99 compiler. The build regenerates the studio, an interactive short, two players, demonstration projects, switch score, captions, install files and research explorer. The model check retrains in memory. The research commands regenerate tables in memory and compare bytes. Run experiments without `--check` only in a separate working tree if you want to replace the published tables.
 
 | Check | Observed result and boundary |
 |---|---|
-| Core tests | 165 passed. Includes stale saves, locks, lesson ambiguity, restoration, single-error search, malformed proposals, interruption recovery and file readback. |
+| Core tests | 191 passed. Includes stale saves, locks, lesson ambiguity, restoration, single-error search, malformed proposals, interruption recovery and file readback. |
 | Training | Both studio weight files, the evaluation report and the Workshop mixture reproduced. [Diagnostics](models/README.md) include weak performance on the authored film. |
 | Interoperability | A [standard-library Python reader](examples/model.py) matched 6,624 probabilities within 1e-12 and all 91 completion and letter-ranking cases. English examples only. |
 | Film and selection studies | The six original study scripts reproduced their published files. A [separate calculation](scripts/audit.py) checked 512 sessions, four full timing traces, 576 scope cases, 4,608 transfer rows, 256 repair cases, film duration and replay presses. |

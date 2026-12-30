@@ -6,6 +6,8 @@ For **computer control**, open the [Mac guide](desktop/README.md) or [web adapte
 
 [Open the studio](https://nazeeh111.github.io/one-button/) · [Untimed setup](https://nazeeh111.github.io/one-button/?pace) · [Try scanning without editing](https://nazeeh111.github.io/one-button/?trial&practice)
 
+For **changing many lines**, [try Rewrite](https://nazeeh111.github.io/one-button/rewrite.html?trial) or open **Projects → Rewrite text**. The [lesson](rewrite/README.md) takes a credit from one line to a full list, then to [actual film captions](https://nazeeh111.github.io/one-button/workshop.html?credits). Keep Rewrite.html, Workshop.html and One-Button.html together for offline shortcuts.
+
 ## First press
 
 Connect a switch that sends Space, Enter, 1 or F13. A [primary-click switch](https://nazeeh111.github.io/one-button/?switch=click) can click anywhere inside the studio. Use the same movement each time.

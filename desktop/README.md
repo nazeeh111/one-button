@@ -42,7 +42,7 @@ For other applications, return to **Setup → Switch setup → Control my Mac**.
 
 Choose the switch key. **F13** avoids taking over Space or Return. Other choices include Space, Return, 1, F18, F19 and Option-Space. Check the binding and confirm. One Button reserves that combination, then shows its bar over the current app. A conflicting system binding may be unavailable. The reserved key cannot also be sent to an app through the shortcut menu. The switch must emit a key-down and a key-up. A held key does not cause multiple selections.
 
-- **Rest** stops the scan. **Setup → Park the bar** reduces it to a small prompt. One press wakes it without approving an action. Three unattended cycles also stop a scan.
+- **Rest** stops the scan. **Setup → Park the bar** reduces it to a small prompt. One press wakes it without approving an action. Three unattended cycles also stop a scan. The next press opens a slower menu. Choose **Continue here** to keep your pace, **Give me more time** to slow this session, or return to setup. Waiting again can slow this menu further. A return to a replacement review starts with Cancel.
 - **Setup → Switch setup** releases the key. The menu bar has an independent release option and Quit. Sleep and session changes release the global binding. You must reconnect. Quitting discards unsaved material.
 - **Setup → Timing & access** adjusts contact bounce, late-press clarification and the timer. Optional speech may read sensitive labels aloud. It requires a suitable installed voice. Choose a pace from 0.8 to 12 seconds. **Larger type** and **Move bar** change presentation.
 - **Setup → Learning** offers fixed grouping, a zero added-time bound, or a one-interval allowance for each item in a supported list. This is a model of the group path only. **Turn off & forget** clears the session's estimates and stops ranking. Saved routes have their own forget action.
@@ -62,6 +62,16 @@ Choose the switch key. **F13** avoids taking over Space or Return. Other choices
 | Navigate long content | **Scroll** requests 1, 5 or 15 lines in the direction you choose. The pointer must be in the destination. Some apps implement scrolling differently. |
 | Teach an operation | **My routes → Teach a route**. Demonstrate, finish, inspect and save. In another app select the route, **Guide me**, and review one step at a time. Skipping, stopping and unrelated actions remain available. |
 
+### Rewrite a selection
+
+Choose **Try the desktop → Rewrite selection → Try credits → Load sample → Read selection** in Notebook. The practice notebook is temporary. Pick **Try a pattern → End word & initial → Try on every line**. Choose **Reed**, **J**, **042**. Scan the preview, keep a copy of the rule if desired and choose **Review replacement**. Read the original and replacement, then choose **Replace selection**. Try **Rewrite selection → Restore selection**. Restoration requires its own read and approval. [Learn how to teach, override and reuse rules](../rewrite/README.md).
+
+In a connected app select a short block of ordinary plain text. Use the app's own Select All shortcut only if you mean the entire text area. Choose **Rewrite selection → Use selection**. Check the app name and approve **Read selection** separately. The Mac adapter requires a focused and writable accessibility text area reporting one selected range. Ordinary single-line fields, missing text metadata and recognized secure fields are excluded. Reading happens locally. Do not select secrets. Labels may be visible or spoken.
+
+Check the result as plain text. The destination can lose formatting, collapse a selection or change the result. A request can succeed without a verifiable readback. **Never repeat an uncertain replacement before checking it.** Reselecting the exact result at the same position in the same target may make Restore possible. If the target changes, One Button can discard that recovery data. The app's own Undo may also work. No global undo or third-party app compatibility is guaranteed.
+
+**Saved rewrites** at launch or in Setup lets you read and forget individual saved rules without opening a document. Field rules reveal structure. They are saved only by choice, separately from the Mac settings. **Forget original** drops the temporary recovery copy. The local browser pad under **Rewrite text** is an independent editor. It does not read outside applications.
+
 ### When one press should do one thing
 
 For reading or stepping through a timeline, a **live key** temporarily turns the switch into one of six unmodified navigation keys. This is a separate, explicit choice at review. Arming it sends nothing. Each new press is a direct request. There is no automatic repeat. It expires on 8 or 25 seconds of inactivity, 60 key requests or two minutes, whichever comes first. A changed destination, pause or uncertain response ends the mapping. Check what the key means in the receiving app first. Even an arrow can change a setting. Live control is unavailable during teaching and guided routes.
@@ -74,7 +84,7 @@ The suggestion at the top of the bar comes from repeated sequences of accepted s
 
 ## Boundaries
 
-The native app asks the foreground app for accessibility metadata. It does not read the screen, use a general key logger, request microphone input or run an online model. Keep private work out of testing. App and document names, labels and drafts can appear in the bar.
+The native app asks the foreground app for accessibility metadata. The separate **Read selection** operation can request a limited block of selected text. It does not read the screen, use a general key logger, request microphone input or run an online model. Keep private work out of testing. App and document names, labels and drafts can appear in the bar.
 
 It cannot operate login, authorization and protected input reliably. It excludes recognized password fields. It cannot reliably detect every sensitive surface. It does not reach every system control, custom widget, game, remote session or other user's desktop. It targets the foreground app. Pointing into a different app or dragging between applications is refused. Select the destination first. Menus can be incomplete. Standard keyboard or pointer events can be ignored.
 

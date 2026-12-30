@@ -29,6 +29,12 @@ The snippet assumes a trusted host supplies `schedule`, `snapshot`, `showReview`
 - After a Quick attempt, a person's explicit rejection can call `attempt.reconsider(wrongIndex)`. Pass `null` to admit one slip without excluding an item after no match. The prefix identifies possible targets. Surviving symbols receive new timings for the next three or four presses, indexed after that prefix. Read the new times from the same object. Handle the returned result just as for a press. A change of target, a mistaken rejection or a second outlier can break the error model.
 - The estimator knows nothing about action effects or successful execution. An empty result, a match or a learned preference must never grant authority. Even the exact certificate is a conditional statement about symbols.
 
+## Teaching an operation on a selection
+
+A host can adopt [SelectionPort](Sources/Rewriting.swift) without adding text reads to discovery. [RewriteMenus](Sources/RewriteMenus.swift) asks before reading, asks again before changing text, checks the selected range and exact UTF-16 spelling and shows a separate path for restoration. [The app adapter](Mac/SystemPort.swift) asks for [AXSelectedTextRange](https://developer.apple.com/documentation/applicationservices/kaxselectedtextrangeattribute) and [AXSelectedText](https://developer.apple.com/documentation/applicationservices/kaxselectedtextattribute), then requests a single [attribute change](https://developer.apple.com/documentation/applicationservices/1460434-axuielementsetattributevalue). The API cannot bind that request to a future application revision. Race conditions and loss of rich formatting remain possible.
+
+The offline engine uses [JSContext](https://developer.apple.com/documentation/javascriptcore/jscontext) to load one trusted bundled module. Working text is a JSON argument to a function, with no exported native callbacks. See [the SDK](../rewrite/SDK.md), [isolated tests](Tests/RewriteTests.swift) and [platform limits](README.md#rewrite-a-selection).
+
 ## Application and OS contract
 
 [DesktopPort](Sources/Types.swift) separates observation, preview and execution. [Practice](Sources/Practice.swift) is a reference host with zero external effects. An application that can expose exact semantic changes should also use the [review protocol](../protocol/README.md). Prefer the most restrictive operation the application can describe.

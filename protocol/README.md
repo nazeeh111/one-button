@@ -4,6 +4,8 @@ An agent should be able to help arrange a film without being able to read a priv
 
 The wire format is open, version 1. All code is local. The [portable core](review.js) runs in current browsers and Node 24. [Files](files.js) and [timelines](timeline.js) are two small adapters. [Example planner](../examples/planner.py) works with standard Python without any package or credentials. The planner need not be a language model.
 
+For a demonstration that teaches the host a new field operation, use the [Rewrite SDK](../rewrite/SDK.md). [Single selections](selection.js) bind a review to an exact target, start, revision and original. [Multiple fields](columns.js) recheck source and destination before returning values for a host transaction. These interfaces are separate from the version 1 planner wire format.
+
 ## Try the entire boundary
 
 In the [practice desk](https://nazeeh111.github.io/one-button/?trial&desk), choose **Try six sample files → Agent proposals → Try a local proposal → Resolve differences**. Keep the caption with Writing, leave out each draft, check the four resulting files and build the ZIP. Save its receipt. The example planner is a deterministic demonstration. You can replace it with a program that reads the request format below.

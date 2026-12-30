@@ -10,6 +10,14 @@ An editable copy includes the project, all of its technique tables, unused scene
 
 Treat downloaded or received HTML and JavaScript as executable software. Check its origin before opening. For exchanging untrusted project data, use validated Workshop JSON with the trusted editor. The public Ink Tide replay accepts only the built-in synthetic trace. A replay uses a temporary editor, with historical downloads captured as in-memory markers. The replay conveys no OS authority. [Developer boundary](workshop/SDK.md)
 
+## Rewrite
+
+The text pad holds words, one-off exceptions and history in the current tab. It accepts deliberate pasted plain text on its home screen and optional UTF-8 files. It never requests clipboard reading permission. Clearing the pad replaces the text and undo history with the example. Saved techniques are a separate choice. The browser key is `one-button.rewrites/1`. Workshop requests confirmation before connecting to this shelf. Temporary pads and portable or temporary Workshop examples use separate in-memory shelves. A browser origin and its scripts can access local storage. A file or an old backup can outlive Forget.
+
+The Mac app can request selected plain text only through the dedicated read review. Later checks re-read that selection for approval and may compare the expected output. The last replaced words can remain in process memory for restoration. Clear the original, change target or quit. Saved field rules use `~/Library/Application Support/One Button Switch/rewrites.json`. They cannot contain arbitrary text literals, application bindings or instructions to run software. Selector choices and punctuation can reveal information. Keep files private. These stores are unencrypted. A read-before-write check and readback do not give simultaneous writers a transactional guarantee.
+
+Replacement checks the target, start, length and exact UTF-16 contents before dispatch. macOS accessibility requests cannot make the check and change atomic. A host may change the contents or formatting, collapse the selection, reject a request or apply it before losing its reply. Inspect uncertain results in the destination. The [selection contract](rewrite/SDK.md#bind-an-effect) requires host enforcement.
+
 ## Mac control preview
 
 The [native app](desktop/README.md) is experimental. It can issue real keyboard, pointer, application, menu and window requests after you explicitly connect a switch and grant Accessibility. This is broad access. Restrict it to software you have verified and trust. An ad-hoc signature is an integrity check, not a verified publisher identity. The app is not notarized. Do not disable OS protections. [Apple on access](https://support.apple.com/guide/mac-help/allow-accessibility-apps-to-access-your-mac-mh43185/mac) · [Apple on checking software](https://support.apple.com/en-us/102445)

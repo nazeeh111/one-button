@@ -103,7 +103,7 @@ final class Bar:Plane {
         else if !e.status.isEmpty {status=e.status}
         live.stringValue=status
         let current=e.lit.map{"Highlighted. "+$0.title} ?? ""
-        let description=[p.title,p.note,e.lit?.preview ?? p.draft ?? "",current].filter{!$0.isEmpty}.joined(separator:". ")
+        let description=[p.title,p.note,e.lit?.preview ?? p.draft ?? "",current].filter{!$0.isEmpty}.joined(separator:". ").replacingOccurrences(of:".. ",with:". ")
         setAccessibilityLabel(compact ? e.hotName+" to resume":description)
         let spoken=(e.lit?.title ?? "")+" "+(e.lit?.detail ?? "")
         if e.settings.speak,e.moving,spoken != currentVoice,!compact {

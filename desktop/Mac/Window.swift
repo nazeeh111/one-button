@@ -47,7 +47,11 @@ final class PracticeView:Plane {
         desk=d;self.hero=hero;self.granted=granted
         advice.isHidden=hero
         if !hero {
-            advice.stringValue=descriptions[d.appIndex]
+            if d.appIndex==0,d.selected {
+                let n=d.text.split(omittingEmptySubsequences:false,whereSeparator:{$0.isNewline}).count
+                advice.stringValue=n>1 ? "All \(n) lines selected. Review the entire change before replacing." :
+                    "The entire note is selected. Choose Rewrite selection to teach a change."
+            }else{advice.stringValue=descriptions[d.appIndex]}
             advice.frame=NSRect(x:29,y:61,width:bounds.width-58,height:40)
         }
         let states=[(d.selected ? "Selected. ":"")+d.text,d.value,
@@ -61,20 +65,34 @@ final class PracticeView:Plane {
         if hero { welcome();return }
         guard let d=desk else{return}
         let w=bounds.width,h=bounds.height
-        Ink.text(titles[d.appIndex],NSRect(x:28,y:20,width:w-300,height:35),size:25,weight:.semibold)
+        let title=d.appIndex==0 && d.selected ? "Selected text":titles[d.appIndex]
+        Ink.text(title,NSRect(x:28,y:20,width:w-300,height:35),size:25,weight:.semibold)
         Ink.text("Practice   /   "+d.name,NSRect(x:w-280,y:25,width:250,height:25),size:15,weight:.medium,color:Ink.amber,align:.right)
         let area=NSRect(x:28,y:98,width:w-56,height:max(32,h-175))
         switch d.appIndex {
         case 0:
             Ink.card(area,NSColor(srgbRed:0.98,green:0.96,blue:0.91,alpha:1),radius:11)
-            var line=area.minY+53
-            while line<area.maxY-10 {
-                Ink.line(NSPoint(x:area.minX+24,y:line),NSPoint(x:area.maxX-24,y:line),color:Ink.panel.withAlphaComponent(0.12))
-                line+=39
+            let frame=area.insetBy(dx:22,dy:min(12,area.height/8))
+            let rows=d.text.split(omittingEmptySubsequences:false,whereSeparator:{$0.isNewline})
+            let size=22+CGFloat(d.size)*2
+            let weight:NSFont.Weight=d.bold ? .bold:.regular
+            // The notebook selection covers every line. A narrow stripe at
+            // the first line would imply that the rest was out of scope.
+            if d.selected {Ink.card(area.insetBy(dx:9,dy:7),Ink.amber.withAlphaComponent(0.48),radius:7)}
+            let spacing=frame.height/CGFloat(max(1,rows.count))
+            let small=min(size,max(15,(spacing-3)/1.22))
+            let font=Ink.font(small,weight)
+            if rows.count>1,spacing>=22,rows.allSatisfy({(String($0) as NSString).size(withAttributes:[.font:font]).width<frame.width}){
+                for (i,value) in rows.enumerated() {
+                    let y=frame.minY+CGFloat(i)*spacing
+                    if i>0 {Ink.line(NSPoint(x:frame.minX,y:y),NSPoint(x:frame.maxX,y:y),color:Ink.panel.withAlphaComponent(0.15))}
+                    let inset=max(0,(spacing-small*1.28)/2)
+                    Ink.text(String(value),NSRect(x:frame.minX,y:y+inset,width:frame.width,height:spacing-inset),
+                             size:small,weight:weight,color:Ink.dark)
+                }
+            }else{
+                Ink.text(d.text.isEmpty ? "▏":d.text,frame,size:size,weight:weight,color:Ink.dark,wrap:true)
             }
-            let frame=area.insetBy(dx:23,dy:18)
-            if d.selected { Ink.card(NSRect(x:frame.minX-3,y:frame.minY-3,width:frame.width+6,height:40),Ink.amber.withAlphaComponent(0.55),radius:4) }
-            Ink.text(d.text.isEmpty ? "▏":d.text,frame,size:22+CGFloat(d.size)*2,weight:d.bold ? .bold:.regular,color:Ink.dark,wrap:true)
         case 1:
             let top=d.controlFrames(.controls)[0].y-d.rect.y
             Ink.text(d.value,NSRect(x:30,y:CGFloat(max(80,top-58)),width:w-60,height:54),size:42,weight:.medium,align:.center)
