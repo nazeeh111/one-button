@@ -75,6 +75,7 @@ enum AX {
         let value:Control
         func stillApplies(in pid:Int32)->Bool {
             guard AX.pid(node)==pid, AX.role(node)==role,AX.enabled(node),!AX.secure(node),
+                  (AX.attr(node,"AXHidden") as? Bool) != true,
                   AX.label(node,role:role)==label,AX.bounds(node)==frame else {return false}
             if op=="focus" {return AX.writable(node,kAXFocusedAttribute)}
             return AX.actions(node).contains(op)

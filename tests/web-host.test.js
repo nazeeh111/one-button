@@ -196,3 +196,62 @@ test('extension needs an explicit browser action and includes no all-sites grant
   assert.ok(read('docs/results.html').includes(code.trim()))
   assert.ok(code.includes(JSON.stringify(book)))
 })
+test('teach, reject, transfer and activate a new control using only switch edges',()=>{
+  const f=fixture()
+  for(const name of ['Mute guitar','Mute voice','Mute all','Solo guitar'])f.add(name)
+  const off=connect(f.doc,book,'')
+  const current=()=>f.rows().find(b=>b.attrs['aria-current']==='true')
+  let presses=0
+  const pulse=()=>{f.send();presses++}
+  function select(...titles){
+    for(const name of titles){
+      if(!current()){f.wait(500);pulse()}
+      let guard=0
+      while(current()?.textContent!==name&&guard++<f.rows().length){
+        f.wait(current()===f.rows()[0]?2250:1600)
+      }
+      assert.equal(current()?.textContent,name,f.rows().map(x=>x.textContent).join(' / '))
+      f.wait(425);pulse()
+    }
+  }
+  select('My tools','Make a tool','1 · Mute guitar','Make a tool','Teach from the list','3 · Mute all','Exclude these words')
+  select('Teach a difference','Why include it?','Back','Why leave it out?','Back','Cancel')
+  select('Teach from the list','2 · Mute voice','Include these words','Close tools')
+  assert.ok(f.actions.every(a=>a.clicks===0))
+  for(const [i,name] of ['Mute all','Different','Piano • Mute','Mute harp'].entries())f.actions[i].innerText=name
+  select('My tools')
+  assert.ok(!f.rows().some(b=>b.textContent.includes('Mute all')))
+  select('3 · Piano • Mute','Cancel','My tools','4 · Mute harp')
+  assert.ok(f.actions.every(a=>a.clicks===0))
+  select('Activate')
+  assert.deepEqual(f.actions.map(a=>a.clicks),[0,0,0,1])
+  assert.ok(presses>20)
+  select('My tools','All controls','1 · Mute all','Cancel','My tools','Inspect or forget','Forget this tool','Forget permanently')
+  assert.ok(f.rows().some(b=>b.textContent==='Make a tool'))
+  assert.equal(f.doc.body.children[0].attrs['aria-label'],'One Button page controls')
+  off()
+})
+test('changed labels and expired controls refuse lessons and requests, releasing clears the book',()=>{
+  const f=fixture()
+  const light=f.add('Light voice')
+  let off=connect(f.doc,book,'')
+  f.pick('My tools');f.pick('Make a tool');f.pick('1 · Light voice')
+  light.innerText='Light all'
+  const stale=f.pick('Make a tool')
+  f.pick('My tools')
+  assert.ok(f.rows().some(b=>b.textContent==='Make a tool'))
+  stale.listeners.click({isTrusted:true})
+  f.pick('Make a tool');f.pick('1 · Light all');f.pick('Make a tool')
+  f.pick('1 · Light all')
+  light.b.left+=20
+  f.pick('Activate')
+  assert.equal(light.clicks,0)
+  f.pick('My tools');f.pick('All controls');f.pick('1 · Light all')
+  f.pick('Release switch')
+  off()
+  off=connect(f.doc,book,'')
+  f.pick('My tools')
+  assert.ok(f.rows().some(b=>b.textContent==='Make a tool'))
+  assert.ok(!f.rows().some(b=>b.textContent==='Forget all tools'))
+  off()
+})

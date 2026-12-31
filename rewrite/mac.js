@@ -1,5 +1,6 @@
 // One synchronous data port. The Mac loads this function from its bundled
 // source and passes inputs as JSON arguments. User data never becomes code.
+import {ToolBook,ToolSession} from '../protocol/tool-session.js'
 import {PassageSession} from '../words/passage.js'
 import {WordSession} from '../words/messages.js'
 import {readMessages,messages} from '../protocol/utterance.js'
@@ -24,7 +25,10 @@ export function createReader(){
         return JSON.stringify({ok:true,library:collection(saved.filter((_,i)=>i!==m.index))})
       }
       if(m.op==='sample')return JSON.stringify({ok:true,text:demonstrations[0].text})
-      if(m.op==='passage'){
+      if(m.op==='tools'){
+        session=null
+        session=new ToolSession(m.labels,{book:new ToolBook(m.library??null),partial:m.partial===true})
+      }else if(m.op==='passage'){
         session=null
         session=new PassageSession(m.text)
       }else if(m.op==='words'){

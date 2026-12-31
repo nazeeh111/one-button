@@ -1,3 +1,4 @@
+import {ToolBook,ToolSession} from '../../protocol/tool-session.js'
 import {Contact} from '../Web/rings.js'
 import {capturePage,clusters,sameDestination,sameView,sections,inspectElement} from './surface.js'
 
@@ -24,6 +25,7 @@ export function connect(doc,book,css,release=()=>{}){
   root.setAttribute('aria-label','One Button page controls')
   root.setAttribute('aria-keyshortcuts','Space Enter F13 1')
   doc.body.append(root)
+  const tools=new ToolBook()
   const abort=new AbortController()
   const now=()=>Math.floor(win.performance.now())
   const row=(text,fn,marker=null)=>({text,fn,marker})
@@ -34,6 +36,7 @@ export function connect(doc,book,css,release=()=>{}){
   function close(){
     if(closed)return
     closed=true
+    tools.clear()
     abort.abort()
     win.cancelAnimationFrame(raf)
     snapshot=null;current=null;active=null;spots=[];entries=[];buttons=[]
@@ -94,7 +97,8 @@ export function connect(doc,book,css,release=()=>{}){
       else buttons[i].removeAttribute('aria-current')
     }
     state.textContent=focus<0?'Space · Start scanning':'Space · '+entries[focus].text
-    root.setAttribute('aria-label',['One Button page controls',heading.textContent,state.textContent,
+    // Never reflect taught words into an attribute readable by the host site.
+    if(embedded)root.setAttribute('aria-label',['One Button page controls',heading.textContent,state.textContent,
       note.textContent,entries.map(r=>r.text).join(', ')].join('. '))
     paint(now())
     if(focus>=0){
@@ -112,11 +116,12 @@ export function connect(doc,book,css,release=()=>{}){
     note.textContent=explanation
     bar.hidden=false;bar.scrollTop=0
     strip.replaceChildren()
-    strip.style.setProperty('--n',String(Math.min(6,rows.length)))
+    strip.style.setProperty('--n',String(rows.length<=6?rows.length:Math.ceil(rows.length/2)))
     const rendered=version
     buttons=rows.map(r=>{
       const b=make('button',strip)
       b.type='button';b.textContent=r.text
+      if(r.detail)make('small',b).textContent=r.detail
       b.addEventListener('click',ev=>{
         if(!ev.isTrusted||rendered!==version||closed||locked)return
         focus=-1
@@ -133,10 +138,43 @@ export function connect(doc,book,css,release=()=>{}){
   function home(msg='Choose visible controls or move down the page. Escape releases the switch.'){
     snapshot=null;spots=[];offset=0
     page('home','One Button · '+win.location.host,msg,[
-      row('List controls',()=>read(false)),row('Choose by ring',()=>read(true)),
+      row('List controls',()=>read(false)),row('My tools',openTools),row('Choose by ring',()=>read(true)),
       row('Page down',()=>scroll(1)),row('Page up',()=>scroll(-1)),
       row('Pace and position',settings),rowEnd()
     ])
+  }
+  function openTools(){
+    snapshot=seenWithoutBar(()=>capturePage(doc))
+    const observed=snapshot
+    const session=new ToolSession(snapshot.rows.map(r=>r.name),{book:tools,partial:snapshot.partial})
+    function render(f){
+      if(f.effect){
+        if(f.effect.kind==='inspectControl')review(observed.rows[f.effect.index])
+        else home()
+        return
+      }
+      const actions=f.items.map(item=>{
+        const control=observed.rows[item.control]
+        return {...row(item.title,()=>{
+          if(observed!==snapshot||!sameView(doc,observed)){
+            halt('The page changed. Open My tools again.');return
+          }
+          // Recheck what was demonstrated before accepting an example. A
+          // later activation will require two further host identity checks.
+          if(['yes','no','keep'].includes(item.id)){
+            const index=item.control
+            if(!observed.rows[index]||!valid(observed.rows[index])){
+              halt('Control changed. No example kept. Open My tools again.');return
+            }
+          }
+          try{render(session.choose(item.id,f.serial))}
+          catch{halt('Could not read these tools. Choose again.')}
+        },control),detail:item.detail}
+      })
+      const note=[f.proposed,f.note,f.key==='tools'?'Release switch clears these lessons.':''].filter(Boolean).join(' · ')
+      page('tools',f.title,note,actions)
+    }
+    render(session.state)
   }
   function scroll(side){
     const amount=Math.max(80,Math.floor((win.innerHeight-bar.offsetHeight)*.78))

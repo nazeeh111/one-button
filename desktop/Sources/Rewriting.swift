@@ -41,9 +41,11 @@ struct RewriteItem: Decodable {
     let title:String
     let detail:String
     let draft:String?
+    let control:Int?
 }
 struct RewriteRequest: Decodable {
     let kind:String
+    let index:Int?
     let after:String?
     let library:String?
     let changed:Int?
@@ -66,6 +68,7 @@ struct RewriteFrame: Decodable {
     let effect:RewriteRequest?
     let review:Bool
     let words:Bool?
+    let tools:String?
 }
 extension ViewPage {
     mutating func wording(_ frame:RewriteFrame){
@@ -122,6 +125,11 @@ final class RewriteRuntime {
         guard shelf.personal else{return nil}
         return call(["op":"words","text":text,"library":shelf.value,"temporary":shelf.temporary,
                      "protected":shelf.protected,"writing":writer,"voice":voice])?.frame
+    }
+    func openTools(_ labels:[String],library:String?,partial:Bool)->RewriteFrame?{
+        var packet:[String:Any]=["op":"tools","labels":labels,"partial":partial]
+        if let value=library {packet["library"]=value}
+        return call(packet)?.frame
     }
     func passage(_ text:String)->RewriteFrame?{call(["op":"passage","text":text])?.frame}
     func checkWords(_ raw:String)->String?{call(["op":"messages","library":raw])?.library}

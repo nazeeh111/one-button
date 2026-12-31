@@ -357,6 +357,450 @@ class Rewrite{
 return {forms,separators,edges,rewriteFormat,limits,insist,range,readable,parseLine,parseSelection,selector,meaning,validSlot,validRecipe,recipe,loadRecipe,shape,demonstrate,separator,resolve,outputAt,evaluate,opportunity,decision,spaceSize,describeAtom,literals,Rewrite}
 })()
 
+OB["choice"]=(()=>{
+// Every response refers to a current, visible option and a single menu
+// generation. A pending host effect freezes the menu until it is resolved.
+const {insist}=OB["rewrite"]
+
+const preview=s=>[...s].length<=25?s:[...s].slice(0,24).join('')+'…'
+const row=(id,title,detail,act,extra={})=>({id,title,detail,act,...extra})
+const back=(act,label='Back')=>row('back',label,'',act)
+
+class ChoiceMenu{
+  constructor(effects){
+    this.effects=effects
+    this.pending=null
+    this.serial=0
+    this.items=[]
+    this.prompt=null
+    this.toast=''
+  }
+  get state(){
+    const {prompt,serial,items,pending}=this
+    return {serial,...prompt,items:items.map(({id,title,detail,glimpse,draft})=>({id,title,detail,...(glimpse!==undefined?{glimpse}:{}),...(draft!==undefined?{draft}:{})})),
+      effect:pending?.effect??null}
+  }
+  list(title,note,items,exit,options={}){
+    insist(items.length>0,'There are no available fields here.')
+    if(items.length<=6)return this.page('list',title,note,[...items,back(exit)],options)
+    let width=6
+    while(Math.ceil(items.length/width)>6)width*=6
+    const groups=[]
+    const again=()=>this.list(title,note,items,exit,options)
+    for(let i=0;i<items.length;i+=width){
+      const subset=items.slice(i,i+width)
+      groups.push(row('set'+i,(i+1)+' – '+(i+subset.length),preview(subset[0].title+' … '+subset.at(-1).title),
+        ()=>this.list(title,note,subset,again,options)))
+    }
+    this.page('groups',title,note,[...groups,back(exit)],options)
+  }
+  choose(id,serial){
+    insist(serial===this.serial&&!this.pending,'The choices changed. Check the current selection.')
+    const item=this.items.find(o=>o.id===id)
+    insist(item,'Choose a visible option.')
+    item.act()
+    return this.state
+  }
+  emit(effect,done){
+    insist(this.effects.includes(effect.kind)&&!this.pending,'Unknown host request.')
+    this.pending={effect:Object.freeze(effect),done}
+    this.serial++
+  }
+  resume(serial,ok){
+    insist(this.pending&&serial===this.serial&&typeof ok==='boolean','This review expired.')
+    const {done}=this.pending
+    this.pending=null
+    this.serial++
+    done(ok)
+    return this.state
+  }
+}
+
+return {row,back,ChoiceMenu}
+})()
+
+OB["controls"]=(()=>{
+// Membership is a statement about visible words only. This module has no
+// application handles, credentials, dispatch, persistence or event listeners.
+const {insist,readable}=OB["rewrite"]
+const controlLimits=Object.freeze({labels:256,terms:12,examples:12,length:160,sets:8,bytes:60000})
+const controlFormat='one-button.control-sets/1'
+const exact=(obj,names)=>!!obj&&typeof obj==='object'&&!Array.isArray(obj)&&
+  Object.keys(obj).length===names.length&&names.every(k=>Object.hasOwn(obj,k))
+const terms=s=>s.normalize('NFKC').toLowerCase().match(/[\p{L}\p{M}]+|\p{N}+/gu)??[]
+function controlWords(label){
+  if(!readable(label)||label.length>controlLimits.length||/[\t\r\n]/.test(label))return null
+  const words=[...new Set(terms(label))].sort()
+  if(!words.length||words.length>controlLimits.terms||words.join(' ').length>controlLimits.length)return null
+  return Object.freeze(words)
+}
+function cleanSample(example){
+  insist(exact(example,['words','keep'])&&typeof example.keep==='boolean'&&Array.isArray(example.words)&&
+    example.words.length>0&&example.words.length<=controlLimits.terms&&
+    example.words.every(w=>typeof w==='string'&&w.length<=controlLimits.length),'Use a short example with visible words.')
+  const words=controlWords(example.words.join(' '))
+  insist(words&&JSON.stringify(words)===JSON.stringify(example.words),'Check the words in this example.')
+  return Object.freeze({words,keep:example.keep})
+}
+function sampleControl(label,keep){
+  const words=controlWords(label)
+  insist(words,'This label has no usable short set of words. You can still choose the action directly.')
+  return cleanSample({words,keep})
+}
+const wordSet=sample=>new Set(sample.words)
+const has=(atom,row)=>row.has(atom.word)!==atom.without
+const literal=a=>Object.freeze({word:a.word,without:a.without})
+
+// A literal covers the negative examples it rejects. Bit zero requires a
+// positive word. An answer is an irredundant cover, not an arbitrary guess
+// among all subsets of all words that have ever appeared on the screen.
+function learnControls(examples){
+  insist(Array.isArray(examples)&&examples.length>0&&examples.length<=controlLimits.examples,'Choose 1 to 12 examples.')
+  const samples=Object.freeze(Array.from(examples,cleanSample))
+  const seen=samples.filter(x=>x.keep).map(wordSet),rejected=samples.filter(x=>!x.keep).map(wordSet)
+  insist(seen.length,'Keep at least one positive example.')
+  const include=[...seen[0]].filter(t=>seen.every(s=>s.has(t)))
+  const forbid=[...new Set(rejected.flatMap(s=>[...s]))].filter(t=>seen.every(s=>!s.has(t))).sort()
+  insist(include.length,'No shared word. Start a different tool, or choose this action directly.')
+  const all=(2<<rejected.length)-1
+  const features=[]
+  for(const [terms,without] of [[include,false],[forbid,true]])for(const word of terms){
+    const a={word,without,mask:without?0:1}
+    for(const [j,s] of rejected.entries())if(!has(a,s))a.mask|=2<<j
+    features.push(a)
+  }
+  const cover=list=>list.reduce((s,x)=>s|x.mask,0)
+  insist(cover(features)===all,'No word rule fits both answers. Remove a conflicting example or choose directly.')
+  insist(new Set(samples.map(x=>x.words.join(' '))).size===samples.length,'This wording was already taught.')
+  // A condition can belong to an irredundant explanation iff there is a
+  // constraint it can cover privately. For each constraint, union all the
+  // OTHER conditions that do not cover that one.
+  const spare=[]
+  for(let b=1;b<=all;b*=2)spare.push([b,cover(features.filter(a=>!(a.mask&b)))])
+  const active=[]
+  for(const a of features){
+    const found=spare.find(([bit,others])=>(a.mask&bit)&&(a.mask|others)===all)
+    if(found)active.push({...a,private:found[0]})
+  }
+  function classifySet(words){
+    if(!words)return 'manual'
+    let hit=0,missing=false
+    for(const a of active)if(has(a,words))hit|=a.mask
+    else missing=true
+    return !missing?'match':hit===all?'open':'outside'
+  }
+  function classify(label){
+    const words=controlWords(label)
+    return classifySet(words?new Set(words):null)
+  }
+  function minimal(list){
+    if(cover(list)!==all)return null
+    let rest=list.slice()
+    for(let i=rest.length-1;i>=0;i--){
+      const trial=rest.slice(0,i).concat(rest.slice(i+1))
+      if(cover(trial)===all)rest=trial
+    }
+    return Object.freeze(rest.map(literal))
+  }
+  function explain(label){
+    const terms=controlWords(label)
+    if(!terms)return {status:'manual',yes:null,no:null}
+    const row=new Set(terms),status=classifySet(row)
+    const yes=minimal(active.filter(a=>has(a,row)))
+    const failed=active.find(a=>!has(a,row))
+    const no=failed?minimal([failed,...active.filter(a=>!(a.mask&failed.private))]):null
+    insist((yes!==null)===(status!=='outside')&&(no!==null)===(status!=='match'),'Check the word explanations.')
+    return {status,yes,no}
+  }
+  return Object.freeze({classify,classifySet,explain,samples,literals:Object.freeze(active.map(literal))})
+}
+function statusOn(rule,labels){
+  insist(Array.isArray(labels)&&labels.length<=controlLimits.labels,'Choose up to 256 labels.')
+  return labels.map(label=>rule.classify(label))
+}
+// The only feedback to this routine is the examples already confirmed.
+// Choose an actual unresolved label. Evaluate both answers hypothetically.
+function nextExample(rule,labels,{order='balanced',skip=[]}={}){
+  if(rule.samples.length>=controlLimits.examples)return null
+  const status=statusOn(rule,labels)
+  const words=labels.map(controlWords)
+  const sets=words.map(w=>w?new Set(w):null)
+  const used=new Set(skip.map(i=>words[i]?.join(' ')))
+  let best=null
+  for(const [i,s] of status.entries()){
+    if(s!=='open'||used.has(words[i].join(' ')))continue
+    used.add(words[i].join(' '))
+    const counts=[true,false].map(keep=>{
+      const changed=learnControls([...rule.samples,{words:words[i],keep}])
+      return sets.filter(set=>changed.classifySet(set)==='open').length
+    })
+    const worst=Math.max(...counts),sum=counts[0]+counts[1]
+    if(!best||worst<best.worst||worst===best.worst&&sum<best.sum)best={index:i,counts,worst,sum}
+    if(order==='first')break
+  }
+  return best
+}
+function toolSet(input){
+  insist(Array.isArray(input)&&input.length<=controlLimits.sets,'Keep up to eight control sets.')
+  const sets=Object.freeze(Array.from(input,examples=>learnControls(examples).samples))
+  insist(JSON.stringify({format:controlFormat,sets}).length<=controlLimits.bytes,'The control set library is full.')
+  return sets
+}
+function libraryText(sets){return JSON.stringify({format:controlFormat,sets:toolSet(sets)})}
+function readToolSet(raw){
+  insist(typeof raw==='string'&&raw.length<=controlLimits.bytes,'Check the size of the control sets.')
+  let input
+  try{input=JSON.parse(raw)}catch{throw Error('Check the control sets file.')}
+  insist(exact(input,['format','sets'])&&input.format===controlFormat,'Unknown control sets format.')
+  return toolSet(input.sets)
+}
+
+return {controlLimits,controlFormat,controlWords,sampleControl,learnControls,statusOn,nextExample,toolSet,libraryText,readToolSet}
+})()
+
+OB["tool-session"]=(()=>{
+// A short, private lesson. The only outgoing intents are to close, or
+// to inspect one member of the CURRENT screen in a separate host review.
+const {ChoiceMenu,row,back}=OB["choice"]
+const {controlLimits,controlWords,learnControls,statusOn,libraryText,readToolSet,sampleControl,nextExample}=OB["controls"]
+const {insist}=OB["rewrite"]
+
+const brief=(text,n=33)=>[...text].length<=n?text:[...text].slice(0,n-1).join('')+'…'
+const exampleText=sample=>sample.words.join(' · ')
+const option=(id,title,detail,index,act)=>({...row(id,title,detail,act),control:index})
+const wordRule=terms=>terms.map(t=>(t.without?'without ':'with ')+t.word).join(', ')
+const cut=(text,size=40)=>Array.from({length:Math.max(1,Math.ceil([...text].length/size))},(_,i)=>[...text].slice(i*size,(i+1)*size).join(''))
+function safeLabel(s){
+  return typeof s==='string'&&s.length<=controlLimits.length&&!/[\u0000-\u001f\u007f-\u009f\u2028-\u202e\u2066-\u2069\ud800-\udfff]/u.test(s)&&s.trim()?s:''
+}
+class ToolBook{
+  constructor(raw=null){
+    this.data=raw===null?libraryText([]):libraryText(readToolSet(raw))
+    this.sets=readToolSet(this.data)
+    this.version=0
+  }
+  replace(sets,version){
+    insist(version===this.version,'These tools changed. Open the current list.')
+    const raw=libraryText(sets)
+    this.sets=readToolSet(raw)
+    this.data=raw
+    this.version++
+  }
+  clear(){this.replace([],this.version)}
+}
+
+class ToolSession extends ChoiceMenu{
+  constructor(labels,{book=new ToolBook(),partial=false,order='balanced',seed=-1}={}){
+    super(['inspectControl','close'])
+    insist(Array.isArray(labels)&&labels.length<=controlLimits.labels,'Use at most 256 visible controls.')
+    // Empty labels are kept as unlearnable index placeholders. A practice
+    // target and a host target need not share any identifiers.
+    this.labels=Object.freeze(Array.from(labels,safeLabel))
+    this.partial=!!partial
+    this.book=book
+    this.order=order
+    this.version=book.version
+    this.undo=null
+    this.target=0
+    this.skip=[]
+    if(seed>=0)this.seed(seed,()=>this.end())
+    else if(this.labels.length&&book.sets.length===1)this.summary(0)
+    else this.home()
+  }
+  get state(){
+    const f=super.state
+    f.items.forEach((item,i)=>{
+      const index=this.items[i].control
+      if(Number.isInteger(index))item.control=index
+    })
+    return {...f,tools:this.book.data}
+  }
+  choose(id,serial){
+    insist(this.version===this.book.version,'These tools changed. Open the current list.')
+    return super.choose(id,serial)
+  }
+  page(key,title,note,items,options={}){
+    this.items=items.filter(Boolean)
+    insist(this.items.length>=1&&this.items.length<=11&&new Set(this.items.map(v=>v.id)).size===this.items.length,'Check the visible tools.')
+    this.prompt={key,title,note:this.toast||note,review:!!options.review,
+      proposed:options.label??'',original:'',emphasis:'',line:0,maximum:1}
+    this.toast=''
+    this.serial++
+  }
+  end(){this.emit({kind:'close'},()=>this.home())}
+  get tools(){return this.book.sets}
+  name(k){
+    const kept=this.tools[k].filter(s=>s.keep).map(x=>x.words)
+    const shared=kept[0].filter(t=>kept.every(v=>v.includes(t)))
+    return (k+1)+' · '+brief(shared.join(' + '),24)
+  }
+  title(i){return (i+1)+' · '+(this.labels[i]?brief(this.labels[i]):'Check at review')}
+  fact(i){
+    const s=this.labels[i]
+    return s?controlWords(s)?.join(' · ')??'Use directly only':'Use directly only'
+  }
+  peek(i){
+    insist(Number.isInteger(i)&&i>=0&&i<this.labels.length,'Choose a current control.')
+    this.emit({kind:'inspectControl',index:i},()=>{})
+  }
+  item(i,detail='Review this control'){return option('control'+i,this.title(i),detail,i,()=>this.peek(i))}
+  all(exit){
+    this.list('All controls',this.partial?'Partial list. These are the visible results.':'Every observed control, in the original order.',
+      this.labels.map((_,i)=>this.item(i)),exit)
+  }
+  teachList(initial,exit){
+    this.list(initial?'Choose a starting example':'Which control should teach?',
+      'These are labels. This choice cannot activate a control.',this.labels.map((_,i)=>option('teach'+i,this.title(i),
+        brief(this.fact(i),25),i,()=>initial?this.seed(i,exit):this.question(i,exit))),exit)
+  }
+  read(title,text,exit){
+    const chunks=cut(text)
+    const step=i=>this.page('read',title,(i+1)+' of '+chunks.length,[
+      i+1<chunks.length&&row('next','Next part','',()=>step(i+1)),i>0&&row('previous','Previous part','',()=>step(i-1)),back(exit)
+    ],{label:chunks[i]})
+    step(0)
+  }
+  home(){
+    const again=()=>this.home()
+    const fresh=this.labels.length>0
+    const options=this.tools.map((v,k)=>row('set'+k,this.name(k),v.length+(v.length===1?' example':' examples'),()=>fresh?this.summary(k):this.manage(k)))
+    this.page('tools','My tools',this.partial?'Partial list. Only observed names can match.':
+      'Group controls by words in their names. Tools stay in this session. Every action needs its own review.',[
+      ...(options.length<=4?options:[row('open','Choose a tool',options.length+' available',()=>this.list('My tools','Choose a set of labels.',options,again))]),
+      fresh&&options.length<controlLimits.sets&&row('new','Make a tool','Begin with one control',()=>this.teachList(true,again)),
+      fresh&&row('all','All controls','Ignore the tools',()=>this.all(again)),
+      options.length&&row('clear','Forget all tools','Review first',()=>this.page('clear','Forget all tools?',
+        'Remove all examples from this session. This cannot be undone.',[
+          back(again,'Cancel'),row('forget','Forget all tools','',()=>{
+            this.book.clear();this.version=this.book.version;this.undo=null;this.home()
+          })
+        ],{review:true})),
+      row('exit','Close tools','',()=>this.end())
+    ])
+  }
+  seed(i,leave){
+    const text=this.labels[i],words=controlWords(text)
+    if(!words||this.tools.length>=controlLimits.sets)return this.page('unsupported','Use this control directly',
+      'A tool needs a short label with words and room in the library.',[back(leave),this.item(i)])
+    const again=()=>this.seed(i,leave)
+    this.page('seed','Use these words?','These words may appear on other screens. Keep only in this session. Nothing runs.',[
+      back(leave,'Cancel'),option('keep','Make a tool','Keep this example',i,()=>{
+        this.replace([...this.tools,[sampleControl(text,true)]])
+        this.summary(this.tools.length-1)
+      }),
+      row('read','Read saved words','Check the complete example',()=>this.read('Words to keep',words.join(' · '),again))
+    ],{review:true,label:words.join(' · ')})
+  }
+  replace(next,undo=null){
+    this.book.replace(next,this.version)
+    this.version=this.book.version
+    this.undo=undo
+    this.skip=[]
+  }
+  membership(rule){return statusOn(rule,this.labels)}
+  summary(k){
+    if(k!==this.target)this.skip=[]
+    this.target=k
+    const example=this.tools[k],rule=learnControls(example)
+    const status=this.membership(rule)
+    const indices=type=>status.flatMap((v,i)=>v===type?[i]:[])
+    const match=indices('match'),open=indices('open')
+    const here=()=>this.summary(k)
+    const direct=match.map(i=>this.item(i,example.some(v=>v.keep&&exampleText(v)===this.fact(i))?'Taught wording':'Inferred · review'))
+    const canTeach=example.length<controlLimits.examples
+    const group=()=>this.list('Matching labels','All current rules agree about the words. Check the actual control.',direct,here)
+    const question=()=>{
+      let q=nextExample(rule,this.labels,{order:this.order,skip:this.skip})
+      if(!q&&this.skip.length){this.skip=[];q=nextExample(rule,this.labels,{order:this.order})}
+      if(!q)return here()
+      this.question(q.index,here,true)
+    }
+    const extra=()=>this.list('Unsettled controls','Different rules still fit. Inspect an action directly.',open.map(i=>this.item(i)),here)
+    const note=(this.partial?'Partial list. ':'')+match.length+' matching · '+open.length+' unsettled · '+this.labels.length+' observed. Check every effect.'
+    this.page('results',this.name(k),note,[
+      ...(direct.length<=3?direct:[row('matches','Matching controls',match.length+' possible actions',group)]),
+      canTeach&&open.length&&row('ask','Teach a difference','Compare two explanations',question),
+      this.undo?.k===k&&row('undo','Undo last lesson','Remove the last answer',()=>{
+        const old=this.undo.sets;this.replace(old);here()
+      }),
+      open.length&&row('unsettled','Unsettled controls',open.length+' options',extra),
+      canTeach&&row('teach','Teach from the list','Include or exclude',()=>this.teachList(false,here)),
+      row('inspect','Inspect or forget',example.length+(example.length===1?' example':' examples'),()=>this.manage(k)),
+      row('all','All controls','Choose independently',()=>this.all(here)),
+      row('tools','Other tools','New or existing',()=>this.home()),
+      row('exit','Close tools','',()=>this.end())
+    ])
+  }
+  question(i,leave,balanced=false){
+    const k=this.target,examples=this.tools[k],text=this.labels[i]
+    const rule=learnControls(examples),proof=rule.explain(text)
+    const words=controlWords(text)
+    if(!words)return this.page('manual','Use directly','Teaching needs a short label with words.',[back(leave),this.item(i)])
+    const earlier=examples.findIndex(x=>exampleText(x)===this.fact(i))
+    const here=()=>this.question(i,leave,balanced)
+    const problem=msg=>this.page('incompatible','Check the examples',msg,[
+      back(earlier>=0?leave:here),this.item(i),row('inspect','Inspect or forget','Review examples',()=>this.manage(k)),
+      this.tools.length<controlLimits.sets&&row('new','Start a different tool','',()=>this.seed(i,leave))
+    ])
+    if(earlier>=0)return problem('These exact words are already marked. Remove the example to change its answer.')
+    const teach=keep=>{
+      const changed=[...examples,{words,keep}]
+      try{learnControls(changed)}
+      catch(error){return problem(error.message)}
+      const all=this.tools.slice()
+      all[k]=changed
+      this.replace(all,{k,sets:this.tools})
+      this.summary(k)
+    }
+    const evidence=(v,yes)=>row(yes?'whyIn':'whyOut',yes?'Why include it?':'Why leave it out?',brief(wordRule(v),27),
+      ()=>this.read(yes?'One rule includes it':'One rule leaves it out',wordRule(v),here))
+    this.page('teach',this.title(i),'Teach membership by words. Your answer stays in this session. It never presses the control.',[
+      back(leave,'Cancel'),option('yes','Include these words','Teach this example',i,()=>teach(true)),
+      option('no','Exclude these words','Teach this example',i,()=>teach(false)),
+      proof.yes&&evidence(proof.yes,true),proof.no&&evidence(proof.no,false),
+      row('read','Read the full label','',()=>this.read('Control label',text,here)),
+      balanced&&row('skip','Skip this example','Try another later',()=>{this.skip.push(i);leave()}),
+      this.item(i)
+    ],{label:words.join(' · '),review:true})
+  }
+  manage(k){
+    const examples=this.tools[k],home=()=>this.home()
+    const backTo=()=>this.labels.length?this.summary(k):home()
+    const ask=(j,cancel)=>{
+      const next=this.tools.slice()
+      const remaining=j===null?[]:examples.filter((_,i)=>i!==j)
+      if(remaining.some(x=>x.keep))next[k]=remaining
+      else next.splice(k,1)
+      const removeAll=next.length!==this.tools.length
+      this.page('remove',removeAll?'Forget this tool?':'Forget this example?',
+        removeAll?'Remove the entire tool and all its examples. No undo.':'Rebuild without this answer. No undo.',[
+          back(cancel,'Cancel'),row('forget','Forget permanently','',()=>{
+            this.replace(next)
+            if(removeAll)home()
+            else this.manage(k)
+          })
+        ],{review:true,label:removeAll?this.name(k):exampleText(examples[j])})
+    }
+    const show=j=>{
+      const v=examples[j]
+      const here=()=>show(j)
+      this.page('example',v.keep?'Included words':'Excluded words','Only these normalized words are kept.',[
+        row('read','Read all words','',()=>this.read('Words',exampleText(v),here)),
+        row('forget','Forget example','Review first',()=>ask(j,here)),back(list)
+      ],{label:exampleText(v)})
+    }
+    const list=()=>this.list('Examples','Choose one to inspect or forget.',examples.map((v,i)=>
+      row('eg'+i,v.keep?'Include':'Exclude',brief(exampleText(v)),()=>show(i))),()=>this.manage(k))
+    this.page('manage',this.name(k),'Only confirmed examples are kept. Closing the host session ends this memory.',[
+      row('examples','Inspect examples',examples.length+' saved here',list),
+      row('forget','Forget this tool','Remove all examples',()=>ask(null,()=>this.manage(k))),back(backTo)
+    ])
+  }
+}
+
+return {ToolBook,ToolSession}
+})()
+
 OB["utterance"]=(()=>{
 // A message is a row of literal spans, including the gaps. Only explicitly
 // retained examples inform which spans may change together. No target,
@@ -552,68 +996,6 @@ class WordDraft{
 }
 
 return {wordLimits,personalFormat,familyFormat,plainWords,spans,validRow,family,checkFamily,startFamily,messages,readMessages,forgetExample,wordNumber,slotName,partition,inspectLink,WordDraft}
-})()
-
-OB["choice"]=(()=>{
-// Every response refers to a current, visible option and a single menu
-// generation. A pending host effect freezes the menu until it is resolved.
-const {insist}=OB["rewrite"]
-
-const preview=s=>[...s].length<=25?s:[...s].slice(0,24).join('')+'…'
-const row=(id,title,detail,act,extra={})=>({id,title,detail,act,...extra})
-const back=(act,label='Back')=>row('back',label,'',act)
-
-class ChoiceMenu{
-  constructor(effects){
-    this.effects=effects
-    this.pending=null
-    this.serial=0
-    this.items=[]
-    this.prompt=null
-    this.toast=''
-  }
-  get state(){
-    const {prompt,serial,items,pending}=this
-    return {serial,...prompt,items:items.map(({id,title,detail,glimpse,draft})=>({id,title,detail,...(glimpse!==undefined?{glimpse}:{}),...(draft!==undefined?{draft}:{})})),
-      effect:pending?.effect??null}
-  }
-  list(title,note,items,exit,options={}){
-    insist(items.length>0,'There are no available fields here.')
-    if(items.length<=6)return this.page('list',title,note,[...items,back(exit)],options)
-    let width=6
-    while(Math.ceil(items.length/width)>6)width*=6
-    const groups=[]
-    const again=()=>this.list(title,note,items,exit,options)
-    for(let i=0;i<items.length;i+=width){
-      const subset=items.slice(i,i+width)
-      groups.push(row('set'+i,(i+1)+' – '+(i+subset.length),preview(subset[0].title+' … '+subset.at(-1).title),
-        ()=>this.list(title,note,subset,again,options)))
-    }
-    this.page('groups',title,note,[...groups,back(exit)],options)
-  }
-  choose(id,serial){
-    insist(serial===this.serial&&!this.pending,'The choices changed. Check the current selection.')
-    const item=this.items.find(o=>o.id===id)
-    insist(item,'Choose a visible option.')
-    item.act()
-    return this.state
-  }
-  emit(effect,done){
-    insist(this.effects.includes(effect.kind)&&!this.pending,'Unknown host request.')
-    this.pending={effect:Object.freeze(effect),done}
-    this.serial++
-  }
-  resume(serial,ok){
-    insist(this.pending&&serial===this.serial&&typeof ok==='boolean','This review expired.')
-    const {done}=this.pending
-    this.pending=null
-    this.serial++
-    done(ok)
-    return this.state
-  }
-}
-
-return {row,back,ChoiceMenu}
 })()
 
 OB["word-turns"]=(()=>{
@@ -1073,7 +1455,7 @@ class WordSession extends ChoiceMenu{
     this.page('words','My words',this.locked?'Existing messages are protected. Write a temporary message.':
       'Changing one word can change others. You choose which follow. Saving your words is optional.',[
       this.source&&row('current','Edit current text',trim(this.source),()=>this.begin(this.source),{draft:this.source}),
-      this.library.length&&row('saved','My messages',this.library.length+' patterns',()=>this.savedList()),
+      this.library.length&&row('saved','My messages',this.library.length+(this.library.length===1?' pattern':' patterns'),()=>this.savedList()),
       row('new','New message','Spell a line',()=>this.spell('New message','',s=>this.begin(s),again,false)),
       this.groupsEnabled&&row('bands','Write by group','Choose a group, then check guesses',()=>writeGroups(this,s=>this.begin(s),again)),
       row('example','Try a repeated word','An example about color',()=>this.begin(sampleWords),{draft:sampleWords}),
@@ -2071,6 +2453,7 @@ return {demonstrations,captureFormat,visibleLine,collection,loadCollection,Sessi
 OB["mac"]=(()=>{
 // One synchronous data port. The Mac loads this function from its bundled
 // source and passes inputs as JSON arguments. User data never becomes code.
+const {ToolBook,ToolSession}=OB["tool-session"]
 const {PassageSession}=OB["passage"]
 const {WordSession}=OB["messages"]
 const {readMessages,messages}=OB["utterance"]
@@ -2095,7 +2478,10 @@ function createReader(){
         return JSON.stringify({ok:true,library:collection(saved.filter((_,i)=>i!==m.index))})
       }
       if(m.op==='sample')return JSON.stringify({ok:true,text:demonstrations[0].text})
-      if(m.op==='passage'){
+      if(m.op==='tools'){
+        session=null
+        session=new ToolSession(m.labels,{book:new ToolBook(m.library??null),partial:m.partial===true})
+      }else if(m.op==='passage'){
         session=null
         session=new PassageSession(m.text)
       }else if(m.op==='words'){

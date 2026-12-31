@@ -10,6 +10,7 @@ span{color:#ffcd8f;font-size:14px;text-align:right}
 p{margin:0 0 12px;color:#ddd;font-size:15px;overflow-wrap:anywhere}
 section{display:grid;gap:6px;grid-template-columns:repeat(var(--n),minmax(0,1fr))}
 button{display:block;background:#292929;color:white;text-align:center;padding:10px 8px;min-height:50px;font-size:15px;font-weight:600;border-radius:10px;border:1px solid #505050;cursor:pointer;touch-action:manipulation;overflow-wrap:anywhere}
+button small{display:block;font-size:13px;line-height:1.25;font-weight:450;opacity:.88;margin-top:3px;overflow-wrap:anywhere}
 button:hover{background:#3c3c3c}
 button[aria-current=true]{background:white;color:black;box-shadow:inset 0 0 0 3px #ffbd70}
 button:focus-visible{outline:3px solid #ffbd70;outline-offset:1px}

@@ -59,6 +59,7 @@ class Practice:SelectionPort {
     }
     func controlFrames(_ area:Area)->[Box] {
         let keys=controlTitles(area)
+        guard !keys.isEmpty else{return []}
         if area == .windows {return [rect]}
         let columns=keys.count==16 ? 4:keys.count
         let height=keys.count==16 ? min(55,max(30,(rect.h-128)/4)):42
@@ -80,6 +81,9 @@ class Practice:SelectionPort {
         guard !target.secure,target==self.target() else{then(Observation([]));return}
         if waitForRead {readBack=then;return}
         then(Observation(entries(area),"Practice only."))
+    }
+    func stillHere(_ item:Control,in area:Area,at t:Target)->Bool {
+        trusted && !t.secure && target()==t && entries(area).contains(item)
     }
     private func save(){
         undo.append((text,bold,size))

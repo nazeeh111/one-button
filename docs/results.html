@@ -357,6 +357,805 @@ render()
 'use strict'
 const OB=Object.create(null)
 
+OB["rewrite"]=(()=>{
+// Teach a rewrite by choosing fields in one example. The saved operation
+// remembers only structural alternatives and explicit fixed punctuation.
+// It is never a text snapshot, an application binding or write authority.
+const forms=Object.freeze(['raw','upper','lower','initial','number'])
+const separators=Object.freeze({space:' ',comma:', ',dash:' — ',dot:'.',slash:' / ',under:'_',hyphen:'-',colon:': ',
+  bar:' | ',open:'(',close:')',bracket:'[',end:']',hash:'#',tab:'\t',quote:'"',plus:' + ',arrow:' → '})
+const edges=',.;:/|_-#()[]{}=+~\\—–'
+const rewriteFormat='one-button.rewrite/1'
+const limits=Object.freeze({lines:64,units:4096,line:256,token:64,fields:32,atoms:16,candidates:6})
+function insist(value,why){if(!value)throw Error(why)}
+const range=n=>Array.from({length:n},(_,j)=>j)
+const number=(n,max)=>Number.isSafeInteger(n)&&n>=0&&n<max
+const record=(r,keys)=>!!r&&typeof r==='object'&&!Array.isArray(r)&&Object.keys(r).length===keys.length&&keys.every(k=>Object.hasOwn(r,k))
+function readable(s){
+  return typeof s==='string'&&s.length>0&&s.length<=limits.units&&
+    !/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f\u2028-\u202e\u2066-\u2069\ud800-\udfff]/u.test(s)
+}
+function parseLine(value){
+  insist(typeof value==='string'&&value.length<=limits.line&&!/[\r\n]/.test(value)&&(!value||readable(value)),'Use short plain-text lines of at most 256 units.')
+  const tokens=[],gaps=['']
+  let prev=''
+  for(const ch of value){
+    if(ch===' '||ch==='\t'||edges.includes(ch)){
+      gaps[gaps.length-1]+=ch
+      prev=''
+    }else{
+      const kind=ch>='0'&&ch<='9'?'digit':'word'
+      if(prev===kind)tokens.at(-1).value+=ch
+      else{tokens.push({value:ch,kind});gaps.push('')}
+      prev=kind
+    }
+  }
+  insist(tokens.length<=limits.fields&&tokens.every(t=>t.value.length<=limits.token),'A line can have up to 32 fields of 64 units each.')
+  const marks=gaps.map(g=>{
+    const mark=g.replace(/[ \t]/g,'')
+    return mark.length===1&&edges.includes(mark)?mark:''
+  })
+  return Object.freeze({value,tokens:Object.freeze(tokens.map(t=>Object.freeze(t))),marks:Object.freeze(marks)})
+}
+function parseSelection(source){
+  insist(readable(source),'Choose 1 to 4,096 UTF-16 units of ordinary text.')
+  const parts=source.split(/(\r\n|\r|\n)/)
+  const rows=[]
+  for(let i=0;i<parts.length;i+=2){
+    if(i===parts.length-1&&parts[i]==='')break
+    rows.push(Object.freeze({...parseLine(parts[i]),ending:parts[i+1]||''}))
+  }
+  insist(rows.length<=limits.lines&&rows.some(r=>r.tokens.length),'Select up to 64 lines with at least one field.')
+  return Object.freeze(rows)
+}
+function selector(id){
+  if(typeof id!=='string'||id.length<2)return false
+  if(id[0]==='<'||id[0]==='>')return id.length===2&&edges.includes(id[1])
+  return /^[FEWwNn](0|[1-9]|[12][0-9]|3[01])$/.test(id)
+}
+function meaning(id){
+  insist(selector(id),'Unknown selector.')
+  const k=id[0]
+  if(k==='>'||k==='<')return (k==='>'?'After ':'Before ')+id[1]
+  const label=k==='F'||k==='E'?'Field':k==='W'||k==='w'?'Word':'Number'
+  return label+' '+(+id.slice(1)+1)+(['E','w','n'].includes(k)?' from end':' from start')
+}
+function validSlot(s){
+  return (record(s,['form','via'])||record(s,['form','via','backup'])&&forms.includes(s.form)&&selector(s.backup))&&Array.isArray(s.via)&&
+    (forms.includes(s.form)?s.via.length>0&&s.via.length<=limits.candidates&&
+      new Set(s.via).size===s.via.length&&range(s.via.length).every(i=>selector(s.via[i])):
+      typeof s.form==='string'&&Object.hasOwn(separators,s.form)&&s.via.length===0)
+}
+function validRecipe(r){
+  return record(r,['format','atoms'])&&r.format===rewriteFormat&&
+    Array.isArray(r.atoms)&&r.atoms.length>=1&&r.atoms.length<=limits.atoms&&range(r.atoms.length).every(i=>validSlot(r.atoms[i]))&&
+    r.atoms.some(s=>s.via.length>0)
+}
+function recipe(atoms){
+  insist(validRecipe({format:rewriteFormat,atoms}),'Invalid rewrite. Choose at least one field and up to 16 parts.')
+  return Object.freeze({format:rewriteFormat,atoms:Object.freeze(atoms.map(a=>Object.freeze({form:a.form,via:Object.freeze([...a.via]),...(a.backup?{backup:a.backup}:{})})))})
+}
+function loadRecipe(raw){
+  insist(typeof raw==='string'&&raw.length<=16384,'Choose a small rewrite JSON file.')
+  const data=JSON.parse(raw)
+  insist(validRecipe(data),'Unsupported rewrite data.')
+  return recipe(data.atoms)
+}
+function shape(value,form){
+  if(form==='raw')return value
+  if(form==='upper')return value.replace(/[a-z]/g,c=>c.toUpperCase())
+  if(form==='lower')return value.replace(/[A-Z]/g,c=>c.toLowerCase())
+  if(form==='number')return /^[0-9]+$/.test(value)?value.replace(/^0+(?=[0-9])/,''):null
+  if(form==='initial')return /^[A-Za-z][\x20-\x7e]*$/.test(value)?value[0].toUpperCase():null
+  return null
+}
+function demonstrate(row,index,form='raw'){
+  insist(number(index,row.tokens.length),'Choose a field.')
+  const current=row.tokens[index]
+  insist(shape(current.value,form)!==null,'That style does not apply to this field.')
+  const peers=row.tokens.filter(t=>t.kind===current.kind)
+  const rank=peers.indexOf(current)
+  const group=current.kind==='word'?'W':'N'
+  const via=['F'+index,'E'+(row.tokens.length-index-1),group+rank,group.toLowerCase()+(peers.length-rank-1)]
+  for(const [j,direction] of [[index,'>'],[index+1,'<']]){
+    const mark=row.marks[j]
+    if(mark&&row.marks.filter(k=>k===mark).length===1)via.push(direction+mark)
+  }
+  return {form,via}
+}
+function separator(form){
+  insist(typeof form==='string'&&Object.hasOwn(separators,form),'Choose a supported separator.')
+  return {form,via:[]}
+}
+function resolve(row,id,form){
+  insist(selector(id)&&forms.includes(form),'Invalid field instruction.')
+  const k=id[0]
+  let selected
+  if(k==='<'||k==='>'){
+    const i=row.marks.indexOf(id[1])
+    if(i<0||row.marks.lastIndexOf(id[1])!==i)return null
+    selected=row.tokens[i-(k==='<'?1:0)]
+  }else{
+    const pool=k==='E'||k==='F'?row.tokens:row.tokens.filter(t=>t.kind===(k==='W'||k==='w'?'word':'digit'))
+    const n=+id.slice(1)
+    selected=pool[['E','w','n'].includes(k)?pool.length-n-1:n]
+  }
+  return selected?shape(selected.value,form):null
+}
+function outputAt(row,id,atom){
+  const v=resolve(row,id,atom.form)
+  return v===null&&atom.backup?resolve(row,atom.backup,atom.form):v
+}
+function evaluate(row,atom){
+  insist(validSlot(atom),'Invalid part.')
+  if(!atom.via.length)return [{value:separators[atom.form],via:[]}]
+  const by=new Map()
+  for(const id of atom.via){
+    const v=outputAt(row,id,atom)
+    if(!by.has(v))by.set(v,[])
+    by.get(v).push(id)
+  }
+  return [...by].map(([value,via])=>({value,via}))
+}
+function opportunity(i,step=1600){
+  return i===0?(step+650)/2:(i+.5)*step+650
+}
+// Solve the full remaining finite question game for one independently
+// variable field. Partition by rendered output, including a missing field.
+// An answer may leave several interpretations alive on future documents.
+function decision(atom,rows,indices,mode='time',step=1600){
+  insist(validSlot(atom)&&['time','depth','first','balanced'].includes(mode)&&Number.isInteger(step)&&step>=800&&step<=12000,'Invalid planning options.')
+  if(atom.via.length<=1||indices.length===0)return null
+  const matrix=indices.map(i=>atom.via.map(v=>outputAt(rows[i],v,atom)))
+  const cache=new Map()
+  const visit=mask=>{
+    if(cache.has(mask))return cache.get(mask)
+    let best=null
+    for(let j=0;j<indices.length;j++){
+      const part=new Map()
+      for(let k=0;k<atom.via.length;k++)if(mask&(1<<k)){
+        const key=matrix[j][k]
+        part.set(key,(part.get(key)||0)|(1<<k))
+      }
+      if(part.size<2)continue
+      const options=[...part].map(([value,sub],ordinal)=>{
+        const down=visit(sub)
+        const via=atom.via.filter((_,p)=>sub&(1<<p))
+        return {value,via,ordinal,ms:down?.ms||0,questions:down?.questions||0}
+      })
+      if(mode==='time')options.sort((a,b)=>b.ms-a.ms||a.ordinal-b.ordinal)
+      const ms=Math.max(...options.map((o,i)=>o.ms+opportunity(i,step)))
+      const questions=1+Math.max(...options.map(o=>o.questions))
+      const metric=mode==='time'?ms:mode==='depth'?questions:mode==='balanced'?Math.max(...options.map(o=>o.via.length)):j
+      if(!best||metric<best.metric)best={row:indices[j],options,questions,ms,metric}
+      if(mode==='first')break
+    }
+    cache.set(mask,best)
+    return best
+  }
+  return visit((1<<atom.via.length)-1)
+}
+function spaceSize(r){
+  insist(validRecipe(r),'Invalid rewrite.')
+  return r.atoms.reduce((n,atom)=>n*Math.max(1,atom.via.length),1)
+}
+function describeAtom(atom){
+  if(!atom.via.length)return atom.form
+  return atom.form+' · '+atom.via.map(meaning).join(' or ')+(atom.backup?' · If missing, '+meaning(atom.backup):'')
+}
+function literals(s){
+  return s===null?'No match':s.replaceAll('\t','⇥').replaceAll(' ','·')
+}
+class Rewrite{
+  constructor(source,input,mode='time',step=1600){
+    insist(validRecipe(input),'Choose a valid technique.')
+    this.rows=parseSelection(source)
+    this.source=source
+    this.mode=mode
+    this.step=step
+    this.rule=recipe(input.atoms)
+    this.initial=this.rule
+    this.protected=new Set()
+    this.changes=new Map()
+    this.history=[]
+    this.generation=0
+    this.cached=null
+  }
+  get count(){return spaceSize(this.rule)}
+  key(i,k){return i*limits.atoms+k}
+  indices(k){
+    return this.rows.flatMap((r,i)=>r.tokens.length&&!this.protected.has(i)&&!this.changes.has(this.key(i,k))?[i]:[])
+  }
+  plan(){
+    if(this.cached)return this.cached
+    const stages=this.rule.atoms.flatMap((atom,k)=>{
+      const d=decision(atom,this.rows,this.indices(k),this.mode,this.step)
+      return d?[{...d,slot:k}]:[]
+    })
+    const first=stages[0]||null
+    if(first){
+      for(const o of first.options){Object.freeze(o.via);Object.freeze(o)}
+      Object.freeze(first.options);Object.freeze(first)
+    }
+    this.cached=Object.freeze({first,generation:this.generation,ms:stages.reduce((n,r)=>n+r.ms,0),
+      questions:stages.reduce((n,r)=>n+r.questions,0)})
+    return this.cached
+  }
+  save(){
+    this.history.push({rule:this.rule,protected:new Set(this.protected),changes:new Map(this.changes)})
+    if(this.history.length>64)this.history.shift()
+    this.generation++
+    this.cached=null
+  }
+  check(generation){insist(this.generation===generation,'Review changed. Choose again.')}
+  answer(option,generation){
+    this.check(generation)
+    const p=this.plan().first
+    insist(p&&number(option,p.options.length),'Choose a displayed answer.')
+    const atoms=this.rule.atoms.slice()
+    atoms[p.slot]={...atoms[p.slot],via:p.options[option].via}
+    const next=recipe(atoms)
+    this.save()
+    this.rule=next
+  }
+  restrict(k,id,generation){
+    this.narrow(k,[id],generation)
+  }
+  narrow(k,ids,generation){
+    this.check(generation)
+    const atom=this.rule.atoms[k]
+    insist(number(k,this.rule.atoms.length)&&atom&&Array.isArray(ids)&&ids.length&&
+      ids.every(id=>atom.via.includes(id))&&new Set(ids).size===ids.length,'Choose a retained meaning.')
+    const atoms=this.rule.atoms.slice()
+    atoms[k]={...atom,via:atom.via.filter(v=>ids.includes(v))}
+    const next=recipe(atoms)
+    this.save()
+    this.rule=next
+  }
+  teachAgain(i,k,index,generation){
+    this.check(generation)
+    insist(number(i,this.rows.length)&&number(k,this.rule.atoms.length)&&this.rule.atoms[k].via.length,'Choose a field.')
+    const atoms=this.rule.atoms.slice()
+    atoms[k]=demonstrate(this.rows[i],index,atoms[k].form)
+    const next=recipe(atoms)
+    this.save()
+    this.rule=next
+  }
+  backup(k,id,generation){
+    this.check(generation)
+    const atom=this.rule.atoms[k]
+    insist(number(k,this.rule.atoms.length)&&atom&&atom.via.length&&(id===null||selector(id)),'Choose a backup meaning.')
+    const atoms=this.rule.atoms.slice()
+    atoms[k]={form:atom.form,via:atom.via,...(id===null?{}:{backup:id})}
+    const next=recipe(atoms)
+    this.save();this.rule=next
+  }
+  protect(i,generation){
+    this.check(generation)
+    insist(number(i,this.rows.length),'Choose a line.')
+    this.save()
+    if(this.protected.has(i))this.protected.delete(i)
+    else this.protected.add(i)
+  }
+  override(i,k,token,generation){
+    this.check(generation)
+    insist(number(i,this.rows.length)&&number(k,this.rule.atoms.length)&&this.rule.atoms[k].via.length&&!this.protected.has(i),'Choose an open field.')
+    const pos=this.key(i,k)
+    if(token===null){
+      if(!this.changes.has(pos))return
+      this.save();this.changes.delete(pos);return
+    }
+    insist(number(token,this.rows[i].tokens.length)&&shape(this.rows[i].tokens[token].value,this.rule.atoms[k].form)!==null,'Choose a compatible field.')
+    this.save();this.changes.set(pos,token)
+  }
+  // A deliberately unlearned value. It takes priority even over an
+  // explicit fallback. It is never copied into the transferable recipe.
+  writeOnce(i,k,value,generation){
+    this.check(generation)
+    insist(number(i,this.rows.length)&&this.rows[i].tokens.length&&number(k,this.rule.atoms.length)&&
+      this.rule.atoms[k].via.length&&!this.protected.has(i),'Choose an editable field.')
+    insist(typeof value==='string'&&value.length<=limits.token&&(!value||readable(value))&&!/[\r\n\t]/.test(value),'Use a short, single line.')
+    this.save()
+    this.changes.set(this.key(i,k),value)
+  }
+  undo(){
+    const p=this.history.pop()
+    if(!p)return false
+    Object.assign(this,p)
+    this.cached=null;this.generation++
+    return true
+  }
+  preview(){return this.render(this.rule)}
+  previewAnswer(index,generation){
+    this.check(generation)
+    const q=this.plan().first
+    insist(q&&number(index,q.options.length),'Choose a displayed answer.')
+    const atoms=this.rule.atoms.slice()
+    atoms[q.slot]={...atoms[q.slot],via:q.options[index].via}
+    const view=this.render(recipe(atoms))
+    // A forecast is neither an answer nor authority to write.
+    return {...view,allowed:false,hypothetical:true}
+  }
+  render(rule){
+    const report=this.rows.map((r,i)=>{
+      let status=this.protected.has(i)||!r.tokens.length?'kept':'ready'
+      const parts=[]
+      let changedHere=false
+      for(const [k,atom] of rule.atoms.entries()){
+        const override=this.changes.get(this.key(i,k))
+        const options=override===undefined?evaluate(r,atom):[{value:typeof override==='string'?override:shape(r.tokens[override].value,atom.form),via:[]}]
+        if(override!==undefined)changedHere=true
+        const value=options.length===1?options[0].value:undefined
+        parts.push(value)
+        if(status!=='kept'){
+          if(value===undefined)status='open'
+          else if(value===null&&status!=='open')status='missing'
+        }
+      }
+      const after=status==='ready'?parts.join(''):r.value
+      return {i,before:r.value,after,status,override:changedHere,parts}
+    })
+    const after=report.map((r,i)=>r.after+this.rows[i].ending).join('')
+    const pending=report.filter(r=>r.status==='open').length
+    const changed=report.filter(r=>r.before!==r.after).length
+    return {after,report,pending,changed,missing:report.filter(r=>r.status==='missing').length,generation:this.generation,
+      allowed:pending===0&&changed>0&&readable(after)&&report.every(r=>r.after.length<=limits.line)}
+  }
+  output(generation){
+    this.check(generation)
+    const view=this.preview()
+    insist(view.allowed,'Check unanswered, unchanged or oversized lines.')
+    return view.after
+  }
+}
+
+return {forms,separators,edges,rewriteFormat,limits,insist,range,readable,parseLine,parseSelection,selector,meaning,validSlot,validRecipe,recipe,loadRecipe,shape,demonstrate,separator,resolve,outputAt,evaluate,opportunity,decision,spaceSize,describeAtom,literals,Rewrite}
+})()
+
+OB["choice"]=(()=>{
+// Every response refers to a current, visible option and a single menu
+// generation. A pending host effect freezes the menu until it is resolved.
+const {insist}=OB["rewrite"]
+
+const preview=s=>[...s].length<=25?s:[...s].slice(0,24).join('')+'…'
+const row=(id,title,detail,act,extra={})=>({id,title,detail,act,...extra})
+const back=(act,label='Back')=>row('back',label,'',act)
+
+class ChoiceMenu{
+  constructor(effects){
+    this.effects=effects
+    this.pending=null
+    this.serial=0
+    this.items=[]
+    this.prompt=null
+    this.toast=''
+  }
+  get state(){
+    const {prompt,serial,items,pending}=this
+    return {serial,...prompt,items:items.map(({id,title,detail,glimpse,draft})=>({id,title,detail,...(glimpse!==undefined?{glimpse}:{}),...(draft!==undefined?{draft}:{})})),
+      effect:pending?.effect??null}
+  }
+  list(title,note,items,exit,options={}){
+    insist(items.length>0,'There are no available fields here.')
+    if(items.length<=6)return this.page('list',title,note,[...items,back(exit)],options)
+    let width=6
+    while(Math.ceil(items.length/width)>6)width*=6
+    const groups=[]
+    const again=()=>this.list(title,note,items,exit,options)
+    for(let i=0;i<items.length;i+=width){
+      const subset=items.slice(i,i+width)
+      groups.push(row('set'+i,(i+1)+' – '+(i+subset.length),preview(subset[0].title+' … '+subset.at(-1).title),
+        ()=>this.list(title,note,subset,again,options)))
+    }
+    this.page('groups',title,note,[...groups,back(exit)],options)
+  }
+  choose(id,serial){
+    insist(serial===this.serial&&!this.pending,'The choices changed. Check the current selection.')
+    const item=this.items.find(o=>o.id===id)
+    insist(item,'Choose a visible option.')
+    item.act()
+    return this.state
+  }
+  emit(effect,done){
+    insist(this.effects.includes(effect.kind)&&!this.pending,'Unknown host request.')
+    this.pending={effect:Object.freeze(effect),done}
+    this.serial++
+  }
+  resume(serial,ok){
+    insist(this.pending&&serial===this.serial&&typeof ok==='boolean','This review expired.')
+    const {done}=this.pending
+    this.pending=null
+    this.serial++
+    done(ok)
+    return this.state
+  }
+}
+
+return {row,back,ChoiceMenu}
+})()
+
+OB["controls"]=(()=>{
+// Membership is a statement about visible words only. This module has no
+// application handles, credentials, dispatch, persistence or event listeners.
+const {insist,readable}=OB["rewrite"]
+const controlLimits=Object.freeze({labels:256,terms:12,examples:12,length:160,sets:8,bytes:60000})
+const controlFormat='one-button.control-sets/1'
+const exact=(obj,names)=>!!obj&&typeof obj==='object'&&!Array.isArray(obj)&&
+  Object.keys(obj).length===names.length&&names.every(k=>Object.hasOwn(obj,k))
+const terms=s=>s.normalize('NFKC').toLowerCase().match(/[\p{L}\p{M}]+|\p{N}+/gu)??[]
+function controlWords(label){
+  if(!readable(label)||label.length>controlLimits.length||/[\t\r\n]/.test(label))return null
+  const words=[...new Set(terms(label))].sort()
+  if(!words.length||words.length>controlLimits.terms||words.join(' ').length>controlLimits.length)return null
+  return Object.freeze(words)
+}
+function cleanSample(example){
+  insist(exact(example,['words','keep'])&&typeof example.keep==='boolean'&&Array.isArray(example.words)&&
+    example.words.length>0&&example.words.length<=controlLimits.terms&&
+    example.words.every(w=>typeof w==='string'&&w.length<=controlLimits.length),'Use a short example with visible words.')
+  const words=controlWords(example.words.join(' '))
+  insist(words&&JSON.stringify(words)===JSON.stringify(example.words),'Check the words in this example.')
+  return Object.freeze({words,keep:example.keep})
+}
+function sampleControl(label,keep){
+  const words=controlWords(label)
+  insist(words,'This label has no usable short set of words. You can still choose the action directly.')
+  return cleanSample({words,keep})
+}
+const wordSet=sample=>new Set(sample.words)
+const has=(atom,row)=>row.has(atom.word)!==atom.without
+const literal=a=>Object.freeze({word:a.word,without:a.without})
+
+// A literal covers the negative examples it rejects. Bit zero requires a
+// positive word. An answer is an irredundant cover, not an arbitrary guess
+// among all subsets of all words that have ever appeared on the screen.
+function learnControls(examples){
+  insist(Array.isArray(examples)&&examples.length>0&&examples.length<=controlLimits.examples,'Choose 1 to 12 examples.')
+  const samples=Object.freeze(Array.from(examples,cleanSample))
+  const seen=samples.filter(x=>x.keep).map(wordSet),rejected=samples.filter(x=>!x.keep).map(wordSet)
+  insist(seen.length,'Keep at least one positive example.')
+  const include=[...seen[0]].filter(t=>seen.every(s=>s.has(t)))
+  const forbid=[...new Set(rejected.flatMap(s=>[...s]))].filter(t=>seen.every(s=>!s.has(t))).sort()
+  insist(include.length,'No shared word. Start a different tool, or choose this action directly.')
+  const all=(2<<rejected.length)-1
+  const features=[]
+  for(const [terms,without] of [[include,false],[forbid,true]])for(const word of terms){
+    const a={word,without,mask:without?0:1}
+    for(const [j,s] of rejected.entries())if(!has(a,s))a.mask|=2<<j
+    features.push(a)
+  }
+  const cover=list=>list.reduce((s,x)=>s|x.mask,0)
+  insist(cover(features)===all,'No word rule fits both answers. Remove a conflicting example or choose directly.')
+  insist(new Set(samples.map(x=>x.words.join(' '))).size===samples.length,'This wording was already taught.')
+  // A condition can belong to an irredundant explanation iff there is a
+  // constraint it can cover privately. For each constraint, union all the
+  // OTHER conditions that do not cover that one.
+  const spare=[]
+  for(let b=1;b<=all;b*=2)spare.push([b,cover(features.filter(a=>!(a.mask&b)))])
+  const active=[]
+  for(const a of features){
+    const found=spare.find(([bit,others])=>(a.mask&bit)&&(a.mask|others)===all)
+    if(found)active.push({...a,private:found[0]})
+  }
+  function classifySet(words){
+    if(!words)return 'manual'
+    let hit=0,missing=false
+    for(const a of active)if(has(a,words))hit|=a.mask
+    else missing=true
+    return !missing?'match':hit===all?'open':'outside'
+  }
+  function classify(label){
+    const words=controlWords(label)
+    return classifySet(words?new Set(words):null)
+  }
+  function minimal(list){
+    if(cover(list)!==all)return null
+    let rest=list.slice()
+    for(let i=rest.length-1;i>=0;i--){
+      const trial=rest.slice(0,i).concat(rest.slice(i+1))
+      if(cover(trial)===all)rest=trial
+    }
+    return Object.freeze(rest.map(literal))
+  }
+  function explain(label){
+    const terms=controlWords(label)
+    if(!terms)return {status:'manual',yes:null,no:null}
+    const row=new Set(terms),status=classifySet(row)
+    const yes=minimal(active.filter(a=>has(a,row)))
+    const failed=active.find(a=>!has(a,row))
+    const no=failed?minimal([failed,...active.filter(a=>!(a.mask&failed.private))]):null
+    insist((yes!==null)===(status!=='outside')&&(no!==null)===(status!=='match'),'Check the word explanations.')
+    return {status,yes,no}
+  }
+  return Object.freeze({classify,classifySet,explain,samples,literals:Object.freeze(active.map(literal))})
+}
+function statusOn(rule,labels){
+  insist(Array.isArray(labels)&&labels.length<=controlLimits.labels,'Choose up to 256 labels.')
+  return labels.map(label=>rule.classify(label))
+}
+// The only feedback to this routine is the examples already confirmed.
+// Choose an actual unresolved label. Evaluate both answers hypothetically.
+function nextExample(rule,labels,{order='balanced',skip=[]}={}){
+  if(rule.samples.length>=controlLimits.examples)return null
+  const status=statusOn(rule,labels)
+  const words=labels.map(controlWords)
+  const sets=words.map(w=>w?new Set(w):null)
+  const used=new Set(skip.map(i=>words[i]?.join(' ')))
+  let best=null
+  for(const [i,s] of status.entries()){
+    if(s!=='open'||used.has(words[i].join(' ')))continue
+    used.add(words[i].join(' '))
+    const counts=[true,false].map(keep=>{
+      const changed=learnControls([...rule.samples,{words:words[i],keep}])
+      return sets.filter(set=>changed.classifySet(set)==='open').length
+    })
+    const worst=Math.max(...counts),sum=counts[0]+counts[1]
+    if(!best||worst<best.worst||worst===best.worst&&sum<best.sum)best={index:i,counts,worst,sum}
+    if(order==='first')break
+  }
+  return best
+}
+function toolSet(input){
+  insist(Array.isArray(input)&&input.length<=controlLimits.sets,'Keep up to eight control sets.')
+  const sets=Object.freeze(Array.from(input,examples=>learnControls(examples).samples))
+  insist(JSON.stringify({format:controlFormat,sets}).length<=controlLimits.bytes,'The control set library is full.')
+  return sets
+}
+function libraryText(sets){return JSON.stringify({format:controlFormat,sets:toolSet(sets)})}
+function readToolSet(raw){
+  insist(typeof raw==='string'&&raw.length<=controlLimits.bytes,'Check the size of the control sets.')
+  let input
+  try{input=JSON.parse(raw)}catch{throw Error('Check the control sets file.')}
+  insist(exact(input,['format','sets'])&&input.format===controlFormat,'Unknown control sets format.')
+  return toolSet(input.sets)
+}
+
+return {controlLimits,controlFormat,controlWords,sampleControl,learnControls,statusOn,nextExample,toolSet,libraryText,readToolSet}
+})()
+
+OB["tool-session"]=(()=>{
+// A short, private lesson. The only outgoing intents are to close, or
+// to inspect one member of the CURRENT screen in a separate host review.
+const {ChoiceMenu,row,back}=OB["choice"]
+const {controlLimits,controlWords,learnControls,statusOn,libraryText,readToolSet,sampleControl,nextExample}=OB["controls"]
+const {insist}=OB["rewrite"]
+
+const brief=(text,n=33)=>[...text].length<=n?text:[...text].slice(0,n-1).join('')+'…'
+const exampleText=sample=>sample.words.join(' · ')
+const option=(id,title,detail,index,act)=>({...row(id,title,detail,act),control:index})
+const wordRule=terms=>terms.map(t=>(t.without?'without ':'with ')+t.word).join(', ')
+const cut=(text,size=40)=>Array.from({length:Math.max(1,Math.ceil([...text].length/size))},(_,i)=>[...text].slice(i*size,(i+1)*size).join(''))
+function safeLabel(s){
+  return typeof s==='string'&&s.length<=controlLimits.length&&!/[\u0000-\u001f\u007f-\u009f\u2028-\u202e\u2066-\u2069\ud800-\udfff]/u.test(s)&&s.trim()?s:''
+}
+class ToolBook{
+  constructor(raw=null){
+    this.data=raw===null?libraryText([]):libraryText(readToolSet(raw))
+    this.sets=readToolSet(this.data)
+    this.version=0
+  }
+  replace(sets,version){
+    insist(version===this.version,'These tools changed. Open the current list.')
+    const raw=libraryText(sets)
+    this.sets=readToolSet(raw)
+    this.data=raw
+    this.version++
+  }
+  clear(){this.replace([],this.version)}
+}
+
+class ToolSession extends ChoiceMenu{
+  constructor(labels,{book=new ToolBook(),partial=false,order='balanced',seed=-1}={}){
+    super(['inspectControl','close'])
+    insist(Array.isArray(labels)&&labels.length<=controlLimits.labels,'Use at most 256 visible controls.')
+    // Empty labels are kept as unlearnable index placeholders. A practice
+    // target and a host target need not share any identifiers.
+    this.labels=Object.freeze(Array.from(labels,safeLabel))
+    this.partial=!!partial
+    this.book=book
+    this.order=order
+    this.version=book.version
+    this.undo=null
+    this.target=0
+    this.skip=[]
+    if(seed>=0)this.seed(seed,()=>this.end())
+    else if(this.labels.length&&book.sets.length===1)this.summary(0)
+    else this.home()
+  }
+  get state(){
+    const f=super.state
+    f.items.forEach((item,i)=>{
+      const index=this.items[i].control
+      if(Number.isInteger(index))item.control=index
+    })
+    return {...f,tools:this.book.data}
+  }
+  choose(id,serial){
+    insist(this.version===this.book.version,'These tools changed. Open the current list.')
+    return super.choose(id,serial)
+  }
+  page(key,title,note,items,options={}){
+    this.items=items.filter(Boolean)
+    insist(this.items.length>=1&&this.items.length<=11&&new Set(this.items.map(v=>v.id)).size===this.items.length,'Check the visible tools.')
+    this.prompt={key,title,note:this.toast||note,review:!!options.review,
+      proposed:options.label??'',original:'',emphasis:'',line:0,maximum:1}
+    this.toast=''
+    this.serial++
+  }
+  end(){this.emit({kind:'close'},()=>this.home())}
+  get tools(){return this.book.sets}
+  name(k){
+    const kept=this.tools[k].filter(s=>s.keep).map(x=>x.words)
+    const shared=kept[0].filter(t=>kept.every(v=>v.includes(t)))
+    return (k+1)+' · '+brief(shared.join(' + '),24)
+  }
+  title(i){return (i+1)+' · '+(this.labels[i]?brief(this.labels[i]):'Check at review')}
+  fact(i){
+    const s=this.labels[i]
+    return s?controlWords(s)?.join(' · ')??'Use directly only':'Use directly only'
+  }
+  peek(i){
+    insist(Number.isInteger(i)&&i>=0&&i<this.labels.length,'Choose a current control.')
+    this.emit({kind:'inspectControl',index:i},()=>{})
+  }
+  item(i,detail='Review this control'){return option('control'+i,this.title(i),detail,i,()=>this.peek(i))}
+  all(exit){
+    this.list('All controls',this.partial?'Partial list. These are the visible results.':'Every observed control, in the original order.',
+      this.labels.map((_,i)=>this.item(i)),exit)
+  }
+  teachList(initial,exit){
+    this.list(initial?'Choose a starting example':'Which control should teach?',
+      'These are labels. This choice cannot activate a control.',this.labels.map((_,i)=>option('teach'+i,this.title(i),
+        brief(this.fact(i),25),i,()=>initial?this.seed(i,exit):this.question(i,exit))),exit)
+  }
+  read(title,text,exit){
+    const chunks=cut(text)
+    const step=i=>this.page('read',title,(i+1)+' of '+chunks.length,[
+      i+1<chunks.length&&row('next','Next part','',()=>step(i+1)),i>0&&row('previous','Previous part','',()=>step(i-1)),back(exit)
+    ],{label:chunks[i]})
+    step(0)
+  }
+  home(){
+    const again=()=>this.home()
+    const fresh=this.labels.length>0
+    const options=this.tools.map((v,k)=>row('set'+k,this.name(k),v.length+(v.length===1?' example':' examples'),()=>fresh?this.summary(k):this.manage(k)))
+    this.page('tools','My tools',this.partial?'Partial list. Only observed names can match.':
+      'Group controls by words in their names. Tools stay in this session. Every action needs its own review.',[
+      ...(options.length<=4?options:[row('open','Choose a tool',options.length+' available',()=>this.list('My tools','Choose a set of labels.',options,again))]),
+      fresh&&options.length<controlLimits.sets&&row('new','Make a tool','Begin with one control',()=>this.teachList(true,again)),
+      fresh&&row('all','All controls','Ignore the tools',()=>this.all(again)),
+      options.length&&row('clear','Forget all tools','Review first',()=>this.page('clear','Forget all tools?',
+        'Remove all examples from this session. This cannot be undone.',[
+          back(again,'Cancel'),row('forget','Forget all tools','',()=>{
+            this.book.clear();this.version=this.book.version;this.undo=null;this.home()
+          })
+        ],{review:true})),
+      row('exit','Close tools','',()=>this.end())
+    ])
+  }
+  seed(i,leave){
+    const text=this.labels[i],words=controlWords(text)
+    if(!words||this.tools.length>=controlLimits.sets)return this.page('unsupported','Use this control directly',
+      'A tool needs a short label with words and room in the library.',[back(leave),this.item(i)])
+    const again=()=>this.seed(i,leave)
+    this.page('seed','Use these words?','These words may appear on other screens. Keep only in this session. Nothing runs.',[
+      back(leave,'Cancel'),option('keep','Make a tool','Keep this example',i,()=>{
+        this.replace([...this.tools,[sampleControl(text,true)]])
+        this.summary(this.tools.length-1)
+      }),
+      row('read','Read saved words','Check the complete example',()=>this.read('Words to keep',words.join(' · '),again))
+    ],{review:true,label:words.join(' · ')})
+  }
+  replace(next,undo=null){
+    this.book.replace(next,this.version)
+    this.version=this.book.version
+    this.undo=undo
+    this.skip=[]
+  }
+  membership(rule){return statusOn(rule,this.labels)}
+  summary(k){
+    if(k!==this.target)this.skip=[]
+    this.target=k
+    const example=this.tools[k],rule=learnControls(example)
+    const status=this.membership(rule)
+    const indices=type=>status.flatMap((v,i)=>v===type?[i]:[])
+    const match=indices('match'),open=indices('open')
+    const here=()=>this.summary(k)
+    const direct=match.map(i=>this.item(i,example.some(v=>v.keep&&exampleText(v)===this.fact(i))?'Taught wording':'Inferred · review'))
+    const canTeach=example.length<controlLimits.examples
+    const group=()=>this.list('Matching labels','All current rules agree about the words. Check the actual control.',direct,here)
+    const question=()=>{
+      let q=nextExample(rule,this.labels,{order:this.order,skip:this.skip})
+      if(!q&&this.skip.length){this.skip=[];q=nextExample(rule,this.labels,{order:this.order})}
+      if(!q)return here()
+      this.question(q.index,here,true)
+    }
+    const extra=()=>this.list('Unsettled controls','Different rules still fit. Inspect an action directly.',open.map(i=>this.item(i)),here)
+    const note=(this.partial?'Partial list. ':'')+match.length+' matching · '+open.length+' unsettled · '+this.labels.length+' observed. Check every effect.'
+    this.page('results',this.name(k),note,[
+      ...(direct.length<=3?direct:[row('matches','Matching controls',match.length+' possible actions',group)]),
+      canTeach&&open.length&&row('ask','Teach a difference','Compare two explanations',question),
+      this.undo?.k===k&&row('undo','Undo last lesson','Remove the last answer',()=>{
+        const old=this.undo.sets;this.replace(old);here()
+      }),
+      open.length&&row('unsettled','Unsettled controls',open.length+' options',extra),
+      canTeach&&row('teach','Teach from the list','Include or exclude',()=>this.teachList(false,here)),
+      row('inspect','Inspect or forget',example.length+(example.length===1?' example':' examples'),()=>this.manage(k)),
+      row('all','All controls','Choose independently',()=>this.all(here)),
+      row('tools','Other tools','New or existing',()=>this.home()),
+      row('exit','Close tools','',()=>this.end())
+    ])
+  }
+  question(i,leave,balanced=false){
+    const k=this.target,examples=this.tools[k],text=this.labels[i]
+    const rule=learnControls(examples),proof=rule.explain(text)
+    const words=controlWords(text)
+    if(!words)return this.page('manual','Use directly','Teaching needs a short label with words.',[back(leave),this.item(i)])
+    const earlier=examples.findIndex(x=>exampleText(x)===this.fact(i))
+    const here=()=>this.question(i,leave,balanced)
+    const problem=msg=>this.page('incompatible','Check the examples',msg,[
+      back(earlier>=0?leave:here),this.item(i),row('inspect','Inspect or forget','Review examples',()=>this.manage(k)),
+      this.tools.length<controlLimits.sets&&row('new','Start a different tool','',()=>this.seed(i,leave))
+    ])
+    if(earlier>=0)return problem('These exact words are already marked. Remove the example to change its answer.')
+    const teach=keep=>{
+      const changed=[...examples,{words,keep}]
+      try{learnControls(changed)}
+      catch(error){return problem(error.message)}
+      const all=this.tools.slice()
+      all[k]=changed
+      this.replace(all,{k,sets:this.tools})
+      this.summary(k)
+    }
+    const evidence=(v,yes)=>row(yes?'whyIn':'whyOut',yes?'Why include it?':'Why leave it out?',brief(wordRule(v),27),
+      ()=>this.read(yes?'One rule includes it':'One rule leaves it out',wordRule(v),here))
+    this.page('teach',this.title(i),'Teach membership by words. Your answer stays in this session. It never presses the control.',[
+      back(leave,'Cancel'),option('yes','Include these words','Teach this example',i,()=>teach(true)),
+      option('no','Exclude these words','Teach this example',i,()=>teach(false)),
+      proof.yes&&evidence(proof.yes,true),proof.no&&evidence(proof.no,false),
+      row('read','Read the full label','',()=>this.read('Control label',text,here)),
+      balanced&&row('skip','Skip this example','Try another later',()=>{this.skip.push(i);leave()}),
+      this.item(i)
+    ],{label:words.join(' · '),review:true})
+  }
+  manage(k){
+    const examples=this.tools[k],home=()=>this.home()
+    const backTo=()=>this.labels.length?this.summary(k):home()
+    const ask=(j,cancel)=>{
+      const next=this.tools.slice()
+      const remaining=j===null?[]:examples.filter((_,i)=>i!==j)
+      if(remaining.some(x=>x.keep))next[k]=remaining
+      else next.splice(k,1)
+      const removeAll=next.length!==this.tools.length
+      this.page('remove',removeAll?'Forget this tool?':'Forget this example?',
+        removeAll?'Remove the entire tool and all its examples. No undo.':'Rebuild without this answer. No undo.',[
+          back(cancel,'Cancel'),row('forget','Forget permanently','',()=>{
+            this.replace(next)
+            if(removeAll)home()
+            else this.manage(k)
+          })
+        ],{review:true,label:removeAll?this.name(k):exampleText(examples[j])})
+    }
+    const show=j=>{
+      const v=examples[j]
+      const here=()=>show(j)
+      this.page('example',v.keep?'Included words':'Excluded words','Only these normalized words are kept.',[
+        row('read','Read all words','',()=>this.read('Words',exampleText(v),here)),
+        row('forget','Forget example','Review first',()=>ask(j,here)),back(list)
+      ],{label:exampleText(v)})
+    }
+    const list=()=>this.list('Examples','Choose one to inspect or forget.',examples.map((v,i)=>
+      row('eg'+i,v.keep?'Include':'Exclude',brief(exampleText(v)),()=>show(i))),()=>this.manage(k))
+    this.page('manage',this.name(k),'Only confirmed examples are kept. Closing the host session ends this memory.',[
+      row('examples','Inspect examples',examples.length+' saved here',list),
+      row('forget','Forget this tool','Remove all examples',()=>ask(null,()=>this.manage(k))),back(backTo)
+    ])
+  }
+}
+
+return {ToolBook,ToolSession}
+})()
+
 OB["rings"]=(()=>{
 // Contact timing is a proposal channel. This module has no DOM, OS or
 // network interfaces. The caller owns display, fresh target checks and review.
@@ -567,6 +1366,7 @@ return {inspectElement,capturePage,clusters,sameView,sameDestination,sections}
 })()
 
 OB["overlay"]=(()=>{
+const {ToolBook,ToolSession}=OB["tool-session"]
 const {Contact}=OB["rings"]
 const {capturePage,clusters,sameDestination,sameView,sections,inspectElement}=OB["surface"]
 
@@ -593,6 +1393,7 @@ function connect(doc,book,css,release=()=>{}){
   root.setAttribute('aria-label','One Button page controls')
   root.setAttribute('aria-keyshortcuts','Space Enter F13 1')
   doc.body.append(root)
+  const tools=new ToolBook()
   const abort=new AbortController()
   const now=()=>Math.floor(win.performance.now())
   const row=(text,fn,marker=null)=>({text,fn,marker})
@@ -603,6 +1404,7 @@ function connect(doc,book,css,release=()=>{}){
   function close(){
     if(closed)return
     closed=true
+    tools.clear()
     abort.abort()
     win.cancelAnimationFrame(raf)
     snapshot=null;current=null;active=null;spots=[];entries=[];buttons=[]
@@ -663,7 +1465,8 @@ function connect(doc,book,css,release=()=>{}){
       else buttons[i].removeAttribute('aria-current')
     }
     state.textContent=focus<0?'Space · Start scanning':'Space · '+entries[focus].text
-    root.setAttribute('aria-label',['One Button page controls',heading.textContent,state.textContent,
+    // Never reflect taught words into an attribute readable by the host site.
+    if(embedded)root.setAttribute('aria-label',['One Button page controls',heading.textContent,state.textContent,
       note.textContent,entries.map(r=>r.text).join(', ')].join('. '))
     paint(now())
     if(focus>=0){
@@ -681,11 +1484,12 @@ function connect(doc,book,css,release=()=>{}){
     note.textContent=explanation
     bar.hidden=false;bar.scrollTop=0
     strip.replaceChildren()
-    strip.style.setProperty('--n',String(Math.min(6,rows.length)))
+    strip.style.setProperty('--n',String(rows.length<=6?rows.length:Math.ceil(rows.length/2)))
     const rendered=version
     buttons=rows.map(r=>{
       const b=make('button',strip)
       b.type='button';b.textContent=r.text
+      if(r.detail)make('small',b).textContent=r.detail
       b.addEventListener('click',ev=>{
         if(!ev.isTrusted||rendered!==version||closed||locked)return
         focus=-1
@@ -702,10 +1506,43 @@ function connect(doc,book,css,release=()=>{}){
   function home(msg='Choose visible controls or move down the page. Escape releases the switch.'){
     snapshot=null;spots=[];offset=0
     page('home','One Button · '+win.location.host,msg,[
-      row('List controls',()=>read(false)),row('Choose by ring',()=>read(true)),
+      row('List controls',()=>read(false)),row('My tools',openTools),row('Choose by ring',()=>read(true)),
       row('Page down',()=>scroll(1)),row('Page up',()=>scroll(-1)),
       row('Pace and position',settings),rowEnd()
     ])
+  }
+  function openTools(){
+    snapshot=seenWithoutBar(()=>capturePage(doc))
+    const observed=snapshot
+    const session=new ToolSession(snapshot.rows.map(r=>r.name),{book:tools,partial:snapshot.partial})
+    function render(f){
+      if(f.effect){
+        if(f.effect.kind==='inspectControl')review(observed.rows[f.effect.index])
+        else home()
+        return
+      }
+      const actions=f.items.map(item=>{
+        const control=observed.rows[item.control]
+        return {...row(item.title,()=>{
+          if(observed!==snapshot||!sameView(doc,observed)){
+            halt('The page changed. Open My tools again.');return
+          }
+          // Recheck what was demonstrated before accepting an example. A
+          // later activation will require two further host identity checks.
+          if(['yes','no','keep'].includes(item.id)){
+            const index=item.control
+            if(!observed.rows[index]||!valid(observed.rows[index])){
+              halt('Control changed. No example kept. Open My tools again.');return
+            }
+          }
+          try{render(session.choose(item.id,f.serial))}
+          catch{halt('Could not read these tools. Choose again.')}
+        },control),detail:item.detail}
+      })
+      const note=[f.proposed,f.note,f.key==='tools'?'Release switch clears these lessons.':''].filter(Boolean).join(' · ')
+      page('tools',f.title,note,actions)
+    }
+    render(session.state)
   }
   function scroll(side){
     const amount=Math.max(80,Math.floor((win.innerHeight-bar.offsetHeight)*.78))
@@ -878,7 +1715,7 @@ return {connect}
 const key=Symbol.for('one-button.page.v1')
 if(typeof window[key]==='function'){window[key]();return}
 const release=()=>{delete window[key]}
-const drop=OB.overlay.connect(document,{"version":1,"spacing":440,"tolerance":160,"lead":1200,"tail":2400,"codes":[[0,7,0,7,0,0,0,0],[1,6,0,7,2,0,0,2],[2,5,0,7,0,0,2,1],[3,4,0,7,0,2,0,1],[4,3,0,7,2,0,0,0],[5,2,0,7,0,0,0,2],[6,1,0,7,0,2,1,0],[7,0,0,7,1,0,3,0],[0,7,1,6,0,2,2,0],[1,6,1,6,0,0,4,0],[2,5,1,6,2,2,0,0],[3,4,1,6,0,0,0,5],[4,3,1,6,0,1,3,0],[5,2,1,6,0,4,0,0],[6,1,1,6,4,0,0,0],[7,0,1,6,0,2,0,1],[0,7,2,5,2,0,0,0],[1,6,2,5,0,0,0,2],[2,5,2,5,1,0,2,0],[3,4,2,5,1,3,0,0],[4,3,2,5,0,0,0,7],[5,2,2,5,0,0,4,0],[6,1,2,5,0,0,2,3],[7,0,2,5,2,0,0,3],[0,7,3,4,0,2,0,2],[1,6,3,4,0,4,0,0],[2,5,3,4,4,0,0,0],[3,4,3,4,0,1,0,4],[4,3,3,4,0,1,2,1],[5,2,3,4,2,1,0,1],[6,1,3,4,0,3,3,0],[7,0,3,4,0,0,0,1],[0,7,4,3,0,0,3,0],[1,6,4,3,2,1,1,0],[2,5,4,3,0,0,0,2],[3,4,4,3,1,0,2,0],[4,3,4,3,2,0,0,3],[5,2,4,3,0,2,1,0],[6,1,4,3,0,0,0,4],[7,0,4,3,1,3,0,0],[0,7,5,2,0,2,0,0],[1,6,5,2,0,0,3,3],[2,5,5,2,2,1,0,1],[3,4,5,2,0,2,3,0],[4,3,5,2,0,2,0,3],[5,2,5,2,3,0,1,0],[6,1,5,2,1,0,3,0],[7,0,5,2,0,0,0,6],[0,7,6,1,1,0,2,0],[1,6,6,1,3,0,0,0],[2,5,6,1,0,0,0,4],[3,4,6,1,0,4,0,0],[4,3,6,1,0,0,5,0],[5,2,6,1,0,0,3,3],[6,1,6,1,0,1,0,1],[7,0,6,1,2,2,0,0],[0,7,7,0,2,0,0,2],[1,6,7,0,0,2,0,0],[2,5,7,0,3,0,2,0],[3,4,7,0,0,1,4,0],[4,3,7,0,0,0,1,2],[5,2,7,0,2,1,1,0],[6,1,7,0,0,4,1,0],[7,0,7,0,0,0,0,4]]},":host{all:initial!important;position:fixed!important;display:block!important;inset:0!important;z-index:2147483647!important;pointer-events:none!important;visibility:visible!important;opacity:1!important;color-scheme:dark!important}\n*{box-sizing:border-box;font:500 16px/1.35 -apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif}\ncanvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}\naside{position:absolute;pointer-events:auto;bottom:12px;left:50%;transform:translateX(-50%);width:min(1160px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;border:2px solid #868686;color:white;background:#101010;border-radius:18px;padding:14px 16px}\naside.top{bottom:auto;top:12px}\n[hidden]{display:none!important}\nheader{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}\nstrong{font-size:18px;font-weight:650;overflow-wrap:anywhere}\nspan{color:#ffcd8f;font-size:14px;text-align:right}\np{margin:0 0 12px;color:#ddd;font-size:15px;overflow-wrap:anywhere}\nsection{display:grid;gap:6px;grid-template-columns:repeat(var(--n),minmax(0,1fr))}\nbutton{display:block;background:#292929;color:white;text-align:center;padding:10px 8px;min-height:50px;font-size:15px;font-weight:600;border-radius:10px;border:1px solid #505050;cursor:pointer;touch-action:manipulation;overflow-wrap:anywhere}\nbutton:hover{background:#3c3c3c}\nbutton[aria-current=true]{background:white;color:black;box-shadow:inset 0 0 0 3px #ffbd70}\nbutton:focus-visible{outline:3px solid #ffbd70;outline-offset:1px}\n@media(max-width:860px){section{grid-template-columns:repeat(min(3,var(--n)),minmax(0,1fr))}button{min-height:44px}}\n@media(max-width:520px){section{grid-template-columns:repeat(2,minmax(0,1fr))}aside{padding:12px}*{font-size:14px}header{flex-wrap:wrap}}\n",release)
+const drop=OB.overlay.connect(document,{"version":1,"spacing":440,"tolerance":160,"lead":1200,"tail":2400,"codes":[[0,7,0,7,0,0,0,0],[1,6,0,7,2,0,0,2],[2,5,0,7,0,0,2,1],[3,4,0,7,0,2,0,1],[4,3,0,7,2,0,0,0],[5,2,0,7,0,0,0,2],[6,1,0,7,0,2,1,0],[7,0,0,7,1,0,3,0],[0,7,1,6,0,2,2,0],[1,6,1,6,0,0,4,0],[2,5,1,6,2,2,0,0],[3,4,1,6,0,0,0,5],[4,3,1,6,0,1,3,0],[5,2,1,6,0,4,0,0],[6,1,1,6,4,0,0,0],[7,0,1,6,0,2,0,1],[0,7,2,5,2,0,0,0],[1,6,2,5,0,0,0,2],[2,5,2,5,1,0,2,0],[3,4,2,5,1,3,0,0],[4,3,2,5,0,0,0,7],[5,2,2,5,0,0,4,0],[6,1,2,5,0,0,2,3],[7,0,2,5,2,0,0,3],[0,7,3,4,0,2,0,2],[1,6,3,4,0,4,0,0],[2,5,3,4,4,0,0,0],[3,4,3,4,0,1,0,4],[4,3,3,4,0,1,2,1],[5,2,3,4,2,1,0,1],[6,1,3,4,0,3,3,0],[7,0,3,4,0,0,0,1],[0,7,4,3,0,0,3,0],[1,6,4,3,2,1,1,0],[2,5,4,3,0,0,0,2],[3,4,4,3,1,0,2,0],[4,3,4,3,2,0,0,3],[5,2,4,3,0,2,1,0],[6,1,4,3,0,0,0,4],[7,0,4,3,1,3,0,0],[0,7,5,2,0,2,0,0],[1,6,5,2,0,0,3,3],[2,5,5,2,2,1,0,1],[3,4,5,2,0,2,3,0],[4,3,5,2,0,2,0,3],[5,2,5,2,3,0,1,0],[6,1,5,2,1,0,3,0],[7,0,5,2,0,0,0,6],[0,7,6,1,1,0,2,0],[1,6,6,1,3,0,0,0],[2,5,6,1,0,0,0,4],[3,4,6,1,0,4,0,0],[4,3,6,1,0,0,5,0],[5,2,6,1,0,0,3,3],[6,1,6,1,0,1,0,1],[7,0,6,1,2,2,0,0],[0,7,7,0,2,0,0,2],[1,6,7,0,0,2,0,0],[2,5,7,0,3,0,2,0],[3,4,7,0,0,1,4,0],[4,3,7,0,0,0,1,2],[5,2,7,0,2,1,1,0],[6,1,7,0,0,4,1,0],[7,0,7,0,0,0,0,4]]},":host{all:initial!important;position:fixed!important;display:block!important;inset:0!important;z-index:2147483647!important;pointer-events:none!important;visibility:visible!important;opacity:1!important;color-scheme:dark!important}\n*{box-sizing:border-box;font:500 16px/1.35 -apple-system,BlinkMacSystemFont,\"Segoe UI\",sans-serif}\ncanvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}\naside{position:absolute;pointer-events:auto;bottom:12px;left:50%;transform:translateX(-50%);width:min(1160px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;border:2px solid #868686;color:white;background:#101010;border-radius:18px;padding:14px 16px}\naside.top{bottom:auto;top:12px}\n[hidden]{display:none!important}\nheader{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}\nstrong{font-size:18px;font-weight:650;overflow-wrap:anywhere}\nspan{color:#ffcd8f;font-size:14px;text-align:right}\np{margin:0 0 12px;color:#ddd;font-size:15px;overflow-wrap:anywhere}\nsection{display:grid;gap:6px;grid-template-columns:repeat(var(--n),minmax(0,1fr))}\nbutton{display:block;background:#292929;color:white;text-align:center;padding:10px 8px;min-height:50px;font-size:15px;font-weight:600;border-radius:10px;border:1px solid #505050;cursor:pointer;touch-action:manipulation;overflow-wrap:anywhere}\nbutton small{display:block;font-size:13px;line-height:1.25;font-weight:450;opacity:.88;margin-top:3px;overflow-wrap:anywhere}\nbutton:hover{background:#3c3c3c}\nbutton[aria-current=true]{background:white;color:black;box-shadow:inset 0 0 0 3px #ffbd70}\nbutton:focus-visible{outline:3px solid #ffbd70;outline-offset:1px}\n@media(max-width:860px){section{grid-template-columns:repeat(min(3,var(--n)),minmax(0,1fr))}button{min-height:44px}}\n@media(max-width:520px){section{grid-template-columns:repeat(2,minmax(0,1fr))}aside{padding:12px}*{font-size:14px}header{flex-wrap:wrap}}\n",release)
 if(drop)window[key]=drop
 })()
 }</script></body>

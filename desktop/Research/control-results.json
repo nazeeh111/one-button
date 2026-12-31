@@ -1,0 +1,3477 @@
+{
+  "teaching": {
+    "seed": {
+      "examples": 1,
+      "cost": [
+        6.75,
+        16.579,
+        25.142
+      ],
+      "counts": [
+        128,
+        0,
+        384,
+        1492,
+        0,
+        5676,
+        0,
+        0
+      ]
+    },
+    "two": {
+      "examples": 2,
+      "cost": [
+        11.5,
+        36.836,
+        55.969
+      ],
+      "counts": [
+        128,
+        0,
+        384,
+        1364,
+        0,
+        5804,
+        0,
+        0
+      ]
+    },
+    "first": {
+      "examples": 6.961,
+      "cost": [
+        21.422,
+        70.471,
+        121.85
+      ],
+      "counts": [
+        509,
+        0,
+        3,
+        4,
+        0,
+        7164,
+        0,
+        0
+      ]
+    },
+    "balanced": {
+      "examples": 6.055,
+      "cost": [
+        19.609,
+        64.024,
+        109.513
+      ],
+      "counts": [
+        512,
+        0,
+        0,
+        0,
+        0,
+        7168,
+        0,
+        0
+      ]
+    }
+  },
+  "paired": {
+    "faster": 80,
+    "same": 48,
+    "slower": 0
+  },
+  "all": {
+    "list": {
+      "counts": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "fallback": 0,
+      "warm": [
+        5.739,
+        15.42,
+        24.99
+      ],
+      "p95": 21.6,
+      "total": [
+        68.868,
+        185.037,
+        299.876
+      ],
+      "ahead": 0,
+      "histogram": [
+        0,
+        768,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "firstLoss": null,
+      "firstGain": null,
+      "firstMismatch": null
+    },
+    "exact": {
+      "counts": [
+        0,
+        0,
+        0,
+        0,
+        2816,
+        43264,
+        0,
+        0
+      ],
+      "fallback": 9216,
+      "warm": [
+        6.75,
+        22.614,
+        33.17
+      ],
+      "p95": 29.8,
+      "total": [
+        87.75,
+        287.948,
+        423.185
+      ],
+      "ahead": 0,
+      "histogram": [
+        768,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "firstLoss": {
+        "run": 0,
+        "change": "subjects",
+        "trial": 1,
+        "target": 11,
+        "label": "Mark garden",
+        "ms": 23850,
+        "list": 12450
+      },
+      "firstGain": {
+        "run": 1,
+        "change": "subjects",
+        "trial": 4,
+        "target": 36,
+        "label": "Lock peak",
+        "ms": 15700,
+        "list": 17750
+      },
+      "firstMismatch": {
+        "run": 0,
+        "change": "subjects",
+        "label": "Mark garden",
+        "wanted": true
+      }
+    },
+    "word": {
+      "counts": [
+        2304,
+        2688,
+        0,
+        0,
+        512,
+        40576,
+        0,
+        0
+      ],
+      "fallback": 1536,
+      "warm": [
+        6.125,
+        15.07,
+        24.043
+      ],
+      "p95": 25,
+      "total": [
+        80.25,
+        197.418,
+        313.656
+      ],
+      "ahead": 368,
+      "histogram": [
+        389,
+        4,
+        11,
+        44,
+        49,
+        57,
+        48,
+        44,
+        36,
+        28,
+        21,
+        23,
+        14
+      ],
+      "firstLoss": {
+        "run": 0,
+        "change": "subjects",
+        "trial": 2,
+        "target": 22,
+        "label": "Mark cliff",
+        "ms": 17750,
+        "list": 17250
+      },
+      "firstGain": {
+        "run": 0,
+        "change": "subjects",
+        "trial": 1,
+        "target": 11,
+        "label": "Mark garden",
+        "ms": 11350,
+        "list": 12450
+      },
+      "firstMismatch": {
+        "run": 0,
+        "change": "subjects",
+        "label": "Mark all lines",
+        "wanted": false
+      }
+    },
+    "shortest": {
+      "counts": [
+        1920,
+        1024,
+        0,
+        0,
+        896,
+        42240,
+        0,
+        0
+      ],
+      "fallback": 3072,
+      "warm": [
+        5.75,
+        15.774,
+        24.558
+      ],
+      "p95": 28.2,
+      "total": [
+        88.609,
+        253.313,
+        404.213
+      ],
+      "ahead": 104,
+      "histogram": [
+        664,
+        0,
+        0,
+        0,
+        0,
+        0,
+        5,
+        6,
+        10,
+        22,
+        24,
+        19,
+        18
+      ],
+      "firstLoss": {
+        "run": 0,
+        "change": "distractors",
+        "trial": 3,
+        "target": 15,
+        "label": "Mark cliff",
+        "ms": 14550,
+        "list": 11800
+      },
+      "firstGain": {
+        "run": 0,
+        "change": "subjects",
+        "trial": 1,
+        "target": 11,
+        "label": "Mark garden",
+        "ms": 8600,
+        "list": 12450
+      },
+      "firstMismatch": {
+        "run": 0,
+        "change": "distractors",
+        "label": "Mark except beach",
+        "wanted": false
+      }
+    },
+    "two": {
+      "counts": [
+        128,
+        0,
+        2048,
+        3472,
+        640,
+        39792,
+        0,
+        0
+      ],
+      "fallback": 8832,
+      "warm": [
+        6.635,
+        25.27,
+        36.698
+      ],
+      "p95": 33,
+      "total": [
+        91.125,
+        340.07,
+        496.35
+      ],
+      "ahead": 0,
+      "histogram": [
+        768,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "firstLoss": {
+        "run": 0,
+        "change": "subjects",
+        "trial": 1,
+        "target": 11,
+        "label": "Mark garden",
+        "ms": 27050,
+        "list": 12450
+      },
+      "firstGain": {
+        "run": 0,
+        "change": "layout",
+        "trial": 1,
+        "target": 2,
+        "label": "guitar Mark",
+        "ms": 8100,
+        "list": 10200
+      },
+      "firstMismatch": {
+        "run": 0,
+        "change": "subjects",
+        "label": "Mark garden",
+        "wanted": true
+      }
+    },
+    "first": {
+      "counts": [
+        1906,
+        1016,
+        17,
+        24,
+        893,
+        42224,
+        0,
+        0
+      ],
+      "fallback": 3117,
+      "warm": [
+        5.758,
+        15.823,
+        24.621
+      ],
+      "p95": 28.2,
+      "total": [
+        90.52,
+        260.351,
+        417.3
+      ],
+      "ahead": 77,
+      "histogram": [
+        691,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        6,
+        7,
+        7,
+        21,
+        21,
+        13
+      ],
+      "firstLoss": {
+        "run": 0,
+        "change": "distractors",
+        "trial": 3,
+        "target": 15,
+        "label": "Mark cliff",
+        "ms": 14550,
+        "list": 11800
+      },
+      "firstGain": {
+        "run": 0,
+        "change": "subjects",
+        "trial": 1,
+        "target": 11,
+        "label": "Mark garden",
+        "ms": 8600,
+        "list": 12450
+      },
+      "firstMismatch": {
+        "run": 0,
+        "change": "distractors",
+        "label": "Mark except beach",
+        "wanted": false
+      }
+    },
+    "balanced": {
+      "counts": [
+        1920,
+        1024,
+        0,
+        0,
+        896,
+        42240,
+        0,
+        0
+      ],
+      "fallback": 3072,
+      "warm": [
+        5.75,
+        15.774,
+        24.558
+      ],
+      "p95": 28.2,
+      "total": [
+        88.609,
+        253.313,
+        404.213
+      ],
+      "ahead": 104,
+      "histogram": [
+        664,
+        0,
+        0,
+        0,
+        0,
+        0,
+        5,
+        6,
+        10,
+        22,
+        24,
+        19,
+        18
+      ],
+      "firstLoss": {
+        "run": 0,
+        "change": "distractors",
+        "trial": 3,
+        "target": 15,
+        "label": "Mark cliff",
+        "ms": 14550,
+        "list": 11800
+      },
+      "firstGain": {
+        "run": 0,
+        "change": "subjects",
+        "trial": 1,
+        "target": 11,
+        "label": "Mark garden",
+        "ms": 8600,
+        "list": 12450
+      },
+      "firstMismatch": {
+        "run": 0,
+        "change": "distractors",
+        "label": "Mark except beach",
+        "wanted": false
+      }
+    },
+    "ideal": {
+      "counts": [
+        2816,
+        0,
+        0,
+        0,
+        0,
+        43264,
+        0,
+        0
+      ],
+      "fallback": 0,
+      "warm": [
+        4.667,
+        11.036,
+        18.369
+      ],
+      "p95": 14.05,
+      "total": [
+        56,
+        132.433,
+        220.433
+      ],
+      "ahead": 750,
+      "histogram": [
+        8,
+        700,
+        45,
+        9,
+        4,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "firstLoss": {
+        "run": 0,
+        "change": "distractors",
+        "trial": 3,
+        "target": 15,
+        "label": "Mark cliff",
+        "ms": 12450,
+        "list": 11800
+      },
+      "firstGain": {
+        "run": 0,
+        "change": "subjects",
+        "trial": 1,
+        "target": 11,
+        "label": "Mark garden",
+        "ms": 8600,
+        "list": 12450
+      },
+      "firstMismatch": null
+    }
+  },
+  "subjects": {
+    "list": {
+      "counts": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "fallback": 0,
+      "warm": [
+        5.738,
+        15.321,
+        24.879
+      ],
+      "p95": 21.6,
+      "total": [
+        68.859,
+        183.858,
+        298.549
+      ],
+      "ahead": 0,
+      "histogram": [
+        0,
+        128,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "firstLoss": null,
+      "firstGain": null,
+      "firstMismatch": null
+    },
+    "exact": {
+      "counts": [
+        0,
+        0,
+        0,
+        0,
+        512,
+        7168,
+        0,
+        0
+      ],
+      "fallback": 1536,
+      "warm": [
+        6.75,
+        22.411,
+        32.96
+      ],
+      "p95": 29.8,
+      "total": [
+        87.75,
+        285.515,
+        420.664
+      ],
+      "ahead": 0,
+      "histogram": [
+        128,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "firstLoss": {
+        "run": 0,
+        "change": "subjects",
+        "trial": 1,
+        "target": 11,
+        "label": "Mark garden",
+        "ms": 23850,
+        "list": 12450
+      },
+      "firstGain": {
+        "run": 1,
+        "change": "subjects",
+        "trial": 4,
+        "target": 36,
+        "label": "Lock peak",
+        "ms": 15700,
+        "list": 17750
+      },
+      "firstMismatch": {
+        "run": 0,
+        "change": "subjects",
+        "label": "Mark garden",
+        "wanted": true
+      }
+    },
+    "word": {
+      "counts": [
+        512,
+        384,
+        0,
+        0,
+        0,
+        6784,
+        0,
+        0
+      ],
+      "fallback": 0,
+      "warm": [
+        6,
+        13.273,
+        21.892
+      ],
+      "p95": 17.75,
+      "total": [
+        78.75,
+        175.852,
+        287.845
+      ],
+      "ahead": 79,
+      "histogram": [
+        48,
+        1,
+        1,
+        12,
+        13,
+        11,
+        8,
+        11,
+        5,
+        3,
+        6,
+        5,
+        4
+      ],
+      "firstLoss": {
+        "run": 0,
+        "change": "subjects",
+        "trial": 2,
+        "target": 22,
+        "label": "Mark cliff",
+        "ms": 17750,
+        "list": 17250
+      },
+      "firstGain": {
+        "run": 0,
+        "change": "subjects",
+        "trial": 1,
+        "target": 11,
+        "label": "Mark garden",
+        "ms": 11350,
+        "list": 12450
+      },
+      "firstMismatch": {
+        "run": 0,
+        "change": "subjects",
+        "label": "Mark all lines",
+        "wanted": false
+      }
+    },
+    "shortest": {
+      "counts": [
+        512,
+        0,
+        0,
+        0,
+        0,
+        7168,
+        0,
+        0
+      ],
+      "fallback": 0,
+      "warm": [
+        5,
+        11.488,
+        18.98
+      ],
+      "p95": 14.05,
+      "total": [
+        79.609,
+        201.874,
+        337.269
+      ],
+      "ahead": 32,
+      "histogram": [
+        96,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        3,
+        6,
+        8,
+        6,
+        8
+      ],
+      "firstLoss": {
+        "run": 1,
+        "change": "subjects",
+        "trial": 1,
+        "target": 20,
+        "label": "Lock forest",
+        "ms": 12450,
+        "list": 10700
+      },
+      "firstGain": {
+        "run": 0,
+        "change": "subjects",
+        "trial": 1,
+        "target": 11,
+        "label": "Mark garden",
+        "ms": 8600,
+        "list": 12450
+      },
+      "firstMismatch": null
+    },
+    "two": {
+      "counts": [
+        0,
+        0,
+        512,
+        384,
+        0,
+        6784,
+        0,
+        0
+      ],
+      "fallback": 1536,
+      "warm": [
+        6.75,
+        25.611,
+        37.16
+      ],
+      "p95": 33,
+      "total": [
+        92.5,
+        344.172,
+        501.891
+      ],
+      "ahead": 0,
+      "histogram": [
+        128,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "firstLoss": {
+        "run": 0,
+        "change": "subjects",
+        "trial": 1,
+        "target": 11,
+        "label": "Mark garden",
+        "ms": 27050,
+        "list": 12450
+      },
+      "firstGain": {
+        "run": 51,
+        "change": "subjects",
+        "trial": 2,
+        "target": 72,
+        "label": "Lock beach",
+        "ms": 20500,
+        "list": 21600
+      },
+      "firstMismatch": {
+        "run": 0,
+        "change": "subjects",
+        "label": "Mark garden",
+        "wanted": true
+      }
+    },
+    "first": {
+      "counts": [
+        508,
+        0,
+        4,
+        3,
+        0,
+        7165,
+        0,
+        0
+      ],
+      "fallback": 12,
+      "warm": [
+        5.016,
+        11.577,
+        19.096
+      ],
+      "p95": 14.05,
+      "total": [
+        81.609,
+        209.392,
+        351.005
+      ],
+      "ahead": 22,
+      "histogram": [
+        106,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        2,
+        6,
+        7,
+        5
+      ],
+      "firstLoss": {
+        "run": 1,
+        "change": "subjects",
+        "trial": 1,
+        "target": 20,
+        "label": "Lock forest",
+        "ms": 12450,
+        "list": 10700
+      },
+      "firstGain": {
+        "run": 0,
+        "change": "subjects",
+        "trial": 1,
+        "target": 11,
+        "label": "Mark garden",
+        "ms": 8600,
+        "list": 12450
+      },
+      "firstMismatch": {
+        "run": 2,
+        "change": "subjects",
+        "label": "Mark grove",
+        "wanted": true
+      }
+    },
+    "balanced": {
+      "counts": [
+        512,
+        0,
+        0,
+        0,
+        0,
+        7168,
+        0,
+        0
+      ],
+      "fallback": 0,
+      "warm": [
+        5,
+        11.488,
+        18.98
+      ],
+      "p95": 14.05,
+      "total": [
+        79.609,
+        201.874,
+        337.269
+      ],
+      "ahead": 32,
+      "histogram": [
+        96,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        3,
+        6,
+        8,
+        6,
+        8
+      ],
+      "firstLoss": {
+        "run": 1,
+        "change": "subjects",
+        "trial": 1,
+        "target": 20,
+        "label": "Lock forest",
+        "ms": 12450,
+        "list": 10700
+      },
+      "firstGain": {
+        "run": 0,
+        "change": "subjects",
+        "trial": 1,
+        "target": 11,
+        "label": "Mark garden",
+        "ms": 8600,
+        "list": 12450
+      },
+      "firstMismatch": null
+    },
+    "ideal": {
+      "counts": [
+        512,
+        0,
+        0,
+        0,
+        0,
+        7168,
+        0,
+        0
+      ],
+      "fallback": 0,
+      "warm": [
+        5,
+        11.488,
+        18.988
+      ],
+      "p95": 14.05,
+      "total": [
+        60,
+        137.85,
+        227.85
+      ],
+      "ahead": 123,
+      "histogram": [
+        4,
+        117,
+        6,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "firstLoss": {
+        "run": 1,
+        "change": "subjects",
+        "trial": 1,
+        "target": 20,
+        "label": "Lock forest",
+        "ms": 12450,
+        "list": 10700
+      },
+      "firstGain": {
+        "run": 0,
+        "change": "subjects",
+        "trial": 1,
+        "target": 11,
+        "label": "Mark garden",
+        "ms": 8600,
+        "list": 12450
+      },
+      "firstMismatch": null
+    }
+  },
+  "layout": {
+    "list": {
+      "counts": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "fallback": 0,
+      "warm": [
+        5.74,
+        15.512,
+        25.079
+      ],
+      "p95": 21.6,
+      "total": [
+        68.883,
+        186.149,
+        300.946
+      ],
+      "ahead": 0,
+      "histogram": [
+        0,
+        128,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "firstLoss": null,
+      "firstGain": null,
+      "firstMismatch": null
+    },
+    "exact": {
+      "counts": [
+        0,
+        0,
+        0,
+        0,
+        512,
+        7168,
+        0,
+        0
+      ],
+      "fallback": 1536,
+      "warm": [
+        6.75,
+        22.432,
+        32.977
+      ],
+      "p95": 29.8,
+      "total": [
+        87.75,
+        285.767,
+        420.869
+      ],
+      "ahead": 0,
+      "histogram": [
+        128,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "firstLoss": {
+        "run": 0,
+        "change": "layout",
+        "trial": 1,
+        "target": 2,
+        "label": "guitar Mark",
+        "ms": 16800,
+        "list": 10200
+      },
+      "firstGain": {
+        "run": 1,
+        "change": "layout",
+        "trial": 1,
+        "target": 37,
+        "label": "guitar Lock",
+        "ms": 17950,
+        "list": 20000
+      },
+      "firstMismatch": {
+        "run": 0,
+        "change": "layout",
+        "label": "guitar Mark",
+        "wanted": true
+      }
+    },
+    "word": {
+      "counts": [
+        512,
+        384,
+        0,
+        0,
+        0,
+        6784,
+        0,
+        0
+      ],
+      "fallback": 0,
+      "warm": [
+        6,
+        13.431,
+        22.084
+      ],
+      "p95": 17.75,
+      "total": [
+        78.75,
+        177.746,
+        290.148
+      ],
+      "ahead": 78,
+      "histogram": [
+        47,
+        1,
+        3,
+        11,
+        8,
+        13,
+        11,
+        6,
+        10,
+        8,
+        5,
+        3,
+        2
+      ],
+      "firstLoss": {
+        "run": 0,
+        "change": "layout",
+        "trial": 1,
+        "target": 2,
+        "label": "guitar Mark",
+        "ms": 12950,
+        "list": 10200
+      },
+      "firstGain": {
+        "run": 1,
+        "change": "layout",
+        "trial": 1,
+        "target": 37,
+        "label": "guitar Lock",
+        "ms": 17750,
+        "list": 20000
+      },
+      "firstMismatch": {
+        "run": 0,
+        "change": "layout",
+        "label": "lines all Mark",
+        "wanted": false
+      }
+    },
+    "shortest": {
+      "counts": [
+        512,
+        0,
+        0,
+        0,
+        0,
+        7168,
+        0,
+        0
+      ],
+      "fallback": 0,
+      "warm": [
+        5,
+        11.488,
+        18.98
+      ],
+      "p95": 14.05,
+      "total": [
+        79.609,
+        201.874,
+        337.269
+      ],
+      "ahead": 30,
+      "histogram": [
+        98,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        2,
+        4,
+        8,
+        8,
+        2,
+        5
+      ],
+      "firstLoss": {
+        "run": 4,
+        "change": "layout",
+        "trial": 1,
+        "target": 0,
+        "label": "violin Mark",
+        "ms": 8600,
+        "list": 6350
+      },
+      "firstGain": {
+        "run": 0,
+        "change": "layout",
+        "trial": 1,
+        "target": 2,
+        "label": "guitar Mark",
+        "ms": 8600,
+        "list": 10200
+      },
+      "firstMismatch": null
+    },
+    "two": {
+      "counts": [
+        128,
+        0,
+        384,
+        912,
+        0,
+        6256,
+        0,
+        0
+      ],
+      "fallback": 1152,
+      "warm": [
+        6.063,
+        22.365,
+        33.146
+      ],
+      "p95": 34.6,
+      "total": [
+        84.25,
+        305.214,
+        453.722
+      ],
+      "ahead": 0,
+      "histogram": [
+        128,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "firstLoss": {
+        "run": 0,
+        "change": "layout",
+        "trial": 2,
+        "target": 9,
+        "label": "bass Mark",
+        "ms": 25450,
+        "list": 15650
+      },
+      "firstGain": {
+        "run": 0,
+        "change": "layout",
+        "trial": 1,
+        "target": 2,
+        "label": "guitar Mark",
+        "ms": 8100,
+        "list": 10200
+      },
+      "firstMismatch": {
+        "run": 0,
+        "change": "layout",
+        "label": "piano Mark",
+        "wanted": true
+      }
+    },
+    "first": {
+      "counts": [
+        509,
+        0,
+        3,
+        7,
+        0,
+        7161,
+        0,
+        0
+      ],
+      "fallback": 9,
+      "warm": [
+        5.01,
+        11.57,
+        19.083
+      ],
+      "p95": 14.05,
+      "total": [
+        81.539,
+        209.311,
+        350.843
+      ],
+      "ahead": 24,
+      "histogram": [
+        104,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        3,
+        2,
+        9,
+        6,
+        2
+      ],
+      "firstLoss": {
+        "run": 2,
+        "change": "layout",
+        "trial": 1,
+        "target": 9,
+        "label": "cello Mark",
+        "ms": 22750,
+        "list": 12300
+      },
+      "firstGain": {
+        "run": 0,
+        "change": "layout",
+        "trial": 1,
+        "target": 2,
+        "label": "guitar Mark",
+        "ms": 8600,
+        "list": 10200
+      },
+      "firstMismatch": {
+        "run": 2,
+        "change": "layout",
+        "label": "cello Mark",
+        "wanted": true
+      }
+    },
+    "balanced": {
+      "counts": [
+        512,
+        0,
+        0,
+        0,
+        0,
+        7168,
+        0,
+        0
+      ],
+      "fallback": 0,
+      "warm": [
+        5,
+        11.488,
+        18.98
+      ],
+      "p95": 14.05,
+      "total": [
+        79.609,
+        201.874,
+        337.269
+      ],
+      "ahead": 30,
+      "histogram": [
+        98,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        2,
+        4,
+        8,
+        8,
+        2,
+        5
+      ],
+      "firstLoss": {
+        "run": 4,
+        "change": "layout",
+        "trial": 1,
+        "target": 0,
+        "label": "violin Mark",
+        "ms": 8600,
+        "list": 6350
+      },
+      "firstGain": {
+        "run": 0,
+        "change": "layout",
+        "trial": 1,
+        "target": 2,
+        "label": "guitar Mark",
+        "ms": 8600,
+        "list": 10200
+      },
+      "firstMismatch": null
+    },
+    "ideal": {
+      "counts": [
+        512,
+        0,
+        0,
+        0,
+        0,
+        7168,
+        0,
+        0
+      ],
+      "fallback": 0,
+      "warm": [
+        5,
+        11.488,
+        18.988
+      ],
+      "p95": 14.05,
+      "total": [
+        60,
+        137.85,
+        227.85
+      ],
+      "ahead": 126,
+      "histogram": [
+        1,
+        114,
+        10,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "firstLoss": {
+        "run": 4,
+        "change": "layout",
+        "trial": 1,
+        "target": 0,
+        "label": "violin Mark",
+        "ms": 8600,
+        "list": 6350
+      },
+      "firstGain": {
+        "run": 0,
+        "change": "layout",
+        "trial": 1,
+        "target": 2,
+        "label": "guitar Mark",
+        "ms": 8600,
+        "list": 10200
+      },
+      "firstMismatch": null
+    }
+  },
+  "distractors": {
+    "list": {
+      "counts": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "fallback": 0,
+      "warm": [
+        5.742,
+        15.094,
+        24.672
+      ],
+      "p95": 21.6,
+      "total": [
+        68.906,
+        181.133,
+        296.059
+      ],
+      "ahead": 0,
+      "histogram": [
+        0,
+        128,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "firstLoss": null,
+      "firstGain": null,
+      "firstMismatch": null
+    },
+    "exact": {
+      "counts": [
+        0,
+        0,
+        0,
+        0,
+        512,
+        7168,
+        0,
+        0
+      ],
+      "fallback": 1536,
+      "warm": [
+        6.75,
+        22.736,
+        33.336
+      ],
+      "p95": 29.8,
+      "total": [
+        87.75,
+        289.411,
+        425.168
+      ],
+      "ahead": 0,
+      "histogram": [
+        128,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "firstLoss": {
+        "run": 0,
+        "change": "distractors",
+        "trial": 1,
+        "target": 19,
+        "label": "Mark beach",
+        "ms": 20650,
+        "list": 18850
+      },
+      "firstGain": {
+        "run": 3,
+        "change": "distractors",
+        "trial": 4,
+        "target": 38,
+        "label": "Lock garden",
+        "ms": 19550,
+        "list": 20000
+      },
+      "firstMismatch": {
+        "run": 0,
+        "change": "distractors",
+        "label": "Mark grove",
+        "wanted": true
+      }
+    },
+    "word": {
+      "counts": [
+        512,
+        896,
+        0,
+        0,
+        0,
+        6272,
+        0,
+        0
+      ],
+      "fallback": 0,
+      "warm": [
+        6,
+        14.231,
+        23.018
+      ],
+      "p95": 18.4,
+      "total": [
+        78.75,
+        187.355,
+        301.363
+      ],
+      "ahead": 48,
+      "histogram": [
+        76,
+        0,
+        1,
+        4,
+        3,
+        4,
+        4,
+        9,
+        7,
+        3,
+        2,
+        10,
+        5
+      ],
+      "firstLoss": {
+        "run": 0,
+        "change": "distractors",
+        "trial": 2,
+        "target": 13,
+        "label": "Mark garden",
+        "ms": 16150,
+        "list": 15650
+      },
+      "firstGain": {
+        "run": 0,
+        "change": "distractors",
+        "trial": 1,
+        "target": 19,
+        "label": "Mark beach",
+        "ms": 13600,
+        "list": 18850
+      },
+      "firstMismatch": {
+        "run": 0,
+        "change": "distractors",
+        "label": "Mark all tracks",
+        "wanted": false
+      }
+    },
+    "shortest": {
+      "counts": [
+        512,
+        384,
+        0,
+        0,
+        0,
+        6784,
+        0,
+        0
+      ],
+      "fallback": 0,
+      "warm": [
+        6,
+        13.331,
+        21.982
+      ],
+      "p95": 17.75,
+      "total": [
+        91.609,
+        223.998,
+        373.291
+      ],
+      "ahead": 6,
+      "histogram": [
+        122,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        0,
+        3,
+        0,
+        1
+      ],
+      "firstLoss": {
+        "run": 0,
+        "change": "distractors",
+        "trial": 3,
+        "target": 15,
+        "label": "Mark cliff",
+        "ms": 14550,
+        "list": 11800
+      },
+      "firstGain": {
+        "run": 0,
+        "change": "distractors",
+        "trial": 1,
+        "target": 19,
+        "label": "Mark beach",
+        "ms": 17750,
+        "list": 18850
+      },
+      "firstMismatch": {
+        "run": 0,
+        "change": "distractors",
+        "label": "Mark except beach",
+        "wanted": false
+      }
+    },
+    "two": {
+      "counts": [
+        0,
+        0,
+        512,
+        896,
+        0,
+        6272,
+        0,
+        0
+      ],
+      "fallback": 1536,
+      "warm": [
+        6.75,
+        25.936,
+        37.536
+      ],
+      "p95": 33,
+      "total": [
+        92.5,
+        348.067,
+        506.395
+      ],
+      "ahead": 0,
+      "histogram": [
+        128,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "firstLoss": {
+        "run": 0,
+        "change": "distractors",
+        "trial": 1,
+        "target": 19,
+        "label": "Mark beach",
+        "ms": 23850,
+        "list": 18850
+      },
+      "firstGain": {
+        "run": 11,
+        "change": "distractors",
+        "trial": 1,
+        "target": 73,
+        "label": "Fold pond",
+        "ms": 22750,
+        "list": 23200
+      },
+      "firstMismatch": {
+        "run": 0,
+        "change": "distractors",
+        "label": "Mark grove",
+        "wanted": true
+      }
+    },
+    "first": {
+      "counts": [
+        508,
+        381,
+        4,
+        6,
+        0,
+        6781,
+        0,
+        0
+      ],
+      "fallback": 12,
+      "warm": [
+        6.008,
+        13.42,
+        22.086
+      ],
+      "p95": 17.75,
+      "total": [
+        93.516,
+        231.514,
+        386.885
+      ],
+      "ahead": 3,
+      "histogram": [
+        125,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        1,
+        1,
+        0,
+        0
+      ],
+      "firstLoss": {
+        "run": 0,
+        "change": "distractors",
+        "trial": 3,
+        "target": 15,
+        "label": "Mark cliff",
+        "ms": 14550,
+        "list": 11800
+      },
+      "firstGain": {
+        "run": 0,
+        "change": "distractors",
+        "trial": 1,
+        "target": 19,
+        "label": "Mark beach",
+        "ms": 17750,
+        "list": 18850
+      },
+      "firstMismatch": {
+        "run": 0,
+        "change": "distractors",
+        "label": "Mark except beach",
+        "wanted": false
+      }
+    },
+    "balanced": {
+      "counts": [
+        512,
+        384,
+        0,
+        0,
+        0,
+        6784,
+        0,
+        0
+      ],
+      "fallback": 0,
+      "warm": [
+        6,
+        13.331,
+        21.982
+      ],
+      "p95": 17.75,
+      "total": [
+        91.609,
+        223.998,
+        373.291
+      ],
+      "ahead": 6,
+      "histogram": [
+        122,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        0,
+        3,
+        0,
+        1
+      ],
+      "firstLoss": {
+        "run": 0,
+        "change": "distractors",
+        "trial": 3,
+        "target": 15,
+        "label": "Mark cliff",
+        "ms": 14550,
+        "list": 11800
+      },
+      "firstGain": {
+        "run": 0,
+        "change": "distractors",
+        "trial": 1,
+        "target": 19,
+        "label": "Mark beach",
+        "ms": 17750,
+        "list": 18850
+      },
+      "firstMismatch": {
+        "run": 0,
+        "change": "distractors",
+        "label": "Mark except beach",
+        "wanted": false
+      }
+    },
+    "ideal": {
+      "counts": [
+        512,
+        0,
+        0,
+        0,
+        0,
+        7168,
+        0,
+        0
+      ],
+      "fallback": 0,
+      "warm": [
+        5,
+        11.488,
+        18.988
+      ],
+      "p95": 14.05,
+      "total": [
+        60,
+        137.85,
+        227.85
+      ],
+      "ahead": 122,
+      "histogram": [
+        0,
+        112,
+        12,
+        1,
+        1,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "firstLoss": {
+        "run": 0,
+        "change": "distractors",
+        "trial": 3,
+        "target": 15,
+        "label": "Mark cliff",
+        "ms": 12450,
+        "list": 11800
+      },
+      "firstGain": {
+        "run": 0,
+        "change": "distractors",
+        "trial": 1,
+        "target": 19,
+        "label": "Mark beach",
+        "ms": 14050,
+        "list": 18850
+      },
+      "firstMismatch": null
+    }
+  },
+  "synonyms": {
+    "list": {
+      "counts": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "fallback": 0,
+      "warm": [
+        5.734,
+        15.407,
+        24.976
+      ],
+      "p95": 21.6,
+      "total": [
+        68.813,
+        184.887,
+        299.707
+      ],
+      "ahead": 0,
+      "histogram": [
+        0,
+        128,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "firstLoss": null,
+      "firstGain": null,
+      "firstMismatch": null
+    },
+    "exact": {
+      "counts": [
+        0,
+        0,
+        0,
+        0,
+        512,
+        7168,
+        0,
+        0
+      ],
+      "fallback": 1536,
+      "warm": [
+        6.75,
+        22.632,
+        33.184
+      ],
+      "p95": 29.8,
+      "total": [
+        87.75,
+        288.158,
+        423.353
+      ],
+      "ahead": 0,
+      "histogram": [
+        128,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "firstLoss": {
+        "run": 0,
+        "change": "synonyms",
+        "trial": 1,
+        "target": 3,
+        "label": "Flag grove",
+        "ms": 18400,
+        "list": 11800
+      },
+      "firstGain": {
+        "run": 3,
+        "change": "synonyms",
+        "trial": 2,
+        "target": 54,
+        "label": "Protect garden",
+        "ms": 21150,
+        "list": 21600
+      },
+      "firstMismatch": {
+        "run": 0,
+        "change": "synonyms",
+        "label": "Flag garden",
+        "wanted": true
+      }
+    },
+    "word": {
+      "counts": [
+        0,
+        0,
+        0,
+        0,
+        512,
+        7168,
+        0,
+        0
+      ],
+      "fallback": 1536,
+      "warm": [
+        6.75,
+        22.632,
+        33.184
+      ],
+      "p95": 29.8,
+      "total": [
+        87.75,
+        288.158,
+        423.353
+      ],
+      "ahead": 0,
+      "histogram": [
+        128,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "firstLoss": {
+        "run": 0,
+        "change": "synonyms",
+        "trial": 1,
+        "target": 3,
+        "label": "Flag grove",
+        "ms": 18400,
+        "list": 11800
+      },
+      "firstGain": {
+        "run": 3,
+        "change": "synonyms",
+        "trial": 2,
+        "target": 54,
+        "label": "Protect garden",
+        "ms": 21150,
+        "list": 21600
+      },
+      "firstMismatch": {
+        "run": 0,
+        "change": "synonyms",
+        "label": "Flag garden",
+        "wanted": true
+      }
+    },
+    "shortest": {
+      "counts": [
+        0,
+        0,
+        0,
+        0,
+        512,
+        7168,
+        0,
+        0
+      ],
+      "fallback": 1536,
+      "warm": [
+        6.75,
+        22.607,
+        33.151
+      ],
+      "p95": 29.8,
+      "total": [
+        100.609,
+        335.303,
+        507.33
+      ],
+      "ahead": 0,
+      "histogram": [
+        128,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "firstLoss": {
+        "run": 0,
+        "change": "synonyms",
+        "trial": 1,
+        "target": 3,
+        "label": "Flag grove",
+        "ms": 18400,
+        "list": 11800
+      },
+      "firstGain": {
+        "run": 3,
+        "change": "synonyms",
+        "trial": 2,
+        "target": 54,
+        "label": "Protect garden",
+        "ms": 21150,
+        "list": 21600
+      },
+      "firstMismatch": {
+        "run": 0,
+        "change": "synonyms",
+        "label": "Flag garden",
+        "wanted": true
+      }
+    },
+    "two": {
+      "counts": [
+        0,
+        0,
+        0,
+        128,
+        512,
+        7040,
+        0,
+        0
+      ],
+      "fallback": 1536,
+      "warm": [
+        6.75,
+        25.832,
+        37.384
+      ],
+      "p95": 33,
+      "total": [
+        92.5,
+        346.814,
+        504.58
+      ],
+      "ahead": 0,
+      "histogram": [
+        128,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "firstLoss": {
+        "run": 0,
+        "change": "synonyms",
+        "trial": 1,
+        "target": 3,
+        "label": "Flag grove",
+        "ms": 21600,
+        "list": 11800
+      },
+      "firstGain": {
+        "run": 7,
+        "change": "synonyms",
+        "trial": 3,
+        "target": 72,
+        "label": "Hold glade",
+        "ms": 20500,
+        "list": 21600
+      },
+      "firstMismatch": {
+        "run": 0,
+        "change": "synonyms",
+        "label": "Flag garden",
+        "wanted": true
+      }
+    },
+    "first": {
+      "counts": [
+        0,
+        0,
+        0,
+        0,
+        512,
+        7168,
+        0,
+        0
+      ],
+      "fallback": 1536,
+      "warm": [
+        6.75,
+        22.582,
+        33.119
+      ],
+      "p95": 29.8,
+      "total": [
+        102.422,
+        341.45,
+        519.274
+      ],
+      "ahead": 0,
+      "histogram": [
+        128,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "firstLoss": {
+        "run": 0,
+        "change": "synonyms",
+        "trial": 1,
+        "target": 3,
+        "label": "Flag grove",
+        "ms": 18400,
+        "list": 11800
+      },
+      "firstGain": {
+        "run": 3,
+        "change": "synonyms",
+        "trial": 2,
+        "target": 54,
+        "label": "Protect garden",
+        "ms": 21150,
+        "list": 21600
+      },
+      "firstMismatch": {
+        "run": 0,
+        "change": "synonyms",
+        "label": "Flag garden",
+        "wanted": true
+      }
+    },
+    "balanced": {
+      "counts": [
+        0,
+        0,
+        0,
+        0,
+        512,
+        7168,
+        0,
+        0
+      ],
+      "fallback": 1536,
+      "warm": [
+        6.75,
+        22.607,
+        33.151
+      ],
+      "p95": 29.8,
+      "total": [
+        100.609,
+        335.303,
+        507.33
+      ],
+      "ahead": 0,
+      "histogram": [
+        128,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "firstLoss": {
+        "run": 0,
+        "change": "synonyms",
+        "trial": 1,
+        "target": 3,
+        "label": "Flag grove",
+        "ms": 18400,
+        "list": 11800
+      },
+      "firstGain": {
+        "run": 3,
+        "change": "synonyms",
+        "trial": 2,
+        "target": 54,
+        "label": "Protect garden",
+        "ms": 21150,
+        "list": 21600
+      },
+      "firstMismatch": {
+        "run": 0,
+        "change": "synonyms",
+        "label": "Flag garden",
+        "wanted": true
+      }
+    },
+    "ideal": {
+      "counts": [
+        512,
+        0,
+        0,
+        0,
+        0,
+        7168,
+        0,
+        0
+      ],
+      "fallback": 0,
+      "warm": [
+        5,
+        11.488,
+        18.988
+      ],
+      "p95": 14.05,
+      "total": [
+        60,
+        137.85,
+        227.85
+      ],
+      "ahead": 126,
+      "histogram": [
+        1,
+        113,
+        8,
+        4,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "firstLoss": {
+        "run": 0,
+        "change": "synonyms",
+        "trial": 3,
+        "target": 0,
+        "label": "Flag garden",
+        "ms": 8600,
+        "list": 6350
+      },
+      "firstGain": {
+        "run": 0,
+        "change": "synonyms",
+        "trial": 1,
+        "target": 3,
+        "label": "Flag grove",
+        "ms": 10850,
+        "list": 11800
+      },
+      "firstMismatch": null
+    }
+  },
+  "exception": {
+    "list": {
+      "counts": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "fallback": 0,
+      "warm": [
+        5.737,
+        15.602,
+        25.172
+      ],
+      "p95": 21.6,
+      "total": [
+        68.844,
+        187.223,
+        302.067
+      ],
+      "ahead": 0,
+      "histogram": [
+        0,
+        128,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "firstLoss": null,
+      "firstGain": null,
+      "firstMismatch": null
+    },
+    "exact": {
+      "counts": [
+        0,
+        0,
+        0,
+        0,
+        384,
+        7296,
+        0,
+        0
+      ],
+      "fallback": 1536,
+      "warm": [
+        6.75,
+        22.923,
+        33.472
+      ],
+      "p95": 29.8,
+      "total": [
+        87.75,
+        291.651,
+        426.807
+      ],
+      "ahead": 0,
+      "histogram": [
+        128,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "firstLoss": {
+        "run": 0,
+        "change": "exception",
+        "trial": 1,
+        "target": 2,
+        "label": "Mark cliff",
+        "ms": 16800,
+        "list": 10200
+      },
+      "firstGain": {
+        "run": 37,
+        "change": "exception",
+        "trial": 2,
+        "target": 36,
+        "label": "Lock peak",
+        "ms": 15700,
+        "list": 17750
+      },
+      "firstMismatch": {
+        "run": 0,
+        "change": "exception",
+        "label": "Mark cliff",
+        "wanted": true
+      }
+    },
+    "word": {
+      "counts": [
+        384,
+        512,
+        0,
+        0,
+        0,
+        6784,
+        0,
+        0
+      ],
+      "fallback": 0,
+      "warm": [
+        6,
+        13.396,
+        21.986
+      ],
+      "p95": 17.75,
+      "total": [
+        78.75,
+        177.334,
+        288.975
+      ],
+      "ahead": 82,
+      "histogram": [
+        44,
+        1,
+        3,
+        9,
+        12,
+        15,
+        14,
+        7,
+        7,
+        9,
+        4,
+        3,
+        0
+      ],
+      "firstLoss": {
+        "run": 0,
+        "change": "exception",
+        "trial": 1,
+        "target": 2,
+        "label": "Mark cliff",
+        "ms": 11350,
+        "list": 10200
+      },
+      "firstGain": {
+        "run": 2,
+        "change": "exception",
+        "trial": 2,
+        "target": 53,
+        "label": "Mark glade",
+        "ms": 16150,
+        "list": 17750
+      },
+      "firstMismatch": {
+        "run": 0,
+        "change": "exception",
+        "label": "Mark all lines",
+        "wanted": false
+      }
+    },
+    "shortest": {
+      "counts": [
+        384,
+        128,
+        0,
+        0,
+        0,
+        7168,
+        0,
+        0
+      ],
+      "fallback": 0,
+      "warm": [
+        5,
+        11.606,
+        19.098
+      ],
+      "p95": 14.05,
+      "total": [
+        79.609,
+        203.296,
+        338.691
+      ],
+      "ahead": 36,
+      "histogram": [
+        92,
+        0,
+        0,
+        0,
+        0,
+        0,
+        4,
+        2,
+        2,
+        8,
+        5,
+        11,
+        4
+      ],
+      "firstLoss": {
+        "run": 1,
+        "change": "exception",
+        "trial": 3,
+        "target": 20,
+        "label": "Lock peak",
+        "ms": 12450,
+        "list": 10700
+      },
+      "firstGain": {
+        "run": 0,
+        "change": "exception",
+        "trial": 1,
+        "target": 2,
+        "label": "Mark cliff",
+        "ms": 8600,
+        "list": 10200
+      },
+      "firstMismatch": {
+        "run": 0,
+        "change": "exception",
+        "label": "Mark beach",
+        "wanted": false
+      }
+    },
+    "two": {
+      "counts": [
+        0,
+        0,
+        384,
+        512,
+        0,
+        6784,
+        0,
+        0
+      ],
+      "fallback": 1536,
+      "warm": [
+        6.75,
+        26.123,
+        37.672
+      ],
+      "p95": 33,
+      "total": [
+        92.5,
+        350.308,
+        508.034
+      ],
+      "ahead": 0,
+      "histogram": [
+        128,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "firstLoss": {
+        "run": 0,
+        "change": "exception",
+        "trial": 1,
+        "target": 2,
+        "label": "Mark cliff",
+        "ms": 20000,
+        "list": 10200
+      },
+      "firstGain": {
+        "run": 103,
+        "change": "exception",
+        "trial": 3,
+        "target": 72,
+        "label": "Freeze ridge",
+        "ms": 20500,
+        "list": 21600
+      },
+      "firstMismatch": {
+        "run": 0,
+        "change": "exception",
+        "label": "Mark cliff",
+        "wanted": true
+      }
+    },
+    "first": {
+      "counts": [
+        381,
+        127,
+        3,
+        4,
+        0,
+        7165,
+        0,
+        0
+      ],
+      "fallback": 12,
+      "warm": [
+        5.016,
+        11.678,
+        19.198
+      ],
+      "p95": 14.05,
+      "total": [
+        81.609,
+        210.609,
+        352.222
+      ],
+      "ahead": 28,
+      "histogram": [
+        100,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        2,
+        3,
+        2,
+        5,
+        8,
+        6
+      ],
+      "firstLoss": {
+        "run": 1,
+        "change": "exception",
+        "trial": 3,
+        "target": 20,
+        "label": "Lock peak",
+        "ms": 12450,
+        "list": 10700
+      },
+      "firstGain": {
+        "run": 0,
+        "change": "exception",
+        "trial": 1,
+        "target": 2,
+        "label": "Mark cliff",
+        "ms": 8600,
+        "list": 10200
+      },
+      "firstMismatch": {
+        "run": 0,
+        "change": "exception",
+        "label": "Mark beach",
+        "wanted": false
+      }
+    },
+    "balanced": {
+      "counts": [
+        384,
+        128,
+        0,
+        0,
+        0,
+        7168,
+        0,
+        0
+      ],
+      "fallback": 0,
+      "warm": [
+        5,
+        11.606,
+        19.098
+      ],
+      "p95": 14.05,
+      "total": [
+        79.609,
+        203.296,
+        338.691
+      ],
+      "ahead": 36,
+      "histogram": [
+        92,
+        0,
+        0,
+        0,
+        0,
+        0,
+        4,
+        2,
+        2,
+        8,
+        5,
+        11,
+        4
+      ],
+      "firstLoss": {
+        "run": 1,
+        "change": "exception",
+        "trial": 3,
+        "target": 20,
+        "label": "Lock peak",
+        "ms": 12450,
+        "list": 10700
+      },
+      "firstGain": {
+        "run": 0,
+        "change": "exception",
+        "trial": 1,
+        "target": 2,
+        "label": "Mark cliff",
+        "ms": 8600,
+        "list": 10200
+      },
+      "firstMismatch": {
+        "run": 0,
+        "change": "exception",
+        "label": "Mark beach",
+        "wanted": false
+      }
+    },
+    "ideal": {
+      "counts": [
+        384,
+        0,
+        0,
+        0,
+        0,
+        7296,
+        0,
+        0
+      ],
+      "fallback": 0,
+      "warm": [
+        4,
+        10.133,
+        17.133
+      ],
+      "p95": 11.95,
+      "total": [
+        48,
+        121.6,
+        205.6
+      ],
+      "ahead": 126,
+      "histogram": [
+        1,
+        124,
+        3,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "firstLoss": {
+        "run": 2,
+        "change": "exception",
+        "trial": 1,
+        "target": 0,
+        "label": "Mark beach",
+        "ms": 8100,
+        "list": 6850
+      },
+      "firstGain": {
+        "run": 0,
+        "change": "exception",
+        "trial": 1,
+        "target": 2,
+        "label": "Mark cliff",
+        "ms": 8100,
+        "list": 10200
+      },
+      "firstMismatch": null
+    }
+  },
+  "reversal": {
+    "list": {
+      "counts": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "fallback": 0,
+      "warm": [
+        5.742,
+        15.581,
+        25.16
+      ],
+      "p95": 21.6,
+      "total": [
+        68.906,
+        186.972,
+        301.925
+      ],
+      "ahead": 0,
+      "histogram": [
+        0,
+        128,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "firstLoss": null,
+      "firstGain": null,
+      "firstMismatch": null
+    },
+    "exact": {
+      "counts": [
+        0,
+        0,
+        0,
+        0,
+        384,
+        7296,
+        0,
+        0
+      ],
+      "fallback": 1536,
+      "warm": [
+        6.75,
+        22.551,
+        33.092
+      ],
+      "p95": 29.8,
+      "total": [
+        87.75,
+        287.189,
+        422.251
+      ],
+      "ahead": 0,
+      "histogram": [
+        128,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "firstLoss": {
+        "run": 0,
+        "change": "reversal",
+        "trial": 1,
+        "target": 7,
+        "label": "Mark all lines",
+        "ms": 17450,
+        "list": 12450
+      },
+      "firstGain": {
+        "run": 7,
+        "change": "reversal",
+        "trial": 3,
+        "target": 72,
+        "label": "Freeze all scenes",
+        "ms": 17300,
+        "list": 21600
+      },
+      "firstMismatch": {
+        "run": 0,
+        "change": "reversal",
+        "label": "Mark all lines",
+        "wanted": true
+      }
+    },
+    "word": {
+      "counts": [
+        384,
+        512,
+        0,
+        0,
+        0,
+        6784,
+        0,
+        0
+      ],
+      "fallback": 0,
+      "warm": [
+        6,
+        13.457,
+        22.092
+      ],
+      "p95": 17.75,
+      "total": [
+        78.75,
+        178.062,
+        290.25
+      ],
+      "ahead": 81,
+      "histogram": [
+        46,
+        1,
+        3,
+        8,
+        13,
+        14,
+        11,
+        11,
+        7,
+        5,
+        4,
+        2,
+        3
+      ],
+      "firstLoss": {
+        "run": 0,
+        "change": "reversal",
+        "trial": 1,
+        "target": 7,
+        "label": "Mark all lines",
+        "ms": 12950,
+        "list": 12450
+      },
+      "firstGain": {
+        "run": 0,
+        "change": "reversal",
+        "trial": 3,
+        "target": 21,
+        "label": "Mark all",
+        "ms": 11350,
+        "list": 15650
+      },
+      "firstMismatch": {
+        "run": 0,
+        "change": "reversal",
+        "label": "Mark garden",
+        "wanted": false
+      }
+    },
+    "shortest": {
+      "counts": [
+        0,
+        512,
+        0,
+        0,
+        384,
+        6784,
+        0,
+        0
+      ],
+      "fallback": 1536,
+      "warm": [
+        6.75,
+        24.126,
+        35.16
+      ],
+      "p95": 31.4,
+      "total": [
+        100.609,
+        353.534,
+        531.428
+      ],
+      "ahead": 0,
+      "histogram": [
+        128,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "firstLoss": {
+        "run": 0,
+        "change": "reversal",
+        "trial": 1,
+        "target": 7,
+        "label": "Mark all lines",
+        "ms": 19050,
+        "list": 12450
+      },
+      "firstGain": {
+        "run": 7,
+        "change": "reversal",
+        "trial": 3,
+        "target": 72,
+        "label": "Freeze all scenes",
+        "ms": 18900,
+        "list": 21600
+      },
+      "firstMismatch": {
+        "run": 0,
+        "change": "reversal",
+        "label": "Mark garden",
+        "wanted": false
+      }
+    },
+    "two": {
+      "counts": [
+        0,
+        0,
+        256,
+        640,
+        128,
+        6656,
+        0,
+        0
+      ],
+      "fallback": 1536,
+      "warm": [
+        6.75,
+        25.751,
+        37.292
+      ],
+      "p95": 33,
+      "total": [
+        92.5,
+        345.845,
+        503.478
+      ],
+      "ahead": 0,
+      "histogram": [
+        128,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "firstLoss": {
+        "run": 0,
+        "change": "reversal",
+        "trial": 1,
+        "target": 7,
+        "label": "Mark all lines",
+        "ms": 20650,
+        "list": 12450
+      },
+      "firstGain": {
+        "run": 7,
+        "change": "reversal",
+        "trial": 3,
+        "target": 72,
+        "label": "Freeze all scenes",
+        "ms": 20500,
+        "list": 21600
+      },
+      "firstMismatch": {
+        "run": 0,
+        "change": "reversal",
+        "label": "Mark all lines",
+        "wanted": true
+      }
+    },
+    "first": {
+      "counts": [
+        0,
+        508,
+        3,
+        4,
+        381,
+        6784,
+        0,
+        0
+      ],
+      "fallback": 1536,
+      "warm": [
+        6.75,
+        24.113,
+        35.143
+      ],
+      "p95": 31.4,
+      "total": [
+        102.422,
+        359.83,
+        543.569
+      ],
+      "ahead": 0,
+      "histogram": [
+        128,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "firstLoss": {
+        "run": 0,
+        "change": "reversal",
+        "trial": 1,
+        "target": 7,
+        "label": "Mark all lines",
+        "ms": 19050,
+        "list": 12450
+      },
+      "firstGain": {
+        "run": 7,
+        "change": "reversal",
+        "trial": 3,
+        "target": 72,
+        "label": "Freeze all scenes",
+        "ms": 18900,
+        "list": 21600
+      },
+      "firstMismatch": {
+        "run": 0,
+        "change": "reversal",
+        "label": "Mark garden",
+        "wanted": false
+      }
+    },
+    "balanced": {
+      "counts": [
+        0,
+        512,
+        0,
+        0,
+        384,
+        6784,
+        0,
+        0
+      ],
+      "fallback": 1536,
+      "warm": [
+        6.75,
+        24.126,
+        35.16
+      ],
+      "p95": 31.4,
+      "total": [
+        100.609,
+        353.534,
+        531.428
+      ],
+      "ahead": 0,
+      "histogram": [
+        128,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "firstLoss": {
+        "run": 0,
+        "change": "reversal",
+        "trial": 1,
+        "target": 7,
+        "label": "Mark all lines",
+        "ms": 19050,
+        "list": 12450
+      },
+      "firstGain": {
+        "run": 7,
+        "change": "reversal",
+        "trial": 3,
+        "target": 72,
+        "label": "Freeze all scenes",
+        "ms": 18900,
+        "list": 21600
+      },
+      "firstMismatch": {
+        "run": 0,
+        "change": "reversal",
+        "label": "Mark garden",
+        "wanted": false
+      }
+    },
+    "ideal": {
+      "counts": [
+        384,
+        0,
+        0,
+        0,
+        0,
+        7296,
+        0,
+        0
+      ],
+      "fallback": 0,
+      "warm": [
+        4,
+        10.133,
+        17.133
+      ],
+      "p95": 11.95,
+      "total": [
+        48,
+        121.6,
+        205.6
+      ],
+      "ahead": 127,
+      "histogram": [
+        1,
+        120,
+        6,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "firstLoss": {
+        "run": 8,
+        "change": "reversal",
+        "trial": 3,
+        "target": 0,
+        "label": "Mute all",
+        "ms": 8100,
+        "list": 6350
+      },
+      "firstGain": {
+        "run": 0,
+        "change": "reversal",
+        "trial": 1,
+        "target": 7,
+        "label": "Mark all lines",
+        "ms": 8100,
+        "list": 12450
+      },
+      "firstMismatch": null
+    }
+  }
+}

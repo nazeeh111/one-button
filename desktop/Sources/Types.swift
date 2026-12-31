@@ -136,7 +136,10 @@ enum Intent: Equatable {
 struct Observation {
     let items: [Control]
     let note: String
-    init(_ items: [Control], _ note: String="") { self.items=items; self.note=note }
+    let partial:Bool
+    init(_ items: [Control], _ note: String="", partial:Bool=false) {
+        self.items=items;self.note=note;self.partial=partial
+    }
 }
 struct Receipt: Equatable {
     enum Kind: String { case confirmed, submitted, refused, uncertain }
@@ -155,6 +158,7 @@ protocol DesktopPort: AnyObject {
     func target() -> Target?
     func catalog() -> [Application]
     func read(_ area: Area, for target: Target, then: @escaping (Observation) -> Void)
+    func stillHere(_ item:Control,in area:Area,at target:Target)->Bool
     func act(_ intent: Intent, at target: Target, then: @escaping (Receipt) -> Void)
 }
 

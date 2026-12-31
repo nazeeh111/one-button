@@ -89,6 +89,8 @@ final class Engine {
     var rewriteRuntime:RewriteRuntime?
     var rewriteShelf:RewriteShelf?
     var rewriteSelection:Selection?
+    var toolShelf:String?
+    var toolsOpen=false
     var recovery:Recovery?
     var draft=""
     var draftHistory=[String]()
@@ -261,6 +263,7 @@ final class Engine {
         isWorking=false
         routeStart=false
         let target=port.target()
+        if toolsOpen {rewriteRuntime?.clear();toolsOpen=false}
         if activeWords != nil {closeWords()}
         if rewriteSelection != nil {rewriteRuntime?.clear();rewriteSelection=nil}
         if let saved=recovery,saved.after.target != target {recovery=nil}
@@ -286,6 +289,10 @@ final class Engine {
             Row("settings","Setup","slider.horizontal.3"){e in e.setup()},
             pauseRow()
         ]
+        if rewriteRuntime != nil,recording==nil,guided==nil {
+            let position=rows.firstIndex(where:{$0.id=="type"}) ?? rows.count
+            rows.insert(Row("my-tools","My tools","wrench.and.screwdriver",detail:"Teach by example"){e in e.controlTools()},at:position)
+        }
         if wordStorage != nil,recording==nil,guided==nil,let t=target,!t.secure {
             let position=rows.firstIndex(where:{$0.id=="grid"}) ?? rows.count
             rows.insert(wordButton(t),at:position)
@@ -308,7 +315,7 @@ final class Engine {
         guard saved==nil || saved==actual else {invalidate("The target changed. Review it again.");return nil}
         return actual
     }
-    func load(_ area:Area,rings:Bool=false){
+    func load(_ area:Area,rings:Bool=false,tools:Bool=false){
         guard let target=fresh(context) else{return}
         guard !target.secure else {invalidate("Protected field. Choose a different app or leave the field.");return}
         let prior=clock.active
@@ -320,6 +327,11 @@ final class Engine {
             guard let e=self,e.ticket==expected,e.current.id=="loading" else{return}
             guard e.fresh(target) != nil else{return}
             e.stack.removeLast()
+            if tools {
+                if !prior {e.clock.stop()}
+                e.openTools(result,in:area,target:target)
+                return
+            }
             guard !result.items.isEmpty else{
                 e.page(ViewPage("empty",area.rawValue,result.note.isEmpty ? "No actions found. Try the pointer or a key." : result.note,[
                     Row("grid","Point anywhere","scope"){e in e.beginPoint()},

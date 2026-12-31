@@ -114,7 +114,7 @@ final class SystemPort:SelectionPort {
                 self.controls=Dictionary(uniqueKeysWithValues:found.map{($0.value.token,$0)})
                 let detail=limited ? "Partial list. Try the grid for other items." :
                     found.isEmpty ? "This app exposes no matching controls. Try keys or the pointer.":"\(found.count) actions in "+target.name
-                then(Observation(found.map{$0.value},detail))
+                then(Observation(found.map{$0.value},detail,partial:limited))
             }
         }
     }
@@ -131,6 +131,10 @@ final class SystemPort:SelectionPort {
         // A canvas may have no hit-testable child. A point inside a
         // known focused window can still be posted only to that process.
         return t.frame?.contains(p)==true && error == .noValue
+    }
+    func stillHere(_ item:Control,in area:Area,at t:Target)->Bool {
+        guard trusted,!t.secure,target()==t,let ref=controls[item.token],ref.value==item else{return false}
+        return ref.stillApplies(in:t.pid) && target()==t
     }
     func act(_ intent:Intent,at t:Target,then:@escaping (Receipt)->Void){
         guard trusted, target()==t,!denied.contains(t.app) else {then(.no("App or permission changed. Check again."));return}

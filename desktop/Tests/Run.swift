@@ -315,6 +315,7 @@ func routes() throws {
         testPlanner()
         try testRewriting()
         try testMessages()
+        testControlTools()
         print("\(checks) assertions passed. All effects isolated.")
     }
 }
