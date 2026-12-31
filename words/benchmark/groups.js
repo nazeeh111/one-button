@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import {readFileSync,writeFileSync} from 'node:fs'
-import {sources} from './phrase-source.js'
+import {sources,pin} from './phrase-source.js'
 import {rng} from '../../src/domain.js'
 import {Writer,phrase} from './typing.js'
 import {startFamily} from '../../protocol/utterance.js'

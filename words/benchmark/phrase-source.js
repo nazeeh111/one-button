@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs'
 import {execFileSync} from 'node:child_process'
 import {createHash} from 'node:crypto'
 const read=p=>readFileSync(p,'utf8')
-const pin=lines=>createHash('sha256').update(lines.join('\n')+'\n').digest('hex')
+export const pin=lines=>createHash('sha256').update(lines.join('\n')+'\n').digest('hex')
 export function sources(){
   const args=process.argv.slice(2).filter(a=>!a.startsWith('--'))
   const standard=read(args[0]||'work/phrases2.txt').replace(/^\uFEFF/,'').trim().split(/\r?\n/).map(r=>r.trim().toLowerCase())
