@@ -1,5 +1,7 @@
 # Proposals, decisions and receipts
 
+[Personal language](../words/SDK.md) adds [literal messages and linked positions](utterance.js), [conditional letter choice](groups.js), [versioned visible menus](choice.js) and a [certified first-choice schedule](first-turn.js). The [selection adapter](selection.js) keeps editing separate from a fresh effect approval.
+
 An agent should be able to help arrange a film without being able to read a private caption, move an unrelated file or grant itself permission. In this implementation, the **host** is the editor or local file tool. A **planner** receives a deliberately limited request and returns data. It has no callback into the host. The human can cancel, correct and authorize the final result.
 
 The wire format is open, version 1. All code is local. The [portable core](review.js) runs in current browsers and Node 24. [Files](files.js) and [timelines](timeline.js) are two small adapters. [Example planner](../examples/planner.py) works with standard Python without any package or credentials. The planner need not be a language model.

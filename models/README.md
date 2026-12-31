@@ -1,5 +1,7 @@
 # What runs in the studio
 
+The [group spelling model](../words/SPELLING.md) uses a separate corpus and training procedure. [Weights](group-model.js), [layout search](group-training.json), [earlier-choice plan](word-turns.js) and [proof of its training optimum](turn-certificate.json) are distributed with the project. [Reproduction](../words/SDK.md#reproduce) includes the exact data sources. Personal examples remain separate.
+
 There are two trained artifacts, a local preference table and a symbolic learner. None needs a key or network connection. Training uses synthetic and authored data only. All original weights, examples and training code are under the repository's MIT license.
 
 [Workshop](../workshop/REPORT.md) has a separate trained mixture of 43 feature partitions, with independent [synthetic examples](../workshop/examples.json), [weights](../workshop/model.json) and [training code](../workshop/train.js). Verify this third artifact with `node workshop/train.js --check`. It ranks replies and previews hypothetical completions. It never controls another app.

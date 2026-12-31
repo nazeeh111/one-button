@@ -1,6 +1,16 @@
 # Release checks
 
-One Button 0.6.0 was developed and checked in a single implementation effort. There was **no participant study, switch hardware trial, independent replication by another team, clinical assessment or accessibility certification**. Separate implementations below refer to different code paths. The public release includes the source and data needed to challenge the results.
+One Button 0.7.0 was developed and checked in a single implementation effort. There was **no participant study, switch hardware trial, independent replication by another team, clinical assessment or accessibility certification**. Separate implementations below refer to different code paths. The public release includes the source and data needed to challenge the results.
+
+## Personal language and spelling
+
+[How to reproduce](words/SDK.md#reproduce) · [Private intentions](words/REPORT.md) · [Language model and optimality certificate](words/SPELLING.md)
+
+- The scripted film used the same five groups for 9,216 spellings. The checker constructed 27,648 combinations of name and story. It drove the example cut through 15 activations from those groups and 21 from blank spelling, compared the preview with the final cut, then undid it. [Trace](demo/zivra.score.json)
+- The word-group study exercised 11,256 intended subsets and 3,072 repeated mistakes with a new spelling. A second implementation checked prices and 1,024 overlapping histories. The current full-message scripts use 84 controller paths and 21 modeled comparisons. Earlier versions replay the same intentions.
+- The spelling study used 980 lines and 256 generated strings with 768 deliberate group mistakes. A same-vocabulary follow-up changes the comparison. The timing study reused the lines and added 300 Edgeworth fragments and 256 fresh strings. The separate certificate verifies a schedule under one distribution and a first-pass timing bound. Real attention and accuracy are unknown.
+- The Mac practice controller performed a 135-movement message sequence and a separate 84-movement selection test. These exercised explicit voice requests with a fake sink, fresh approval, a stale document, a lost response and recovery. The web fixture drove the built offline document through ordinary key events, voice callbacks, storage conflicts, group repair, review and undo. These tests do not measure actual sound, physical device latency or third-party application behavior.
+- The new corpus checks need separately obtained inputs. The mandatory runtime uses packaged weights. The [optional commands and pinned inputs](words/SDK.md#reproduce) retrain the group model and reproduce all phrase comparisons.
 
 ## Rewrite evidence
 
@@ -25,7 +35,7 @@ One Button 0.6.0 was developed and checked in a single implementation effort. Th
 
 The [desktop report](desktop/Research/REPORT.md) contains the assumptions, denominators, comparisons and failure cases. Code and data are available in [desktop](desktop/). To reproduce the Apple-specific software checks, use the [Mac build guide](desktop/README.md#reproduce). The ordinary studio and desktop trial run from single HTML files without a build.
 
-- The Mac test executable drove the switch controller through the practice notebook, calculator, reading room and light table. It checked stale destinations, screen changes, held and bounced contacts, wrong rings, changed timing, one-key expiry and exact pointer coverage. It built and inspected events in memory without posting to other apps. Tests on this build logged 322,045 assertions. Large counts are mostly generated geometry and timing cases.
+- The Mac test executable drove the switch controller through the practice notebook, calculator, reading room and light table. It checked stale destinations, screen changes, held and bounced contacts, wrong rings, changed timing, one-key expiry and exact pointer coverage. It built and inspected events in memory without posting to other apps. Tests on this build logged 322,609 assertions. Large counts are mostly generated geometry and timing cases.
 - In the isolated GUI build, Space started the scanner and selected Practice. The Rewrite path used a mix of Space and direct accessibility actions on visible buttons. The app previewed the partial credit, applied four complete lines, restored the original four and removed the saved technique. The exercise exposed a misleading one-line selection highlight, corrected to cover the whole note. The earlier GUI practice app opened in a Mac desktop session. Space started the scan, entered the notebook, reached controls and approved test actions. The exercise included review, correction, a word completion and a keyboard-and-direct-control path. An initial timed proposal missed its target. A later attempt proposed the intended action. No physical switch or human participant was involved.
 - The Mac build has arm64 and x86_64 slices. Strict ad-hoc signature validation is performed after extraction. No signing identity, notarization, installation in Applications or real Accessibility grant was used. Actual global switch capture and delivery to third-party programs remain unverified. The development host was Apple silicon.
 - On the hosted practice page, Space reached the intended Lighthouse proposal. A separate click lit it. The scripted early press selected the buoy and the earlier recovery implementation proposed Lighthouse. A calculator sequence produced 12 from 7 + 5. Responsive checks covered 390, 768 and 1440 CSS pixel widths. Resizing initially erased the markers until the next interaction. The correction was verified on the published page.
@@ -46,6 +56,10 @@ npm run audit
 npm run check:desktop
 npm run check:workshop
 npm run check:rewrite
+npm run check:words
+npm run check:names
+node training/first-turn.js
+python3 -B words/benchmark/turns.py --certificate
 npm run check:forward
 python3 -B scripts/links.py
 git diff --exit-code -- docs demo models research/results
@@ -55,7 +69,7 @@ The optional forward enumeration uses a C99 compiler. The build regenerates the 
 
 | Check | Observed result and boundary |
 |---|---|
-| Core tests | 191 passed. Includes stale saves, locks, lesson ambiguity, restoration, single-error search, malformed proposals, interruption recovery and file readback. |
+| Core tests | 226 passed. Includes stale saves, locks, lesson ambiguity, restoration, single-error search, malformed proposals, interruption recovery and file readback. |
 | Training | Both studio weight files, the evaluation report and the Workshop mixture reproduced. [Diagnostics](models/README.md) include weak performance on the authored film. |
 | Interoperability | A [standard-library Python reader](examples/model.py) matched 6,624 probabilities within 1e-12 and all 91 completion and letter-ranking cases. English examples only. |
 | Film and selection studies | The six original study scripts reproduced their published files. A [separate calculation](scripts/audit.py) checked 512 sessions, four full timing traces, 576 scope cases, 4,608 transfer rows, 256 repair cases, film duration and replay presses. |
@@ -142,4 +156,4 @@ A clean Git checkout can generate the application, models and source kit with `p
 
 Download the release assets into a single folder and run `shasum -a 256 -c SHA256SUMS` on macOS or `sha256sum -c SHA256SUMS` on Linux. A checksum only verifies bytes against that reference. The manifest carries no digital signature.
 
-The 0.6.0 downloads are versioned in the repository's [downloads branch](https://github.com/nazeeh111/one-button/tree/downloads/v0.6.0). The binary release upload endpoint refused the request. The GitHub release links to the files directly. The offline collection contains six self-contained HTML files and instructions. Its revision and the complete source kit's revision identify the source commit. SHA256SUMS covers every other file in that version's directory.
+The 0.7.0 downloads are versioned in the repository's [downloads branch](https://github.com/nazeeh111/one-button/tree/downloads/v0.7.0). The release links to those files. SHA256SUMS covers 23 files in the full distribution. Verify the versioned directory, commit, archive contents and signatures separately.

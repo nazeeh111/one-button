@@ -10,6 +10,14 @@ An editable copy includes the project, all of its technique tables, unused scene
 
 Treat downloaded or received HTML and JavaScript as executable software. Check its origin before opening. For exchanging untrusted project data, use validated Workshop JSON with the trusted editor. The public Ink Tide replay accepts only the built-in synthetic trace. A replay uses a temporary editor, with historical downloads captured as in-memory markers. The replay conveys no OS authority. [Developer boundary](workshop/SDK.md)
 
+## My words and private messages
+
+Saved personal examples contain exact words and punctuation. Browser storage uses `one-button.messages/1` on this origin. The normal Mac app uses `~/Library/Application Support/One Button Switch/messages.json`. The practice desktop keeps a separate, temporary shelf. There is no cloud synchronization or encryption. Use a private device. Other pages on the origin, software on the device, backups and anyone who can read an exported pattern may see these words. The local storage check cannot make simultaneous writes atomic.
+
+**My messages** can remove one example or a pattern. A saved contrast is removed from future matching. Forget cannot remove copies already used in another document, stored in another tab, included in undo, exported or backed up. Close other copies. Selecting **Use saved words** permits a temporary local index of saved lowercase words for this spelling. The public group model and timing plan never contain those examples. The direct selection editor does not request the personal shelf.
+
+A speech confirmation can expose the entire message to anyone nearby. Label reading and accessibility software can also announce proposed and saved wording. The browser requests a voice marked local by the platform. The Mac app uses a system voice. Voice availability and actual processing depend on the device. Waiting cannot approve a save, an utterance or a replacement. The [message guide](words/README.md) explains review, recovery and exposure.
+
 ## Rewrite
 
 The text pad holds words, one-off exceptions and history in the current tab. It accepts deliberate pasted plain text on its home screen and optional UTF-8 files. It never requests clipboard reading permission. Clearing the pad replaces the text and undo history with the example. Saved techniques are a separate choice. The browser key is `one-button.rewrites/1`. Workshop requests confirmation before connecting to this shelf. Temporary pads and portable or temporary Workshop examples use separate in-memory shelves. A browser origin and its scripts can access local storage. A file or an old backup can outlive Forget.

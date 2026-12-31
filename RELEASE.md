@@ -1,49 +1,42 @@
-# One Button 0.6.0 · Rewrite
+# One Button 0.7.0 · My words
 
-[**Teach a rewrite**](https://nazeeh111.github.io/one-button/rewrite.html?trial) · [**Use it on a film**](https://nazeeh111.github.io/one-button/workshop.html?credits) · [Keep a local library](https://nazeeh111.github.io/one-button/rewrite.html)
+[**Name the moth**](https://nazeeh111.github.io/one-button/name.html) · [Watch the example cut](https://nazeeh111.github.io/one-button/zivra.html) · [Try My words privately](https://nazeeh111.github.io/one-button/rewrite.html?words) · [Open a local library](https://nazeeh111.github.io/one-button/rewrite.html?messages)
 
-Choose **Try the credits**, then **Reed**, **J**, **042**. The two simplest credits agree with 100 short programs. Three answers settle all four lines. Twenty-four programs still fit. Save the useful ambiguity, test an invented line with **What if?**, or override the rule with words the system never proposed.
+Press **Space** to start and again to choose. **Take the switch** starts with five groups from a simulated writer. The computer offers *youth* or *youthful*. There are 9,216 ways to spell five letters from these groups. Try **Exact letters → z i v r a → zivra**. Pick **Use this message → Use this wording → A question → Watch this cut**. Or change the clues, invent a different name, and decide what the ending means. Every scene remains editable.
 
-The same offline interpreter works in the browser pad, on Workshop timelines and in the experimental Mac app. On Mac, try **Try the desktop → Rewrite selection → Try credits** first. Connected mode needs separate permission, selection review and replacement approval. Formatting, automatic recovery and delivery to third-party apps are not guaranteed. [Guide](https://github.com/nazeeh111/one-button/blob/v0.6.0/rewrite/README.md) · [SDK](https://github.com/nazeeh111/one-button/blob/v0.6.0/rewrite/SDK.md) · [Research and failures](https://github.com/nazeeh111/one-button/blob/v0.6.0/rewrite/REPORT.md)
+## Change an answer without losing later work
 
-## Ink Tide
+- Change who or what a word refers to. Teach the pattern with an example. Break it once or revise it later. Keep a new spelling even if you picked the wrong group.
+- Save, inspect, export and forget examples. They include the full words. **Write by group → Writing options → Use saved words** can recognize a previously unknown word. Only an explicit choice enables this for the current spelling.
+- Show a large message, approve local speech when available, or make a film caption. The direct keyboard, punctuation and Unicode route remain available.
+- In the Mac controller, **Rewrite selection → Fix selected wording** can repair several parts of a supported selection. Read first, review the whole proposal, then approve one replacement. The target, range and exact contents must still match. Restore requires a separate decision.
 
-[**Take over the film**](https://nazeeh111.github.io/one-button/ink.html) · [Open Workshop](https://nazeeh111.github.io/one-button/workshop.html) · [Begin with an empty project](https://nazeeh111.github.io/one-button/workshop.html?empty) · [Compare two drafts](https://nazeeh111.github.io/one-button/workshop.html?wording) · [Computer practice](https://nazeeh111.github.io/one-button/desktop.html)
-
-Press **Space** once to start scanning and again to choose. In Ink Tide, select **Take the switch → Change the first disagreement → Take the switch**. Before press 258 the editor suggests turning on a light. The recorded director chose darkness. Choose either answer and follow the different story it creates.
-
-The 52-second presentation includes the full 19.575-second film with synthesized paper, wind and surf sounds. The [444 simulated switch presses](https://github.com/nazeeh111/one-button/blob/v0.6.0/demo/ink-tide.score.json) reproduce the film and [a print](https://github.com/nazeeh111/one-button/blob/v0.6.0/demo/after-the-tide.svg). You can enter at any step. Historical download commands have no external effect during replay.
-
-## Create something the program did not predict
-
-- Draw a character. Read it as a sequence of beats. Learn a reusable rule while keeping the smallest possible number of exceptions under this language.
-- Choose which facts matter or answer only the situations the work reaches. Check a transferred technique, revise a response or reject the whole prediction. One switch can give several precise answers together.
-- Compose a film, print, diagram or personal instrument. Use the same decision engine to accept pieces of two drafts or write a third wording.
-- Save an offline player or an editable HTML copy that includes this project and the entire editor. See [the guide](https://github.com/nazeeh111/one-button/blob/v0.6.0/workshop/README.md) and [developer SDK](https://github.com/nazeeh111/one-button/blob/v0.6.0/workshop/SDK.md).
+[Guide](https://github.com/nazeeh111/one-button/blob/v0.7.0/words/README.md) · [Developer SDK](https://github.com/nazeeh111/one-button/blob/v0.7.0/words/SDK.md) · [Mac setup](https://github.com/nazeeh111/one-button/blob/v0.7.0/desktop/README.md) · [Privacy and access limits](https://github.com/nazeeh111/one-button/blob/v0.7.0/SECURITY.md)
 
 ## Downloads
 
 | Get started | Download |
 | --- | --- |
-| Film studio, Workshop, Rewrite and practice | [Offline apps for any computer](https://github.com/nazeeh111/one-button/raw/refs/heads/downloads/v0.6.0/One-Button-Offline-0.6.0.zip) |
-| Native desktop controller | [Mac, Apple silicon and Intel](https://github.com/nazeeh111/one-button/raw/refs/heads/downloads/v0.6.0/One-Button-Mac-0.6.0.zip) |
-| Control a trusted web page | [Chromium developer adapter](https://github.com/nazeeh111/one-button/raw/refs/heads/downloads/v0.6.0/One-Button-Page-0.6.0.zip) |
-| Experience the demonstration | [Ink Tide video](https://github.com/nazeeh111/one-button/raw/refs/heads/downloads/v0.6.0/ink-tide.mp4) · [Captions](https://github.com/nazeeh111/one-button/raw/refs/heads/downloads/v0.6.0/ink-tide-making.vtt) |
-| Code, research, models and SDK | [Complete source kit](https://github.com/nazeeh111/one-button/raw/refs/heads/downloads/v0.6.0/one-button-0.6.0.zip) |
-| Inspect every file | [Versioned directory](https://github.com/nazeeh111/one-button/tree/downloads/v0.6.0) · [SHA-256 checksums](https://github.com/nazeeh111/one-button/raw/refs/heads/downloads/v0.6.0/SHA256SUMS) |
+| Seven offline web apps | [Offline collection](https://github.com/nazeeh111/one-button/raw/refs/heads/downloads/v0.7.0/One-Button-Offline-0.7.0.zip) |
+| Native desktop controller | [Mac, Apple silicon and Intel](https://github.com/nazeeh111/one-button/raw/refs/heads/downloads/v0.7.0/One-Button-Mac-0.7.0.zip) |
+| Operate a chosen web page | [Chromium developer adapter](https://github.com/nazeeh111/one-button/raw/refs/heads/downloads/v0.7.0/One-Button-Page-0.7.0.zip) |
+| Spelling weights and optional timing plan | [Portable JSON](https://github.com/nazeeh111/one-button/raw/refs/heads/downloads/v0.7.0/one-button-spelling-0.7.0.json) |
+| See how the film was made | [Ink Tide video](https://github.com/nazeeh111/one-button/raw/refs/heads/downloads/v0.7.0/ink-tide.mp4) · [Captions](https://github.com/nazeeh111/one-button/raw/refs/heads/downloads/v0.7.0/ink-tide-making.vtt) |
+| Source, models, research and SDK | [Complete source kit](https://github.com/nazeeh111/one-button/raw/refs/heads/downloads/v0.7.0/one-button-0.7.0.zip) |
+| Verify all 23 payloads | [Versioned files](https://github.com/nazeeh111/one-button/tree/downloads/v0.7.0) · [SHA-256 checksums](https://github.com/nazeeh111/one-button/raw/refs/heads/downloads/v0.7.0/SHA256SUMS) |
 
-The download links point to the **v0.6.0** directory in this repository's downloads branch. Unzip the offline apps together and read **START.txt**.
+Files are linked from the v0.7.0 directory on this repository's downloads branch. Unzip the offline collection. Start with **Name-The-Moth.html**, **Rewrite.html** for My words or **One-Button.html** for the studio. Keep the seven files together. No account or remote model is required.
 
-**Rewrite.html** is the offline text pad. **Workshop.html** is the film and technique editor. **Ink-Tide.html** is the interactive demonstration. **ink-tide.mp4** and **ink-tide-making.vtt** are the video and captions. **One-Button.html** is the original film and writing studio. Keep Workshop.html and Rewrite.html alongside it for the shortcuts. The Eleventh Shot and Computer Practice also work independently.
+The experimental Mac app requires macOS 14 or newer. It has an ad-hoc signature and no notarization. macOS can block a downloaded app. Practice and message composition are available without granting control of other applications. System control requires the owner's explicit Accessibility permission. Setup and some system dialogs can require another input method. Never rely on it as the sole way to communicate or respond to an emergency.
 
-The Mac ZIP contains the experimental macOS 14+ app for Apple silicon and Intel. It includes Workshop. It has an ad-hoc signature and no notarization. macOS may block a download. The optional Chromium developer adapter uses temporary access to the chosen tab. [Mac setup](https://github.com/nazeeh111/one-button/blob/v0.6.0/desktop/README.md) · [Page controls](https://github.com/nazeeh111/one-button/blob/v0.6.0/desktop/Browser/README.md) · [Access and privacy limits](https://github.com/nazeeh111/one-button/blob/v0.6.0/SECURITY.md)
+## What the experiments found
 
-**one-button-0.6.0.zip** contains source, the offline apps, worked examples, tests, research and the original model training code. Separate JSON files provide the two studio models, the Workshop model and the timing schedule. SHA256SUMS covers the other 21 downloads.
+On 21 scripted messages, full spelling needed 1,206 activations. Editing one occurrence at a time took 654. Learning which occurrences might go together took 615. A board given the correct groups for free took 342. The main gain was keeping the rest of the sentence. A separate test checked 1,024 overlapping edit histories, including 687 where an earlier revision would otherwise have overwritten a later choice. [Wording report](https://github.com/nazeeh111/one-button/blob/v0.7.0/words/REPORT.md)
 
-## What the evidence says
+On 500 standard lines, grouped entry averaged 37.3 activations and 145.1 modeled seconds. The earlier ranked keyboard averaged 54.8 activations and 179.6 seconds. A stronger ranked comparison with the same vocabulary was faster at 139.1 seconds. The new optional timing plan caps delay from moving commands forward at 1.925 seconds per uninterrupted word at the tested pace. It lost on 211 lines. Fixed groups remain the default. [Spelling, losses and proof](https://github.com/nazeeh111/one-button/blob/v0.7.0/words/SPELLING.md)
 
-Across 512 synthetic text transfers, resolving all outstanding questions with invented examples cost 1,226 answers. Waiting for an actual difference cost 90. This excludes teaching, review and motor effort. The conservative rule kept 1,510 of 4,108 lines unchanged because a field was missing. A separate test of an explicitly supplied fallback left 26 missing.
+All demonstrations and experiments are simulations. No switch user or physical switch participated. Independent everyday use and real third-party Mac application effects remain unverified. [Reproduction and limits](https://github.com/nazeeh111/one-button/blob/v0.7.0/VALIDATION.md)
 
-On 480 simulated project pairs with stable intentions, reuse reduced new answers from 30.60 to 10.37 on average. Blind reuse failed 94 of 96 changed intentions. The compact correction model failed every one of 384 unfamiliar changes. Rechecking the situations with accurate replies recovered them all. Extra reading and correction time could erase gains from grouping.
+## Also included
 
-The demonstration and experiments are simulated. No person or physical switch took part. No end-to-end third-party Mac application effects, browser extension installation, clinical outcomes or gains in human independence were established. [Report and failures](https://github.com/nazeeh111/one-button/blob/v0.6.0/workshop/REPORT.md) · [Reproduce the checks](https://github.com/nazeeh111/one-button/blob/v0.6.0/VALIDATION.md)
+[Direct from an empty film](https://nazeeh111.github.io/one-button/workshop.html?empty) · [Take over the original Ink Tide](https://nazeeh111.github.io/one-button/ink.html) · [Teach a text operation](https://nazeeh111.github.io/one-button/rewrite.html?trial) · [Try computer control in a page](https://nazeeh111.github.io/one-button/desktop.html) · [Build a controller](https://github.com/nazeeh111/one-button/blob/v0.7.0/desktop/HOST.md)

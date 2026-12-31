@@ -2,11 +2,27 @@
 
 **Direct a film, invent a technique, write in your own words and operate software with one switch.**
 
-[**Take over Ink Tide**](https://nazeeh111.github.io/one-button/ink.html) · [Open Workshop](https://nazeeh111.github.io/one-button/workshop.html) · [Film studio](https://nazeeh111.github.io/one-button/) · [Write](https://nazeeh111.github.io/one-button/?write) · [Rewrite text](https://nazeeh111.github.io/one-button/rewrite.html?trial) · [Computer control](desktop/README.md)
+[**Name the moth**](https://nazeeh111.github.io/one-button/name.html) · [My words](https://nazeeh111.github.io/one-button/rewrite.html?words) · [Take over Ink Tide](https://nazeeh111.github.io/one-button/ink.html) · [Open Workshop](https://nazeeh111.github.io/one-button/workshop.html) · [Film studio](https://nazeeh111.github.io/one-button/) · [Write](https://nazeeh111.github.io/one-button/?write) · [Rewrite text](https://nazeeh111.github.io/one-button/rewrite.html?trial) · [Computer control](desktop/README.md)
 
 [![Ink Tide. A moth crosses the moonlit orchard in a performance directed by a simulated switch.](demo/ink-tide.jpg)](https://nazeeh111.github.io/one-button/ink.html)
 
 Start with **Space**. Press once to move the highlight, then again to select. Return, 1 and F13 work too. You can wait, pause and correct a choice. Direct clicks and touch are optional.
+
+## Give the moth a name the computer missed
+
+[**Five clues, 9,216 names**](https://nazeeh111.github.io/one-button/name.html) · [Watch one ending](https://nazeeh111.github.io/one-button/zivra.html) · [Read the switch trace](demo/zivra.score.json)
+
+Choose **Take the switch**. A simulated writer has given the computer five groups of letters. It guesses *youth* or *youthful*. Pick **Exact letters** to write **z i v r a**, or choose a different name. Try **Fix a group** to change just the first clue. Finish the word, choose **Use this message → Use this wording**, and try **A question → Watch this cut**. Decide whether to keep the ending. Every scene remains editable.
+
+## Change your mind in the middle of a sentence
+
+[**Try My words privately**](https://nazeeh111.github.io/one-button/rewrite.html?words) · [Open saved messages](https://nazeeh111.github.io/one-button/rewrite.html?messages) · [Instructions](words/README.md) · [Tests and failures](words/REPORT.md)
+
+“Paint blue beside blue. Leave blue alone.” Show which blues should turn gold. Save a contrast to teach the relationship. Contradict it on the next line, or change an earlier decision and keep what you did afterwards. If a name is wrong, correct its spelling. If it went to the wrong places, change the group without spelling it again.
+
+**Write by group** suggests whole words while keeping a route to every letter. **New message** uses a fixed keyboard with symbols and Unicode. Use a large display or confirm speech with a local voice. Saving a personal example keeps the full wording. The temporary trial reads no saved messages. In [Workshop](https://nazeeh111.github.io/one-button/workshop.html), try **Direct a scene → My words**. In the [Mac app](desktop/README.md), try **Rewrite selection → Fix selected wording** to change several lines in one reviewed replacement.
+
+## Invent a technique
 
 A question mark becomes a character, a rule for moving light and [a print](demo/after-the-tide.svg). In **Ink Tide**, choose **Take the switch → Change the first disagreement → Take the switch**. The program offers to light position five. The recorded director refused. Try your own answer. The film and print can both be reconstructed from the [444 simulated switch times](demo/ink-tide.score.json), and you can enter at any of them.
 
@@ -42,11 +58,11 @@ The Mac build is an **experimental, ad-hoc signed application** for macOS 14 and
 
 ## Direct a film
 
-[Open the studio](https://nazeeh111.github.io/one-button/) · [Write a message](https://nazeeh111.github.io/one-button/?write) · [Find your pace](https://nazeeh111.github.io/one-button/?pace) · [Watch the switch replay](https://nazeeh111.github.io/one-button/?trial&demo) · [Download the offline app](https://github.com/nazeeh111/one-button/raw/refs/heads/downloads/v0.6.0/One-Button-Offline-0.6.0.zip)
+[Open the studio](https://nazeeh111.github.io/one-button/) · [Write a message](https://nazeeh111.github.io/one-button/?write) · [Find your pace](https://nazeeh111.github.io/one-button/?pace) · [Watch the switch replay](https://nazeeh111.github.io/one-button/?trial&demo) · [Download the offline app](https://github.com/nazeeh111/one-button/raw/refs/heads/downloads/v0.7.0/One-Button-Offline-0.7.0.zip)
 
 [![Two possible endings for The Eleventh Shot. A whale crosses the moon or a moth brings the last light home.](demo/last-light.jpg)](https://nazeeh111.github.io/one-button/eleven.html)
 
-[**Play The Eleventh Shot**](https://nazeeh111.github.io/one-button/eleven.html) · [Get the offline collection](https://github.com/nazeeh111/one-button/raw/refs/heads/downloads/v0.6.0/One-Button-Offline-0.6.0.zip)
+[**Play The Eleventh Shot**](https://nazeeh111.github.io/one-button/eleven.html) · [Get the offline collection](https://github.com/nazeeh111/one-button/raw/refs/heads/downloads/v0.7.0/One-Button-Offline-0.7.0.zip)
 
 A moth lends the last light of day to the world. Who gets to keep it? Your choice teaches the studio how the light should return. **Edit my film** takes you straight into your cut with the new move. This screening is temporary. Export what you want to keep.
 
@@ -87,16 +103,20 @@ Each time the keyboard offers a shortcut, the person still needs a reasonable ro
 
 ## Take it home
 
-[**Offline apps for any computer**](https://github.com/nazeeh111/one-button/raw/refs/heads/downloads/v0.6.0/One-Button-Offline-0.6.0.zip) · [**Mac app**](https://github.com/nazeeh111/one-button/raw/refs/heads/downloads/v0.6.0/One-Button-Mac-0.6.0.zip) · [Chromium page adapter](https://github.com/nazeeh111/one-button/raw/refs/heads/downloads/v0.6.0/One-Button-Page-0.6.0.zip) · [All versioned files](https://github.com/nazeeh111/one-button/tree/downloads/v0.6.0)
+[**Offline apps for any computer**](https://github.com/nazeeh111/one-button/raw/refs/heads/downloads/v0.7.0/One-Button-Offline-0.7.0.zip) · [**Mac app**](https://github.com/nazeeh111/one-button/raw/refs/heads/downloads/v0.7.0/One-Button-Mac-0.7.0.zip) · [Chromium page adapter](https://github.com/nazeeh111/one-button/raw/refs/heads/downloads/v0.7.0/One-Button-Page-0.7.0.zip) · [All versioned files](https://github.com/nazeeh111/one-button/tree/downloads/v0.7.0)
 
-Unzip the offline apps and open **One-Button.html** in a current browser. Keep the six apps together for the shortcuts. You can start directly with **Workshop.html**, **Ink-Tide.html** or **Rewrite.html**. For the desktop controller, read [Mac setup and signing limits](desktop/README.md). The hosted studio can also be installed from a supporting browser. There is no account, telemetry, API key or remote inference service. Browser storage can be cleared or shared with other pages on the same origin. Keep a [private backup](GUIDE.md#keep-a-private-copy).
+Unzip the offline apps and open **One-Button.html** in a current browser. Keep the seven apps together for the shortcuts. You can start directly with **Name-The-Moth.html**, **Workshop.html**, **Ink-Tide.html** or **Rewrite.html**. For the desktop controller, read [Mac setup and signing limits](desktop/README.md). The hosted studio can also be installed from a supporting browser. There is no account, telemetry, API key or remote inference service. Browser storage can be cleared or shared with other pages on the same origin. Keep a [private backup](GUIDE.md#keep-a-private-copy).
 
-- Watch [Ink Tide](https://github.com/nazeeh111/one-button/raw/refs/heads/downloads/v0.6.0/ink-tide.mp4) with [captions](demo/ink-tide-making.vtt) or [The Wrong Light](https://github.com/nazeeh111/one-button/raw/refs/heads/downloads/v0.6.0/the-wrong-light.mp4) with [captions](demo/the-wrong-light.vtt).
-- [Download the complete source kit](https://github.com/nazeeh111/one-button/raw/refs/heads/downloads/v0.6.0/one-button-0.6.0.zip) or [get both trained models in JSON](https://github.com/nazeeh111/one-button/raw/refs/heads/downloads/v0.6.0/one-button-models-0.6.0.json). [Verify the downloads](https://github.com/nazeeh111/one-button/raw/refs/heads/downloads/v0.6.0/SHA256SUMS).
-- Watch [When the Sea Looked Up](https://nazeeh111.github.io/one-button/film.html) or [A Question Takes Wing](https://nazeeh111.github.io/one-button/line.html). The [release](https://github.com/nazeeh111/one-button/releases/tag/v0.6.0) includes silent MP4s, a switch replay with on-screen explanations and timed captions.
+- Watch [Ink Tide](https://github.com/nazeeh111/one-button/raw/refs/heads/downloads/v0.7.0/ink-tide.mp4) with [captions](demo/ink-tide-making.vtt) or [The Wrong Light](https://github.com/nazeeh111/one-button/raw/refs/heads/downloads/v0.7.0/the-wrong-light.mp4) with [captions](demo/the-wrong-light.vtt).
+- [Download the offline spelling model and optional timing plan](https://github.com/nazeeh111/one-button/raw/refs/heads/downloads/v0.7.0/one-button-spelling-0.7.0.json). [Training recipe](words/SPELLING.md) · [Decision certificate](models/turn-certificate.json)
+
+- [Download the complete source kit](https://github.com/nazeeh111/one-button/raw/refs/heads/downloads/v0.7.0/one-button-0.7.0.zip) or [get both original Studio models in JSON](https://github.com/nazeeh111/one-button/raw/refs/heads/downloads/v0.7.0/one-button-models-0.7.0.json). [Verify the downloads](https://github.com/nazeeh111/one-button/raw/refs/heads/downloads/v0.7.0/SHA256SUMS).
+- Watch [When the Sea Looked Up](https://nazeeh111.github.io/one-button/film.html) or [A Question Takes Wing](https://nazeeh111.github.io/one-button/line.html). The [release](https://github.com/nazeeh111/one-button/releases/tag/v0.7.0) includes silent MP4s, a switch replay with on-screen explanations and timed captions.
 - [Read the guide](GUIDE.md) for pacing, spelling, drawing, transferring moves, backups and exporting to other software. The operating system controls file pickers, installation and download prompts.
 
 ## For people building agents and operating systems
+
+The [personal language SDK](words/SDK.md) can reuse an exact name, change an earlier decision while preserving later assignments or propose a multi-line selection repair. [One optional scheduling rule](protocol/first-turn.js) bounds the cost of interruptions by moving an existing draft option to the front at most once per word. The [separate verifier](words/benchmark/turns.py) checks a certificate of optimality for a specified training objective.
 
 The [Rewrite SDK](rewrite/SDK.md) learns alternatives from a demonstration, projects the effect of each choice, and asks about concrete records where answers differ. Add a [selection](protocol/selection.js) or [a column of text fields](protocol/columns.js) to a trusted editor. The [timeline implementation](workshop/credits.js) checks every original caption before one reversible edit.
 
@@ -111,6 +131,9 @@ The [question algorithm](protocol/witness.js) lets a model influence what to ask
 ## What the experiments found
 
 **Simulation only.** No people or switch hardware took part. These tests measure the software under scripted intentions. They cannot establish accessibility, independence, fatigue, usefulness or ease of learning for a person.
+
+- Across [21 scripted messages](words/REPORT.md), typing by switch from scratch required 1,206 activations. Editing one occurrence took 654. Learning which words could travel together took 615. An ideally configured board needed 342. In 1,024 overlapping histories, the last explicit assignment survived every earlier revision.
+- On [500 standard phrases](words/SPELLING.md), grouped entry averaged 37.3 activations and 145.1 modeled seconds. Reusing the same vocabulary in a favorable ranked reference gave 37.5 and 139.1. Forced random names were more expensive than simple direct spelling. The ordinary alphabet remains available.
 
 - In [512 simulated text transfers](rewrite/REPORT.md), deferring clarification until the second document needed 90 answers in total. Resolving every ambiguity in advance needed 1,226. On 81 second documents the rule changed nothing. The simulation counts field decisions, excluding setup and review.
 - In 480 paired [creative tasks](workshop/REPORT.md), teaching a second scene from scratch needed 30.60 answers on average. Reusing earlier answers needed 10.37. Blind reuse failed 94 of 96 changes of mind. A compact learned change failed **384 of 384** unfamiliar intentions. Asking for the actual answers recovered all 384.
@@ -136,6 +159,10 @@ node training/train.js --check
 node scripts/models.js --check
 npm run check:workshop
 npm run check:rewrite
+npm run check:words
+npm run check:names
+node training/first-turn.js
+python3 -B words/benchmark/turns.py --certificate
 ```
 
 Open `docs/index.html` or run `npm start` and visit [the local studio](http://127.0.0.1:4186/). Run `npm run check:research` to regenerate the experiments in memory and compare their outputs. With Python 3, `npm run audit` also recomputes published counts and compares model inference across languages.

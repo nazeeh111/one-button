@@ -62,6 +62,20 @@ Choose the switch key. **F13** avoids taking over Space or Return. Other choices
 | Navigate long content | **Scroll** requests 1, 5 or 15 lines in the direction you choose. The pointer must be in the destination. Some apps implement scrolling differently. |
 | Teach an operation | **My routes → Teach a route**. Demonstrate, finish, inspect and save. In another app select the route, **Guide me**, and review one step at a time. Skipping, stopping and unrelated actions remain available. |
 
+### Speak or write in your own words
+
+From the welcome screen, choose **My words** and review opening the local message shelf. You can use a large display or approve speech with an installed voice before connecting to a Mac application. During speech, one press stops playback. The practice desktop uses a separate temporary shelf. An active desktop controller also offers **My words** for the current writing draft outside protected input and guided or recorded tasks.
+
+Try **Write by group**. Choose each letter's range. Whole-word guesses are optional. **Exact letters** keeps every clue. A word followed by **␣** adds a space. Choose the other entry to finish. To keep the word, save a pattern after reading what it contains. In a later spelling, enable **Writing options → Use saved words** if desired. Inspect or forget individual examples in **My messages**. [Instructions and demonstration](../words/README.md)
+
+Choosing **Use this message** in a writer session copies text to the local draft. Check that draft and its destination before a separate insertion. The current and earlier drafts can remain available for undo. Quit to clear unsaved work.
+
+### Fix selected wording
+
+In a supported editable text area, select ordinary plain text. Choose **Rewrite selection → Fix selected wording**. After the separate **Read selection** approval, choose a line, change a word or a group, then choose another part. A new spelling can replace a word in the middle. Undo and previous decisions belong to that part. Line endings and tabs stay in place. A selection holds at most 4,096 UTF-16 units. Long lines divide into parts of at most 512 units.
+
+Review the complete proposed replacement. Cancel returns to the draft. On approval the app checks the target, exact range and source text again before requesting the change. **Restore selection** needs the expected result selected at the same position and a separate approval. A receiving application can change formatting or fail to report the outcome. Check the destination before trying again. This flow does not open a personal shelf.
+
 ### Rewrite a selection
 
 Choose **Try the desktop → Rewrite selection → Try credits → Load sample → Read selection** in Notebook. The practice notebook is temporary. Pick **Try a pattern → End word & initial → Try on every line**. Choose **Reed**, **J**, **042**. Scan the preview, keep a copy of the rule if desired and choose **Review replacement**. Read the original and replacement, then choose **Replace selection**. Try **Rewrite selection → Restore selection**. Restoration requires its own read and approval. [Learn how to teach, override and reuse rules](../rewrite/README.md).

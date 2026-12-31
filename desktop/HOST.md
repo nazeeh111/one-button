@@ -2,6 +2,12 @@
 
 A user should be able to indicate a choice on an unfamiliar screen without letting the selector run the screen. The timing channel consumes numbers. The host owns the actual document, controls and the authority to request changes.
 
+## Two kinds of wording
+
+[Personal messages](../words/SDK.md) can use saved literal examples only after opening the personal library. A message choice can request a draft update or separately reviewed playback. A host must never route it directly to an external field. An active voice request has its own lifetime. Discard late completions and make a fresh press stop the utterance.
+
+For multi-line editing start [PassageSession](../words/passage.js) after a separate read authorization. It receives only the selected text. A proposal becomes an effect only after the host has shown the whole change and destination, obtained a fresh approval and checked the target and original again. See [the native adapter](Sources/RewriteMenus.swift). There is no automatic retry after a lost reply. Releasing the target also clears the pending session.
+
 ## Smallest integration
 
 [Web/rings.js](Web/rings.js) is an ES module with no dependencies. Supply the bundled [schedule](Web/rings.json) and 2 to 64 stable choices. Each entry in `codes[i]` is a desired contact time, in milliseconds from the **start of that round**. Draw an indicator at each surviving target. At the beginning of a round display a fixed small circle. Start an outer circle shrinking 1,200 ms before contact times the chosen scale. At contact the two circles meet. Hold the mark until the next press or the deadline.

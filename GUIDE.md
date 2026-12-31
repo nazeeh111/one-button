@@ -1,5 +1,11 @@
 # Directing with one movement
 
+[**Name the moth**](https://nazeeh111.github.io/one-button/name.html) starts with five simulated groups. Choose **Take the switch → Exact letters** to give it a name outside the guesses. Try **zivra**. Choose the word without a space to finish. Check three possible endings and choose which one to keep. In the offline collection open **Name-The-Moth.html**.
+
+[**My words**](words/README.md) works in the text pad, a film caption or the Mac controller. For a [temporary message](https://nazeeh111.github.io/one-button/rewrite.html?words), start with **New message** for the fixed keyboard or **Write by group** to try suggestions. For saved examples open [the local shelf](https://nazeeh111.github.io/one-button/rewrite.html?messages). Only confirmed examples teach future suggestions. Saved examples include your full wording. **Edit & inspect → Earlier changes** can revise where a word went or how it was spelled. Later assignments stay in place.
+
+To change several lines of existing text on [the pad](https://nazeeh111.github.io/one-button/rewrite.html), choose **Write & edit → Fix selected wording**. Select one part, edit it and choose another. **Review replacement** lets you read both complete versions. Approve once to change the pad. Undo restores all the lines.
+
 **New in Workshop** · [Take over Ink Tide](https://nazeeh111.github.io/one-button/ink.html), [teach a new rule](workshop/README.md) or [compare two drafts](https://nazeeh111.github.io/one-button/workshop.html?wording). Workshop opens separately and has its own library. This guide covers the original studio.
 
 For **computer control**, open the [Mac guide](desktop/README.md) or [web adapter guide](desktop/Browser/README.md). [Computer practice](https://nazeeh111.github.io/one-button/desktop.html) has four temporary tasks. Choose **Watch a correction** in the harbor. The studio and message keyboard are described below.
@@ -22,7 +28,7 @@ For direct keyboard navigation, Tab takes focus and stops scanning. Escape stops
 
 ## Direct a short film in one decision
 
-[**The Eleventh Shot**](https://nazeeh111.github.io/one-button/eleven.html) also opens without an internet connection from the [offline app collection](https://github.com/nazeeh111/one-button/raw/refs/heads/downloads/v0.6.0/One-Button-Offline-0.6.0.zip). A [click-switch version](https://nazeeh111.github.io/one-button/eleven.html?switch=click) is available online.
+[**The Eleventh Shot**](https://nazeeh111.github.io/one-button/eleven.html) also opens without an internet connection from the [offline app collection](https://github.com/nazeeh111/one-button/raw/refs/heads/downloads/v0.7.0/One-Button-Offline-0.7.0.zip). A [click-switch version](https://nazeeh111.github.io/one-button/eleven.html?switch=click) is available online.
 
 - Press to start scanning. The gold outline marks the active choice. The bar counts down and **Next** shows what follows. Choose **Start the film** or **Go to the choice**. **Pace** cycles through slower and faster choices. The screening starts at 2.2 seconds per choice.
 - Press during play to pause. At the decision, take as long as you like. Start scanning and choose **The whale** or **The moth**. If you miss, pause and select **Go to the choice**. At the end, use **Choose again** or **Play my cut**.
@@ -140,6 +146,6 @@ The regular studio saves to this browser when storage is available. Read the sta
 
 ## Install and work offline
 
-Use the [offline app collection](https://github.com/nazeeh111/one-button/raw/refs/heads/downloads/v0.6.0/One-Button-Offline-0.6.0.zip) for a self-contained local copy. Browser behavior for saved files [varies by origin](https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage). Keep backups, especially before moving or renaming the HTML file.
+Use the [offline app collection](https://github.com/nazeeh111/one-button/raw/refs/heads/downloads/v0.7.0/One-Button-Offline-0.7.0.zip) for a self-contained local copy. Browser behavior for saved files [varies by origin](https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage). Keep backups, especially before moving or renaming the HTML file.
 
 On the [web version](https://nazeeh111.github.io/one-button/), use [Chrome's web app installation](https://support.google.com/chrome/answer/9658361?co=GENIE.Platform%3DDesktop&hl=en) or [Safari's Add to Dock on supported Macs](https://support.apple.com/en-us/104996). Let the first load finish online, then test opening offline on your device. The web app caches public program files. A new browser profile or installation may start with a separate library. File selection, downloads, device mapping and system installation prompts are outside the studio's scanner.
