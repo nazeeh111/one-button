@@ -1,3 +1,6 @@
+import {QuickMenu} from '../../protocol/quick-menu.js'
+import {appendQuick} from '../../protocol/quick.js'
+import {pageChoice} from './shortcut.js'
 import {ToolBook,ToolSession} from '../../protocol/tool-session.js'
 import {Contact} from '../Web/rings.js'
 import {capturePage,clusters,sameDestination,sameView,sections,inspectElement} from './surface.js'
@@ -26,6 +29,7 @@ export function connect(doc,book,css,release=()=>{}){
   root.setAttribute('aria-keyshortcuts','Space Enter F13 1')
   doc.body.append(root)
   const tools=new ToolBook()
+  let quick=null
   const abort=new AbortController()
   const now=()=>Math.floor(win.performance.now())
   const row=(text,fn,marker=null)=>({text,fn,marker})
@@ -36,7 +40,7 @@ export function connect(doc,book,css,release=()=>{}){
   function close(){
     if(closed)return
     closed=true
-    tools.clear()
+    tools.clear();quick=null
     abort.abort()
     win.cancelAnimationFrame(raf)
     snapshot=null;current=null;active=null;spots=[];entries=[];buttons=[]
@@ -137,10 +141,10 @@ export function connect(doc,book,css,release=()=>{}){
   }
   function home(msg='Choose visible controls or move down the page. Escape releases the switch.'){
     snapshot=null;spots=[];offset=0
-    page('home','One Button · '+win.location.host,msg,[
+    page('home','One Button · '+win.location.host,(quick!==null?'Quick choice on. ':'')+msg,[
       row('List controls',()=>read(false)),row('My tools',openTools),row('Choose by ring',()=>read(true)),
       row('Page down',()=>scroll(1)),row('Page up',()=>scroll(-1)),
-      row('Pace and position',settings),rowEnd()
+      row('Pace and learning',settings),rowEnd()
     ])
   }
   function openTools(){
@@ -181,8 +185,24 @@ export function connect(doc,book,css,release=()=>{}){
     win.scrollBy({top:amount*side,behavior:'instant'})
     home('Page moved. Choose a control or scroll again.')
   }
+  function preferences(){
+    const menu=new QuickMenu(quick)
+    function render(frame){
+      quick=frame.quick
+      if(frame.effect){
+        halt(quick===null?'Quick choice is off.':'Quick choice on for this connection. Use List controls.');return
+      }
+      const choices=frame.items.map(item=>({...row(item.title,()=>{
+        try{render(menu.choose(item.id,frame.serial))}
+        catch{halt('Open Quick choice again.')}
+      }),detail:item.detail}))
+      page('settings',frame.title,[frame.proposed,frame.note].filter(Boolean).join(' · '),choices)
+    }
+    render(menu.state)
+  }
   function settings(){
-    page('settings','Pace and position','Timed rings are optional. Listing always works without motion.',[
+    page('settings','Pace and learning','Adjust scanning and position. Quick choice is optional.',[
+      row(quick===null?'Quick choice':'Quick choice · on',preferences),
       row('Slower · '+speed/1000+' s',()=>{speed=Math.min(12000,Math.round(speed*1.5));settings()}),
       row('Faster',()=>{speed=Math.max(800,Math.round(speed*2/3));settings()}),
       row('Rings · '+(slow===1?'standard':'slower'),()=>{slow=slow===1?2:1;settings()}),
@@ -207,6 +227,13 @@ export function connect(doc,book,css,release=()=>{}){
       return row(first+' … '+last+' ('+part.length+')',()=>list(part))
     })
     if(rows!==snapshot.rows)actions.push(row('All controls',()=>list(snapshot.rows)))
+    else if(quick!==null){
+      const hint=pageChoice(quick,rows.map(r=>r.name),speed)
+      if(hint){
+        const item=rows[hint.index]
+        actions.splice(hint.slot,0,{...row('Quick · '+item.name,()=>review(item,null,null,hint),item),detail:hint.reason})
+      }
+    }
     const prefix=snapshot.partial?'Partial result. ':''
     page('list',rows.length+' visible choices',prefix+'Choose an item to inspect. Pressing a group opens a shorter list.',[...actions,rowHome()])
   }
@@ -246,14 +273,16 @@ export function connect(doc,book,css,release=()=>{}){
     }else halt('Nothing selected. Try the list or another pace.')
   }
   const valid=item=>snapshot&&seenWithoutBar(()=>sameDestination(doc,snapshot,item))
-  function review(item,contact=null,proposed=null){
+  function review(item,contact=null,proposed=null,hint=null){
     if(!valid(item)){halt('The page or control changed. Scan again.');return}
     const rows=[row('Cancel',()=>home()),row('Activate',()=>apply(item))]
     if(contact&&!contact.protect)rows.push(row('Wrong ring',()=>answer(contact,contact.reconsider(proposed))))
     rows.push(row('All controls',()=>list(snapshot.rows)),rowHome(),rowEnd())
     const description=item.host?'Link to '+item.host+'. Destination and redirects depend on this site.':
       'This site controls the effect. Activation can change or send data.'
-    page('review','Activate “'+item.name+'”?',description+' Check the outlined control.',rows,{mark:item})
+    const learning=quick!==null?' Quick choice keeps words from approved actions.':''
+    page('review','Activate “'+item.name+'”?',description+' Check the outlined control.'+learning+
+      (hint?' Suggestion from earlier choices. '+hint.reason:''),rows,{mark:item})
   }
   function apply(item){
     if(locked||phase!=='review'||item!==active||!alive())return
@@ -264,7 +293,10 @@ export function connect(doc,book,css,release=()=>{}){
       // No stored action can be replayed by an event triggered by the page.
       snapshot=null;active=null;current=null
       item.element.click()
-      if(alive())halt('Activation requested. Check the page before trying again.')
+      if(alive()){
+        if(quick!==null)quick=appendQuick(quick,item.name)
+        halt('Activation requested. Check the page before trying again.')
+      }
     }catch{if(alive())halt('Could not confirm the outcome. Check the page.')}
     finally{locked=false}
   }

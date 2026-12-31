@@ -1,5 +1,7 @@
 // One synchronous data port. The Mac loads this function from its bundled
 // source and passes inputs as JSON arguments. User data never becomes code.
+import {QuickMenu} from '../protocol/quick-menu.js'
+import {quickChoice,appendQuick} from '../protocol/quick.js'
 import {ToolBook,ToolSession} from '../protocol/tool-session.js'
 import {PassageSession} from '../words/passage.js'
 import {WordSession} from '../words/messages.js'
@@ -25,7 +27,12 @@ export function createReader(){
         return JSON.stringify({ok:true,library:collection(saved.filter((_,i)=>i!==m.index))})
       }
       if(m.op==='sample')return JSON.stringify({ok:true,text:demonstrations[0].text})
-      if(m.op==='tools'){
+      if(m.op==='hint')return JSON.stringify({ok:true,hint:quickChoice(m.quick,m.labels,m.paths,m.slots,m.step)})
+      if(m.op==='observed')return JSON.stringify({ok:true,quick:appendQuick(m.quick,m.label)})
+      if(m.op==='quick'){
+        session=null
+        session=new QuickMenu(m.quick??null)
+      }else if(m.op==='tools'){
         session=null
         session=new ToolSession(m.labels,{book:new ToolBook(m.library??null),partial:m.partial===true})
       }else if(m.op==='passage'){

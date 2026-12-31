@@ -558,6 +558,221 @@ function readToolSet(raw){
 return {controlLimits,controlFormat,controlWords,sampleControl,learnControls,statusOn,nextExample,toolSet,libraryText,readToolSet}
 })()
 
+OB["quick"]=(()=>{
+// An optional copy of one observed control at the top level. No label
+// invents a new action and an ordinary navigation path is never removed.
+const {controlLimits,controlWords}=OB["controls"]
+const {insist}=OB["rewrite"]
+
+const format='one-button.quick/1'
+const historySize=8
+const key=words=>words?.join(' ')||''
+const same=(a,b)=>!!a&&!!b&&key(a)===key(b)
+function canonical(rows){
+  insist(Array.isArray(rows)&&rows.length<=historySize,'Use up to eight recent choices.')
+  return Object.freeze(Array.from(rows,words=>{
+    if(words===null)return null // a break, never an example
+    insist(Array.isArray(words)&&words.length>0&&words.length<=controlLimits.terms&&
+      words.every(t=>typeof t==='string'&&t.length<=controlLimits.length),'Check the choice.')
+    const checked=controlWords(key(words))
+    insist(checked&&JSON.stringify(checked)===JSON.stringify(words),'Check these choice words.')
+    return checked
+  }))
+}
+function quickText(rows){
+  const choices=canonical(rows)
+  return JSON.stringify({format,choices})
+}
+function readQuick(raw){
+  insist(typeof raw==='string'&&raw.length<10000,'Check the recent choices.')
+  let data
+  try{data=JSON.parse(raw)}catch{throw Error('Check the recent choices.')}
+  insist(data?.format===format&&Object.keys(data).length===2&&Object.hasOwn(data,'choices'),'Check the recent choices.')
+  return canonical(data.choices)
+}
+// null means off. A JSON string, including an empty history, means on.
+// Call only after separate host consent and an approved, submitted control.
+function appendQuick(raw,label){
+  if(raw===null)return null
+  const old=readQuick(raw)
+  return quickText([...old,controlWords(label)].slice(-historySize))
+}
+function forgetQuick(raw,index){
+  const rows=readQuick(raw).slice()
+  insist(Number.isInteger(index)&&rows[index],'This observation has changed.')
+  // Never join A to C merely because B was erased.
+  rows[index]=null
+  return quickText(rows.some(Boolean)?rows:[])
+}
+
+function projectChange(before,after,current){
+  if(!before||!after||!current||same(before,current))return null
+  const remove=before.filter(w=>!after.includes(w))
+  const add=after.filter(w=>!before.includes(w))
+  if(!remove.length||remove.length===before.length||!add.length)return null
+  if(!remove.every(w=>current.includes(w))||add.some(w=>current.includes(w)))return null
+  const keep=current.filter(w=>!remove.includes(w))
+  if(!keep.length)return null
+  const result=[...keep,...add].sort()
+  return {result,keep,remove,add}
+}
+function currentIndex(labels){
+  insist(Array.isArray(labels)&&labels.length<=controlLimits.labels,'Check the current list.')
+  const lookup=new Map()
+  for(const [i,label] of labels.entries()){
+    const k=key(controlWords(label))
+    if(k)lookup.set(k,lookup.has(k)?-1:i)
+  }
+  return words=>lookup.get(key(words))??-1
+}
+// Each transition offers at most one vote. An exact continuation starts
+// with two votes and doubles up to three times for a longer context.
+// The returned mass is a ranking heuristic, not a calibrated probability.
+function evidence(rows,find){
+  const last=rows.at(-1),votes=[]
+  if(!last)return votes
+  for(let j=0;j+1<rows.length;j++){
+    const a=rows[j],b=rows[j+1]
+    if(!a||!b)continue
+    if(same(a,last)){
+      const index=find(b)
+      if(index<0)continue
+      let depth=1
+      while(depth<4&&j>=depth&&same(rows[j-depth],rows.at(-1-depth)))depth++
+      votes.push({index,at:j,kind:'sequence',weight:2**depth,depth})
+    }else{
+      const change=projectChange(a,b,last)
+      if(!change)continue
+      const index=find(change.result)
+      if(index>=0)votes.push({index,at:j,kind:'change',weight:1,change})
+    }
+  }
+  return votes
+}
+// paths[i] is [ordinary first group, full milliseconds to select i].
+// slots[j-1] is the cost of a shortcut *after* j ordinary groups. Use
+// integer arithmetic with a fifth of mass reserved uniformly over all rows.
+// Controls using a group at or after j wait one more step. Every control
+// retains its old path. Candidates never displace the first group.
+function chooseSlot(paths,slots,step,votes){
+  const n=paths.length
+  const sane=n=>Number.isSafeInteger(n)&&n>=0&&n<=1000000
+  insist(n>0&&n<=controlLimits.labels&&slots.length>0&&slots.length<=6&&slots.every(sane)&&sane(step)&&step>0&&
+    paths.every(([i,t])=>Number.isInteger(i)&&i>=0&&i<slots.length&&sane(t)),'Check the menu schedule.')
+  const points=Array(n).fill(0)
+  let total=0
+  for(const {index,weight} of votes){
+    insist(Number.isInteger(index)&&index>=0&&index<n&&Number.isInteger(weight)&&weight>0&&weight<=64,'Check the supporting examples.')
+    points[index]+=weight
+    total+=weight
+  }
+  if(!total)return null
+  insist(total<=1024,'Too many votes.')
+  const scale=5*n*total
+  const mass=points.map(v=>total+4*n*v)
+  const branches=Array(slots.length).fill(0)
+  paths.forEach(([g],i)=>{branches[g]+=mass[i]})
+  let delayed=scale,best=null
+  for(let k=0;k<slots.length;k++){
+    delayed-=branches[k]
+    for(let i=0;i<n;i++){
+      if(!points[i])continue
+      const [g,ms]=paths[i],saved=ms-slots[k]
+      if(saved<=0)continue
+      const net=mass[i]*(saved+(g>k?step:0))-step*delayed-500*scale
+      if(net<=0)continue
+      if(!best||net>best.net||net===best.net&&k+1>best.slot)best={index:i,slot:k+1,net,scale}
+    }
+  }
+  return best
+}
+function quickChoice(raw,labels,paths,slots,step){
+  if(raw===null||labels.length===0)return null
+  insist(labels.length===paths.length,'Check the current labels.')
+  const history=readQuick(raw),votes=evidence(history,currentIndex(labels))
+  const result=chooseSlot(paths,slots,step,votes)
+  if(!result)return null
+  const witness=votes.filter(e=>e.index===result.index).sort((a,b)=>b.weight-a.weight||b.at-a.at)[0]
+  const pair=(witness.at+1)+' → '+(witness.at+2)
+  const short=words=>{
+    const s=[...words.join(' ')]
+    return s.length<=30?s.join(''):s.slice(0,29).join('')+'…'
+  }
+  const change=witness.change
+  const reason=change?'From '+pair+' · '+short(change.remove)+' → '+short(change.add)+' · keep '+short(change.keep):
+    'After a similar sequence · choices '+pair
+  return Object.freeze({index:result.index,slot:result.slot,reason,kind:witness.kind})
+}
+
+return {historySize,quickText,readQuick,appendQuick,forgetQuick,projectChange,currentIndex,evidence,chooseSlot,quickChoice}
+})()
+
+OB["quick-menu"]=(()=>{
+const {ChoiceMenu,row,back}=OB["choice"]
+const {quickText,readQuick,forgetQuick}=OB["quick"]
+
+class QuickMenu extends ChoiceMenu {
+  constructor(raw=null){
+    super(['close'])
+    this.raw=raw
+    this.home()
+  }
+  get state(){
+    return {...super.state,quick:this.raw}
+  }
+  screen(key,title,note,items,proposed='',review=false){
+    this.prompt={key,title,note,original:'',proposed,review,emphasis:'',line:0,maximum:1}
+    this.items=items.filter(Boolean)
+    this.serial++
+  }
+  end(){this.emit({kind:'close'},()=>this.home())}
+  home(){
+    const exit=()=>this.end()
+    if(this.raw===null){
+      this.screen('consent','Enable Quick choice?',
+        'Keep words from up to eight approved controls in this session. When you list actions, one suggestion can appear after the first group. Every action still needs review.',[
+        back(exit,'Cancel'),row('enable','Enable','Only until disconnect',()=>{
+          this.raw=quickText([]);exit()
+        })
+      ],'',true)
+      return
+    }
+    const again=()=>this.home()
+    const items=readQuick(this.raw).flatMap((words,i)=>{
+      if(!words)return []
+      const text=words.join(' · '),chars=[...text]
+      const show=start=>{
+        const here=()=>show(start)
+        this.screen('memory','Choice '+(i+1),'Only these normalized words are retained. Gaps separate examples.',[
+          start+40<chars.length&&row('next','Next part','',()=>show(start+40)),
+          start>0&&row('previous','Previous part','',()=>show(start-40)),
+          row('remove','Forget this choice','Review first',()=>{
+            this.screen('remove','Forget choice '+(i+1)+'?','Its neighbors will stay separate.',[
+              back(here,'Cancel'),row('forget','Forget permanently','',()=>{
+                this.raw=forgetQuick(this.raw,i);again()
+              })
+            ],text,true)
+          }),back(again)
+        ],chars.slice(start,start+40).join(''))
+      }
+      return [row('choice'+i,(i+1)+' · '+(chars.length>29?chars.slice(0,28).join('')+'…':text),'Inspect or forget',()=>show(0))]
+    })
+    const off=()=>this.screen('stop','Stop Quick choice?','Forget all recent choices and stop keeping new ones.',[
+      back(again,'Cancel'),row('forget','Stop and forget','',()=>{this.raw=null;exit()})
+    ],'',true)
+    this.screen('active','Quick choice is on','Choose an entry to inspect. Waiting or canceling never teaches. This session ends when you disconnect.',[
+      row('stop','Stop and forget','Review first',off),
+      items.length&&row('choices','Recent choices',String(items.length)+' in this session',()=>{
+        this.list('Recent choices','Choose one to inspect or forget.',items,again)
+      }),row('exit','Close','',exit)
+    ])
+  }
+  page(key,title,note,items){this.screen(key,title,note,items)}
+}
+
+return {QuickMenu}
+})()
+
 OB["tool-session"]=(()=>{
 // A short, private lesson. The only outgoing intents are to close, or
 // to inspect one member of the CURRENT screen in a separate host review.
@@ -2453,6 +2668,8 @@ return {demonstrations,captureFormat,visibleLine,collection,loadCollection,Sessi
 OB["mac"]=(()=>{
 // One synchronous data port. The Mac loads this function from its bundled
 // source and passes inputs as JSON arguments. User data never becomes code.
+const {QuickMenu}=OB["quick-menu"]
+const {quickChoice,appendQuick}=OB["quick"]
 const {ToolBook,ToolSession}=OB["tool-session"]
 const {PassageSession}=OB["passage"]
 const {WordSession}=OB["messages"]
@@ -2478,7 +2695,12 @@ function createReader(){
         return JSON.stringify({ok:true,library:collection(saved.filter((_,i)=>i!==m.index))})
       }
       if(m.op==='sample')return JSON.stringify({ok:true,text:demonstrations[0].text})
-      if(m.op==='tools'){
+      if(m.op==='hint')return JSON.stringify({ok:true,hint:quickChoice(m.quick,m.labels,m.paths,m.slots,m.step)})
+      if(m.op==='observed')return JSON.stringify({ok:true,quick:appendQuick(m.quick,m.label)})
+      if(m.op==='quick'){
+        session=null
+        session=new QuickMenu(m.quick??null)
+      }else if(m.op==='tools'){
         session=null
         session=new ToolSession(m.labels,{book:new ToolBook(m.library??null),partial:m.partial===true})
       }else if(m.op==='passage'){

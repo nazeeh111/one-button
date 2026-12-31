@@ -90,6 +90,7 @@ final class Engine {
     var rewriteShelf:RewriteShelf?
     var rewriteSelection:Selection?
     var toolShelf:String?
+    var quickHistory:String?
     var toolsOpen=false
     var recovery:Recovery?
     var draft=""
@@ -351,16 +352,18 @@ final class Engine {
             if rings && area == .controls {
                 e.showRings(RingMap(entries,target),target)
             } else {
-                e.catalog(area.rawValue,entries,context:target.app+"."+area.rawValue,note:result.note,target:target)
+                e.catalog(area.rawValue,entries,context:target.app+"."+area.rawValue,note:result.note,target:target,
+                          shortcuts:area == .controls || area == .menus)
             }
         }
     }
 
-    func catalog(_ title:String,_ rows:[Row],context:String,note:String="",target:Target?=nil){
+    func catalog(_ title:String,_ rows:[Row],context:String,note:String="",target:Target?=nil,shortcuts:Bool=false){
         let tree=memory.layout(context:context,keys:rows.map{$0.key},step:clock.step,extra:clock.extra)
-        branch(title,rows,tree,note,target)
+        let suggestion=shortcuts ? quickHint(rows,tree):nil
+        branch(title,rows,tree,note,target,hint:suggestion)
     }
-    func branch(_ title:String,_ items:[Row],_ tree:AccessPlan,_ note:String,_ target:Target?){
+    func branch(_ title:String,_ items:[Row],_ tree:AccessPlan,_ note:String,_ target:Target?,hint:QuickHint?=nil){
         var entries=[Row]()
         for x in tree.isLeaf ? [tree] : tree.children {
             let first=x.span.lowerBound,last=x.span.upperBound-1
@@ -372,7 +375,13 @@ final class Engine {
                 entries.append(Row("range-\(first)-\(last)",label,"square.grid.2x2",detail:detail){e in e.branch(title,items,x,note,target)})
             }
         }
-        let info=tree.span.count<=5 ? note : "Choose a group. "+note
+        var info=tree.span.count<=5 ? note : "Choose a group. "+note
+        if let hint=hint,items.indices.contains(hint.index),hint.slot>0,hint.slot<=entries.count {
+            let original=items[hint.index]
+            entries.insert(Row("quick-pick","Quick · "+original.title,"sparkles",detail:"Suggestion · "+original.detail,
+                               marker:original.marker){e in original.run(e)},at:hint.slot)
+            info="Quick suggestion · "+hint.reason+" · "+note
+        }
         var p=ViewPage("list",title,info.isEmpty ? "Choose one to see its effect.":info,entries+[backRow(),homeRow()],target:target)
         if tree.span.count<=5 {p.emphasis=String(tree.span.count)+" choices"}
         page(p)
@@ -422,6 +431,7 @@ final class Engine {
             inspect=text.count>30 ? text:""
         default:break
         }
+        if case let .use(_,area)=intent,keepsChoice(area) {note+=" · Quick choice on"}
         if !inspect.isEmpty {
             let exact=inspect
             rows.append(Row("inspect","Read in parts","text.magnifyingglass"){e in e.inspect(exact,at:0,target:target)})
@@ -466,6 +476,9 @@ final class Engine {
             e.lastAction=response
             let approved=response.accepted
             if approved {
+                if case let .use(c,area)=intent,e.keepsChoice(area),let prior=e.quickHistory {
+                    e.quickHistory=e.rewriteRuntime?.approved(prior,c.label)
+                }
                 if let context=context {e.memory.note(context:context,key:key)}
                 if e.settings.learning { e.next.observe(Cue(intent)) }
                 if e.recording != nil,let cue=Cue(intent),e.recording!.count<16 {e.recording?.append(cue)}

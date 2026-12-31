@@ -86,4 +86,54 @@ func testControlTools(){
     desk.readBack?(Observation(desk.entries(.controls)))
     verify(e.current.id=="home" && !e.toolsOpen,"late snapshot expires")
     verify(desk.selectionReads==0,"no selection reads")
+    testQuickChoices(core)
+}
+
+private func testQuickChoices(_ core:RewriteRuntime){
+    let d=StudioDesk(),p=Pilot(desk:d),e=p.e
+    e.rewriteRuntime=core
+    d.names=["Arm guitar","Mute guitar","Arm piano","Mute all"]+(4..<23).map{"Other "+String($0)}+["Piano · Mute"]
+    e.home()
+    p.go("my-tools","quick","quick-back")
+    func ask(_ i:Int){
+        p.pick("controls")
+        p.item(i,kind:"control")
+    }
+    ask(0);p.finish()
+    verify(e.quickHistory==nil,"default is no label history")
+    p.go("my-tools","quick","quick-enable")
+    let blank=e.quickHistory
+    verify(blank != nil,"explicit opt in")
+    ask(0);p.pick("cancel");e.home()
+    verify(e.quickHistory==blank,"no learning from cancellation")
+    ask(0);p.finish()
+    ask(1);p.finish()
+    d.appIndex=1;d.revision+=1;e.home()
+    ask(2);p.finish()
+    let example=e.quickHistory!
+    verify(!example.contains("Other") && !example.contains("all"),"keep words from approved controls only")
+    p.pick("menu")
+    verify(e.shown.first?.id != "quick-pick" && e.shown.contains{$0.id=="quick-pick" && $0.title.contains("Piano")},"analogy across applications, same first position")
+    p.pick("quick-pick")
+    verify(e.current.id=="review" && e.shown.first?.id=="cancel" && e.current.note.contains("Piano"),"shortcut opens normal review")
+    p.pick("cancel")
+    verify(e.quickHistory==example,"cancel does not teach")
+    p.item(3,kind:"control")
+    verify(e.current.note.contains("Mute all"),"every command still available")
+    p.go("home","controls","quick-pick")
+    d.names[23]="Mute everyone"
+    p.pick("commit")
+    verify(e.quickHistory==example && !d.chosen.contains("Mute everyone"),"stale action does not change prediction")
+    d.names[23]="Piano · Mute"
+    e.home()
+    p.go("controls","quick-pick")
+    p.finish()
+    verify(d.chosen.last=="Piano · Mute","new combination only on approval")
+    p.go("my-tools","quick","quick-choices","quick-choice1","quick-remove","quick-back","quick-remove","quick-forget")
+    verify(e.quickHistory?.contains("null")==true,"erase without a fictitious transition")
+    p.go("quick-stop","quick-back","quick-stop","quick-forget")
+    verify(e.quickHistory==nil && !e.toolsOpen,"turn prediction off and forget")
+    p.pick("controls")
+    verify(!e.shown.contains{$0.id=="quick-pick"},"disabling removes shortcut")
+    print("Quick choice · \(p.presses) switch movements, consent, analogy, cancellation, override and erasure")
 }

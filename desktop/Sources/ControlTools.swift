@@ -13,10 +13,44 @@ extension Engine {
         rows.append(Row("manage-tools","Inspect or forget","list.bullet",detail:"No app access"){e in
             e.openTools(Observation([]),in:.controls,target:nil)
         })
+        rows.append(Row("quick","Quick choice","sparkles",detail:quickHistory==nil ? "Off":"On · inspect or stop"){e in
+            guard let frame=e.rewriteRuntime?.quickMenu(e.quickHistory) else{e.invalidate("Could not read recent choices.");return}
+            e.toolsOpen=true
+            e.showQuick(frame)
+        })
         rows.append(homeRow())
-        let note=rows.count>2 ? "Teach with action names. Examples follow you between apps until you disconnect." :
+        let note=rows.count>3 ? "Teach with action names. Examples follow you between apps until you disconnect." :
             "No available window here. You can still inspect or forget your examples."
         page(ViewPage("tool-source","My tools",note,rows,target:target))
+    }
+    func keepsChoice(_ area:Area)->Bool {
+        quickHistory != nil && recording==nil && guided==nil && (area == .controls || area == .menus)
+    }
+    func quickHint(_ items:[Row],_ tree:AccessPlan)->QuickHint? {
+        guard let raw=quickHistory,recording==nil,guided==nil else{return nil}
+        return rewriteRuntime?.hint(raw,items.map{$0.title},tree:tree,step:clock.step,extra:clock.extra)
+    }
+    private func showQuick(_ frame:RewriteFrame){
+        guard toolsOpen else{return}
+        quickHistory=frame.quick
+        if frame.effect != nil {
+            home(quickHistory==nil ? "Quick choice is off.":"Quick choice on. Use Controls or Menus.")
+            return
+        }
+        let serial=frame.serial
+        let rows=frame.items.map{v in
+            Row("quick-"+v.id,v.title,"chevron.right",detail:v.detail){e in
+                guard e.current.id=="quick-options",e.toolsOpen,let next=e.rewriteRuntime?.pick(v.id,serial)
+                    else{e.invalidate("Check Quick choice again.");return}
+                e.showQuick(next)
+            }
+        }
+        var p=ViewPage("quick-options",frame.title,frame.note,rows)
+        p.isReview=frame.review
+        if !frame.proposed.isEmpty {
+            p.draft=frame.proposed;p.messageText=frame.proposed;p.messageLabel=frame.title
+        }
+        page(p,replace:current.id=="quick-options")
     }
     func openTools(_ observation:Observation,in area:Area,target:Target?){
         let items=Array(observation.items.prefix(256))

@@ -69,6 +69,13 @@ struct RewriteFrame: Decodable {
     let review:Bool
     let words:Bool?
     let tools:String?
+    let quick:String?
+}
+struct QuickHint:Decodable {
+    let index:Int
+    let slot:Int
+    let reason:String
+    let kind:String
 }
 extension ViewPage {
     mutating func wording(_ frame:RewriteFrame){
@@ -95,6 +102,8 @@ private struct RewriteReply:Decodable {
     let library:String?
     let text:String?
     let catalog:[[String]]?
+    let hint:QuickHint?
+    let quick:String?
 }
 
 // A private interpreter, with no native callbacks or access to host APIs.
@@ -125,6 +134,22 @@ final class RewriteRuntime {
         guard shelf.personal else{return nil}
         return call(["op":"words","text":text,"library":shelf.value,"temporary":shelf.temporary,
                      "protected":shelf.protected,"writing":writer,"voice":voice])?.frame
+    }
+    func quickMenu(_ stored:String?)->RewriteFrame?{
+        var packet:[String:Any]=["op":"quick"]
+        if let value=stored {packet["quick"]=value}
+        return call(packet)?.frame
+    }
+    func approved(_ stored:String,_ label:String)->String?{
+        call(["op":"observed","quick":stored,"label":label])?.quick
+    }
+    func hint(_ stored:String,_ labels:[String],tree:AccessPlan,step:Int,extra:Int)->QuickHint?{
+        guard labels.count>5,labels.count<=256,tree.children.count>0 else{return nil}
+        let timing=tree.paths(step:step,extra:extra)
+        guard timing.count==labels.count else{return nil}
+        let paths=timing.indices.map{[tree.path(to:$0).first ?? -1,timing[$0].ms]}
+        let slots=tree.children.indices.map{AccessPlan.selectCost($0+1,step,extra)}
+        return call(["op":"hint","quick":stored,"labels":labels,"paths":paths,"slots":slots,"step":step])?.hint
     }
     func openTools(_ labels:[String],library:String?,partial:Bool)->RewriteFrame?{
         var packet:[String:Any]=["op":"tools","labels":labels,"partial":partial]
