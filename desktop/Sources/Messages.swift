@@ -80,6 +80,8 @@ extension Engine {
                 clock.stop()
                 let stop=Row("stop","Stop speaking","stop.fill"){e in e.finishVoice(false)}
                 var p=ViewPage("saying","Speaking","Press the switch once to stop.",[stop],target:t)
+                p.messageLabel="Speaking"
+                p.messageText=words
                 p.draft=String(words.prefix(60))
                 page(p,replace:true)
                 let version=ticket
@@ -105,12 +107,13 @@ extension Engine {
                 if let f=e.rewriteRuntime?.pick(entry.id,frame.serial){e.wordPage(f,t)}
                 else{e.closeWords();e.pop();e.status="Check the current message.";e.display?()}
             }
+            item.messagePreview=entry.draft
             if let sample=entry.draft {item.preview=String(sample.prefix(80))+(sample.count>80 ? "…":"")}
             return item
         }
         var p=ViewPage("words",frame.title,frame.note,rows,target:t)
         p.isReview=frame.review
-        p.largeMessage=frame.key=="large"
+        p.wording(frame)
         if frame.key=="writing" || frame.key=="groupsInput" || frame.key=="letters" {p.draft=String(frame.proposed.suffix(52))}
         else if !frame.proposed.isEmpty || frame.items.contains(where:{$0.draft != nil}) {
             let preview=frame.proposed.isEmpty ? "Choose a message or write a new one.":frame.proposed

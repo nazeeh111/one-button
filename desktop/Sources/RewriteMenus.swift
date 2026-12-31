@@ -133,6 +133,7 @@ extension Engine {
                 }
                 e.rewritePage(frame)
             }
+            if view.words==true {row.messagePreview=item.draft}
             if let draft=item.draft {
                 row.preview=view.words==true ? String(draft.prefix(74))+(draft.count>74 ? "…":"") :
                     String(view.original.prefix(34))+"   →   "+String(draft.prefix(42))
@@ -141,6 +142,7 @@ extension Engine {
         }
         var p=ViewPage("rewrite-editor",view.title,view.note,rows,target:s.target)
         p.isReview=view.review
+        p.wording(view)
         let line=view.original.replacingOccurrences(of:"\t",with:"⇥")
         let next=view.proposed.replacingOccurrences(of:"\t",with:"⇥")
         let short=String(line.prefix(38))+(line.count>38 ? "…":"")

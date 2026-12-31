@@ -15,6 +15,7 @@ final class Bar:Plane {
     private let speaker=AVSpeechSynthesizer()
     private var noteHeight:CGFloat=0
     private var draftHeight:CGFloat=0
+    var separateMessage=false
     var compact=false
     var heightLimit:CGFloat?=nil
     private var previousHeight:CGFloat=0
@@ -53,7 +54,8 @@ final class Bar:Plane {
         tileHeight=big ? 64:56
         let extra=page.note.count>88 || page.id=="teach"
         noteHeight=extra ? 38:20
-        draftHeight=page.draft==nil ? 0:page.largeMessage ? 184:46
+        let available=max(142,min(380,(heightLimit ?? 510)-(64+noteHeight+CGFloat(currentRows)*(tileHeight+6))))
+        draftHeight=(page.draft==nil || separateMessage) ? 0:page.largeMessage ? available:46
         topHeight=52+noteHeight+draftHeight
         if let limit=heightLimit,currentRows>0 {
             tileHeight=min(tileHeight,max(44,floor((limit-topHeight-12)/CGFloat(currentRows))-6))
@@ -138,13 +140,18 @@ final class Bar:Plane {
         Ink.text(p.title,NSRect(x:52,y:12,width:bounds.width*0.51-56,height:27),size:19,weight:.semibold)
         let info=p.note
         Ink.text(info,NSRect(x:17,y:43,width:bounds.width-34,height:noteHeight),size:14,color:p.isReview ? Ink.amber : Ink.muted,wrap:true)
-        if let text=e.lit?.preview ?? p.draft {
+        if draftHeight>0,let text=e.lit?.preview ?? p.draft {
             let area=NSRect(x:15,y:46+noteHeight,width:bounds.width-30,height:draftHeight-7)
+            if p.largeMessage {
+                Ink.card(area,MessagePanel.paper,radius:9)
+                MessagePanel.drawText(text,in:area.insetBy(dx:18,dy:12),maximum:110)
+                return
+            }
             Ink.card(area,Ink.panel,radius:7)
             let value=text.isEmpty ? "Choose a letter or a word ending" :
                 p.id=="writer" && text.count>40 ? "…"+String(text.suffix(40)) : text
-            Ink.text(value,area.insetBy(dx:10,dy:8),size:p.largeMessage ? 28:17,weight:.medium,
-                     color:text.isEmpty ? Ink.muted:.white,wrap:p.largeMessage)
+            Ink.text(value,area.insetBy(dx:10,dy:8),size:17,weight:.medium,
+                     color:text.isEmpty ? Ink.muted:.white)
         }
     }
     override func mouseDown(with event:NSEvent){

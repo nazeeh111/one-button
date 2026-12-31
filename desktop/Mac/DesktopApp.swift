@@ -374,6 +374,8 @@ final class SetupWindow:NSWindow {
         layingOut=true
         defer {layingOut=false}
         bar.compact=parked
+        let board=armed ? nil:MessagePanel(engine.current,highlighted:engine.lit)
+        bar.separateMessage=board != nil
         if !armed,let content=setupWindow.contentView {
             let w=content.bounds.width-32
             bar.heightLimit=hero ? nil:min(content.bounds.height-258,engine.settings.large ? 408:370)
@@ -384,11 +386,13 @@ final class SetupWindow:NSWindow {
             bar.frame=NSRect(x:16,y:top ? content.bounds.height-h-14:15,width:w,height:h)
             bar.refresh(width:w)
             let viewRect=NSRect(x:16,y:top ? 15:reserved+29,width:w,height:space)
-            practiceView.frame=viewRect
+            // An editing sheet can use the free space. The underlying
+            // practice target must keep exactly the same screen coordinates.
+            practiceView.frame=board==nil ? viewRect:NSRect(x:16,y:top ? 15:h+29,width:w,height:max(100,content.bounds.height-h-51))
             let prior=sandbox.rect
             let newRect=Geometry.screen(setupWindow.convertToScreen(viewRect))
             sandbox.rect=newRect
-            practiceView.configure(sandbox,hero:hero,granted:seenPermission)
+            practiceView.configure(sandbox,hero:hero,granted:seenPermission,message:board)
             overlayLocal.frame=viewRect
             overlayLocal.origin=Point(newRect.x,newRect.y)
             overlayLocal.viewPage=engine.current

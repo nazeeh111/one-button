@@ -1,6 +1,8 @@
 import Foundation
+import Cocoa
 
 func testMessages()throws{
+    try testMessagePanel()
     let url=URL(fileURLWithPath:"desktop/Web/rewrite.js")
     guard let core=RewriteRuntime(bundled:url) else{
         verify(false,"message runtime");return
@@ -112,4 +114,37 @@ func testMessages()throws{
     p.go("extras","unwrite")
     verify(e.draft=="Light the sea","undo restores entire preceding draft")
     print("Messages · \(p.presses) switch movements, linked wording, voice interruption and approval separated")
+}
+
+private func testMessagePanel()throws{
+    // The greeting must disappear once somebody chooses to show a message.
+    let home=ViewPage("welcome","Hello","",[])
+    verify(MessagePanel(home,highlighted:nil)==nil,"no message before choosing")
+    var choice=Row("suggest","suggested","pencil"){_ in}
+    choice.messagePreview="a proposed name"
+    var p=ViewPage("words","My words","",[choice])
+    p.messageText="zivra"
+    let draft=MessagePanel(p,highlighted:choice)
+    verify(draft?.value=="zivra" && draft?.alternate==choice.messagePreview,"separate proposed spelling")
+    verify(draft?.announcement.contains("If chosen.")==true,"accessible prediction marked")
+    p.largeMessage=true
+    let shown=MessagePanel(p,highlighted:choice)
+    verify(shown?.announcement=="zivra" && shown?.alternate==nil && shown?.reserve==false,"only the approved display text")
+    let area=NSRect(x:0,y:0,width:950,height:430)
+    let (_,_,pointSize)=MessagePanel.layout("zivra",in:area,maximum:168,centered:true)
+    verify(pointSize>=110,"full-size short communication")
+    for w in [480,720,940] {
+        for h in [145,220,400] {
+            let cell=NSRect(x:17,y:12,width:w,height:h)
+            for message in ["zivra",String(repeating:"W",count:54),String(repeating:"木",count:54),String(repeating:"🦋",count:54),
+                            String(repeating:"e\u{301}",count:27),"وقت للحديث", "i need to stop. i will return later."] {
+                let (rich,rect,_)=MessagePanel.layout(message,in:cell,maximum:168,centered:true)
+                let size=NSSize(width:w,height:100_000)
+                let drawn=rich.boundingRect(with:size,options:[.usesLineFragmentOrigin,.usesFontLeading])
+                verify(rich.string.utf16.elementsEqual(message.utf16) && cell.contains(rect),"exact communication in its frame")
+                verify(drawn.width<=rect.width+1 && drawn.height<=rect.height+1,"fit all message glyphs")
+            }
+        }
+    }
+    print("Communication display · full words in 63 measured layouts, right-to-left, wide, combining and emoji text")
 }

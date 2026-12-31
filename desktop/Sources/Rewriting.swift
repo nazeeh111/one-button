@@ -67,6 +67,25 @@ struct RewriteFrame: Decodable {
     let review:Bool
     let words:Bool?
 }
+extension ViewPage {
+    mutating func wording(_ frame:RewriteFrame){
+        guard frame.words==true else{return}
+        let text=frame.proposed
+        switch frame.key {
+        case "large":largeMessage=true
+        case "writing","groupsInput","letters":messageLabel="Writing"
+        case "read","sample","personal":messageLabel=frame.title
+        case "scope","pair","revision","individual":messageLabel="Preview"
+        case "words":messageLabel="My words"
+        default:if frame.review {messageLabel="Review"}
+        }
+        if text.isEmpty {
+            messageText=frame.key=="words" ? "Choose a message or write your own.":frame.title
+        }else if messageLabel=="Writing",text.count>160 {
+            messageText="…"+String(text.suffix(160))
+        }else {messageText=text}
+    }
+}
 private struct RewriteReply:Decodable {
     let ok:Bool
     let frame:RewriteFrame?

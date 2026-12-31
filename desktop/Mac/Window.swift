@@ -5,6 +5,7 @@ final class PracticeView:Plane {
     var onSelect:((Int)->Void)?
     var hero=true
     var granted=false
+    private var messagePanel:MessagePanel?
     var level=0
     let advice=NSTextField(labelWithString:"")
     let titles=["Write a note","Calculate a total","Move the light","Read a story"]
@@ -43,9 +44,15 @@ final class PracticeView:Plane {
         addSubview(advice)
     }
     required init?(coder:NSCoder){fatalError("Not loaded from a nib")}
-    func configure(_ d:Practice,hero:Bool,granted:Bool) {
+    func configure(_ d:Practice,hero:Bool,granted:Bool,message:MessagePanel?=nil) {
         desk=d;self.hero=hero;self.granted=granted
-        advice.isHidden=hero
+        messagePanel=message
+        advice.isHidden=hero || message != nil
+        if let sheet=message {
+            setAccessibilityLabel(sheet.announcement)
+            needsDisplay=true
+            return
+        }
         if !hero {
             if d.appIndex==0,d.selected {
                 let n=d.text.split(omittingEmptySubsequences:false,whereSeparator:{$0.isNewline}).count
@@ -61,6 +68,7 @@ final class PracticeView:Plane {
         needsDisplay=true
     }
     override func draw(_ dirtyRect:NSRect) {
+        if let message=messagePanel {message.draw(bounds);return}
         Ink.card(bounds,Ink.panel,radius:17,edge:Ink.line)
         if hero { welcome();return }
         guard let d=desk else{return}
@@ -126,7 +134,7 @@ final class PracticeView:Plane {
     }
     override func mouseDown(with event:NSEvent){
         let pt=convert(event.locationInWindow,from:nil)
-        guard !hero,let d=desk else{return}
+        guard messagePanel==nil,!hero,let d=desk else{return}
         let p=Point(d.rect.x+Int(pt.x),d.rect.y+Int(pt.y))
         if let i=d.controlFrames(.controls).firstIndex(where:{$0.contains(p)}) {
             d.button(d.controlTitles(.controls)[i])
