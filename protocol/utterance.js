@@ -89,10 +89,11 @@ export class WordDraft{
     this.groups=partition(this.family)
     this.base=at
     this.row=this.family.rows[at]
+    this.origin=this.row
+    this.operations=Object.freeze([])
     this.past=[]
     this.future=[]
     this.generation=0
-    this.pending=null
   }
   get text(){return this.row.join('')}
   get original(){return this.family.rows[this.base].join('')}
@@ -127,22 +128,64 @@ export class WordDraft{
     return Object.freeze({row:Object.freeze(row),mask,selected:Object.freeze(selected),old:this.text,text,generation,
       allowed:validRow(row,this.row.length)&&this.row[k]!==value})
   }
-  apply(k,value,mask,generation){
-    const p=this.preview(k,value,mask,generation)
-    insist(p.allowed,'Choose a change that leaves a nonempty message within the limit.')
-    this.past.push(this.row)
+  snapshot(){return {row:this.row,origin:this.origin,operations:this.operations}}
+  record(operations,p){
+    insist(p.allowed,'Choose a different result that fits the message.')
+    this.past.push(this.snapshot())
     if(this.past.length>wordLimits.history)this.past.shift()
+    if(operations.length>wordLimits.history){
+      const first=operations.shift()
+      const seed=this.origin.slice()
+      for(const j of first.selected)seed[j]=first.value
+      this.origin=Object.freeze(seed)
+    }
+    this.operations=Object.freeze(operations)
     this.row=p.row
     this.future=[]
     this.generation++
     return p.text
   }
+  apply(k,value,mask,generation){
+    const p=this.preview(k,value,mask,generation)
+    const op=Object.freeze({...this.scope(k),before:this.row[k],value,mask,selected:p.selected})
+    return this.record([...this.operations,op],p)
+  }
+  later(i){
+    insist(index(i,this.operations.length),'Select an earlier change.')
+    return new Set(this.operations.slice(i+1).flatMap(op=>op.selected))
+  }
+  previewRevision(i,mask,generation,value){
+    this.check(generation)
+    insist(index(i,this.operations.length),'Select an earlier change.')
+    const op=this.operations[i]
+    if(value===undefined)value=op.value
+    insist(plainWords(value,wordLimits.size,true),'Choose a short, printable replacement.')
+    insist(typeof mask==='string'&&mask.length===op.matches.length&&!/[^01]/.test(mask),'Check the new group.')
+    const selected=Object.freeze([op.anchor,...op.matches.filter((_,j)=>mask[j]==='1')].sort((a,b)=>a-b))
+    const revised=Object.freeze({...op,mask,selected,value})
+    const row=this.origin.slice()
+    for(const [j,e] of this.operations.entries()){
+      const chosen=j===i?revised:e
+      for(const k of chosen.selected)row[k]=chosen.value
+    }
+    const text=row.join('')
+    const locked=this.later(i)
+    const kept=Object.freeze([...new Set([...op.selected,...selected])].filter(k=>locked.has(k)))
+    return Object.freeze({row:Object.freeze(row),old:this.text,text,revised,kept,selected,mask,generation,
+      allowed:validRow(row,this.row.length)&&text!==this.text})
+  }
+  revise(i,mask,generation,value){
+    const p=this.previewRevision(i,mask,generation,value)
+    const next=this.operations.slice()
+    next[i]=p.revised
+    return this.record(next,p)
+  }
   history(back,generation){
     this.check(generation)
     const [from,to]=back?[this.past,this.future]:[this.future,this.past]
     insist(from.length,'No further change in that direction.')
-    to.push(this.row)
-    this.row=from.pop()
+    to.push(this.snapshot())
+    Object.assign(this,from.pop())
     this.generation++
     return this.text
   }

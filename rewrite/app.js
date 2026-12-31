@@ -46,7 +46,7 @@ export function preview(pad,p,lit){
     const future=lit?.view?.draft
     const updated=future??f.proposed
     const base=f.parts?f.parts.join(''):f.original
-    const editing=['writing','read'].includes(f.key)
+    const editing=['writing','read','large'].includes(f.key)
     const shown=editing?f.proposed:base||updated||'Your words will appear here.'
     return {name:'My words',rows:[{before:shown}],split:false,line:undefined,word:f,shown,
       label:editing?f.title:future!==undefined?'If you choose '+lit.label:f.key==='words'?'Private display':'Your wording',
@@ -239,7 +239,7 @@ export function mount(){
       rest?'Paused. Press once for slower options.':'Press Space or the button to start. Press again to choose.')
     text('privacy',pad.shelf.protected?'Saved library protected':pad.shelf.store?'Text stays in this tab · Saved rules stay in this browser':'Text and rules stay in this tab')
     if(editor.prefs.click)text('hint',running?'Click anywhere to choose. Wait to rest.':'Click anywhere to start or resume.')
-    if(p.view.message)text('privacy',editor.messageShelf?.protected?'Saved words protected':editor.messageShelf?.store?'Saved messages contain full wording':'Messages in this tab only')
+    if(p.view.message)text('privacy',p.view.protected?'Saved words protected':p.view.temporary?'Messages in this tab only':'Saved messages contain full wording')
     const full=[p.title,p.toast||p.lead,p.view.passage,p.view.message?.proposed,p.view.frame?.original,p.view.frame?.proposed].filter(Boolean).join('. ').replace(/([.?!])\. /g,'$1 ')
     const spoken=lit?[lit.label,lit.hint].filter(Boolean).join('. '):rest?'Paused. Press once to resume.':''
     text('notice',[kind==='page'?full:'',spoken].filter(Boolean).join('. '))
@@ -329,7 +329,7 @@ export function mount(){
     pause()
     chooseFile(e.clipboardData.getData('text/plain'),false,drive.serial)
   })
-  if(params.has('words'))editor.words()
+  if(params.has('words')||params.has('messages'))editor.words()
   else editor.home(pad.shelf.protected?'Existing library protected. Your text remains available.':'')
   if(location.protocol==='https:'&&location.hostname==='nazeeh111.github.io'&&location.pathname==='/one-button/rewrite.html'){
     const l=element('link')

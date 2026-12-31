@@ -511,10 +511,11 @@ class WordDraft{
     this.groups=partition(this.family)
     this.base=at
     this.row=this.family.rows[at]
+    this.origin=this.row
+    this.operations=Object.freeze([])
     this.past=[]
     this.future=[]
     this.generation=0
-    this.pending=null
   }
   get text(){return this.row.join('')}
   get original(){return this.family.rows[this.base].join('')}
@@ -549,22 +550,64 @@ class WordDraft{
     return Object.freeze({row:Object.freeze(row),mask,selected:Object.freeze(selected),old:this.text,text,generation,
       allowed:validRow(row,this.row.length)&&this.row[k]!==value})
   }
-  apply(k,value,mask,generation){
-    const p=this.preview(k,value,mask,generation)
-    insist(p.allowed,'Choose a change that leaves a nonempty message within the limit.')
-    this.past.push(this.row)
+  snapshot(){return {row:this.row,origin:this.origin,operations:this.operations}}
+  record(operations,p){
+    insist(p.allowed,'Choose a different result that fits the message.')
+    this.past.push(this.snapshot())
     if(this.past.length>wordLimits.history)this.past.shift()
+    if(operations.length>wordLimits.history){
+      const first=operations.shift()
+      const seed=this.origin.slice()
+      for(const j of first.selected)seed[j]=first.value
+      this.origin=Object.freeze(seed)
+    }
+    this.operations=Object.freeze(operations)
     this.row=p.row
     this.future=[]
     this.generation++
     return p.text
   }
+  apply(k,value,mask,generation){
+    const p=this.preview(k,value,mask,generation)
+    const op=Object.freeze({...this.scope(k),before:this.row[k],value,mask,selected:p.selected})
+    return this.record([...this.operations,op],p)
+  }
+  later(i){
+    insist(index(i,this.operations.length),'Select an earlier change.')
+    return new Set(this.operations.slice(i+1).flatMap(op=>op.selected))
+  }
+  previewRevision(i,mask,generation,value){
+    this.check(generation)
+    insist(index(i,this.operations.length),'Select an earlier change.')
+    const op=this.operations[i]
+    if(value===undefined)value=op.value
+    insist(plainWords(value,wordLimits.size,true),'Choose a short, printable replacement.')
+    insist(typeof mask==='string'&&mask.length===op.matches.length&&!/[^01]/.test(mask),'Check the new group.')
+    const selected=Object.freeze([op.anchor,...op.matches.filter((_,j)=>mask[j]==='1')].sort((a,b)=>a-b))
+    const revised=Object.freeze({...op,mask,selected,value})
+    const row=this.origin.slice()
+    for(const [j,e] of this.operations.entries()){
+      const chosen=j===i?revised:e
+      for(const k of chosen.selected)row[k]=chosen.value
+    }
+    const text=row.join('')
+    const locked=this.later(i)
+    const kept=Object.freeze([...new Set([...op.selected,...selected])].filter(k=>locked.has(k)))
+    return Object.freeze({row:Object.freeze(row),old:this.text,text,revised,kept,selected,mask,generation,
+      allowed:validRow(row,this.row.length)&&text!==this.text})
+  }
+  revise(i,mask,generation,value){
+    const p=this.previewRevision(i,mask,generation,value)
+    const next=this.operations.slice()
+    next[i]=p.revised
+    return this.record(next,p)
+  }
   history(back,generation){
     this.check(generation)
     const [from,to]=back?[this.past,this.future]:[this.future,this.past]
     insist(from.length,'No further change in that direction.')
-    to.push(this.row)
-    this.row=from.pop()
+    to.push(this.snapshot())
+    Object.assign(this,from.pop())
     this.generation++
     return this.text
   }
@@ -597,7 +640,7 @@ function spellText(host,validText,title,original,cap,save,leave,allowEmpty=false
   const hex=s=>{
     const n=s?parseInt(s,16):0
     const ch=n<=0x10ffff?String.fromCodePoint(n):''
-    const allowed=!!ch&&validText(ch,1,true)
+    const allowed=!!ch&&validText(ch,ch.length,true)
     host.show('Unicode · U+'+s,'Enter up to six hexadecimal digits. Control characters are excluded.',[
       allowed&&item('keep','Add '+ch,'U+'+s,()=>insert(ch)),
       ...(s.length===6?[]:['012345','6789ab','cdef'].map((g,i)=>item('hex'+i,g,'',()=>chars(g,c=>hex(s+c),()=>hex(s),'U+'+s)))),
@@ -689,10 +732,12 @@ const actions=['close','useWords','keepWords','forgetWords','exportWords','speak
 // send, open another app, or receive a global keystroke. Those are separate
 // decisions made in a trusted host after the corresponding visible review.
 class WordSession extends ChoiceMenu{
-  constructor({source='',library=[],limit=512,destination='',voice=false,portable=false,temporary=true,protected:locked=false,initial=null}={}){
+  constructor({source='',library=[],limit=512,destination='',voice=false,portable=false,temporary=true,protected:locked=false,initial=null,repairs=true}={}){
     super(actions)
     insist(Number.isInteger(limit)&&limit>=1&&limit<=wordLimits.size,'Check the message limit.')
     this.limit=limit
+    this.repairs=repairs
+    this.individual=false
     this.source=plainWords(source,limit)?source:''
     this.destination=destination
     this.voice=voice
@@ -796,6 +841,7 @@ class WordSession extends ChoiceMenu{
     const note=(d.seen>=0?asLabel(d.family.rows):d.changed.length+' parts changed')+'. '+(this.text.length>this.limit?
       'Shorten this message to use it here.':'Only a saved example will affect future suggestions.')
     this.page('message','Your message',note,[
+      this.repairs&&d.operations.at(-1)?.matches.length&&row('fix','Change that group','Keep the replacement word',()=>this.reopen(d.operations.length-1,again)),
       row('change','Change a word','Keep the rest of the sentence',()=>this.positions(false)),
       this.destination&&this.text.length<=this.limit&&row('use','Use this message',this.destination,()=>this.confirmText('useWords')),
       row('show','Show large text','Choose Close to return',()=>this.large(again)),
@@ -826,6 +872,12 @@ class WordSession extends ChoiceMenu{
     const d=this.draft
     const start=s=>this.begin(s)
     this.page('more','Edit & inspect','Every word and the spaces between them can change.',[
+      this.repairs&&d.operations.length&&row('history','Earlier changes','Keep later decisions',()=>this.history(again)),
+      this.repairs&&row('individual',this.individual?'Suggest groups':'Ask one at a time',this.individual?'Use compatible examples':'Fixed order for each word',()=>{
+        this.individual=!this.individual
+        this.toast=this.individual?'Each other occurrence will be asked separately.':'The first group reflects your examples.'
+        again()
+      }),
       row('read','Read exact text','In short parts',()=>this.read(this.text,again)),
       row('gaps','Spaces & punctuation','Also add text between words',()=>this.positions(true)),
       row('links','Inspect word links','Where examples differ',()=>this.links(again)),
@@ -962,34 +1014,86 @@ class WordSession extends ChoiceMenu{
     const again=()=>this.links(exit)
     this.list('Word links','Choose a word to see the examples behind the suggestion.',options,exit)
   }
-  startScope(k,value,exit){
-    const d=this.draft,q=d.scope(k)
+  history(exit){
+    const d=this.draft
+    const again=()=>this.history(exit)
+    const records=d.operations.map((op,i)=>row('edit'+i,(i+1)+' · '+slotName(op.anchor),valueName(op.before)+' → '+valueName(op.value),()=>this.revision(i,again)))
+    this.list('Earlier changes','Most recent first. Change one decision without replaying later ones.',records.reverse(),exit)
+  }
+  revision(i,exit){
+    const d=this.draft,op=d.operations[i],g=d.generation
+    const again=()=>this.revision(i,exit)
+    const held=d.later(i)
+    const fixed=[op.anchor,...op.matches].filter(j=>held.has(j)).length
+    const note=fixed?fixed+' of these positions have later edits. Those later words stay.':'Keep every later edit. Undo restores this draft.'
+    const replace=value=>{
+      const p=d.previewRevision(i,op.mask,g,value)
+      if(!p.allowed)return this.page('unchanged','No available change','Choose another value. Check later edits and total length.',[back(again)])
+      const yes=()=>{d.revise(i,op.mask,g,value);this.edit()}
+      const show=()=>this.page('check','Update this earlier change?',note,[
+        back(again,'Cancel'),row('read','Read full result','',()=>this.read(p.text,show)),
+        row('update','Use this wording','Only in this draft',yes)
+      ],{review:true,original:d.text,proposed:p.text,parts:p.row})
+      show()
+    }
+    this.page('revision','Change '+(i+1)+' · '+slotName(op.anchor),note,[
+      op.matches.length&&row('where','Choose where again','Keep the replacement',()=>this.reopen(i,again)),
+      row('spell','Change the replacement','Keep its group',()=>this.spell('Edit replacement',op.value,replace,again)),
+      row('read','Read this change','Before and after',()=>this.read(literal(op.before)+' → '+literal(op.value),again)),
+      back(exit)
+    ],{selected:op.selected,position:op.anchor})
+  }
+  reopen(i,exit){
+    const op=this.draft.operations[i]
+    this.startScope(op.anchor,op.value,exit,i)
+  }
+  startScope(k,value,exit,revision=-1){
+    const d=this.draft,editing=revision>=0
+    const q=editing?d.operations[revision]:d.scope(k),at=d.generation
     const n=q.matches.length
+    const variant=bits=>editing?d.previewRevision(revision,bits,at):d.preview(k,value,bits,at)
     const apply=bits=>{
-      const p=d.preview(k,value,bits,q.generation)
-      if(!p.allowed)return this.page('invalid','Check this change','Make a different change and keep the entire message within 512 units.',[back(exit)])
-      d.apply(k,value,bits,q.generation)
+      const p=variant(bits)
+      if(editing&&bits===q.mask)return exit()
+      if(!p.allowed)return this.page('invalid','Check this change','Check the 512-unit limit, empty wording and any later edits that take priority.',[back(exit)])
+      if(editing)d.revise(revision,bits,at)
+      else d.apply(k,value,bits,at)
       this.edit()
     }
     if(!n)return apply('')
-    const variant=bits=>d.preview(k,value,bits,q.generation)
-    const note='Change '+valueName(d.row[k])+' to '+valueName(value)+'. The preview includes the selected word.'
+    const note=editing?'Revise where '+valueName(value)+' goes. Any later edits take priority.':
+      'Change '+valueName(d.row[k])+' to '+valueName(value)+'. The preview includes the selected word.'
     const titleFor=bits=>bits===q.proposal&&bits.includes('1')&&bits.includes('0')?'Likely group':
       !bits.includes('1')?'Only here':!bits.includes('0')?'All matches':'Selected words'
     const opt=(bits,id)=>{
       const p=variant(bits)
       return row(id,titleFor(bits),'Words '+address(p.selected),()=>apply(bits),{draft:p.text})
     }
-    const again=()=>this.page('scope','Which words follow?',note,[
+    const invert=[...q.proposal].map(b=>b==='1'?'0':'1').join('')
+    const inverseOffered=this.repairs&&q.proposal.includes('0')&&q.proposal.includes('1')
+    const again=()=>this.page('scope',editing?'Change where?':'Which words follow?',note,[
       ...paths(q.proposal).map(r=>r.id==='choose'?row('choose','Choose each','Every combination',()=>pairs('')):
         r.id==='one'?row('one','One exception','Flip a single suggestion',single):opt(r.bits,r.id)),
-      row('read','Read suggestion','No new wording yet',()=>this.read(variant(q.proposal).text,again,'Proposed wording')),
+      inverseOffered&&row('opposite','Reverse the others','Keep the selected word',()=>apply(invert),{draft:variant(invert).text}),
+      row('read','Read suggestion','Preview only',()=>this.read(variant(q.proposal).text,again,'Proposed wording')),
       back(exit)
     ],{proposed:variant(q.proposal).text,position:k,selected:variant(q.proposal).selected})
     const single=()=>this.list('Which one is different?','Toggle an occurrence in the suggested group.',q.matches.map((j,i)=>{
       const bits=toggle(q.proposal,i)
       return row('flip'+i,slotName(j),bits[i]==='1'?'Also change':'Leave alone',()=>apply(bits),{draft:variant(bits).text})
     }),again)
+    const individual=prefix=>{
+      if(prefix.length===n)return apply(prefix)
+      const j=prefix.length,pos=q.matches[j]
+      const options=['0','1'].map(bit=>{
+        const newBits=prefix+bit
+        const shown=newBits.padEnd(n,'0')
+        return row('bit'+bit,bit==='1'?'Change this word':'Leave it alone',slotName(pos),()=>individual(newBits),{draft:variant(shown).text})
+      })
+      this.page('individual',slotName(pos)+' · '+(j+1)+' of '+n,'Words not reached yet stay as written in this preview.',[
+        ...options,j&&row('undo','Previous word','',()=>individual(prefix.slice(0,-1))),back(exit,'Cancel')
+      ],{position:pos,proposed:variant(prefix.padEnd(n,'0')).text})
+    }
     const pairs=prefix=>{
       if(prefix.length===n)return apply(prefix)
       const j=prefix.length
@@ -1007,7 +1111,8 @@ class WordSession extends ChoiceMenu{
         back(again,'Restart scope')
       ],{original:d.text,proposed:preview.text,position:k,selected:positions})
     }
-    again()
+    if(this.individual)individual('')
+    else again()
   }
 }
 

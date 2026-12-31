@@ -9,6 +9,7 @@ import {Conductor} from '../../workshop/conductor.js'
 import {spans} from '../../protocol/utterance.js'
 import {pairChoices} from '../scope.js'
 
+const revised=process.argv.includes('--repairs')
 const scripts=[
   ['direction','blue sky, blue sea, blue moon','gold sky, gold sea, blue moon','gray sky, gray sea, blue moon','gold sky, gold sea, blue moon','gold sky, blue sea, gold moon','gray sky, gold sea, blue moon','let the moth fly.'],
   ['conversation','more time, more light, more space','less time, less light, more space','extra time, extra light, more space','less time, less light, more space','less time, more light, less space','extra time, less light, more space','i want to go home.'],
@@ -18,7 +19,7 @@ class Writer{
   constructor(){
     this.pad=new Pad(demonstrations[0])
     this.time=0
-    this.editor=new Station(this.pad,{changed:p=>this.scan.open(p)})
+    this.editor=new Station(this.pad,{repairs:revised,changed:p=>this.scan.open(p)})
     this.scan=new Conductor(this.editor,()=>this.time)
     this.editor.home()
     this.log=[]
@@ -168,7 +169,7 @@ for(const [name,...targets] of scripts){
   }
 }
 const bytes=all.map(o=>JSON.stringify(o)+'\n').join('')
-const path=new URL('messages.jsonl',import.meta.url)
+const path=new URL(revised?'updated.jsonl':'messages.jsonl',import.meta.url)
 if(process.argv.includes('--write'))writeFileSync(path,bytes,{flag:'wx'})
 else assert.equal(readFileSync(path,'utf8'),bytes,'message trace drift')
 for(const name of scripts.map(row=>row[0]))for(const policy of ['spell','recall','one','together','configured']){

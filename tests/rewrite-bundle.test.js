@@ -9,7 +9,9 @@ const bundle=new Script(html.match(/<script>([\s\S]*?)<\/script>/)[1])
 // Drive the exact offline document by its visible events. The fixture supplies
 // a monotonic clock, browser controls and an event loop. It cannot check font
 // metrics, rendering, native speech or the platform's physical event delivery.
-function pad({temporary=true,existing=null}={}){
+function pad({temporary=true,existing=null,words=false,personal=null,voice=false}={}){
+  const personalStats=[0,0],said=[]
+  let cancels=0
   let now=0,serial=0,storage=existing,reads=0,writes=0
   const frame=new Map()
   function create(localName){
@@ -34,10 +36,21 @@ function pad({temporary=true,existing=null}={}){
   get('columns').append(create('span'),create('span'))
   const document=Object.assign(create('document'),{body:create('body'),getElementById:get,createElement:create})
   const window=Object.assign(create('window'),{localStorage:{
-    getItem(k){assert.equal(k,'one-button.rewrites/1');reads++;return storage},
-    setItem(k,v){assert.equal(k,'one-button.rewrites/1');writes++;storage=v}
+    getItem(k){
+      if(k==='one-button.messages/1'){personalStats[0]++;return personal}
+      assert.equal(k,'one-button.rewrites/1');reads++;return storage
+    },
+    setItem(k,v){
+      if(k==='one-button.messages/1'){personalStats[1]++;personal=v;return}
+      assert.equal(k,'one-button.rewrites/1');writes++;storage=v
+    }
   }})
-  const context={document,window,URLSearchParams,location:{protocol:'file:',search:temporary?'?trial':''},
+  if(voice)window.speechSynthesis={
+    getVoices:()=>[{lang:'en-US',localService:false},{lang:'en-US',localService:true}],
+    cancel:()=>{cancels++},speak:u=>said.push(u)
+  }
+  class SpeechSynthesisUtterance{constructor(text){this.text=text}}
+  const context={document,window,URLSearchParams,SpeechSynthesisUtterance,location:{protocol:'file:',search:words?'?words':temporary?'?trial':''},
     performance:{now:()=>now},requestAnimationFrame:f=>{frame.set(++serial,f);return serial}}
   bundle.runInNewContext(context)
   const advance=ms=>{
@@ -66,7 +79,8 @@ function pad({temporary=true,existing=null}={}){
     }
   }
   return {get,document,window,press,down,up,advance,lit,path,
-    counts:()=>[reads,writes],raw:()=>storage,
+    counts:()=>[reads,writes],raw:()=>storage,personalStats,personal:()=>personal,external:raw=>{personal=raw},
+    said,cancels:()=>cancels,message:()=>get('rows').children[0].children.map(n=>n.textContent).join(''),
     lines:()=>get('rows').children.map(r=>r.children.slice(1).map(v=>v.textContent))}
 }
 test('offline bundle renders two honest partial futures and requires a separate press on the final review',()=>{
@@ -135,4 +149,77 @@ test('late edges across adjacent alternatives do not silently teach the displaye
   assert.equal(w.get('title').textContent,'Line 3 · Part 1')
   w.path('reply1')
   assert.equal(w.get('count').textContent,'60 meanings')
+})
+
+const example='Paint blue beside blue. Leave blue alone.'
+const changed='Paint gold beside gold. Leave blue alone.'
+const initial='example remember confirm change set0 at3 spell letters1 char0 letters2 char2 letters1 char5 letters0 char3 done'
+test('My words actually reopens a mistaken group, shows the resulting text, teaches a contrast and reuses it from the compiled file',()=>{
+  const w=pad({words:true})
+  assert.equal(w.get('title').textContent,'My words')
+  w.path(initial+' suggested')
+  assert.equal(w.message(),'Paint gold beside gold. Leave gold alone.')
+  assert.equal(w.lit().dataset.choice,'fix')
+  w.path('fix choose pair2')
+  assert.equal(w.message(),changed)
+  w.path('show')
+  assert.equal(w.get('rows').children[0].textContent,changed)
+  w.path('hide remember confirm leave saved saved0 use change set0 at3 value0')
+  assert.equal(w.get('original').textContent,changed)
+  w.path('opposite')
+  assert.equal(w.message(),'Paint gold beside blue. Leave gold alone.')
+  w.path('undo change set0 at3 value0 suggested use confirm confirm')
+  assert.equal(w.lines()[0][0],changed)
+  w.path('undo')
+  assert.equal(w.lines()[0][0],'Mina Park / 007')
+  assert.deepEqual(w.counts(),[0,0])
+  assert.deepEqual(w.personalStats,[0,0])
+})
+test('reopening requires consent and sees forgetting in a second tab. Stale writes stop before storage',()=>{
+  const w=pad({temporary:false})
+  w.path('words')
+  assert.deepEqual(w.personalStats,[0,0])
+  w.path('cancel words confirm example remember')
+  assert.deepEqual(w.personalStats,[1,0])
+  w.path('confirm leave exit')
+  assert.deepEqual(w.personalStats,[3,1])
+  const saved=w.personal()
+  assert.equal(JSON.parse(saved).entries[0].rows[0].join(''),example)
+  w.external(null)
+  w.path('words')
+  assert.deepEqual(w.personalStats,[3,1])
+  w.path('confirm')
+  assert.equal(w.lit().dataset.choice,'new')
+  assert.doesNotMatch(w.get('list').textContent,/My messages/)
+  w.path('example remember')
+  w.external(saved)
+  w.path('confirm')
+  assert.equal(w.get('title').textContent,'Check your messages')
+  assert.equal(w.personal(),saved)
+  assert.deepEqual(w.personalStats,[5,1])
+  assert.deepEqual(w.counts(),[1,0])
+})
+test('voice uses an available local service, requires confirmation, stops by switch and ignores a late callback',()=>{
+  const w=pad({words:true,voice:true})
+  w.path('example speak')
+  assert.equal(w.said.length,0)
+  w.path('back speak confirm')
+  assert.equal(w.said.length,1)
+  assert.equal(w.said[0].text,example)
+  assert.equal(w.said[0].voice.localService,true)
+  assert.equal(w.get('speaking').hidden,false)
+  w.advance(610)
+  w.press()
+  assert.equal(w.get('speaking').hidden,true)
+  assert.equal(w.get('said').textContent,'')
+  assert.equal(w.cancels(),1)
+  w.path('speak confirm')
+  w.said[0].onend()
+  assert.equal(w.get('speaking').hidden,false)
+  w.window.listeners.blur()
+  assert.equal(w.get('speaking').hidden,true)
+  assert.equal(w.cancels(),2)
+  w.said[1].onerror()
+  assert.equal(w.get('title').textContent,'Your message')
+  assert.deepEqual(w.personalStats,[0,0])
 })

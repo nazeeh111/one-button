@@ -49,22 +49,27 @@ export class WordShelf{
 export function useMessages(editor,{store=null,source='',destination='',limit=512,initial=null,close,apply}){
   const enter=()=>{
     const version=editor.archive.version
-    const shelf=editor.messageShelf??=new WordShelf(store)
+    // Never reuse a persistent snapshot across openings. It may have been
+    // forgotten or replaced since this view was last shown.
+    const shelf=store?new WordShelf(store):(editor.messageShelf??=new WordShelf())
     const session=new WordSession({source,destination,initial,limit,library:shelf.library,temporary:!shelf.store,
-      protected:shelf.protected,voice:!!editor.io.speakMessage&&editor.io.speech?.(),portable:!!editor.io.personalFile})
+      protected:shelf.protected,repairs:editor.io.repairs!==false,voice:!!editor.io.speakMessage&&editor.io.speech?.(),portable:!!editor.io.personalFile})
     const render=f=>{
       if(version!==editor.archive.version){editor.home();return}
       const command=f.effect
       if(!command){
         const text=f.proposed||'Choose a message or write your own.'
-        const frame={message:f,writing:text,review:f.review}
+        const frame={message:f,writing:text,review:f.review,temporary:!shelf.store,protected:shelf.protected}
         const choices=f.items.map(v=>item(v.id,v.title,v.detail,()=>{
           if(editor.archive.version!==version)return editor.home()
           render(session.choose(v.id,f.serial))
         },v.draft===undefined?null:{writing:v.draft,draft:v.draft}))
         return editor.show(f.title,f.note,choices,frame)
       }
-      const resume=accepted=>render(session.resume(f.serial,accepted))
+      const resume=accepted=>{
+        if(session.serial!==f.serial||editor.archive.version!==version)return
+        render(session.resume(f.serial,accepted))
+      }
       if(command.kind==='close')return close()
       if(command.kind==='useWords'){
         if(!apply||!destination||command.after.length>limit)return resume(false)
@@ -82,7 +87,7 @@ export function useMessages(editor,{store=null,source='',destination='',limit=51
       }
       if(command.kind==='speakWords'){
         return editor.io.speakMessage(command.after,ok=>{
-          if(editor.archive.version!==version)return editor.home()
+          if(editor.archive.version!==version||session.serial!==f.serial)return
           if(!ok)editor.toast='Playback ended or was unavailable. Check the result before repeating.'
           resume(ok)
         })
@@ -91,7 +96,7 @@ export function useMessages(editor,{store=null,source='',destination='',limit=51
     }
     render(session.state)
   }
-  if(!store||editor.messageShelf)return enter()
+  if(!store)return enter()
   editor.confirm('Open My words?','Saved messages contain your full wording. Labels can be visible or spoken. Opening this shelf does not save any new text.',
     'Open My words',enter,close)
 }

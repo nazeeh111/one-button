@@ -29,6 +29,10 @@
       "url": "./workshop.html"
     },
     {
+      "name": "My words",
+      "url": "./rewrite.html?messages"
+    },
+    {
       "name": "Rewrite selected text",
       "url": "./rewrite.html"
     },

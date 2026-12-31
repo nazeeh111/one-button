@@ -21,7 +21,7 @@ export function spellText(host,validText,title,original,cap,save,leave,allowEmpt
   const hex=s=>{
     const n=s?parseInt(s,16):0
     const ch=n<=0x10ffff?String.fromCodePoint(n):''
-    const allowed=!!ch&&validText(ch,1,true)
+    const allowed=!!ch&&validText(ch,ch.length,true)
     host.show('Unicode · U+'+s,'Enter up to six hexadecimal digits. Control characters are excluded.',[
       allowed&&item('keep','Add '+ch,'U+'+s,()=>insert(ch)),
       ...(s.length===6?[]:['012345','6789ab','cdef'].map((g,i)=>item('hex'+i,g,'',()=>chars(g,c=>hex(s+c),()=>hex(s),'U+'+s)))),

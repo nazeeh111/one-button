@@ -2,7 +2,7 @@
 from pathlib import Path
 from collections import defaultdict
 from itertools import groupby
-import json,re
+import json,re,sys
 
 ROOT=Path(__file__).parent
 def need(ok,msg):
@@ -148,7 +148,8 @@ def oracle(actual,base,contrast):
 if __name__=='__main__':
     scripts=[line.split(' | ')[1:] for line in (ROOT/'MESSAGES.md').read_text().splitlines() if line.startswith(('| Direction |','| Conversation |','| Code |'))]
     goals=[[s.removesuffix(' |') for s in script] for script in scripts]
-    rows=[json.loads(s) for s in (ROOT/'messages.jsonl').read_text().splitlines()]
+    file='updated.jsonl' if '--repairs' in sys.argv else 'messages.jsonl'
+    rows=[json.loads(s) for s in (ROOT/file).read_text().splitlines()]
     need(len(goals)==3 and len(rows)==105,'scripts')
     data=defaultdict(list)
     for row in rows:data[row['name'],row['policy']].append(row)
