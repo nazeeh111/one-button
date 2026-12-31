@@ -46,11 +46,11 @@ export function preview(pad,p,lit){
     const future=lit?.view?.draft
     const updated=future??f.proposed
     const base=f.parts?f.parts.join(''):f.original
-    const editing=['writing','read','large'].includes(f.key)
+    const editing=['writing','read','large'].includes(f.key)||!!f.groups
     const shown=editing?f.proposed:base||updated||'Your words will appear here.'
     return {name:'My words',rows:[{before:shown}],split:false,line:undefined,word:f,shown,
-      label:editing?f.title:future!==undefined?'If you choose '+lit.label:f.key==='words'?'Private display':'Your wording',
-      left:editing?'':updated&&base!==updated?updated:f.original!==base?f.original:'Choose a word to change it.',
+      label:f.groups?(future?'If you choose this':'Letter groups in order'):editing?f.title:future!==undefined?'If you choose '+lit.label:f.key==='words'?'Private display':'Your wording',
+      left:f.groups?future??f.note:editing?'':updated&&base!==updated?updated:f.original!==base?f.original:'Choose a word to change it.',
       right:'',count:0}
   }
   let line=lit?.view?.line??v.line??f?.line
@@ -167,7 +167,18 @@ export function mount(){
     })
     if(words){
       const body=element('div',undefined,'message')
-      if(words.parts&&words.key!=='large'&&words.key!=='read'&&words.key!=='writing'){
+      if(words.groups){
+        const {cells,pins,position,text:base}=words.groups
+        body.append(element('bdi',base,'written'))
+        const sequence=element('div',undefined,'letter-strip')
+        cells.forEach((s,k)=>{
+          const chip=element('span',s,'letter-place'+(pins[k]!=='.'?' chosen':'')+(k===position?' marked':''))
+          chip.dataset.number=String(k+1)
+          sequence.append(chip)
+        })
+        const empty=element('span','Choose a group for your first letter.','letter-hint')
+        body.append(cells.length?sequence:base?element('span','▏'):empty)
+      }else if(words.parts&&words.key!=='large'&&words.key!=='read'&&words.key!=='writing'){
         words.parts.forEach((s,k)=>{
           const token=element('span',s||'')
           if(k%2===1){
@@ -181,7 +192,7 @@ export function mount(){
       }else body.textContent=view.shown
       scroller.replaceChildren(body)
     }else scroller.replaceChildren(...entries)
-    scroller.scrollTop=words?.key==='writing'?scroller.scrollHeight:oldTop
+    scroller.scrollTop=words?.key==='writing'||words?.groups?scroller.scrollHeight:oldTop
     if(view.line!==undefined)reveal(scroller,entries[view.line])
     const compare=by('compare')
     compare.scrollTop=p.view.writing!==undefined||p.view.frame?.key==='writing'?compare.scrollHeight:0

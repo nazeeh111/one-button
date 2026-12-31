@@ -1,3 +1,4 @@
+import {writeGroups} from './group-entry.js'
 import {ChoiceMenu,row,back} from '../protocol/choice.js'
 import {wordLimits,plainWords,WordDraft,startFamily,checkFamily,partition,inspectLink,slotName,wordNumber,forgetExample,messages,readMessages} from '../protocol/utterance.js'
 import {range,insist} from '../protocol/rewrite.js'
@@ -19,12 +20,13 @@ const actions=['close','useWords','keepWords','forgetWords','exportWords','speak
 // send, open another app, or receive a global keystroke. Those are separate
 // decisions made in a trusted host after the corresponding visible review.
 export class WordSession extends ChoiceMenu{
-  constructor({source='',library=[],limit=512,destination='',voice=false,portable=false,temporary=true,protected:locked=false,initial=null,repairs=true}={}){
+  constructor({source='',library=[],limit=512,destination='',voice=false,portable=false,temporary=true,protected:locked=false,initial=null,repairs=true,groupsEnabled=true}={}){
     super(actions)
     insist(Number.isInteger(limit)&&limit>=1&&limit<=wordLimits.size,'Check the message limit.')
     this.limit=limit
     this.repairs=repairs
     this.individual=false
+    this.groupsEnabled=groupsEnabled
     this.source=plainWords(source,limit)?source:''
     this.destination=destination
     this.voice=voice
@@ -45,7 +47,7 @@ export class WordSession extends ChoiceMenu{
     this.prompt={key,title,note:this.toast||note,line:0,maximum:1,review:!!opts.review,words:true,
       original:opts.original??d?.original??'',proposed:opts.proposed??this.text,emphasis:opts.emphasis??'',
       parts:opts.parts===undefined?d?.row??null:opts.parts,position:opts.position??null,selected:opts.selected??[],
-      examples:d?.family.rows.length??0,history:d?.past.length??0}
+      examples:d?.family.rows.length??0,history:d?.past.length??0,...(opts.groups?{groups:opts.groups}:{})}
     this.serial++
     this.toast=''
   }
@@ -58,6 +60,7 @@ export class WordSession extends ChoiceMenu{
       this.source&&row('current','Edit current text',trim(this.source),()=>this.begin(this.source),{draft:this.source}),
       this.library.length&&row('saved','My messages',this.library.length+' patterns',()=>this.savedList()),
       row('new','New message','Spell a line',()=>this.spell('New message','',s=>this.begin(s),again,false)),
+      this.groupsEnabled&&row('bands','Write by group','Choose a group, then check guesses',()=>writeGroups(this,s=>this.begin(s),again)),
       row('example','Try a repeated word','An example about color',()=>this.begin(sampleWords),{draft:sampleWords}),
       row('privacy','Privacy & learning',this.temporary?'Temporary':'Local shelf',()=>this.page('privacy','What changes together?',
         'Matching words are a suggestion. Only a saved example teaches future messages. Saved examples include your full text.',[
@@ -274,6 +277,7 @@ export class WordSession extends ChoiceMenu{
     this.page('position',slotName(k)+' · '+valueName(value),'Change one position, then decide which others follow.',[
       ...options.slice(0,2),
       row('spell','Spell new text','Keep later words',()=>this.spell('New text','',change,again,false)),
+      this.groupsEnabled&&row('bands','Write by group','New text with suggestions',()=>writeGroups(this,change,again)),
       row('edit','Edit this part','Append or erase letters',()=>this.spell('Edit this part',value,change,again)),
       value&&row('remove','Remove this part','Leave other words in place',()=>change('')),
       borrowed.length&&row('borrow','Use another word','Already in this message',()=>this.list('Choose its new value','Words from this message.',borrowed.map((v,j)=>

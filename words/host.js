@@ -53,7 +53,7 @@ export function useMessages(editor,{store=null,source='',destination='',limit=51
     // forgotten or replaced since this view was last shown.
     const shelf=store?new WordShelf(store):(editor.messageShelf??=new WordShelf())
     const session=new WordSession({source,destination,initial,limit,library:shelf.library,temporary:!shelf.store,
-      protected:shelf.protected,repairs:editor.io.repairs!==false,voice:!!editor.io.speakMessage&&editor.io.speech?.(),portable:!!editor.io.personalFile})
+      protected:shelf.protected,groupsEnabled:editor.io.groupsEnabled!==false,repairs:editor.io.repairs!==false,voice:!!editor.io.speakMessage&&editor.io.speech?.(),portable:!!editor.io.personalFile})
     const render=f=>{
       if(version!==editor.archive.version){editor.home();return}
       const command=f.effect

@@ -27,7 +27,7 @@ function* trials(){
 const text=bits=>['red',...[...bits].map(bit=>bit==='1'?'red':'blue')].join(' ')
 const values=p=>family([spans(Array(p.length+2).join('blue ').trimEnd()),spans(text(p))])
 function simulated(p){
-  const s=new WordSession({initial:values(p),destination:'the pad',repairs:false})
+  const s=new WordSession({initial:values(p),destination:'the pad',repairs:false,groupsEnabled:false})
   assert.equal(s.draft.scope(1).proposal,p)
   const ask=()=>s.startScope(1,'red',()=>{})
   ask()

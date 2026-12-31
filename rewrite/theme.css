@@ -124,3 +124,9 @@ footer{min-height:clamp(42px,7.2vh,70px);font-size:14px;line-height:1.35;color:v
  .full-message #question .eyebrow,.full-message #lead{display:none}
 }
 @media(forced-colors:active){.message .marked{outline:3px solid Highlight}}
+.letter-strip{display:flex;flex-wrap:wrap;gap:.5em .3em;line-height:1.32;padding:.3em 0 .15em}
+.letter-place{display:inline-flex;align-items:baseline;gap:.24em;padding:.12em .33em;font-size:clamp(19px,2vw,31px);border:1px solid #827d71;border-radius:7px;background:#efeadf;color:#514e47;letter-spacing:-.015em}
+.letter-place::before{content:attr(data-number);font:530 .54em var(--mono);color:inherit}
+.letter-place.chosen{background:#175142;border-color:#175142;color:#f5fff6}
+.letter-hint{font-size:.72em;color:#5a564d;line-height:1.25}
+.written{line-height:1.23;white-space:pre-wrap}

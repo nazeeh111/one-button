@@ -111,7 +111,7 @@ extension Engine {
         var p=ViewPage("words",frame.title,frame.note,rows,target:t)
         p.isReview=frame.review
         p.largeMessage=frame.key=="large"
-        if frame.key=="writing"{p.draft=String(frame.proposed.suffix(52))}
+        if frame.key=="writing" || frame.key=="groupsInput" || frame.key=="letters" {p.draft=String(frame.proposed.suffix(52))}
         else if !frame.proposed.isEmpty || frame.items.contains(where:{$0.draft != nil}) {
             let preview=frame.proposed.isEmpty ? "Choose a message or write a new one.":frame.proposed
             p.draft=String(preview.prefix(80))+(preview.count>80 ? "…":"")

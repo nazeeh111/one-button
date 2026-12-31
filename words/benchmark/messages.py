@@ -148,7 +148,7 @@ def oracle(actual,base,contrast):
 if __name__=='__main__':
     scripts=[line.split(' | ')[1:] for line in (ROOT/'MESSAGES.md').read_text().splitlines() if line.startswith(('| Direction |','| Conversation |','| Code |'))]
     goals=[[s.removesuffix(' |') for s in script] for script in scripts]
-    file='updated.jsonl' if '--repairs' in sys.argv else 'messages.jsonl'
+    file='current.jsonl' if '--groups' in sys.argv else 'updated.jsonl' if '--repairs' in sys.argv else 'messages.jsonl'
     rows=[json.loads(s) for s in (ROOT/file).read_text().splitlines()]
     need(len(goals)==3 and len(rows)==105,'scripts')
     data=defaultdict(list)

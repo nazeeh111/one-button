@@ -46,7 +46,7 @@ for(const values of cells){
   const {regime,m,id,proposal:p,target:t,route}=Object.fromEntries(cols.map((key,i)=>[key,values[i]]))
   if(regime.startsWith('exhaustive'))continue
   const initial=examples(p)
-  const run=(options={})=>new WordSession({initial,destination:'the pad',...options})
+  const run=(options={})=>new WordSession({initial,destination:'the pad',groupsEnabled:false,...options})
   const wrong=paths(p).find(o=>o.bits!==undefined&&o.bits!==t)
   const s=run()
   prompt(s)
