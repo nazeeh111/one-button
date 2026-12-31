@@ -48,9 +48,10 @@ export function preview(pad,p,lit){
     const base=f.parts?f.parts.join(''):f.original
     const editing=['writing','read','large'].includes(f.key)||!!f.groups
     const shown=editing?f.proposed:base||updated||'Your words will appear here.'
+    const original=f.original&&f.original!==base&&(!updated||updated===base)
     return {name:v.section?'Selection draft':'My words',rows:[{before:shown}],split:false,line:undefined,word:f,shown,
-      label:f.groups?(future?'If you choose this':'Letter groups in order'):editing?f.title:future!==undefined?'If you choose '+lit.label:f.key==='words'?'Private display':'Your wording',
-      left:f.groups?future??f.note:editing?'':updated&&base!==updated?updated:f.original!==base?f.original:'Choose a word to change it.',
+      label:f.groups?(future?'If you choose this':'Letter groups in order'):editing?f.title:future!==undefined?'If you choose '+lit.label:original?'Original wording':updated&&updated!==base?'Proposed wording':f.key==='words'?'Private display':'Your wording',
+      left:f.groups?future??f.note:editing?'':future??(updated&&base!==updated?updated:original?f.original:'Choose a word to change it.'),
       right:'',count:0}
   }
   let line=lit?.view?.line??v.line??f?.line

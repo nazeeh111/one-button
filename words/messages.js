@@ -59,7 +59,7 @@ export class WordSession extends ChoiceMenu{
     this.page('words','My words',this.locked?'Existing messages are protected. Write a temporary message.':
       'Changing one word can change others. You choose which follow. Saving your words is optional.',[
       this.source&&row('current','Edit current text',trim(this.source),()=>this.begin(this.source),{draft:this.source}),
-      this.library.length&&row('saved','My messages',this.library.length+' patterns',()=>this.savedList()),
+      this.library.length&&row('saved','My messages',this.library.length+(this.library.length===1?' pattern':' patterns'),()=>this.savedList()),
       row('new','New message','Spell a line',()=>this.spell('New message','',s=>this.begin(s),again,false)),
       this.groupsEnabled&&row('bands','Write by group','Choose a group, then check guesses',()=>writeGroups(this,s=>this.begin(s),again)),
       row('example','Try a repeated word','An example about color',()=>this.begin(sampleWords),{draft:sampleWords}),
