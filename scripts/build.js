@@ -52,7 +52,7 @@ const screeningPage=page.replace('<html lang="en"','<html data-premiere lang="en
 write('docs/eleven.html',screeningPage)
 write('docs/.nojekyll','')
 for(const icon of ['mark.svg','mark-192.png','mark-512.png'])copyFileSync('assets/'+icon,'docs/'+icon)
-write('docs/manifest.webmanifest',JSON.stringify({name:'One Button Studio',short_name:'One Button',id:'./',description:'Direct films, make messages and check file handoffs with a single switch.',icons:[{src:'mark-192.png',type:'image/png',sizes:'192x192'},{src:'mark-512.png',type:'image/png',sizes:'512x512'},{src:'mark.svg',type:'image/svg+xml',sizes:'any'}],start_url:'./',scope:'./',display:'standalone',shortcuts:[{name:'Creative Workshop',url:'./workshop.html'},{name:'My words',url:'./rewrite.html?messages'},{name:'Rewrite selected text',url:'./rewrite.html'},{name:'The Eleventh Shot',url:'./eleven.html'},{name:'Write a message',url:'./?write'},{name:'Computer practice',url:'./desktop.html'},{name:'Prepare a handoff',url:'./?desk'},{name:'Practice with one switch',url:'./?trial&practice'}],background_color:'#000000',theme_color:'#000000'},null,2)+'\n')
+write('docs/manifest.webmanifest',JSON.stringify({name:'One Button Studio',short_name:'One Button',id:'./',description:'Direct films, make messages and check file handoffs with a single switch.',icons:[{src:'mark-192.png',type:'image/png',sizes:'192x192'},{src:'mark-512.png',type:'image/png',sizes:'512x512'},{src:'mark.svg',type:'image/svg+xml',sizes:'any'}],start_url:'./',scope:'./',display:'standalone',shortcuts:[{name:'Name the moth',url:'./name.html'},{name:'Creative Workshop',url:'./workshop.html'},{name:'My words',url:'./rewrite.html?messages'},{name:'Rewrite selected text',url:'./rewrite.html'},{name:'The Eleventh Shot',url:'./eleven.html'},{name:'Write a message',url:'./?write'},{name:'Computer practice',url:'./desktop.html'},{name:'Prepare a handoff',url:'./?desk'},{name:'Practice with one switch',url:'./?trial&practice'}],background_color:'#000000',theme_color:'#000000'},null,2)+'\n')
 write('demo/when-the-sea-looked-up.onebutton.json',packProject(intro())+'\n')
 write('demo/a-question-takes-wing.onebutton.json',packProject(lineFilm())+'\n')
 for(const ending of ['whale','moth']){
@@ -109,6 +109,12 @@ write('docs/ink.html',workshopPage.replace('<html lang="en">','<html data-ink la
   .replace('https://nazeeh111.github.io/one-button/cover.jpg','https://nazeeh111.github.io/one-button/ink-tide.jpg'))
 copyFileSync('demo/ink-tide.jpg','docs/ink-tide.jpg')
 write('docs/lights.html',playerFile(example(),viewer,face,licenses))
+write('docs/zivra.html',playerFile(JSON.parse(text('demo/zivra.project.json')).value,viewer,face,licenses))
+write('docs/name.html',workshopPage.replace('<html lang="en">','<html data-name lang="en">')
+  .replace('<title>Workshop · One Button</title>','<title>Name the moth · One Button</title>')
+  .replace('property="og:title" content="Workshop · One Button"','property="og:title" content="Name the moth · One Button"')
+  .replace('property="og:url" content="https://nazeeh111.github.io/one-button/workshop.html"','property="og:url" content="https://nazeeh111.github.io/one-button/name.html"')
+  .replace('/one-button/cover.jpg','/one-button/ink-tide.jpg'))
 // The native host only exposes a JSON argument to its bundled, fixed
 // decision engine. Neither document text nor a saved recipe is executable.
 done.clear()
@@ -121,7 +127,7 @@ new Script(rewriteApp)
 const rewriteVars={FAVICON:data.FAVICON,FACE:face,MARK:logo,STYLE:text('rewrite/theme.css'),SCRIPT:rewriteApp,LICENSES:safeText(licenses)}
 write('docs/rewrite.html',text('rewrite/shell.html').replace(/%%([A-Z]+)%%/g,(_,k)=>rewriteVars[k]))
 const hash=createHash('sha256').update(text('src/sw.js'))
-for(const file of ['index.html','manifest.webmanifest','mark.svg','film.html','line.html','eleven.html','results.html','desktop.html','workshop.html','ink.html','lights.html','rewrite.html','mark-192.png','mark-512.png']){
+for(const file of ['index.html','manifest.webmanifest','mark.svg','film.html','line.html','eleven.html','results.html','desktop.html','workshop.html','ink.html','lights.html','name.html','zivra.html','rewrite.html','mark-192.png','mark-512.png']){
   hash.update(file).update(read('docs/'+file))
 }
 const key=hash.digest('hex').slice(0,16)

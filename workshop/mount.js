@@ -1,3 +1,4 @@
+import {nameHome} from './orchard.js'
 import {Archive,readPacket,packet} from './archive.js'
 import {newWork,teachingExample,compiled,rowsFor,palettes,limits,copy} from './project.js'
 import {requireThat} from './core.js'
@@ -50,7 +51,9 @@ export function mount(model,ink=null){
   const params=new URLSearchParams(location.search)
   const embedded=JSON.parse($('document').textContent)
   const special=ink&&embedded===null&&(params.has('ink')||document.documentElement.hasAttribute('data-ink'))
-  let archive=launch(special?new URLSearchParams('trial'):params,embedded===null&&!special?getStore():null,embedded,examples)
+  const invent=ink&&embedded===null&&!special&&(params.has('name')||document.documentElement.hasAttribute('data-name'))
+  let archive=launch(invent?new URLSearchParams('demo'):special?new URLSearchParams('trial'):params,embedded===null&&!special&&!invent?getStore():null,embedded,examples)
+  if(invent)archive.state.scene=1
   if(special)archive.state.projects=[copy(ink.film),copy(ink.print)]
   const output=new Voice()
   let playing=null,frame=0,waiting=false,held=new Set()
@@ -321,6 +324,7 @@ export function mount(model,ink=null){
   if(archive.protected)app.toast=archive.notice
   if(embedded!==null)app.toast=archive.notice
   if(special)storyHome(app,ink,done=>play(documentary(ink),done),take)
+  else if(invent)nameHome(app)
   else if(params.has('credits')&&!embedded)timelineText(app)
   else if(params.has('wording')&&!embedded)app.wordStart(exampleWording())
   else if(params.has('facts')&&!embedded)app.builder(0,app.work.rules[0],()=>app.home())
@@ -328,7 +332,7 @@ export function mount(model,ink=null){
   else if(params.has('lesson')&&!embedded)app.teach()
   else app.home()
   document.fonts?.ready.then(()=>{if(!playing)surface.preview(drive.scan.running?drive.page.items[drive.scan.index]?.view:null)})
-  if(!embedded&&location.protocol==='https:'&&location.hostname==='nazeeh111.github.io'&&location.pathname==='/one-button/workshop.html'){
+  if(!embedded&&location.protocol==='https:'&&location.hostname==='nazeeh111.github.io'&&['/one-button/workshop.html','/one-button/name.html'].includes(location.pathname)){
     const l=document.createElement('link')
     l.rel='manifest';l.href='manifest.webmanifest'
     document.head.append(l)

@@ -46,7 +46,7 @@ export class WordShelf{
 // Adapter shared by the film and text pad. The public session cannot read
 // storage on its own and cannot execute a host callback. Review operations
 // are consumed by the trusted host at the exact revision they were offered.
-export function useMessages(editor,{store=null,source='',destination='',limit=512,initial=null,close,apply}){
+export function useMessages(editor,{store=null,source='',destination='',limit=512,initial=null,startGroups=null,close,apply}){
   const enter=()=>{
     const version=editor.archive.version
     // Never reuse a persistent snapshot across openings. It may have been
@@ -93,6 +93,15 @@ export function useMessages(editor,{store=null,source='',destination='',limit=51
         })
       }
       return close()
+    }
+    if(startGroups){
+      // No URL, file or saved pattern can provide actions. Only letters
+      // are allowed, in an empty, temporary, effect-free controller.
+      insist(!store&&!source&&!initial&&Array.isArray(startGroups)&&startGroups.length<=24&&
+        startGroups.every(i=>Number.isInteger(i)&&i>=0&&i<4),'Use the isolated spelling example.')
+      for(const k of ['bands',...startGroups.map(i=>'band'+i)])session.choose(k,session.serial)
+      const f=session.state
+      return render({...f,title:'Choose the name',note:'A simulated writer chose these groups. Exact letters keeps every clue. Try z i v r a, or change any group.'})
     }
     render(session.state)
   }

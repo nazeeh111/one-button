@@ -60,7 +60,7 @@ def checkout():
 def create_kit(head, source, version):
     data = BytesIO()
     root = 'one-button-'+version+'/'
-    body = {**source, 'One-Button.html':source['docs/index.html'], 'The-Eleventh-Shot.html':source['docs/eleven.html'], 'Computer-Practice.html':source['docs/desktop.html'], 'Rewrite.html':source['docs/rewrite.html'], 'Workshop.html':source['docs/workshop.html'], 'Ink-Tide.html':source['docs/ink.html'], 'REVISION.txt':(head+'\n').encode()}
+    body = {**source, 'One-Button.html':source['docs/index.html'], 'The-Eleventh-Shot.html':source['docs/eleven.html'], 'Computer-Practice.html':source['docs/desktop.html'], 'Rewrite.html':source['docs/rewrite.html'], 'Workshop.html':source['docs/workshop.html'], 'Name-The-Moth.html':source['docs/name.html'], 'Ink-Tide.html':source['docs/ink.html'], 'REVISION.txt':(head+'\n').encode()}
     with ZipFile(data, 'w', compression=ZIP_DEFLATED, compresslevel=9) as package:
         for name in sorted(body):
             entry = ZipInfo(root+name, date_time=(2026,12,29,0,0,0))
@@ -78,13 +78,14 @@ def create_kit(head, source, version):
 def create_offline(head, assets, source, version):
     root = 'One-Button-Offline-'+version+'/'
     content = {name:body for name,body in assets.items() if name.endswith('.html')}
-    check(len(content)==6, 'Expected six self-contained applications')
+    check(len(content)==7, 'Expected seven self-contained applications')
     content.update({'LICENSE':source['LICENSE'], 'CREDITS.md':source['CREDITS.md'],
                     'REVISION.txt':(head+'\n').encode(),
                     'START.txt':('Open One-Button.html for the studio or Workshop.html for the creative editor.\n'
-                                 'Try Ink-Tide.html to take over a film. Rewrite.html teaches a change to text.\n'
+                                 'Name-The-Moth.html lets you invent a name and choose an ending.\n'
+                                 'Try Ink-Tide.html to take over a film. Open Rewrite.html and choose My words to write.\n'
                                  'Computer-Practice.html lets you practice without system access.\n'
-                                 'The-Eleventh-Shot.html is an interactive film. Keep the six files together.\n'
+                                 'The-Eleventh-Shot.html is an interactive film. Keep the seven files together.\n'
                                  'Press Space once to start scanning and again to select. You can wait.\n').encode()})
     data = BytesIO()
     with ZipFile(data,'w',compression=ZIP_DEFLATED,compresslevel=9) as z:
@@ -101,6 +102,19 @@ def create_offline(head, assets, source, version):
     return data.getvalue()
 
 
+def spelling(source):
+    def read(file, name):
+        head = 'export const '+name+'='
+        data = source['models/'+file+'.js'].decode('ascii')
+        check(data.startswith(head),'Spelling model header')
+        return json.loads(data[len(head):])
+    model = read('group-model','groupModel')
+    turns = read('word-turns','wordTurns')
+    check(model['format']=='one-button.spelling/1' and len(model['frequencies'])==7963,'Spelling source')
+    check(turns==dict(json.loads(source['models/turn-certificate.json'])['turns']),'Leading choices')
+    return (json.dumps(dict(model,turns=turns),separators=(',',':'))+'\n').encode('ascii')
+
+
 def main(args):
     head,source = checkout()
     version = json.loads(source['package.json'])['version']
@@ -111,6 +125,8 @@ def main(args):
         'One-Button.html':source['docs/index.html'],
         'Workshop.html':source['docs/workshop.html'],
         'Rewrite.html':source['docs/rewrite.html'],
+        'Name-The-Moth.html':source['docs/name.html'],
+        'one-button-spelling-'+version+'.json':spelling(source),
         'Ink-Tide.html':source['docs/ink.html'],
         'one-button-workshop-'+version+'.json':source['workshop/model.json'],
         'ink-tide-making.vtt':source['demo/ink-tide-making.vtt'],

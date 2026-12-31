@@ -167,12 +167,14 @@ export function mount(){
     })
     if(words){
       const body=element('div',undefined,'message')
+      let activePart
       if(words.groups){
         const {cells,pins,position,text:base}=words.groups
         body.append(element('bdi',base,'written'))
         const sequence=element('div',undefined,'letter-strip')
         cells.forEach((s,k)=>{
           const chip=element('span',s,'letter-place'+(pins[k]!=='.'?' chosen':'')+(k===position?' marked':''))
+          if(k===position)activePart=chip
           chip.dataset.number=String(k+1)
           sequence.append(chip)
         })
@@ -187,12 +189,15 @@ export function mount(){
             if(!s)token.textContent='∅'
           }
           if(words.selected.includes(k)||words.position===k)token.classList.toggle('marked',true)
+          if(words.position===k)activePart=token
           body.append(token)
         })
       }else body.textContent=view.shown
       scroller.replaceChildren(body)
+      scroller.scrollTop=words.key==='writing'||words.groups?scroller.scrollHeight:oldTop
+      if(activePart)reveal(scroller,activePart)
     }else scroller.replaceChildren(...entries)
-    scroller.scrollTop=words?.key==='writing'||words?.groups?scroller.scrollHeight:oldTop
+    if(!words)scroller.scrollTop=oldTop
     if(view.line!==undefined)reveal(scroller,entries[view.line])
     const compare=by('compare')
     compare.scrollTop=p.view.writing!==undefined||p.view.frame?.key==='writing'?compare.scrollHeight:0
@@ -211,7 +216,7 @@ export function mount(){
       by('rows').scrollTop=0
       text('mode',drive.layer==='recover'?'Rest & resume':drive.layer==='clarify'?'Check your choice':
         p.view.review?'Review':p.view.frame?.key==='probe'?'Optional test':p.view.frame?.key==='ask'?'Your decision':
-        p.view.frame?.key==='ready'?'Preview':p.view.home?'One switch':p.view.message?'My words':'Rewrite')
+        p.view.frame?.key==='ready'?'Preview':p.view.home?'One switch':p.view.section?'Selected text':p.view.message?'My words':'Rewrite')
       text('title',p.title)
       text('lead',p.toast||p.lead)
       buttons.length=0

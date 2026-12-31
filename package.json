@@ -21,6 +21,8 @@
     "test:timing": "node research/boundary.js --check",
     "master": "node scripts/master.js",
     "desk": "node host/one-button.js",
+    "check:names": "node scripts/name.js --all",
+    "check:turns": "node training/first-turn.js && python3 -B words/benchmark/turns.py --certificate && node words/benchmark/turns.js && python3 -B words/benchmark/turns.py",
     "check:groups": "python3 -B training/word_groups.py && node words/benchmark/groups.js && python3 -B words/benchmark/groups.py && node words/benchmark/matched.js && python3 -B words/benchmark/matched.py",
     "check:words": "node words/benchmark/messages.js --groups && python3 -B words/benchmark/messages.py --groups && node words/benchmark/messages.js && python3 -B words/benchmark/messages.py && node words/benchmark/messages.js --repairs && python3 -B words/benchmark/messages.py --repairs && node words/benchmark/masks.js && python3 -B words/benchmark/masks.py && node words/benchmark/revisions.js && python3 -B words/benchmark/revisions.py",
     "check:rewrite": "node rewrite/score.js && node rewrite/backup.js && node rewrite/probes.js && python3 -B rewrite/audit.py && python3 -B rewrite/backup.py && python3 -B rewrite/probes.py",

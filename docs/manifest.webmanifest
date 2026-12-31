@@ -25,6 +25,10 @@
   "display": "standalone",
   "shortcuts": [
     {
+      "name": "Name the moth",
+      "url": "./name.html"
+    },
+    {
       "name": "Creative Workshop",
       "url": "./workshop.html"
     },
