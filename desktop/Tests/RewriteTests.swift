@@ -119,6 +119,42 @@ func testRewriting() throws {
     verify(test.d.selectedText(at:limited,checking:moved)==nil && test.d.selectionReads==count,"reject moved range before reading its text")
     print("Unconfirmed write · \(test.presses) switch movements, two full rests, one-off spelling, no automatic retry")
 
+    // Direct, private edit of multiple parts with an unfamiliar name. The
+    // personal message library must never be requested by this path.
+    let repair=Pilot(desk:MissingReply())
+    repair.e.rewriteRuntime=core
+    repair.e.rewriteShelf=RewriteShelf(at:nil,runtime:core)
+    var accesses=0
+    repair.e.wordStorage={accesses+=1;return nil}
+    let initial="light one\r\n\tblue blue blue\nlast"
+    let changed="a one\r\n\tzivra zivra blue\nlast"
+    repair.d.text=initial;repair.d.selected=true;repair.e.home()
+    repair.go("rewrite","word-edit","cancel")
+    verify(repair.d.selectionReads==0 && repair.d.replacementCount==0,"read refusal leaves the selection private")
+    func twoLines(){
+        repair.go("rewrite","word-edit","read","rw-part1","rw-change","rw-at1","rw-bands")
+        repair.go("rw-band3","rw-band1","rw-band3","rw-band2","rw-band0","rw-exact")
+        repair.go("rw-letterz","rw-letteri","rw-letterv","rw-letterr","rw-lettera","rw-endWord")
+        repair.go("rw-suggested","rw-fix","rw-choose","rw-pair2","rw-another","rw-part0")
+        repair.go("rw-change","rw-at1","rw-spell","rw-letters0","rw-char0","rw-done","rw-review")
+        verify(repair.e.shown.first?.id=="cancel" && repair.e.current.isReview,"read both versions or cancel")
+    }
+    twoLines()
+    repair.go("before","back","after","back","cancel","rw-review")
+    verify(repair.d.text==initial && repair.d.replacementCount==0 && accesses==0,"no private shelf or write before authorization")
+    repair.d.text=initial+"?"
+    repair.pick("commit")
+    verify(repair.d.replacementCount==0 && repair.d.text==initial+"?","other application changed selection")
+    repair.d.text=initial;repair.d.selected=true
+    twoLines()
+    repair.pick("commit")
+    verify(sameUnits(repair.d.text,changed) && repair.d.replacementCount==1,"two lines in one request preserve tabs and line endings")
+    verify(repair.e.current.id=="uncertain" && repair.e.rewriteSelection==nil,"lost reply drops working session")
+    repair.go("home","rewrite","restore","read","commit")
+    verify(sameUnits(repair.d.text,initial) && repair.d.replacementCount==2 && accesses==0,"separate restore and never a private shelf read")
+    repair.pick("home")
+    print("Edit multiple parts · \(repair.presses) switch movements, stale text, uncertain reply and restore")
+
     // A saved technique can be inspected and forgotten with no active
     // selection, document read, file picker, or system access grant.
     try library.update(stored,runtime:core)

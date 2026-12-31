@@ -1,5 +1,6 @@
 // One synchronous data port. The Mac loads this function from its bundled
 // source and passes inputs as JSON arguments. User data never becomes code.
+import {PassageSession} from '../words/passage.js'
 import {WordSession} from '../words/messages.js'
 import {readMessages,messages} from '../protocol/utterance.js'
 import {Session,collection,loadCollection,demonstrations} from './session.js'
@@ -23,7 +24,10 @@ export function createReader(){
         return JSON.stringify({ok:true,library:collection(saved.filter((_,i)=>i!==m.index))})
       }
       if(m.op==='sample')return JSON.stringify({ok:true,text:demonstrations[0].text})
-      if(m.op==='words'){
+      if(m.op==='passage'){
+        session=null
+        session=new PassageSession(m.text)
+      }else if(m.op==='words'){
         session=null
         session=new WordSession({source:m.text,library:readMessages(m.library),destination:m.writing?'the writing draft':'',
           temporary:m.temporary===true,protected:m.protected===true,voice:m.voice===true,portable:false})

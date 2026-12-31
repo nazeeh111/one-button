@@ -48,7 +48,7 @@ export function preview(pad,p,lit){
     const base=f.parts?f.parts.join(''):f.original
     const editing=['writing','read','large'].includes(f.key)||!!f.groups
     const shown=editing?f.proposed:base||updated||'Your words will appear here.'
-    return {name:'My words',rows:[{before:shown}],split:false,line:undefined,word:f,shown,
+    return {name:v.section?'Selection draft':'My words',rows:[{before:shown}],split:false,line:undefined,word:f,shown,
       label:f.groups?(future?'If you choose this':'Letter groups in order'):editing?f.title:future!==undefined?'If you choose '+lit.label:f.key==='words'?'Private display':'Your wording',
       left:f.groups?future??f.note:editing?'':updated&&base!==updated?updated:f.original!==base?f.original:'Choose a word to change it.',
       right:'',count:0}
@@ -137,7 +137,7 @@ export function mount(){
     const words=view.word
     document.body.classList.toggle('word-view',!!words)
     document.body.classList.toggle('full-message',words?.key==='large')
-    text('place',words?'Messages':'Rewrite')
+    text('place',p.view.section?'Edit':words?'Messages':'Rewrite')
     text('size',words?(words.examples?words.examples+(words.examples===1?' example':' examples'):'One switch'):view.rows.length===1?'1 line':view.rows.length+' lines')
     text('label',view.label)
     text('original',view.left)
@@ -251,6 +251,7 @@ export function mount(){
     text('privacy',pad.shelf.protected?'Saved library protected':pad.shelf.store?'Text stays in this tab · Saved rules stay in this browser':'Text and rules stay in this tab')
     if(editor.prefs.click)text('hint',running?'Click anywhere to choose. Wait to rest.':'Click anywhere to start or resume.')
     if(p.view.message)text('privacy',p.view.protected?'Saved words protected':p.view.temporary?'Messages in this tab only':'Saved messages contain full wording')
+    if(p.view.section)text('privacy','Local draft · No personal examples opened')
     const full=[p.title,p.toast||p.lead,p.view.passage,p.view.message?.proposed,p.view.frame?.original,p.view.frame?.proposed].filter(Boolean).join('. ').replace(/([.?!])\. /g,'$1 ')
     const spoken=lit?[lit.label,lit.hint].filter(Boolean).join('. '):rest?'Paused. Press once to resume.':''
     text('notice',[kind==='page'?full:'',spoken].filter(Boolean).join('. '))

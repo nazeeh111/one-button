@@ -65,6 +65,7 @@ struct RewriteFrame: Decodable {
     let items:[RewriteItem]
     let effect:RewriteRequest?
     let review:Bool
+    let words:Bool?
 }
 private struct RewriteReply:Decodable {
     let ok:Bool
@@ -103,6 +104,7 @@ final class RewriteRuntime {
         return call(["op":"words","text":text,"library":shelf.value,"temporary":shelf.temporary,
                      "protected":shelf.protected,"writing":writer,"voice":voice])?.frame
     }
+    func passage(_ text:String)->RewriteFrame?{call(["op":"passage","text":text])?.frame}
     func checkWords(_ raw:String)->String?{call(["op":"messages","library":raw])?.library}
     func catalog(_ value:String)->[[String]]?{call(["op":"catalog","library":value])?.catalog}
     func removing(_ value:String,_ index:Int)->String?{call(["op":"remove","index":index,"library":value])?.library}

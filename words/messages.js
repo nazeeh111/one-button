@@ -170,7 +170,7 @@ export class WordSession extends ChoiceMenu{
       }),
       row('read','Read exact text','In short parts',()=>this.read(this.text,again)),
       row('gaps','Spaces & punctuation','Also add text between words',()=>this.positions(true)),
-      row('links','Inspect word links','Where examples differ',()=>this.links(again)),
+      !this.documentMode&&row('links','Inspect word links','Where examples differ',()=>this.links(again)),
       row('continue','Continue writing','Append or erase characters',()=>this.spell('Continue writing',this.text,
         s=>this.reframe(s,start,again),again,false)),
       row('split','Split words again','Start a new pattern',()=>this.reframe(this.text,start,again)),

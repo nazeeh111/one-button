@@ -1,5 +1,6 @@
 import {Navigation,item,goBack} from '../workshop/navigation.js'
 import {preferenceLabel} from '../src/scan.js'
+import {PassageSession} from '../words/passage.js'
 import {useMessages,receivedFamily} from '../words/host.js'
 import {Session,demonstrations} from './session.js'
 import {parseSelection,loadRecipe,describeAtom,limits,insist} from '../protocol/rewrite.js'
@@ -72,6 +73,17 @@ export class Station extends Navigation{
       },back,{preview:{before:short(first.text),after:short(text),label:'On this pad'},incoming:text})
     }})
   }
+  repair(){
+    const text=this.pad.gate.read()
+    try{
+      this.session=new PassageSession(text)
+      return this.present(this.session.state)
+    }catch{
+      this.pad.gate.close()
+      this.session=null
+      return this.show('Choose some text','Choose a word or a line to edit. Tabs and line endings are preserved.',[goBack(()=>this.writing())])
+    }
+  }
   begin(kind=''){
     const text=this.pad.gate.read()
     try{
@@ -93,7 +105,9 @@ export class Station extends Navigation{
   present(frame){
     const s=this.session
     const rows=s.lesson?.preview().report.map(r=>({before:r.before,after:r.after,status:r.status,override:r.override,parts:r.parts}))
-    const view={frame,table:frame.table||rows,review:frame.review}
+    const view=frame.words&&!frame.effect?{message:frame,writing:frame.proposed,review:frame.review,temporary:true,section:true}:
+      {frame,table:frame.table||rows,review:frame.review}
+    if(frame.words&&frame.effect?.kind==='review')view.table=table(this.text,frame.effect.after)
     const call=fn=>{try{return this.present(fn())}catch(e){this.home('The choices changed. No further request sent.')}}
     if(!frame.effect){
       return this.show(frame.title,frame.note,frame.items.map((v,i)=>item(v.id,v.title,v.detail,()=>call(()=>s.choose(v.id,frame.serial)),{glimpse:v.glimpse,draft:v.draft,forecast:s.predictions?.[i]?.report})),view)
@@ -186,6 +200,7 @@ export class Station extends Navigation{
     }
     const list=()=>this.list('Choose a line','Select an existing line.',rows.map((r,i)=>item('line'+i,(i+1)+' · '+(short(r.value)||'Empty'),'',()=>line(i,list),{line:i})),again)
     this.show('Write & edit','Choose letters, numbers and symbols or enter a Unicode character by code point.',[
+      item('repair','Fix selected wording','Change words without losing other lines',()=>this.repair()),
       item('new','Start new text','Spell the first line',()=>this.spell('First line','',limits.line,s=>save([{value:s,ending:''}]),again)),
       rows.length<limits.lines&&item('add','Add a line','Keep existing lines',()=>this.spell('Next line','',limits.line,value=>{
         const next=linesOf(this.text)

@@ -9,6 +9,9 @@ extension Engine {
         let message=shelf.protected ? "Library protected. No stored rewrites will be changed." :
             "Select a block of ordinary text. Read access requires a separate choice."
         var rows=[Row("inspect","Use selection","text.cursor",detail:"Review access"){e in e.readRequest(t)}]
+        rows.append(Row("word-edit","Fix selected wording","pencil",detail:"Keep later lines"){e in
+            e.readRequest(t,wordEdit:true)
+        })
         if let d=port as? Practice,d.appIndex==0 {
             rows.append(Row("example","Try credits","film",detail:"Practice notebook"){e in
                 var p=ViewPage("rewrite-sample","Use the practice notebook?",
@@ -41,19 +44,19 @@ extension Engine {
         page(ViewPage("rewrite","Rewrite in "+t.headline,message,rows,target:t))
     }
 
-    private func readRequest(_ t:Target,restoring:Bool=false,root:Bool=false){
+    private func readRequest(_ t:Target,restoring:Bool=false,root:Bool=false,wordEdit:Bool=false){
         guard fresh(t) != nil,!t.secure else{return}
         let title=restoring ? "Compare selection in ":"Read selection in "
         let note=restoring ? "Select the previous result at the same position. Read it now to compare before restoring." :
            "Read up to 4,096 units of selected plain text locally. Labels may be visible or spoken. Exclude sensitive material."
         var p=ViewPage("rewrite-read",title+t.headline+"?",note,[
             Row("cancel","Cancel","xmark"){e in e.home()},
-            Row("read","Read selection","doc.text.magnifyingglass"){e in e.startReading(t,restore:restoring)}
+            Row("read","Read selection","doc.text.magnifyingglass"){e in e.startReading(t,restore:restoring,wordEdit:wordEdit)}
         ],target:t)
         p.isReview=true
         page(p,root:root)
     }
-    private func startReading(_ t:Target,restore:Bool){
+    private func startReading(_ t:Target,restore:Bool,wordEdit:Bool){
         guard current.id=="rewrite-read",!isWorking,!t.secure,fresh(t) != nil,
               let adapter=port as? SelectionPort,let core=rewriteRuntime,let shelf=rewriteShelf else{return}
         isWorking=true
@@ -68,6 +71,14 @@ extension Engine {
             }
             rewriteSelection=selection
             selectionReview(selection,after:prior.original,changed:nil,held:nil,frame:nil)
+            return
+        }
+        if wordEdit {
+            guard let view=core.passage(selection.text) else{
+                home("Choose some words to edit. No change was made.");return
+            }
+            rewriteSelection=selection
+            rewritePage(view)
             return
         }
         guard let view=core.open(selection.text,library:shelf.value,step:clock.step,mode:settings.learning ? "time":"first") else {
@@ -123,7 +134,8 @@ extension Engine {
                 e.rewritePage(frame)
             }
             if let draft=item.draft {
-                row.preview=String(view.original.prefix(34))+"   →   "+String(draft.prefix(42))
+                row.preview=view.words==true ? String(draft.prefix(74))+(draft.count>74 ? "…":"") :
+                    String(view.original.prefix(34))+"   →   "+String(draft.prefix(42))
             }
             return row
         }
@@ -133,7 +145,11 @@ extension Engine {
         let next=view.proposed.replacingOccurrences(of:"\t",with:"⇥")
         let short=String(line.prefix(38))+(line.count>38 ? "…":"")
         let proposed=String(next.prefix(32))+(next.count>32 ? "…":"")
-        if view.key=="read" {p.draft=view.emphasis}
+        if view.words==true {
+            if ["writing","letters","groupsInput"].contains(view.key){p.draft=String(next.suffix(52))}
+            else if !next.isEmpty || view.items.contains(where:{$0.draft != nil}) {p.draft=String(next.prefix(74))+(next.count>74 ? "…":"")}
+        }
+        else if view.key=="read" {p.draft=view.emphasis}
         else if view.key=="probe"{p.draft="Invented    "+line}
         else if view.key=="writing"{p.draft=String(next.suffix(48))}
         else if view.key=="ask"{p.draft="Line \(view.line+1)   "+line}

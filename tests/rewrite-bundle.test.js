@@ -240,3 +240,18 @@ test('the exact offline keyboard shows each constraint and applies a new name af
   assert.equal(w.message(),'zivra')
   assert.deepEqual(w.personalStats,[0,0])
 })
+test('repairing two parts of the compiled pad needs a fresh approval and one undo restores the full selection',()=>{
+  const w=pad({temporary:false})
+  const sample='light one\r\n\tblue blue blue\nlast'
+  w.window.listeners.paste({preventDefault(){},clipboardData:{getData:()=>sample}})
+  w.path('confirm write repair part1 change at1 bands band3 band1 band3 band2 band0 exact letterz letteri letterv letterr lettera endWord suggested fix choose pair2')
+  w.path('another part0 change at1 spell letters0 char0 done review')
+  assert.equal(w.lit().dataset.choice,'cancel')
+  assert.equal(w.get('title').textContent,'Replace this text?')
+  assert.equal(w.lines()[1][1],'\tzivra zivra blue')
+  w.path('after back cancel review replace')
+  assert.deepEqual(w.lines(),[['a one'],['\tzivra zivra blue'],['last']])
+  w.path('undo')
+  assert.deepEqual(w.lines(),[['light one'],['\tblue blue blue'],['last']])
+  assert.deepEqual(w.personalStats,[0,0])
+})
