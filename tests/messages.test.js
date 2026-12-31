@@ -231,3 +231,15 @@ test('an unfamiliar supplementary Unicode scalar is reachable with the same swit
   choose(s,'new more unicode hex0 char1 hex2 char3 hex0 char0 hex1 char5 hex0 char1 keep done')
   assert.equal(s.text,'🂱')
 })
+test('an edited draft can save only the final wording without retaining its unsaved source or enrolling both examples',()=>{
+  const s=new WordSession({source:'This secret'})
+  choose(s,'current change at3 spell letters1 char2 done remember onlyCurrent')
+  assert.equal(s.state.review,true)
+  const raw=choose(s,'confirm').effect.library
+  assert.doesNotMatch(raw,/secret/)
+  assert.equal(readMessages(raw).length,1)
+  assert.equal(readMessages(raw)[0].rows.length,1)
+  choose(s,'ok')
+  assert.equal(s.draft.original,'This i')
+  assert.equal(s.draft.past.length,0)
+})

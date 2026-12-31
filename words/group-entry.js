@@ -1,5 +1,6 @@
 // Coarse choices, literal characters and an editable sequence all share
 // one local draft. A guess only appears as an option with its exact effect.
+import {wordTurns} from '../models/word-turns.js'
 import {row,back} from '../protocol/choice.js'
 import {lettersByGroup,completeWord,letterChoices,groupLimit,vocabulary} from '../protocol/groups.js'
 import {plainWords,wordLimits} from '../protocol/utterance.js'
@@ -75,7 +76,7 @@ export function writeGroups(host,save,leave){
       fixed?'Your exact spelling. Choose the space to keep writing or finish here.':
       available.length?'Check the suggestion. Choose another group to narrow it down, or choose the exact letters.':
       'No matching suggestion. Keep choosing groups or use Exact letters. Every group is still here.'
-    view('groupsInput',code?code.length+' letter '+(code.length===1?'group':'groups'):'Write by group',message,[
+    const menu=[
       ...(!fixed&&canAdd()?groupRows(append):[]),
       ...(available.length?acceptance(available[0]):[]),
       available.length>1&&row('others','More words',available.slice(1).map(x=>x.word).join(' · '),()=>{
@@ -88,7 +89,12 @@ export function writeGroups(host,save,leave){
       !code&&text&&row('finish','Finish text','Keep the final space',()=>save(text)),
       prior.length&&row('undo','Undo','Go back one decision',()=>restored(true)),
       row('tools','Writing options','Order, saved words, symbols, cancel',()=>tools())
-    ])
+    ].filter(Boolean)
+    const proposed=host.firstTurn&&/^\.+$/.test(pins)&&Object.hasOwn(wordTurns,code)?wordTurns[code]:null
+    const i=proposed?menu.findIndex(r=>r.id===proposed):-1
+    if(i>0)menu.unshift(...menu.splice(i,1))
+    const title=code?code.length+' letter '+(code.length===1?'group':'groups'):'Write by group'
+    view('groupsInput',title,i>0?'First choice moved forward. '+message:message,menu)
   }
   function spell(){
     const {code}=current
@@ -152,6 +158,8 @@ export function writeGroups(host,save,leave){
     view('groupOptions','Writing options','Choose how to spell or leave this draft.',[
       row('order','Exact letter order',modes[method],see),
       host.library.length&&row('personal',own?'Stop using saved words':'Use saved words',own?'Return to built-in suggestions':'This spelling only',own?()=>{own=null;main()}:consent),
+      row('lead',host.firstTurn?'Keep groups first':'Offer an earlier choice',
+        host.firstTurn?'Fixed group order':'Up to once per word',()=>{host.firstTurn=!host.firstTurn;main()}),
       !pins.includes('.')&&row('manual','Letters & symbols','Continue with the full keyboard',manual),
       pins.includes('.')&&row('exact','Exact letters','Resolve the groups before adding symbols',spell),
       /[^.]/.test(pins)&&row('restart','Clear exact letters','Keep the groups',restart),

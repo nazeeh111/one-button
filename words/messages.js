@@ -20,12 +20,13 @@ const actions=['close','useWords','keepWords','forgetWords','exportWords','speak
 // send, open another app, or receive a global keystroke. Those are separate
 // decisions made in a trusted host after the corresponding visible review.
 export class WordSession extends ChoiceMenu{
-  constructor({source='',library=[],limit=512,destination='',voice=false,portable=false,temporary=true,protected:locked=false,initial=null,repairs=true,groupsEnabled=true}={}){
+  constructor({source='',library=[],limit=512,destination='',voice=false,portable=false,temporary=true,protected:locked=false,initial=null,repairs=true,groupsEnabled=true,firstTurn=false}={}){
     super(actions)
     insist(Number.isInteger(limit)&&limit>=1&&limit<=wordLimits.size,'Check the message limit.')
     this.limit=limit
     this.repairs=repairs
     this.individual=false
+    this.firstTurn=firstTurn===true
     this.groupsEnabled=groupsEnabled
     this.source=plainWords(source,limit)?source:''
     this.destination=destination
@@ -237,7 +238,8 @@ export class WordSession extends ChoiceMenu{
     const check=()=>this.page('save',existing?'Teach this example?':'Keep this pattern?',
       'Store '+asLabel(f.rows)+' including all words '+place+'. This may change which words are suggested together.',[
         back(()=>this.edit(),'Cancel'),row('read','Read all examples','',read),
-        row('confirm',existing?'Teach this example':'Save these words','Full wording',save)
+        row('confirm',existing?'Teach this example':'Save these words','Full wording',save),
+        !existing&&!separate&&f.rows.length>1&&row('onlyCurrent','Keep only this wording','Review a separate pattern',()=>this.keep(true))
       ],{review:true})
     check()
   }
