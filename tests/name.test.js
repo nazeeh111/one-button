@@ -33,7 +33,7 @@ test('a missed name can be taught in the demonstration, rejected, changed, playe
   assert.deepEqual(p.work,expected)
   assert.ok(validState(p.archive.state))
   assert.deepEqual(compiled(p.work),p.outputs.at(-1).data)
-  assert.equal(textTrack(p.work),readFileSync('demo/zivra.vtt','utf8'))
+  assert.equal(textTrack(p.work).trimEnd()+'\n',readFileSync('demo/zivra.vtt','utf8'))
   assert.ok(readFileSync('docs/zivra.html','utf8').includes('it drew one word. zivra'))
   p.path('tools','undo')
   assert.deepEqual(p.work,ink.film)

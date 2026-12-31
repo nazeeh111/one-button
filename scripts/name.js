@@ -45,7 +45,7 @@ assert.deepEqual(a.result,b.result)
 const score={simulation:true,groups:nameGroups,seconds:milliseconds(compiled(a.result))/1000,fromExample:a.events,fromBlankSpelling:b.events}
 check('demo/zivra.score.json',JSON.stringify(score,null,2)+'\n')
 check('demo/zivra.project.json',packet('project',a.result)+'\n')
-check('demo/zivra.vtt',textTrack(a.result))
+check('demo/zivra.vtt',textTrack(a.result).trimEnd()+'\n')
 console.log('Named film agrees after',a.events.length,'and',b.events.length,'simulated edges. Both previews match the resulting movie. Undo verified.')
 
 if(process.argv.includes('--all')){
