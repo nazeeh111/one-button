@@ -2,6 +2,12 @@
 
 This release is a creative application and research preview. It is unsuitable as the sole means of communication, an emergency system or an unattended controller for consequential actions. A user can miss a prompt or choose an unintended action. Maintain an accessible alternative.
 
+## Temporary workspace
+
+[My workspace](https://nazeeh111.github.io/one-button/start.html) embeds fixed copies of the distributed editors. Each runs in a separate [sandboxed frame](https://html.spec.whatwg.org/multipage/iframe-embed-object.html#attr-iframe-sandbox) with scripts and downloads enabled. The host accepts only three fixed signals from the active frame with an opaque origin. These mean ready, return to the chooser or loading error. It receives no draft, label, URL to open, script or request to approve an action. There is no command to send one app's data to another.
+
+Switching keeps a live frame in this tab. Closing an individual app discards that frame. Reloading the entire workspace or closing the tab ends the session. There is no workspace autosave. Browser eviction or a crash can lose temporary work. Make a deliberate export. Downloaded files, browser session recovery, installed voices, screen reading and access to the device are outside this isolation. The standalone editors can access their own libraries as described below.
+
 ## Workshop and two drafts
 
 Workshop uses a separate browser key, `one-button/workshop-v1`. The reader checks the stored version, fields, lengths and sizes before the first edit. An unreadable or changed library is protected against an ordinary overwrite. A racing write between the comparison and update can still cause data loss. Browser storage can be unavailable, cleared or shared with other scripts on the same origin. Save a backup. A library restore retains current access preferences. Undo is local to the session.
@@ -37,6 +43,12 @@ The app saves preferences and explicitly saved routes at `~/Library/Application 
 A live navigation key is a temporary direct mapping with no per-press dialog. It requires an explicit choice of the key, target and idle limit. Each physical press requests that single key. No other keys, scripts or pointer events can be attached to that mode. Do not arm it where a stray arrow could change a consequential value.
 
 A review is a human check on a requested event. The receiving app decides its meaning. Standard controls can be missing, stale or mislabeled. Points and documents can change between checks. Key events, pointer sequences and OS calls do not form a transaction. Recognized protected input is excluded from ordinary editing, but this is not a password detector. Never use this preview for passwords, privileged prompts, financial decisions, destructive actions or anything requiring guaranteed delivery. Inspect the receiving application before repeating an uncertain request. [Host contract and limits](desktop/HOST.md)
+
+## Control names and learned choices
+
+Labels themselves can reveal sensitive information. **My tools** keeps normalized words only after an explicit lesson. **Quick choice** is off by default. If enabled it keeps words and punctuation from the last eight approved control requests, including choices made in another app on the same Mac connection. Delete individual entries or stop and forget. Disconnecting that host discards both memories. Returning to the temporary workspace keeps the frame alive. This is ordinary process memory, with no guarantee of forensic deletion. No labels are required for the fixed grid or key routes.
+
+The plain word-set learner ignores punctuation. The sequential predictor checks normalized signs, including ellipses, before it offers a shortcut. Neither can detect every change of meaning. Treat each suggestion as a guess. Check the original name, destination and actual possible effect yourself. An action in another app or on a web page may be irreversible.
 
 ## Page controls
 

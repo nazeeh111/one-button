@@ -47,6 +47,16 @@ Choose the switch key. **F13** avoids taking over Space or Return. Other choices
 - **Setup → Timing & access** adjusts contact bounce, late-press clarification and the timer. Optional speech may read sensitive labels aloud. It requires a suitable installed voice. Choose a pace from 0.8 to 12 seconds. **Larger type** and **Move bar** change presentation.
 - **Setup → Learning** offers fixed grouping, a zero added-time bound, or a one-interval allowance for each item in a supported list. This is a model of the group path only. **Turn off & forget** clears the session's estimates and stops ranking. Saved routes have their own forget action.
 
+## Teach with controls
+
+In **Try the desktop**, open **My tools → Window controls → Make a tool**. Choose **Bold** in the Notebook. Check its words, then confirm **Make a tool**. The note stays unchanged. Close tools. Try **My tools → Menu commands**. The Bold action is in a different position there. Select its name and review the actual request, or go back. **My tools → Inspect or forget** works without another app read.
+
+For a set of similar actions, include examples you want and exclude examples you do not. **Teach a difference** offers a label when alternative word rules disagree. Inspect the two reasons, skip the question, undo the last lesson or forget an example. **All controls** remains available even if every rule is wrong. A partial view contains only the actions that the host could observe.
+
+**Quick choice** is a separate option inside **My tools**. After you explicitly enable it, listing Controls or Menus can show an extra shortcut. It uses words and punctuation from at most eight approved control requests during this connection. It can transfer across applications. Confirmations, cancellations and a direct route remain available. Choose **Quick choice** again to inspect, erase a choice or stop. **Setup → Learning → Turn off & forget** also clears recent Quick choice observations. Explicit tool sets remain until forgotten or disconnected.
+
+The native shortcut scheduler checks the remaining waiting-time allowance of each existing route. With No added time or Fixed groups, ordinary controls keep their first-pass time bound against the standard hierarchy. With Guided groups, grouping and the optional extra choice share one regular interval. This schedule excludes the time required to read, learn, miss a pass, correct mistakes or seek help. [How it works](../protocol/CONTROL-SETS.md) · [What failed](Research/QUICK-RESULTS.md)
+
 ## What can I do?
 
 | Goal | How to do it |

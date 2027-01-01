@@ -14,6 +14,26 @@ For **computer control**, open the [Mac guide](desktop/README.md) or [web adapte
 
 For **changing many lines**, [try Rewrite](https://nazeeh111.github.io/one-button/rewrite.html?trial) or open **Projects → Rewrite text**. The [lesson](rewrite/README.md) takes a credit from one line to a full list, then to [actual film captions](https://nazeeh111.github.io/one-button/workshop.html?credits). Keep Rewrite.html, Workshop.html and One-Button.html together for offline shortcuts.
 
+## Begin in one tab
+
+Open [My workspace](https://nazeeh111.github.io/one-button/start.html) or **Start-Here.html** from the offline collection. It contains all eight apps. Space, Enter, 1 or F13 can be your switch. Press once to start the highlight. Let it reach a choice, then press again. **Pace & pause** changes the workspace menu. Each app has separate timing controls.
+
+Choose **Write & speak**. Begin a sentence. Choose **Switch apps** to set it aside, then open **Workshop**. Choose **Switch apps** again and select **Write & speak** to continue the same draft. In computer practice, return to Main controls to find the switcher. In a playing film, press to pause or return to the choices first. The **Workspace** button above each app is an additional way back.
+
+**Open apps** lets you resume or close one session. Closing an app discards its temporary work after confirmation. **Reloading or closing the tab ends the entire temporary workspace.** Export before leaving. The workspace has no access to a separate personal message shelf, stored film library or real desktop controls. The standalone editors below have their own storage and export options.
+
+## Light a scene
+
+[Open Night Shift](https://nazeeh111.github.io/one-button/tools.html). To see how a shortcut can transfer, use **Pace and learning → Quick choice → Enable**. The computer keeps words and punctuation from up to eight approved controls in this connection. It cannot activate its suggestions.
+
+1. Choose **List controls**. A group shows its first and last labels. Follow the outline to **Frame train** and select it. **Cancel** is first on review. Select **Activate** to make the change.
+2. Follow the same route for **Light train**, then **Harbor**, then **Frame ferry**. That last scene starts with its own lighting.
+3. Choose **List controls** again. The extra **Quick · Ferry light** row can appear when the visible control is unique and its shortcut saves enough waiting. If it is absent, try the ordinary group. On a small display, Page down or Page up can bring other controls into view.
+4. Select the extra row to review it. Choose **Cancel**. Use **List controls** to light the beacon instead. **Wide view** shows the entire scene. **Undo** reverses local edits. **Save prints** requests one SVG with the current framing of both scenes.
+5. Inspect **Pace and learning → Quick choice → Recent choices**. A canceled suggestion should be absent. Remove an individual lesson or choose **Stop and forget** and verify the request.
+
+For a slower, explicit lesson, [start again with My tools](https://nazeeh111.github.io/one-button/tools.html?teach). Choose **Make a tool**, find **Light train**, check the words and confirm **Make a tool**. Choose **Teach from the list → Light all → Exclude these words**. Use **Teach a difference** to inspect two explanations. Cancel that question if needed. Include **Light cabin** from the list. Close tools and move to **Harbor** using the ordinary list. Reopen **My tools** to find *Beacon light* and *Ferry light*. Use **All controls** when your intention changes. Explicit tools match words only. Punctuation and intended effects still need checking.
+
 ## First press
 
 Connect a switch that sends Space, Enter, 1 or F13. A [primary-click switch](https://nazeeh111.github.io/one-button/?switch=click) can click anywhere inside the studio. Use the same movement each time.
@@ -28,7 +48,7 @@ For direct keyboard navigation, Tab takes focus and stops scanning. Escape stops
 
 ## Direct a short film in one decision
 
-[**The Eleventh Shot**](https://nazeeh111.github.io/one-button/eleven.html) also opens without an internet connection from the [offline app collection](https://github.com/nazeeh111/one-button/raw/refs/heads/downloads/v0.7.0/One-Button-Offline-0.7.0.zip). A [click-switch version](https://nazeeh111.github.io/one-button/eleven.html?switch=click) is available online.
+[**The Eleventh Shot**](https://nazeeh111.github.io/one-button/eleven.html) also opens without an internet connection from the [offline app collection](https://github.com/nazeeh111/one-button/raw/refs/heads/downloads/v0.8.0/One-Button-Offline-0.8.0.zip). A [click-switch version](https://nazeeh111.github.io/one-button/eleven.html?switch=click) is available online.
 
 - Press to start scanning. The gold outline marks the active choice. The bar counts down and **Next** shows what follows. Choose **Start the film** or **Go to the choice**. **Pace** cycles through slower and faster choices. The screening starts at 2.2 seconds per choice.
 - Press during play to pause. At the decision, take as long as you like. Start scanning and choose **The whale** or **The moth**. If you miss, pause and select **Go to the choice**. At the end, use **Choose again** or **Play my cut**.
@@ -146,6 +166,6 @@ The regular studio saves to this browser when storage is available. Read the sta
 
 ## Install and work offline
 
-Use the [offline app collection](https://github.com/nazeeh111/one-button/raw/refs/heads/downloads/v0.7.0/One-Button-Offline-0.7.0.zip) for a self-contained local copy. Browser behavior for saved files [varies by origin](https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage). Keep backups, especially before moving or renaming the HTML file.
+Use the [offline app collection](https://github.com/nazeeh111/one-button/raw/refs/heads/downloads/v0.8.0/One-Button-Offline-0.8.0.zip) for a self-contained local copy. Browser behavior for saved files [varies by origin](https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage). Keep backups, especially before moving or renaming the HTML file.
 
 On the [web version](https://nazeeh111.github.io/one-button/), use [Chrome's web app installation](https://support.google.com/chrome/answer/9658361?co=GENIE.Platform%3DDesktop&hl=en) or [Safari's Add to Dock on supported Macs](https://support.apple.com/en-us/104996). Let the first load finish online, then test opening offline on your device. The web app caches public program files. A new browser profile or installation may start with a separate library. File selection, downloads, device mapping and system installation prompts are outside the studio's scanner.

@@ -2,11 +2,25 @@
 
 **Direct a film, invent a technique, write in your own words and operate software with one switch.**
 
-[**Name the moth**](https://nazeeh111.github.io/one-button/name.html) · [My words](https://nazeeh111.github.io/one-button/rewrite.html?words) · [Take over Ink Tide](https://nazeeh111.github.io/one-button/ink.html) · [Open Workshop](https://nazeeh111.github.io/one-button/workshop.html) · [Film studio](https://nazeeh111.github.io/one-button/) · [Write](https://nazeeh111.github.io/one-button/?write) · [Rewrite text](https://nazeeh111.github.io/one-button/rewrite.html?trial) · [Computer control](desktop/README.md)
+[**Open my workspace**](https://nazeeh111.github.io/one-button/start.html) · [Night Shift](https://nazeeh111.github.io/one-button/tools.html) · [Name the moth](https://nazeeh111.github.io/one-button/name.html) · [My words](https://nazeeh111.github.io/one-button/rewrite.html?words) · [Take over Ink Tide](https://nazeeh111.github.io/one-button/ink.html) · [Open Workshop](https://nazeeh111.github.io/one-button/workshop.html) · [Film studio](https://nazeeh111.github.io/one-button/) · [Write](https://nazeeh111.github.io/one-button/?write) · [Rewrite text](https://nazeeh111.github.io/one-button/rewrite.html?trial) · [Computer control](desktop/README.md)
 
 [![Ink Tide. A moth crosses the moonlit orchard in a performance directed by a simulated switch.](demo/ink-tide.jpg)](https://nazeeh111.github.io/one-button/ink.html)
 
 Start with **Space**. Press once to move the highlight, then again to select. Return, 1 and F13 work too. You can wait, pause and correct a choice. Direct clicks and touch are optional.
+
+[**My workspace**](https://nazeeh111.github.io/one-button/start.html) keeps eight apps in one tab. Leave a sentence half-written, open a film and return to the same step with **Switch apps**. This workspace is temporary. Export a copy before closing or reloading. For private libraries that can persist, open the standalone editors.
+
+## Light the train. Surprise the computer.
+
+[**Try Night Shift**](https://nazeeh111.github.io/one-button/tools.html) · [Teach a set of controls](https://nazeeh111.github.io/one-button/tools.html?teach) · [Step by step](GUIDE.md#light-a-scene)
+
+1. Turn on **Pace and learning → Quick choice** for this connection. Through **List controls**, choose **Frame train**, then **Light train**. Check each request and choose **Activate**.
+2. Choose **Harbor**, then **Frame ferry**. Open **List controls**. The computer can infer *Ferry light* even though you never chose those words together.
+3. Inspect the suggestion and cancel it. Pick **Beacon light** instead. The ferry stays dark. Choose **Wide view** and **Save prints** to keep the two scenes as a vector drawing.
+
+The same learner works on [Mac controls and menus](desktop/README.md#teach-with-controls) and [visible web actions](desktop/Browser/README.md). A suggestion leads to review. Your other choices stay available. Inspect or forget the examples at any time.
+
+**When does it help?** In [768 simulated sessions](desktop/Research/QUICK-RESULTS.md) the shortcut saved modeled time in 663 and cost time in 105, including all 96 unrelated sequences. [Explicit teaching](desktop/Research/CONTROL-RESULTS.md) usually did not repay its cost within twelve requests. [A missing ellipsis](desktop/Research/CATALOG-RESULTS.md) exposed 42 misleading offers in a test with real command names. The results include the failures and the cost of fixing them. Human benefit is unmeasured.
 
 ## Give the moth a name the computer missed
 
@@ -58,11 +72,11 @@ The Mac build is an **experimental, ad-hoc signed application** for macOS 14 and
 
 ## Direct a film
 
-[Open the studio](https://nazeeh111.github.io/one-button/) · [Write a message](https://nazeeh111.github.io/one-button/?write) · [Find your pace](https://nazeeh111.github.io/one-button/?pace) · [Watch the switch replay](https://nazeeh111.github.io/one-button/?trial&demo) · [Download the offline app](https://github.com/nazeeh111/one-button/raw/refs/heads/downloads/v0.7.0/One-Button-Offline-0.7.0.zip)
+[Open the studio](https://nazeeh111.github.io/one-button/) · [Write a message](https://nazeeh111.github.io/one-button/?write) · [Find your pace](https://nazeeh111.github.io/one-button/?pace) · [Watch the switch replay](https://nazeeh111.github.io/one-button/?trial&demo) · [Download the offline app](https://github.com/nazeeh111/one-button/raw/refs/heads/downloads/v0.8.0/One-Button-Offline-0.8.0.zip)
 
 [![Two possible endings for The Eleventh Shot. A whale crosses the moon or a moth brings the last light home.](demo/last-light.jpg)](https://nazeeh111.github.io/one-button/eleven.html)
 
-[**Play The Eleventh Shot**](https://nazeeh111.github.io/one-button/eleven.html) · [Get the offline collection](https://github.com/nazeeh111/one-button/raw/refs/heads/downloads/v0.7.0/One-Button-Offline-0.7.0.zip)
+[**Play The Eleventh Shot**](https://nazeeh111.github.io/one-button/eleven.html) · [Get the offline collection](https://github.com/nazeeh111/one-button/raw/refs/heads/downloads/v0.8.0/One-Button-Offline-0.8.0.zip)
 
 A moth lends the last light of day to the world. Who gets to keep it? Your choice teaches the studio how the light should return. **Edit my film** takes you straight into your cut with the new move. This screening is temporary. Export what you want to keep.
 
@@ -103,18 +117,20 @@ Each time the keyboard offers a shortcut, the person still needs a reasonable ro
 
 ## Take it home
 
-[**Offline apps for any computer**](https://github.com/nazeeh111/one-button/raw/refs/heads/downloads/v0.7.0/One-Button-Offline-0.7.0.zip) · [**Mac app**](https://github.com/nazeeh111/one-button/raw/refs/heads/downloads/v0.7.0/One-Button-Mac-0.7.0.zip) · [Chromium page adapter](https://github.com/nazeeh111/one-button/raw/refs/heads/downloads/v0.7.0/One-Button-Page-0.7.0.zip) · [All versioned files](https://github.com/nazeeh111/one-button/tree/downloads/v0.7.0)
+[**Offline apps for any computer**](https://github.com/nazeeh111/one-button/raw/refs/heads/downloads/v0.8.0/One-Button-Offline-0.8.0.zip) · [**Mac app**](https://github.com/nazeeh111/one-button/raw/refs/heads/downloads/v0.8.0/One-Button-Mac-0.8.0.zip) · [Chromium page adapter](https://github.com/nazeeh111/one-button/raw/refs/heads/downloads/v0.8.0/One-Button-Page-0.8.0.zip) · [All versioned files](https://github.com/nazeeh111/one-button/tree/downloads/v0.8.0)
 
-Unzip the offline apps and open **One-Button.html** in a current browser. Keep the seven apps together for the shortcuts. You can start directly with **Name-The-Moth.html**, **Workshop.html**, **Ink-Tide.html** or **Rewrite.html**. For the desktop controller, read [Mac setup and signing limits](desktop/README.md). The hosted studio can also be installed from a supporting browser. There is no account, telemetry, API key or remote inference service. Browser storage can be cleared or shared with other pages on the same origin. Keep a [private backup](GUIDE.md#keep-a-private-copy).
+Unzip the offline collection and open **Start-Here.html** in a current browser. That single file contains the temporary workspace. Keep the eight standalone apps together for their separate shortcuts. You can start directly with **Name-The-Moth.html**, **Workshop.html**, **Ink-Tide.html** or **Rewrite.html**. For the desktop controller, read [Mac setup and signing limits](desktop/README.md). The hosted studio can also be installed from a supporting browser. There is no account, telemetry, API key or remote inference service. Browser storage can be cleared or shared with other pages on the same origin. Keep a [private backup](GUIDE.md#keep-a-private-copy).
 
-- Watch [Ink Tide](https://github.com/nazeeh111/one-button/raw/refs/heads/downloads/v0.7.0/ink-tide.mp4) with [captions](demo/ink-tide-making.vtt) or [The Wrong Light](https://github.com/nazeeh111/one-button/raw/refs/heads/downloads/v0.7.0/the-wrong-light.mp4) with [captions](demo/the-wrong-light.vtt).
-- [Download the offline spelling model and optional timing plan](https://github.com/nazeeh111/one-button/raw/refs/heads/downloads/v0.7.0/one-button-spelling-0.7.0.json). [Training recipe](words/SPELLING.md) · [Decision certificate](models/turn-certificate.json)
+- Watch [Ink Tide](https://github.com/nazeeh111/one-button/raw/refs/heads/downloads/v0.8.0/ink-tide.mp4) with [captions](demo/ink-tide-making.vtt) or [The Wrong Light](https://github.com/nazeeh111/one-button/raw/refs/heads/downloads/v0.8.0/the-wrong-light.mp4) with [captions](demo/the-wrong-light.vtt).
+- [Download the offline spelling model and optional timing plan](https://github.com/nazeeh111/one-button/raw/refs/heads/downloads/v0.8.0/one-button-spelling-0.8.0.json). [Training recipe](words/SPELLING.md) · [Decision certificate](models/turn-certificate.json)
 
-- [Download the complete source kit](https://github.com/nazeeh111/one-button/raw/refs/heads/downloads/v0.7.0/one-button-0.7.0.zip) or [get both original Studio models in JSON](https://github.com/nazeeh111/one-button/raw/refs/heads/downloads/v0.7.0/one-button-models-0.7.0.json). [Verify the downloads](https://github.com/nazeeh111/one-button/raw/refs/heads/downloads/v0.7.0/SHA256SUMS).
-- Watch [When the Sea Looked Up](https://nazeeh111.github.io/one-button/film.html) or [A Question Takes Wing](https://nazeeh111.github.io/one-button/line.html). The [release](https://github.com/nazeeh111/one-button/releases/tag/v0.7.0) includes silent MP4s, a switch replay with on-screen explanations and timed captions.
+- [Download the complete source kit](https://github.com/nazeeh111/one-button/raw/refs/heads/downloads/v0.8.0/one-button-0.8.0.zip) or [get both original Studio models in JSON](https://github.com/nazeeh111/one-button/raw/refs/heads/downloads/v0.8.0/one-button-models-0.8.0.json). [Verify the downloads](https://github.com/nazeeh111/one-button/raw/refs/heads/downloads/v0.8.0/SHA256SUMS).
+- Watch [When the Sea Looked Up](https://nazeeh111.github.io/one-button/film.html) or [A Question Takes Wing](https://nazeeh111.github.io/one-button/line.html). The [release](https://github.com/nazeeh111/one-button/releases/tag/v0.8.0) includes silent MP4s, a switch replay with on-screen explanations and timed captions.
 - [Read the guide](GUIDE.md) for pacing, spelling, drawing, transferring moves, backups and exporting to other software. The operating system controls file pickers, installation and download prompts.
 
 ## For people building agents and operating systems
+
+The [control SDK](protocol/CONTROL-SETS.md) can resolve ambiguous examples or infer a new label substitution from previously approved requests. It can propose an index on a fresh screen. Only the host can authorize or execute an effect. [Native and web boundaries](desktop/HOST.md) · [Workspace implementation](src/room.js)
 
 The [personal language SDK](words/SDK.md) can reuse an exact name, change an earlier decision while preserving later assignments or propose a multi-line selection repair. [One optional scheduling rule](protocol/first-turn.js) bounds the cost of interruptions by moving an existing draft option to the front at most once per word. The [separate verifier](words/benchmark/turns.py) checks a certificate of optimality for a specified training objective.
 

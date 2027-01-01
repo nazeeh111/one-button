@@ -10,8 +10,18 @@ On the linked page, look for the One Button bar. Press **Space** to start scanni
 
 - **Quick** starts a round for the visible markers. Press as the ring at one location closes on its center. Continue watching the same location. A correct result can take up to four presses after starting. A mistimed press can look like a different choice.
 - **Wrong ring** allows one outlier in the earlier observations and starts fresh timing over the surviving choices. **Allow one slip** starts in that mode. Neither interpretation grants permission to click. Closely spaced items share a mark and may require one more list.
-- Press **Page down** or **Page up** for another part of the document. **Pace and position** adjusts the interval, ring speed and placement. **Release switch** or Escape removes the controller. A fresh invocation is needed to reconnect. If the document has its own scanning interface that may become active again.
+- Press **Page down** or **Page up** for another part of the document. **Pace and learning** adjusts the interval, ring speed and placement. **Release switch** or Escape removes the controller. A fresh invocation is needed to reconnect. If the document has its own scanning interface that may become active again.
 - The reserved switch inputs are Space, F13, Return and 1. The overlay ends if a reserved key reaches an editable field or if you press the pointer outside it. Leave the Mac app disconnected while using the same key for browser control. The two controllers operate separately.
+
+## Teach the page controller
+
+[Try Night Shift](https://nazeeh111.github.io/one-button/tools.html) or follow the [lighting lesson](../../GUIDE.md#light-a-scene). This first-party demo also sends direct presses on the picture controls to review. On a connected third-party site, pointer input outside the controller still disconnects it.
+
+- **My tools** keeps confirmed examples in this connection. Start from one visible name. Include and exclude names, inspect a disagreement and use **All controls** whenever the group is wrong. These lessons see words only.
+- **Pace and learning → Quick choice** optionally remembers words and punctuation from up to eight approved requests. An extra choice can appear inside **List controls**. It is always a copy. Every original address remains available. The extra scheduled wait on the original path in the first pass is at most one normal interval.
+- **Recent choices** shows the evidence. Erase one entry or choose **Stop and forget**. A removed entry breaks the sequence. A rejected proposal teaches nothing. Release switch or leave the page to discard the connection. In the temporary workspace, **Switch apps** keeps this app alive. To discard it, use **Open apps** there and confirm closing Night Shift.
+
+The code does not learn field values. Action names can contain private information. No word check can establish the effect of a click. [SDK](../../protocol/CONTROL-SETS.md) · [Personal control sets](../Research/CONTROL-RESULTS.md) · [Choosing a shortcut](../Research/QUICK-RESULTS.md)
 
 ## Add it to a site you control
 

@@ -2,6 +2,12 @@
 
 A user should be able to indicate a choice on an unfamiliar screen without letting the selector run the screen. The timing channel consumes numbers. The host owns the actual document, controls and the authority to request changes.
 
+## Learning control names
+
+The [control SDK](../protocol/CONTROL-SETS.md) accepts names in the current observation. Preserve duplicate positions. A result can refer to one index in that observation only. Recheck the actual element before taking an example, opening a review and submitting an approved control. On target drift, invalidate any outstanding observations and approvals. The native host uses [stillHere](Mac/SystemPort.swift) and the page controller checks [sameDestination](Browser/surface.js).
+
+Only after a distinct opt-in may a host call appendQuick for accepted control requests. Record a submitted request as a request. It can fail downstream. The first slot is reserved. When other adaptive layouts are active, compute the [earliest feasible slot](Sources/AccessPlan.swift) from the complete current tree. For each target that cannot afford another interval, require insertion after its first group. This protects its available budget even when the extra suggestion points at something else.
+
 ## Two kinds of wording
 
 [Personal messages](../words/SDK.md) can use saved literal examples only after opening the personal library. A message choice can request a draft update or separately reviewed playback. A host must never route it directly to an external field. An active voice request has its own lifetime. Discard late completions and make a fresh press stop the utterance.

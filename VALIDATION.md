@@ -1,6 +1,20 @@
 # Release checks
 
-One Button 0.7.0 was developed and checked in a single implementation effort. There was **no participant study, switch hardware trial, independent replication by another team, clinical assessment or accessibility certification**. Separate implementations below refer to different code paths. The public release includes the source and data needed to challenge the results.
+One Button 0.8.0 was developed and checked in a single implementation effort. There was **no participant study, switch hardware trial, independent replication by another team, clinical assessment or accessibility certification**. Separate implementations below refer to different code paths. The public release includes the source and data needed to challenge the results.
+
+## Working across applications
+
+[Sequential choices](desktop/Research/QUICK-RESULTS.md) · [Explicit teaching](desktop/Research/CONTROL-RESULTS.md) · [Real command catalogs](desktop/Research/CATALOG-RESULTS.md) · [SDK](protocol/CONTROL-SETS.md)
+
+- The word learner agreed with a separate enumeration on all 2,059 three-word lessons with at least one positive. The checker validated 6,643 explanation witnesses. A constructed case covered 285,311,670,611 irredundant rules with 122 conditions.
+- Independent Python implementations reconstructed the switch routes for 512 teaching runs and 73,728 retrievals in one study, then checked 165,888 paths across nine policies in another. The second study counted 4,576 correct proposals for previously unchosen word sets. Quick choice lost every session of unrelated requests.
+- A separate static-label experiment checked 3,428 analogies in nine source and destination settings. Only two cross-catalog directions admitted any cases. Two independent reconstructions checked the original and the revised policies on 10,284 paths each. The change to punctuation handling was made after seeing the failures.
+- The Night Shift test exercised both scripts from the actual generated HTML with a controlled clock and document. It took 52 simulated presses to reach a requested SVG after ignoring a prediction, correcting an edit and canceling an earlier save. Separate checks reached all 216 individual scene settings and compared the resulting vector content.
+- The live Night Shift page proposed *Ferry light* after framing and lighting the train, going to the harbor and framing the ferry. A direct selection opened review with the ferry unlit. Canceling, lighting the beacon and widening the view left only the beacon lit. The six-entry history omitted the rejected suggestion. Stopping and forgetting returned Quick choice to off.
+- In isolated Mac practice, the Bold lesson moved from the second window control to the third menu action. Space from rest highlighted Go back. A later explicit approval requested Bold in practice. The lesson was then removed. The native suite also checked a 64-movement shortcut sequence, stale controls, a private reversal, empty catalogs and the shared first-pass time limit.
+- The [workspace tests](tests/room.test.js) compare five packaged base documents, all eight launch modes, stale callbacks, failed loads, return, resume and confirmed removal. The [message fixture](tests/rewrite-bundle.test.js) preserves a partially revised sentence without touching a persistent library. The hosted workspace rendered and opened Night Shift. A simulated document cannot validate every browser's frame focus or file behavior.
+
+Run `npm run check:tools` for both synthetic studies and the independent accounting. The real command sources are optional pinned inputs described in the [catalog report](desktop/Research/CATALOG-RESULTS.md).
 
 ## Personal language and spelling
 
@@ -158,4 +172,4 @@ A clean Git checkout can generate the application, models and source kit with `p
 
 Download the release assets into a single folder and run `shasum -a 256 -c SHA256SUMS` on macOS or `sha256sum -c SHA256SUMS` on Linux. A checksum only verifies bytes against that reference. The manifest carries no digital signature.
 
-The 0.7.0 downloads are versioned in the repository's [downloads branch](https://github.com/nazeeh111/one-button/tree/downloads/v0.7.0). The release links to those files. SHA256SUMS covers 23 files in the full distribution. Verify the versioned directory, commit, archive contents and signatures separately.
+The 0.8.0 downloads are versioned in the repository's [downloads branch](https://github.com/nazeeh111/one-button/tree/downloads/v0.8.0). The release links to those files. SHA256SUMS covers 25 files in the full distribution. Verify the versioned directory, commit, archive contents and signatures separately.

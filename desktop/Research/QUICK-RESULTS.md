@@ -8,7 +8,7 @@ In 768 simulated sessions of 24 selections, the combined policy was ahead of the
 
 ## A lesson during actual work
 
-[My tools](CONTROL-RESULTS.md) asks the person to explicitly teach a set of labels. Its cold cost motivated a second design. With permission, Quick choice keeps word sets for the last eight approved control requests. For a label pair it can identify the words that stayed, disappeared and appeared. The previous time *frame* became *light*, *train* stayed. If *frame* recurs with *ferry*, try replacing *frame* with *light* and retaining *ferry*. The order of the words may differ.
+[My tools](CONTROL-RESULTS.md) asks the person to explicitly teach a set of labels. Its cold cost motivated a second design. With permission, Quick choice keeps normalized words and punctuation for the last eight approved control requests. A [subsequent catalog test](CATALOG-RESULTS.md) led to the punctuation check. It left every synthetic sequence result here unchanged. For a label pair it can identify the words that stayed, disappeared and appeared. The previous time *frame* became *light*, *train* stayed. If *frame* recurs with *ferry*, try replacing *frame* with *light* and retaining *ferry*. The order of the words may differ.
 
 The learner requires a nonempty shared context, nonempty removed and added words and an actual unique result on the new screen. It cannot infer that *illuminate* means *light*. It does not know whether a command is appropriate or has worked. It cannot submit anything. The host must show and recheck the current target. A word match could even be the name of a destructive command.
 
