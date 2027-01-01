@@ -27,6 +27,7 @@ figure{background:var(--surface);border-radius:var(--radius);overflow:hidden}
 figcaption{padding:18px 22px 22px}
 #about{margin-top:5px}
 #choices{display:grid;gap:8px}
+@media(min-width:681px){#choices:has(button:nth-child(7)){align-self:stretch;grid-auto-rows:1fr}}
 button{min-height:clamp(52px,7.7vh,70px);padding:9px 18px;border:1px solid #383838;border-radius:var(--radius);background:var(--surface);text-align:left;color:var(--text);font:inherit;cursor:pointer;touch-action:manipulation;scroll-margin-block:15px}
 button strong{font-weight:570;font-size:clamp(16px,1.45vw,20px);overflow-wrap:anywhere}
 button span{font-size:14px;color:var(--muted);text-align:right}
@@ -38,6 +39,14 @@ button:active{background:#333;color:white}
 footer{padding-top:18px;border-top:1px solid #282828;color:#ccc}
 footer p:last-child{white-space:nowrap}
 #room,iframe,#hint{position:fixed;inset:0;width:100%;height:100%;background:#000;border:0;margin:0}
+#dock{position:fixed;inset:0 0 auto;display:flex;gap:14px;align-items:center;height:48px;padding:0 16px;background:#111;border-bottom:1px solid #333;color:#fff;font-size:14px}
+#dock button{min-height:42px;gap:8px;border-color:transparent;font-size:15px;padding:4px 11px 4px 6px}
+#dock button:hover{border-color:#ddd}
+#dock button:focus-visible{outline-offset:-1px}
+#dock strong{font-weight:520;color:#ccc}
+#dock .reminder{margin-left:auto;color:#c0c0c0}
+#room,iframe{inset:48px 0 0;height:calc(100% - 48px)}
+@media(max-width:600px){#dock{padding-inline:6px;gap:6px;font-size:13px}#dock .reminder{display:none}}
 #hint{display:grid;place-items:center;padding:24px;font-size:22px;text-align:center}
 @media(max-width:940px){
   :root{--gap:14px}

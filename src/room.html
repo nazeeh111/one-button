@@ -44,6 +44,11 @@
   </footer>
   <noscript>Open this file in a browser with JavaScript enabled.</noscript>
 </main>
+<nav id="dock" hidden aria-label="Workspace">
+  <button id="return" type="button" aria-label="Back to workspace"><span aria-hidden="true">←</span> Workspace</button>
+  <strong id="current"></strong>
+  <span class="reminder">Temporary · export before closing</span>
+</nav>
 <div id="room" hidden></div>
 <div id="hint" hidden role="status"></div>
 <script type="application/json" id="apps">%%APPS%%</script>

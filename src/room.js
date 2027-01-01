@@ -121,6 +121,8 @@ export function mount(){
     waiting=null
     record.ready=true
     landing.hidden=true
+    by('dock').hidden=false
+    by('current').textContent=programs[record.key][0]
     pane.hidden=false
     hint.hidden=true
     record.element.hidden=false
@@ -140,6 +142,7 @@ export function mount(){
     held=false
     scan.pause('ready')
     pane.hidden=true;hint.hidden=true
+    by('dock').hidden=true
     landing.hidden=false
     landing.focus({preventScroll:true})
     shelf.resume(record.serial,ok||record.ready)
@@ -181,6 +184,12 @@ export function mount(){
     shelf.resume(result.serial,ok)
     render()
   }
+  // A second, outer way out remains available even if an app loses focus
+  // or another control covers its internal return action. Returning keeps
+  // the same private frame and never approves a pending choice.
+  by('return').addEventListener('click',event=>{
+    if(event.isTrusted&&current?.ready&&now()>=gate)returnToShelf(current,true)
+  })
   window.addEventListener('message',e=>{
     const active=current
     if(!active||e.source!==active.element.contentWindow||e.origin!=='null')return
@@ -199,6 +208,7 @@ export function mount(){
     held=true
     if(current){
       if(!current.ready)returnToShelf(current,false,'Opening canceled.')
+      else if(event.target===by('return'))returnToShelf(current,true)
       else current.element.contentWindow?.focus()
       return
     }
