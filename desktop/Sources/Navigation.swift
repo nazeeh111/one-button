@@ -203,10 +203,10 @@ extension Engine {
             }
         }
         rows.append(Row("off","Turn off & forget","eye.slash"){e in
-            e.next=NextAction();e.memory.forget()
+            e.next=NextAction();e.memory.forget();e.quickHistory=nil
             e.pop();e.update{$0.learning=false}
         })
-        page(ViewPage("predict","Suggestions","Fixed, zero or one extra scan interval per control in the timing model. Turning off clears session estimates.",rows+[backRow()],target:context))
+        page(ViewPage("predict","Suggestions","Off clears grouping estimates and Quick choice. Tools you explicitly taught stay until disconnect.",rows+[backRow()],target:context))
     }
     func quitPage(){
         page(ViewPage("exit","Quit One Button?","Releases the switch. Unsaved text and teaching steps will be lost.",[

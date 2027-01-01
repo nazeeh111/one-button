@@ -20,7 +20,7 @@ export class QuickMenu extends ChoiceMenu {
     const exit=()=>this.end()
     if(this.raw===null){
       this.screen('consent','Enable Quick choice?',
-        'Keep words from up to eight approved controls in this session. When you list actions, one suggestion can appear after the first group. Every action still needs review.',[
+        'Keep words and punctuation from up to eight approved controls this session. One suggestion can appear after the first group. Review every action.',[
         back(exit,'Cancel'),row('enable','Enable','Only until disconnect',()=>{
           this.raw=quickText([]);exit()
         })
@@ -33,7 +33,7 @@ export class QuickMenu extends ChoiceMenu {
       const text=words.join(' · '),chars=[...text]
       const show=start=>{
         const here=()=>show(start)
-        this.screen('memory','Choice '+(i+1),'Only these normalized words are retained. Gaps separate examples.',[
+        this.screen('memory','Choice '+(i+1),'Only these words and marks are kept. Gaps separate examples.',[
           start+40<chars.length&&row('next','Next part','',()=>show(start+40)),
           start>0&&row('previous','Previous part','',()=>show(start-40)),
           row('remove','Forget this choice','Review first',()=>{

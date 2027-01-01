@@ -51,6 +51,7 @@ export class ToolSession extends ChoiceMenu{
     f.items.forEach((item,i)=>{
       const index=this.items[i].control
       if(Number.isInteger(index))item.control=index
+      if(this.items[i].members)item.members=this.items[i].members.slice()
     })
     return {...f,tools:this.book.data}
   }
@@ -145,7 +146,7 @@ export class ToolSession extends ChoiceMenu{
     const indices=type=>status.flatMap((v,i)=>v===type?[i]:[])
     const match=indices('match'),open=indices('open')
     const here=()=>this.summary(k)
-    const direct=match.map(i=>this.item(i,example.some(v=>v.keep&&exampleText(v)===this.fact(i))?'Taught wording':'Inferred · review'))
+    const direct=match.map(i=>this.item(i,example.some(v=>v.keep&&exampleText(v)===this.fact(i))?'Taught words · check':'Inferred · review'))
     const canTeach=example.length<controlLimits.examples
     const group=()=>this.list('Matching labels','All current rules agree about the words. Check the actual control.',direct,here)
     const question=()=>{
@@ -155,7 +156,7 @@ export class ToolSession extends ChoiceMenu{
       this.question(q.index,here,true)
     }
     const extra=()=>this.list('Unsettled controls','Different rules still fit. Inspect an action directly.',open.map(i=>this.item(i)),here)
-    const note=(this.partial?'Partial list. ':'')+match.length+' matching · '+open.length+' unsettled · '+this.labels.length+' observed. Check every effect.'
+    const note=(this.partial?'Partial list. ':'')+match.length+' matching · '+open.length+' unsettled · '+this.labels.length+' observed. Check punctuation and effects.'
     this.page('results',this.name(k),note,[
       ...(direct.length<=3?direct:[row('matches','Matching controls',match.length+' possible actions',group)]),
       canTeach&&open.length&&row('ask','Teach a difference','Compare two explanations',question),

@@ -9,6 +9,8 @@ import {pageSchedule,pageChoice} from '../Browser/shortcut.js'
 const file=name=>fileURLToPath(new URL(name,import.meta.url))
 const tables=JSON.parse(execFileSync('python3',['-B',file('catalogs.py'),process.argv[2]],{encoding:'utf8'}))
 const text=process.argv[3]
+const onlyWords=process.argv.includes('--original')
+const observe=s=>onlyWords?normalized(s):s
 const pageSize=180
 const normalized=s=>controlWords(s)?.join(' ')??''
 function events(labels){
@@ -49,8 +51,8 @@ function pairs(first,last){
 const measure=()=>({n:0,offered:0,hit:0,novel:0,novelOffers:0,novelHits:0,originalWords:0,wrong:0,
   faster:0,slower:0,ordinaryMS:0,chosenMS:0,firstWrong:null,firstNone:null})
 function account(ledger,prior,page,index,word,ids,missing){
-  const raw=prior.reduce(appendQuick,quickText([]))
-  const h=pageChoice(raw,page,1600)
+  const raw=prior.map(observe).reduce(appendQuick,quickText([]))
+  const h=pageChoice(raw,onlyWords?page.map(observe):page,1600)
   const novel=!prior.map(normalized).includes(word)
   ledger.n++
   if(novel)ledger.novel++
@@ -82,6 +84,7 @@ for(const left of Object.keys(tables))for(const right of Object.keys(tables)){
   const first=tables[left],last=tables[right]
   const covered=new Set()
   const normal=measure(),inserted=measure(),unavailable=measure()
+  const test={eligible:0,changedOffered:0,any:0}
   for(const ids of all){
     const [a,b,c,d]=ids,offset=Math.floor(d/pageSize)*pageSize,index=d-offset
     const page=last.slice(offset,offset+pageSize),prior=[first[a],first[b],last[c]]
@@ -91,17 +94,30 @@ for(const left of Object.keys(tables))for(const right of Object.keys(tables)){
     const expected=normalized(last[d])
     const start=account(normal,prior,page,index,expected,ids,false)
     const extra=account(inserted,[prior[0],prior[1],between,prior[2]],page,index,expected,ids,false)
+    if(!onlyWords){
+      const unmarked=prior.map(normalized).reduce(appendQuick,quickText([]))
+      const legacy=pageChoice(unmarked,page.map(normalized),1600)
+      if(legacy){
+        const altered=page.slice()
+        altered[index]=/(?:\.\.\.|…)$/.test(last[d])?last[d].replace(/(?:\.\.\.|…)$/,''):last[d]+'…'
+        const h=pageChoice(prior.reduce(appendQuick,quickText([])),altered,1600)
+        test.eligible++
+        if(h)test.any++
+        if(h?.index===index)test.changedOffered++
+      }
+    }
     page[index]=last[c]
     const gone=account(unavailable,prior,page,index,expected,ids,true)
     if(text==='--trace')console.log(JSON.stringify([key,ids,start,extra,gone]))
     covered.add(d)
   }
   result[key]={catalog:last.length,covered:covered.size,normal,inserted,unavailable}
+  if(!onlyWords)result[key].punctuation=test
   if(text!=='--trace')console.log(key,last.length,covered.size,all.length,normal.hit,normal.wrong,
     normal.ordinaryMS-normal.chosenMS,inserted.hit,unavailable.offered,unavailable.originalWords)
 }
 if(text!=='--trace'){
-  const path=file('catalog-results.json'),json=JSON.stringify(result,null,2)+'\n'
+  const path=file(onlyWords?'catalog-results.json':'catalog-guarded.json'),json=JSON.stringify(result,null,2)+'\n'
   if(text==='--write')writeFileSync(path,json)
   else assert.equal(json,readFileSync(path,'utf8'),'Catalog results changed')
 }

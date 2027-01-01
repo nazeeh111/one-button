@@ -54,6 +54,17 @@ func testPlanner(){
                 let p=s.plan(weights)
                 verify(p.span==0..<n && p.paths(step:step).count==n,"plan coverage")
                 if mode == .regular || n>45 || n<=1 {verify(p==baseline,"safe fallback")}
+                let earliest=p.earliestQuickSlot(step:step,extra:650,policy:mode)
+                if n>1 {
+                    let measured=p.paths(step:step)
+                    let safe=(1...p.children.count).filter{ slot in
+                        measured.indices.allSatisfy{i in
+                            let delayed=p.path(to:i).first!>=slot ? step:0
+                            return measured[i].ms+delayed<=fixed[i].ms+(mode == .guided ? step:0)
+                        }
+                    }
+                    verify(earliest==safe.first && earliest != nil,"shared timing allowance")
+                }else{verify(earliest==nil,"no shortcut on a single leaf")}
                 for (i,route) in p.paths(step:step).enumerated(){
                     verify(route.ms<=fixed[i].ms+(mode == .guided ? step:0),"individual cap")
                     let path=p.path(to:i)

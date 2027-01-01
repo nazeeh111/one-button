@@ -111,3 +111,18 @@ test('every original path survives an arbitrary wrong alias with at most one dwe
   assert.throws(()=>chooseSlot([[0,500]],[2750],1600,[{index:1,weight:1}]))
   assert.throws(()=>quickChoice(observed,grid,[],[2750],1600))
 })
+test('never collapse an ellipsis or a symbol into permission to suggest a different command',()=>{
+  const names=['Create Branch...', 'Delete Branch...', 'Create Tag...']
+  const surface=label=>grid.slice(0,23).concat(label)
+  const t=trace(...names)
+  assert.equal(pageChoice(t,surface('Delete Tag'),1600),null)
+  assert.equal(pageChoice(t,surface('Delete Tag…'),1600).index,23)
+  assert.equal(pageChoice(t,surface('Delete Tag…').concat('Delete Tag'),1600),null)
+  assert.equal(pageChoice(trace('Create Branch...','Delete Branch...','Create Tag'),surface('Delete Tag…'),1600),null)
+  assert.equal(pageChoice(trace('Arm guitar','Mute guitar +','Arm piano'),surface('Mute piano -'),1600),null)
+  assert.equal(pageChoice(trace('Arm guitar','Mute guitar +','Arm piano'),surface('Mute piano +'),1600).index,23)
+  assert.equal(pageChoice(trace('Arm guitar','Mute guitar 🎹','Arm piano'),grid,1600),null)
+  assert.equal(pageChoice(trace('Arm guitar','Mute guitar !!!','Arm piano'),grid,1600),null)
+  assert.equal(pageChoice(trace('Show…','Hide…','Show app…'),surface('Hide app…'),1600),null)
+  assert.equal(pageChoice(trace('Commit…','Sync…','Commit'),surface('Sync…'),1600),null)
+})

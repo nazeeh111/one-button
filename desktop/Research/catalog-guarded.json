@@ -1,0 +1,590 @@
+{
+  "vscode-vscode": {
+    "catalog": 158,
+    "covered": 52,
+    "normal": {
+      "n": 504,
+      "offered": 219,
+      "hit": 219,
+      "novel": 456,
+      "novelOffers": 219,
+      "novelHits": 219,
+      "originalWords": 219,
+      "wrong": 0,
+      "faster": 219,
+      "slower": 0,
+      "ordinaryMS": 5803000,
+      "chosenMS": 4055950,
+      "firstWrong": null,
+      "firstNone": [
+        12,
+        13,
+        16,
+        17
+      ]
+    },
+    "inserted": {
+      "n": 504,
+      "offered": 219,
+      "hit": 219,
+      "novel": 456,
+      "novelOffers": 219,
+      "novelHits": 219,
+      "originalWords": 219,
+      "wrong": 0,
+      "faster": 219,
+      "slower": 0,
+      "ordinaryMS": 5803000,
+      "chosenMS": 4055950,
+      "firstWrong": null,
+      "firstNone": [
+        12,
+        13,
+        16,
+        17
+      ]
+    },
+    "unavailable": {
+      "n": 504,
+      "offered": 0,
+      "hit": 0,
+      "novel": 456,
+      "novelOffers": 0,
+      "novelHits": 0,
+      "originalWords": 0,
+      "wrong": 0,
+      "faster": 0,
+      "slower": 0,
+      "ordinaryMS": 0,
+      "chosenMS": 0,
+      "firstWrong": null,
+      "firstNone": [
+        12,
+        13,
+        16,
+        17
+      ]
+    },
+    "punctuation": {
+      "eligible": 245,
+      "changedOffered": 0,
+      "any": 0
+    }
+  },
+  "vscode-krita": {
+    "catalog": 321,
+    "covered": 0,
+    "normal": {
+      "n": 0,
+      "offered": 0,
+      "hit": 0,
+      "novel": 0,
+      "novelOffers": 0,
+      "novelHits": 0,
+      "originalWords": 0,
+      "wrong": 0,
+      "faster": 0,
+      "slower": 0,
+      "ordinaryMS": 0,
+      "chosenMS": 0,
+      "firstWrong": null,
+      "firstNone": null
+    },
+    "inserted": {
+      "n": 0,
+      "offered": 0,
+      "hit": 0,
+      "novel": 0,
+      "novelOffers": 0,
+      "novelHits": 0,
+      "originalWords": 0,
+      "wrong": 0,
+      "faster": 0,
+      "slower": 0,
+      "ordinaryMS": 0,
+      "chosenMS": 0,
+      "firstWrong": null,
+      "firstNone": null
+    },
+    "unavailable": {
+      "n": 0,
+      "offered": 0,
+      "hit": 0,
+      "novel": 0,
+      "novelOffers": 0,
+      "novelHits": 0,
+      "originalWords": 0,
+      "wrong": 0,
+      "faster": 0,
+      "slower": 0,
+      "ordinaryMS": 0,
+      "chosenMS": 0,
+      "firstWrong": null,
+      "firstNone": null
+    },
+    "punctuation": {
+      "eligible": 0,
+      "changedOffered": 0,
+      "any": 0
+    }
+  },
+  "vscode-libreoffice": {
+    "catalog": 879,
+    "covered": 0,
+    "normal": {
+      "n": 0,
+      "offered": 0,
+      "hit": 0,
+      "novel": 0,
+      "novelOffers": 0,
+      "novelHits": 0,
+      "originalWords": 0,
+      "wrong": 0,
+      "faster": 0,
+      "slower": 0,
+      "ordinaryMS": 0,
+      "chosenMS": 0,
+      "firstWrong": null,
+      "firstNone": null
+    },
+    "inserted": {
+      "n": 0,
+      "offered": 0,
+      "hit": 0,
+      "novel": 0,
+      "novelOffers": 0,
+      "novelHits": 0,
+      "originalWords": 0,
+      "wrong": 0,
+      "faster": 0,
+      "slower": 0,
+      "ordinaryMS": 0,
+      "chosenMS": 0,
+      "firstWrong": null,
+      "firstNone": null
+    },
+    "unavailable": {
+      "n": 0,
+      "offered": 0,
+      "hit": 0,
+      "novel": 0,
+      "novelOffers": 0,
+      "novelHits": 0,
+      "originalWords": 0,
+      "wrong": 0,
+      "faster": 0,
+      "slower": 0,
+      "ordinaryMS": 0,
+      "chosenMS": 0,
+      "firstWrong": null,
+      "firstNone": null
+    },
+    "punctuation": {
+      "eligible": 0,
+      "changedOffered": 0,
+      "any": 0
+    }
+  },
+  "krita-vscode": {
+    "catalog": 158,
+    "covered": 0,
+    "normal": {
+      "n": 0,
+      "offered": 0,
+      "hit": 0,
+      "novel": 0,
+      "novelOffers": 0,
+      "novelHits": 0,
+      "originalWords": 0,
+      "wrong": 0,
+      "faster": 0,
+      "slower": 0,
+      "ordinaryMS": 0,
+      "chosenMS": 0,
+      "firstWrong": null,
+      "firstNone": null
+    },
+    "inserted": {
+      "n": 0,
+      "offered": 0,
+      "hit": 0,
+      "novel": 0,
+      "novelOffers": 0,
+      "novelHits": 0,
+      "originalWords": 0,
+      "wrong": 0,
+      "faster": 0,
+      "slower": 0,
+      "ordinaryMS": 0,
+      "chosenMS": 0,
+      "firstWrong": null,
+      "firstNone": null
+    },
+    "unavailable": {
+      "n": 0,
+      "offered": 0,
+      "hit": 0,
+      "novel": 0,
+      "novelOffers": 0,
+      "novelHits": 0,
+      "originalWords": 0,
+      "wrong": 0,
+      "faster": 0,
+      "slower": 0,
+      "ordinaryMS": 0,
+      "chosenMS": 0,
+      "firstWrong": null,
+      "firstNone": null
+    },
+    "punctuation": {
+      "eligible": 0,
+      "changedOffered": 0,
+      "any": 0
+    }
+  },
+  "krita-krita": {
+    "catalog": 321,
+    "covered": 87,
+    "normal": {
+      "n": 568,
+      "offered": 436,
+      "hit": 436,
+      "novel": 568,
+      "novelOffers": 436,
+      "novelHits": 436,
+      "originalWords": 436,
+      "wrong": 0,
+      "faster": 436,
+      "slower": 0,
+      "ordinaryMS": 6994900,
+      "chosenMS": 2968900,
+      "firstWrong": null,
+      "firstNone": [
+        35,
+        36,
+        83,
+        85
+      ]
+    },
+    "inserted": {
+      "n": 568,
+      "offered": 436,
+      "hit": 436,
+      "novel": 568,
+      "novelOffers": 436,
+      "novelHits": 436,
+      "originalWords": 436,
+      "wrong": 0,
+      "faster": 436,
+      "slower": 0,
+      "ordinaryMS": 6994900,
+      "chosenMS": 2968900,
+      "firstWrong": null,
+      "firstNone": [
+        35,
+        36,
+        83,
+        85
+      ]
+    },
+    "unavailable": {
+      "n": 568,
+      "offered": 0,
+      "hit": 0,
+      "novel": 568,
+      "novelOffers": 0,
+      "novelHits": 0,
+      "originalWords": 0,
+      "wrong": 0,
+      "faster": 0,
+      "slower": 0,
+      "ordinaryMS": 0,
+      "chosenMS": 0,
+      "firstWrong": null,
+      "firstNone": [
+        35,
+        36,
+        83,
+        85
+      ]
+    },
+    "punctuation": {
+      "eligible": 504,
+      "changedOffered": 0,
+      "any": 0
+    }
+  },
+  "krita-libreoffice": {
+    "catalog": 879,
+    "covered": 56,
+    "normal": {
+      "n": 110,
+      "offered": 90,
+      "hit": 90,
+      "novel": 110,
+      "novelOffers": 90,
+      "novelHits": 90,
+      "originalWords": 90,
+      "wrong": 0,
+      "faster": 90,
+      "slower": 0,
+      "ordinaryMS": 1449850,
+      "chosenMS": 519000,
+      "firstWrong": null,
+      "firstNone": [
+        287,
+        288,
+        142,
+        143
+      ]
+    },
+    "inserted": {
+      "n": 110,
+      "offered": 90,
+      "hit": 90,
+      "novel": 110,
+      "novelOffers": 90,
+      "novelHits": 90,
+      "originalWords": 90,
+      "wrong": 0,
+      "faster": 90,
+      "slower": 0,
+      "ordinaryMS": 1449850,
+      "chosenMS": 519000,
+      "firstWrong": null,
+      "firstNone": [
+        287,
+        288,
+        142,
+        143
+      ]
+    },
+    "unavailable": {
+      "n": 110,
+      "offered": 0,
+      "hit": 0,
+      "novel": 110,
+      "novelOffers": 0,
+      "novelHits": 0,
+      "originalWords": 0,
+      "wrong": 0,
+      "faster": 0,
+      "slower": 0,
+      "ordinaryMS": 0,
+      "chosenMS": 0,
+      "firstWrong": null,
+      "firstNone": [
+        56,
+        57,
+        131,
+        130
+      ]
+    },
+    "punctuation": {
+      "eligible": 110,
+      "changedOffered": 0,
+      "any": 0
+    }
+  },
+  "libreoffice-vscode": {
+    "catalog": 158,
+    "covered": 0,
+    "normal": {
+      "n": 0,
+      "offered": 0,
+      "hit": 0,
+      "novel": 0,
+      "novelOffers": 0,
+      "novelHits": 0,
+      "originalWords": 0,
+      "wrong": 0,
+      "faster": 0,
+      "slower": 0,
+      "ordinaryMS": 0,
+      "chosenMS": 0,
+      "firstWrong": null,
+      "firstNone": null
+    },
+    "inserted": {
+      "n": 0,
+      "offered": 0,
+      "hit": 0,
+      "novel": 0,
+      "novelOffers": 0,
+      "novelHits": 0,
+      "originalWords": 0,
+      "wrong": 0,
+      "faster": 0,
+      "slower": 0,
+      "ordinaryMS": 0,
+      "chosenMS": 0,
+      "firstWrong": null,
+      "firstNone": null
+    },
+    "unavailable": {
+      "n": 0,
+      "offered": 0,
+      "hit": 0,
+      "novel": 0,
+      "novelOffers": 0,
+      "novelHits": 0,
+      "originalWords": 0,
+      "wrong": 0,
+      "faster": 0,
+      "slower": 0,
+      "ordinaryMS": 0,
+      "chosenMS": 0,
+      "firstWrong": null,
+      "firstNone": null
+    },
+    "punctuation": {
+      "eligible": 0,
+      "changedOffered": 0,
+      "any": 0
+    }
+  },
+  "libreoffice-krita": {
+    "catalog": 321,
+    "covered": 34,
+    "normal": {
+      "n": 110,
+      "offered": 87,
+      "hit": 87,
+      "novel": 110,
+      "novelOffers": 87,
+      "novelHits": 87,
+      "originalWords": 87,
+      "wrong": 0,
+      "faster": 87,
+      "slower": 0,
+      "ordinaryMS": 1592600,
+      "chosenMS": 528500,
+      "firstWrong": null,
+      "firstNone": [
+        142,
+        143,
+        287,
+        288
+      ]
+    },
+    "inserted": {
+      "n": 110,
+      "offered": 87,
+      "hit": 87,
+      "novel": 110,
+      "novelOffers": 87,
+      "novelHits": 87,
+      "originalWords": 87,
+      "wrong": 0,
+      "faster": 87,
+      "slower": 0,
+      "ordinaryMS": 1592600,
+      "chosenMS": 528500,
+      "firstWrong": null,
+      "firstNone": [
+        142,
+        143,
+        287,
+        288
+      ]
+    },
+    "unavailable": {
+      "n": 110,
+      "offered": 0,
+      "hit": 0,
+      "novel": 110,
+      "novelOffers": 0,
+      "novelHits": 0,
+      "originalWords": 0,
+      "wrong": 0,
+      "faster": 0,
+      "slower": 0,
+      "ordinaryMS": 0,
+      "chosenMS": 0,
+      "firstWrong": null,
+      "firstNone": [
+        53,
+        54,
+        113,
+        127
+      ]
+    },
+    "punctuation": {
+      "eligible": 107,
+      "changedOffered": 0,
+      "any": 0
+    }
+  },
+  "libreoffice-libreoffice": {
+    "catalog": 879,
+    "covered": 153,
+    "normal": {
+      "n": 2136,
+      "offered": 1724,
+      "hit": 1724,
+      "novel": 2136,
+      "novelOffers": 1724,
+      "novelHits": 1724,
+      "originalWords": 1724,
+      "wrong": 0,
+      "faster": 1724,
+      "slower": 0,
+      "ordinaryMS": 27961700,
+      "chosenMS": 9982700,
+      "firstWrong": null,
+      "firstNone": [
+        26,
+        302,
+        612,
+        610
+      ]
+    },
+    "inserted": {
+      "n": 2136,
+      "offered": 1724,
+      "hit": 1724,
+      "novel": 2136,
+      "novelOffers": 1724,
+      "novelHits": 1724,
+      "originalWords": 1724,
+      "wrong": 0,
+      "faster": 1724,
+      "slower": 0,
+      "ordinaryMS": 27961700,
+      "chosenMS": 9982700,
+      "firstWrong": null,
+      "firstNone": [
+        26,
+        302,
+        612,
+        610
+      ]
+    },
+    "unavailable": {
+      "n": 2136,
+      "offered": 0,
+      "hit": 0,
+      "novel": 2136,
+      "novelOffers": 0,
+      "novelHits": 0,
+      "originalWords": 0,
+      "wrong": 0,
+      "faster": 0,
+      "slower": 0,
+      "ordinaryMS": 0,
+      "chosenMS": 0,
+      "firstWrong": null,
+      "firstNone": [
+        21,
+        23,
+        596,
+        602
+      ]
+    },
+    "punctuation": {
+      "eligible": 1736,
+      "changedOffered": 0,
+      "any": 0
+    }
+  }
+}

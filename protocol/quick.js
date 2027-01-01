@@ -7,13 +7,26 @@ const format='one-button.quick/1'
 export const historySize=8
 const key=words=>words?.join(' ')||''
 const same=(a,b)=>!!a&&!!b&&key(a)===key(b)
+// Preserve a punctuation distinction such as “Delete…” versus “Delete”
+// without retaining the original string. A mark cannot be a subject.
+const signs=s=>/^[\p{P}\p{Sm}]+$/u.test(s)
+const punctuation=words=>signs(words.at(-1))?words.at(-1):''
+const lexical=words=>punctuation(words)?words.slice(0,-1):words
+export function quickTokens(label){
+  const words=controlWords(label)
+  if(!words)return null
+  const marks=label.normalize('NFKC').toLowerCase().replace(/[\p{L}\p{M}\p{N}\s·]/gu,'')
+  if(!marks)return words
+  if(marks.length>24||!signs(marks)||key(words).length+marks.length+1>controlLimits.length)return null
+  return Object.freeze([...words,marks])
+}
 function canonical(rows){
   insist(Array.isArray(rows)&&rows.length<=historySize,'Use up to eight recent choices.')
   return Object.freeze(Array.from(rows,words=>{
     if(words===null)return null // a break, never an example
-    insist(Array.isArray(words)&&words.length>0&&words.length<=controlLimits.terms&&
+    insist(Array.isArray(words)&&words.length>0&&words.length<=controlLimits.terms+1&&
       words.every(t=>typeof t==='string'&&t.length<=controlLimits.length),'Check the choice.')
-    const checked=controlWords(key(words))
+    const checked=quickTokens(key(words))
     insist(checked&&JSON.stringify(checked)===JSON.stringify(words),'Check these choice words.')
     return checked
   }))
@@ -34,7 +47,7 @@ export function readQuick(raw){
 export function appendQuick(raw,label){
   if(raw===null)return null
   const old=readQuick(raw)
-  return quickText([...old,controlWords(label)].slice(-historySize))
+  return quickText([...old,quickTokens(label)].slice(-historySize))
 }
 export function forgetQuick(raw,index){
   const rows=readQuick(raw).slice()
@@ -46,6 +59,9 @@ export function forgetQuick(raw,index){
 
 export function projectChange(before,after,current){
   if(!before||!after||!current||same(before,current))return null
+  if(punctuation(before)!==punctuation(current))return null
+  const marks=punctuation(after)
+  before=lexical(before);after=lexical(after);current=lexical(current)
   const remove=before.filter(w=>!after.includes(w))
   const add=after.filter(w=>!before.includes(w))
   if(!remove.length||remove.length===before.length||!add.length)return null
@@ -53,6 +69,7 @@ export function projectChange(before,after,current){
   const keep=current.filter(w=>!remove.includes(w))
   if(!keep.length)return null
   const result=[...keep,...add].sort()
+  if(marks)result.push(marks)
   return {result,keep,remove,add}
 }
 export function currentIndex(labels){
@@ -62,7 +79,10 @@ export function currentIndex(labels){
     const k=key(controlWords(label))
     if(k)lookup.set(k,lookup.has(k)?-1:i)
   }
-  return words=>lookup.get(key(words))??-1
+  return words=>{
+    const i=words?lookup.get(key(lexical(words)))??-1:-1
+    return i>=0&&same(quickTokens(labels[i]),words)?i:-1
+  }
 }
 // Each transition offers at most one vote. An exact continuation starts
 // with two votes and doubles up to three times for a longer context.
@@ -93,11 +113,12 @@ export function evidence(rows,find){
 // integer arithmetic with a fifth of mass reserved uniformly over all rows.
 // Controls using a group at or after j wait one more step. Every control
 // retains its old path. Candidates never displace the first group.
-export function chooseSlot(paths,slots,step,votes){
+export function chooseSlot(paths,slots,step,votes,earliest=1){
   const n=paths.length
   const sane=n=>Number.isSafeInteger(n)&&n>=0&&n<=1000000
   insist(n>0&&n<=controlLimits.labels&&slots.length>0&&slots.length<=6&&slots.every(sane)&&sane(step)&&step>0&&
     paths.every(([i,t])=>Number.isInteger(i)&&i>=0&&i<slots.length&&sane(t)),'Check the menu schedule.')
+  insist(Number.isInteger(earliest)&&earliest>=1&&earliest<=slots.length,'Check the protected part of this menu.')
   const points=Array(n).fill(0)
   let total=0
   for(const {index,weight} of votes){
@@ -114,6 +135,7 @@ export function chooseSlot(paths,slots,step,votes){
   let delayed=scale,best=null
   for(let k=0;k<slots.length;k++){
     delayed-=branches[k]
+    if(k+1<earliest)continue
     for(let i=0;i<n;i++){
       if(!points[i])continue
       const [g,ms]=paths[i],saved=ms-slots[k]
@@ -125,11 +147,11 @@ export function chooseSlot(paths,slots,step,votes){
   }
   return best
 }
-export function quickChoice(raw,labels,paths,slots,step){
+export function quickChoice(raw,labels,paths,slots,step,earliest=1){
   if(raw===null||labels.length===0)return null
   insist(labels.length===paths.length,'Check the current labels.')
   const history=readQuick(raw),votes=evidence(history,currentIndex(labels))
-  const result=chooseSlot(paths,slots,step,votes)
+  const result=chooseSlot(paths,slots,step,votes,earliest)
   if(!result)return null
   const witness=votes.filter(e=>e.index===result.index).sort((a,b)=>b.weight-a.weight||b.at-a.at)[0]
   const pair=(witness.at+1)+' → '+(witness.at+2)

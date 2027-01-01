@@ -28,7 +28,7 @@ extension Engine {
     }
     func quickHint(_ items:[Row],_ tree:AccessPlan)->QuickHint? {
         guard let raw=quickHistory,recording==nil,guided==nil else{return nil}
-        return rewriteRuntime?.hint(raw,items.map{$0.title},tree:tree,step:clock.step,extra:clock.extra)
+        return rewriteRuntime?.hint(raw,items.map{$0.title},tree:tree,step:clock.step,extra:clock.extra,policy:memory.policy)
     }
     private func showQuick(_ frame:RewriteFrame){
         guard toolsOpen else{return}

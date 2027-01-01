@@ -41,6 +41,25 @@ struct AccessPlan: Equatable {
         }
         return result
     }
+    // A copy at slot s delays exactly those ordinary paths with first
+    // child >= s. Protect every child containing any exhausted budget.
+    func earliestQuickSlot(step:Int,extra:Int,policy:PlanPolicy)->Int? {
+        guard !children.isEmpty,span.lowerBound==0,step>0 else{return nil}
+        let allowance=policy == .guided ? step:0
+        let reference=Self.fixed(span).paths(step:step,extra:extra)
+        let times=paths(step:step,extra:extra)
+        guard times.count==reference.count else{return nil}
+        var slot=1
+        for (j,group) in children.enumerated() {
+            for i in group.span {
+                guard times.indices.contains(i) else{return nil}
+                let left=reference[i].ms+allowance-times[i].ms
+                if left<0 {return nil}
+                if left<step {slot=max(slot,j+1)}
+            }
+        }
+        return slot
+    }
     var fingerprint: String { isLeaf ? String(span.lowerBound) : "["+children.map{$0.fingerprint}.joined(separator:",")+"]" }
 }
 

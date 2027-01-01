@@ -135,5 +135,10 @@ private func testQuickChoices(_ core:RewriteRuntime){
     verify(e.quickHistory==nil && !e.toolsOpen,"turn prediction off and forget")
     p.pick("controls")
     verify(!e.shown.contains{$0.id=="quick-pick"},"disabling removes shortcut")
+    p.go("home","my-tools","quick","quick-enable")
+    ask(1);p.finish()
+    verify(e.quickHistory != nil,"explicit re-enable")
+    p.go("settings","predict","off")
+    verify(e.quickHistory==nil && !e.settings.learning,"turn off also forgets the Quick choice label history")
     print("Quick choice · \(p.presses) switch movements, consent, analogy, cancellation, override and erasure")
 }

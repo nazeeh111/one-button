@@ -143,13 +143,17 @@ final class RewriteRuntime {
     func approved(_ stored:String,_ label:String)->String?{
         call(["op":"observed","quick":stored,"label":label])?.quick
     }
-    func hint(_ stored:String,_ labels:[String],tree:AccessPlan,step:Int,extra:Int)->QuickHint?{
-        guard labels.count>5,labels.count<=256,tree.children.count>0 else{return nil}
+    func hint(_ stored:String,_ labels:[String],tree:AccessPlan,step:Int,extra:Int,policy:PlanPolicy)->QuickHint?{
+        guard labels.count>5,labels.count<=256,
+              let earliest=tree.earliestQuickSlot(step:step,extra:extra,policy:policy) else{return nil}
         let timing=tree.paths(step:step,extra:extra)
         guard timing.count==labels.count else{return nil}
         let paths=timing.indices.map{[tree.path(to:$0).first ?? -1,timing[$0].ms]}
         let slots=tree.children.indices.map{AccessPlan.selectCost($0+1,step,extra)}
-        return call(["op":"hint","quick":stored,"labels":labels,"paths":paths,"slots":slots,"step":step])?.hint
+        guard let hint=call(["op":"hint","quick":stored,"labels":labels,"paths":paths,"slots":slots,
+                             "step":step,"earliest":earliest])?.hint,
+              labels.indices.contains(hint.index),hint.slot>=earliest,hint.slot<=slots.count else{return nil}
+        return hint
     }
     func openTools(_ labels:[String],library:String?,partial:Bool)->RewriteFrame?{
         var packet:[String:Any]=["op":"tools","labels":labels,"partial":partial]

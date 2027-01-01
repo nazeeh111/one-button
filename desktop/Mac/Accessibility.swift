@@ -56,15 +56,25 @@ enum AX {
         guard AXUIElementGetPid(e,&result) == .success,result>0 else{return nil}
         return result
     }
-    static func label(_ e:AXUIElement,role:String)->String {
+    // Never let a missing suffix silently change the command identity.
+    // A long but valid name can go to the ordinary Read in parts review.
+    static func actionName(_ text:String)->String? {
+        let words=text.split(whereSeparator:{$0.isWhitespace}).joined(separator:" ")
+        guard words.utf16.count<=512,!words.unicodeScalars.contains(where:{s in
+            s.value<32 || (127...159).contains(s.value) || (0x202a...0x202e).contains(s.value) ||
+            (0x2066...0x2069).contains(s.value) || CharacterSet.illegalCharacters.contains(s)
+        }) else{return nil}
+        return words
+    }
+    static func label(_ e:AXUIElement,role:String)->String? {
         // In particular, never read AXValue, selected text, a document
         // URL, or the contents of a text view to build the menu.
         for property in [kAXTitleAttribute,kAXDescriptionAttribute,kAXHelpAttribute] {
-            let clean=cleanLabel(string(e,property))
+            guard let clean=actionName(string(e,property)) else{return nil}
             if !clean.isEmpty{return clean}
         }
-        let description=cleanLabel(string(e,kAXRoleDescriptionAttribute))
-        return description.isEmpty ? String(role.dropFirst(2)):description
+        guard let description=actionName(string(e,kAXRoleDescriptionAttribute)) else{return nil}
+        return description.isEmpty ? actionName(String(role.dropFirst(2))):description
     }
     struct Object {
         let node:AXUIElement
@@ -113,7 +123,9 @@ enum AX {
             if area == .controls && role==kAXWindowRole {eligible=[]}
             if area != .windows && [kAXTextAreaRole,kAXTextFieldRole,kAXComboBoxRole,"AXSearchField"].contains(role)
                   && writable(e,kAXFocusedAttribute) { eligible.insert(("focus","Focus"),at:0) }
-            let name=eligible.isEmpty ? "" : label(e,role:role)
+            let candidate=eligible.isEmpty ? "" : label(e,role:role)
+            if candidate==nil {eligible=[];limited=true}
+            let name=candidate ?? ""
             let frame=eligible.isEmpty ? nil : bounds(e)
             if !eligible.isEmpty, enabled(e) {
                 let identifier=string(e,kAXIdentifierAttribute)

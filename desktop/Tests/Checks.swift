@@ -32,6 +32,10 @@ func testStorage() throws {
         verify(!Route(steps:[bad]).valid,"invalid cue")
     }
     verify(cleanLabel("one\n\t two\u{202e}three")=="one twothree","clean labels")
+    let prefix=String(repeating:"a",count:130)
+    verify(AX.actionName(prefix+"…") != AX.actionName(prefix),"do not erase a distinguishing suffix")
+    verify(AX.actionName("Mute\n\t  piano")=="Mute piano","a line break stays a word boundary")
+    verify(AX.actionName("Delete\u{202e}Copy")==nil && AX.actionName(String(repeating:"x",count:513))==nil,"unsafe or overlong names are omitted")
     print("Profiles · readback, stale write, unknown versions, bounded routes")
 }
 

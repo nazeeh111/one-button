@@ -27,7 +27,7 @@ export function createReader(){
         return JSON.stringify({ok:true,library:collection(saved.filter((_,i)=>i!==m.index))})
       }
       if(m.op==='sample')return JSON.stringify({ok:true,text:demonstrations[0].text})
-      if(m.op==='hint')return JSON.stringify({ok:true,hint:quickChoice(m.quick,m.labels,m.paths,m.slots,m.step)})
+      if(m.op==='hint')return JSON.stringify({ok:true,hint:quickChoice(m.quick,m.labels,m.paths,m.slots,m.step,m.earliest)})
       if(m.op==='observed')return JSON.stringify({ok:true,quick:appendQuick(m.quick,m.label)})
       if(m.op==='quick'){
         session=null

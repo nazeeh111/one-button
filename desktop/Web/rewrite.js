@@ -390,7 +390,8 @@ class ChoiceMenu{
     for(let i=0;i<items.length;i+=width){
       const subset=items.slice(i,i+width)
       groups.push(row('set'+i,(i+1)+' – '+(i+subset.length),preview(subset[0].title+' … '+subset.at(-1).title),
-        ()=>this.list(title,note,subset,again,options)))
+        ()=>this.list(title,note,subset,again,options),
+        subset.every(item=>Number.isInteger(item.control))?{members:subset.map(item=>item.control)}:{}))
     }
     this.page('groups',title,note,[...groups,back(exit)],options)
   }
@@ -568,13 +569,26 @@ const format='one-button.quick/1'
 const historySize=8
 const key=words=>words?.join(' ')||''
 const same=(a,b)=>!!a&&!!b&&key(a)===key(b)
+// Preserve a punctuation distinction such as “Delete…” versus “Delete”
+// without retaining the original string. A mark cannot be a subject.
+const signs=s=>/^[\p{P}\p{Sm}]+$/u.test(s)
+const punctuation=words=>signs(words.at(-1))?words.at(-1):''
+const lexical=words=>punctuation(words)?words.slice(0,-1):words
+function quickTokens(label){
+  const words=controlWords(label)
+  if(!words)return null
+  const marks=label.normalize('NFKC').toLowerCase().replace(/[\p{L}\p{M}\p{N}\s·]/gu,'')
+  if(!marks)return words
+  if(marks.length>24||!signs(marks)||key(words).length+marks.length+1>controlLimits.length)return null
+  return Object.freeze([...words,marks])
+}
 function canonical(rows){
   insist(Array.isArray(rows)&&rows.length<=historySize,'Use up to eight recent choices.')
   return Object.freeze(Array.from(rows,words=>{
     if(words===null)return null // a break, never an example
-    insist(Array.isArray(words)&&words.length>0&&words.length<=controlLimits.terms&&
+    insist(Array.isArray(words)&&words.length>0&&words.length<=controlLimits.terms+1&&
       words.every(t=>typeof t==='string'&&t.length<=controlLimits.length),'Check the choice.')
-    const checked=controlWords(key(words))
+    const checked=quickTokens(key(words))
     insist(checked&&JSON.stringify(checked)===JSON.stringify(words),'Check these choice words.')
     return checked
   }))
@@ -595,7 +609,7 @@ function readQuick(raw){
 function appendQuick(raw,label){
   if(raw===null)return null
   const old=readQuick(raw)
-  return quickText([...old,controlWords(label)].slice(-historySize))
+  return quickText([...old,quickTokens(label)].slice(-historySize))
 }
 function forgetQuick(raw,index){
   const rows=readQuick(raw).slice()
@@ -607,6 +621,9 @@ function forgetQuick(raw,index){
 
 function projectChange(before,after,current){
   if(!before||!after||!current||same(before,current))return null
+  if(punctuation(before)!==punctuation(current))return null
+  const marks=punctuation(after)
+  before=lexical(before);after=lexical(after);current=lexical(current)
   const remove=before.filter(w=>!after.includes(w))
   const add=after.filter(w=>!before.includes(w))
   if(!remove.length||remove.length===before.length||!add.length)return null
@@ -614,6 +631,7 @@ function projectChange(before,after,current){
   const keep=current.filter(w=>!remove.includes(w))
   if(!keep.length)return null
   const result=[...keep,...add].sort()
+  if(marks)result.push(marks)
   return {result,keep,remove,add}
 }
 function currentIndex(labels){
@@ -623,7 +641,10 @@ function currentIndex(labels){
     const k=key(controlWords(label))
     if(k)lookup.set(k,lookup.has(k)?-1:i)
   }
-  return words=>lookup.get(key(words))??-1
+  return words=>{
+    const i=words?lookup.get(key(lexical(words)))??-1:-1
+    return i>=0&&same(quickTokens(labels[i]),words)?i:-1
+  }
 }
 // Each transition offers at most one vote. An exact continuation starts
 // with two votes and doubles up to three times for a longer context.
@@ -654,11 +675,12 @@ function evidence(rows,find){
 // integer arithmetic with a fifth of mass reserved uniformly over all rows.
 // Controls using a group at or after j wait one more step. Every control
 // retains its old path. Candidates never displace the first group.
-function chooseSlot(paths,slots,step,votes){
+function chooseSlot(paths,slots,step,votes,earliest=1){
   const n=paths.length
   const sane=n=>Number.isSafeInteger(n)&&n>=0&&n<=1000000
   insist(n>0&&n<=controlLimits.labels&&slots.length>0&&slots.length<=6&&slots.every(sane)&&sane(step)&&step>0&&
     paths.every(([i,t])=>Number.isInteger(i)&&i>=0&&i<slots.length&&sane(t)),'Check the menu schedule.')
+  insist(Number.isInteger(earliest)&&earliest>=1&&earliest<=slots.length,'Check the protected part of this menu.')
   const points=Array(n).fill(0)
   let total=0
   for(const {index,weight} of votes){
@@ -675,6 +697,7 @@ function chooseSlot(paths,slots,step,votes){
   let delayed=scale,best=null
   for(let k=0;k<slots.length;k++){
     delayed-=branches[k]
+    if(k+1<earliest)continue
     for(let i=0;i<n;i++){
       if(!points[i])continue
       const [g,ms]=paths[i],saved=ms-slots[k]
@@ -686,11 +709,11 @@ function chooseSlot(paths,slots,step,votes){
   }
   return best
 }
-function quickChoice(raw,labels,paths,slots,step){
+function quickChoice(raw,labels,paths,slots,step,earliest=1){
   if(raw===null||labels.length===0)return null
   insist(labels.length===paths.length,'Check the current labels.')
   const history=readQuick(raw),votes=evidence(history,currentIndex(labels))
-  const result=chooseSlot(paths,slots,step,votes)
+  const result=chooseSlot(paths,slots,step,votes,earliest)
   if(!result)return null
   const witness=votes.filter(e=>e.index===result.index).sort((a,b)=>b.weight-a.weight||b.at-a.at)[0]
   const pair=(witness.at+1)+' → '+(witness.at+2)
@@ -704,7 +727,7 @@ function quickChoice(raw,labels,paths,slots,step){
   return Object.freeze({index:result.index,slot:result.slot,reason,kind:witness.kind})
 }
 
-return {historySize,quickText,readQuick,appendQuick,forgetQuick,projectChange,currentIndex,evidence,chooseSlot,quickChoice}
+return {historySize,quickTokens,quickText,readQuick,appendQuick,forgetQuick,projectChange,currentIndex,evidence,chooseSlot,quickChoice}
 })()
 
 OB["quick-menu"]=(()=>{
@@ -730,7 +753,7 @@ class QuickMenu extends ChoiceMenu {
     const exit=()=>this.end()
     if(this.raw===null){
       this.screen('consent','Enable Quick choice?',
-        'Keep words from up to eight approved controls in this session. When you list actions, one suggestion can appear after the first group. Every action still needs review.',[
+        'Keep words and punctuation from up to eight approved controls this session. One suggestion can appear after the first group. Review every action.',[
         back(exit,'Cancel'),row('enable','Enable','Only until disconnect',()=>{
           this.raw=quickText([]);exit()
         })
@@ -743,7 +766,7 @@ class QuickMenu extends ChoiceMenu {
       const text=words.join(' · '),chars=[...text]
       const show=start=>{
         const here=()=>show(start)
-        this.screen('memory','Choice '+(i+1),'Only these normalized words are retained. Gaps separate examples.',[
+        this.screen('memory','Choice '+(i+1),'Only these words and marks are kept. Gaps separate examples.',[
           start+40<chars.length&&row('next','Next part','',()=>show(start+40)),
           start>0&&row('previous','Previous part','',()=>show(start-40)),
           row('remove','Forget this choice','Review first',()=>{
@@ -827,6 +850,7 @@ class ToolSession extends ChoiceMenu{
     f.items.forEach((item,i)=>{
       const index=this.items[i].control
       if(Number.isInteger(index))item.control=index
+      if(this.items[i].members)item.members=this.items[i].members.slice()
     })
     return {...f,tools:this.book.data}
   }
@@ -921,7 +945,7 @@ class ToolSession extends ChoiceMenu{
     const indices=type=>status.flatMap((v,i)=>v===type?[i]:[])
     const match=indices('match'),open=indices('open')
     const here=()=>this.summary(k)
-    const direct=match.map(i=>this.item(i,example.some(v=>v.keep&&exampleText(v)===this.fact(i))?'Taught wording':'Inferred · review'))
+    const direct=match.map(i=>this.item(i,example.some(v=>v.keep&&exampleText(v)===this.fact(i))?'Taught words · check':'Inferred · review'))
     const canTeach=example.length<controlLimits.examples
     const group=()=>this.list('Matching labels','All current rules agree about the words. Check the actual control.',direct,here)
     const question=()=>{
@@ -931,7 +955,7 @@ class ToolSession extends ChoiceMenu{
       this.question(q.index,here,true)
     }
     const extra=()=>this.list('Unsettled controls','Different rules still fit. Inspect an action directly.',open.map(i=>this.item(i)),here)
-    const note=(this.partial?'Partial list. ':'')+match.length+' matching · '+open.length+' unsettled · '+this.labels.length+' observed. Check every effect.'
+    const note=(this.partial?'Partial list. ':'')+match.length+' matching · '+open.length+' unsettled · '+this.labels.length+' observed. Check punctuation and effects.'
     this.page('results',this.name(k),note,[
       ...(direct.length<=3?direct:[row('matches','Matching controls',match.length+' possible actions',group)]),
       canTeach&&open.length&&row('ask','Teach a difference','Compare two explanations',question),
@@ -2695,7 +2719,7 @@ function createReader(){
         return JSON.stringify({ok:true,library:collection(saved.filter((_,i)=>i!==m.index))})
       }
       if(m.op==='sample')return JSON.stringify({ok:true,text:demonstrations[0].text})
-      if(m.op==='hint')return JSON.stringify({ok:true,hint:quickChoice(m.quick,m.labels,m.paths,m.slots,m.step)})
+      if(m.op==='hint')return JSON.stringify({ok:true,hint:quickChoice(m.quick,m.labels,m.paths,m.slots,m.step,m.earliest)})
       if(m.op==='observed')return JSON.stringify({ok:true,quick:appendQuick(m.quick,m.label)})
       if(m.op==='quick'){
         session=null

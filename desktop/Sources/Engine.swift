@@ -308,7 +308,7 @@ final class Engine {
         }
         let warning=profile.protected ? "Settings are protected. Existing data is unchanged." : ""
         let info=recording.map{$0.count==16 ? "Teaching full. Finish teaching to review the 16 saved steps." : "Teaching · \($0.count) steps. Text becomes a blank."} ?? "Choose an action. Nothing happens while you wait."
-        let message = !note.isEmpty ? note : !warning.isEmpty ? warning : info
+        let message = !note.isEmpty ? note : !warning.isEmpty ? warning : (quickHistory==nil ? info:"Quick choice on · My tools to inspect or stop. "+info)
         page(ViewPage("home",target?.headline ?? "One Button",message,rows,target:target),root:true)
     }
     func fresh(_ saved:Target?)->Target? {
