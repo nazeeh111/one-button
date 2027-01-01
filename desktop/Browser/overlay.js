@@ -7,13 +7,15 @@ import {capturePage,clusters,sameDestination,sameView,sections,inspectElement} f
 
 // Runs in a site's own explicitly installed script or the extension's
 // isolated world. No host API, receives no messages and has no storage.
-export function connect(doc,book,css,release=()=>{}){
+export function connect(doc,book,css,release=()=>{},script=doc.currentScript){
   const win=doc.defaultView
-  if(!win||win.top!==win||!doc.body)return
+  const workspace=script?.hasAttribute('data-ob-desk')===true&&typeof win?.oneButtonSwitchApps==='function'
+  if(!win||win.top!==win&&!workspace||!doc.body)return
   const root=doc.createElement('div')
   // A first-party page can expose its own open UI tree to accessibility
   // tooling. In an extension's isolated world, keep the document out.
-  const embedded=doc.currentScript?.hasAttribute('data-ob-embedded')===true
+  const embedded=script?.hasAttribute('data-ob-embedded')===true
+  const desk=embedded&&script?.hasAttribute('data-ob-desk')===true
   const shadow=root.attachShadow({mode:embedded?'open':'closed'})
   const make=(name,parent)=>{const el=doc.createElement(name);parent.append(el);return el}
   make('style',shadow).textContent=css
@@ -55,7 +57,7 @@ export function connect(doc,book,css,release=()=>{}){
     close();return
   }
   const rowHome=()=>row('Home',()=>home())
-  const rowEnd=()=>row('Release switch',close)
+  const rowEnd=()=>workspace?row('Switch apps',()=>{halt('Paused. Press to resume.');win.oneButtonSwitchApps()}):row('Release switch',close)
   function seenWithoutBar(fn){
     const value=bar.hidden
     bar.hidden=true
@@ -81,6 +83,15 @@ export function connect(doc,book,css,release=()=>{}){
         ctx.strokeStyle=color;ctx.lineWidth=weight;ctx.strokeRect(x-3,y-3,w+6,h+6)
       }
       up=mark.y>win.innerHeight/2
+    }
+    const members=entries[focus]?.members
+    if(members?.length){
+      for(const item of members){
+        const [x,y,w,h]=item.frame
+        ctx.strokeStyle='#121212';ctx.lineWidth=5;ctx.strokeRect(x-2,y-2,w+4,h+4)
+        ctx.strokeStyle='#ffbd70';ctx.lineWidth=2.5;ctx.strokeRect(x-2,y-2,w+4,h+4)
+      }
+      up=members.filter(item=>item.y>win.innerHeight/2).length>members.length/2
     }
     bar.classList.toggle('top',up)
     if(phase!=='rings'&&phase!=='round')return
@@ -120,7 +131,7 @@ export function connect(doc,book,css,release=()=>{}){
     note.textContent=explanation
     bar.hidden=false;bar.scrollTop=0
     strip.replaceChildren()
-    strip.style.setProperty('--n',String(rows.length<=6?rows.length:Math.ceil(rows.length/2)))
+    strip.style.setProperty('--n',String(rows.length<=6||rows.length===7&&win.innerWidth>=1140?rows.length:Math.ceil(rows.length/2)))
     const rendered=version
     buttons=rows.map(r=>{
       const b=make('button',strip)
@@ -139,9 +150,9 @@ export function connect(doc,book,css,release=()=>{}){
     focus=-1;current=null
     home(message)
   }
-  function home(msg='Choose visible controls or move down the page. Escape releases the switch.'){
+  function home(msg=workspace?'List controls to edit. Switch apps keeps both prints in this tab.':'Choose visible controls or move down the page. Escape releases the switch.'){
     snapshot=null;spots=[];offset=0
-    page('home','One Button · '+win.location.host,(quick!==null?'Quick choice on. ':'')+msg,[
+    page('home',desk?'One Button · Switch controls':'One Button · '+win.location.host,(quick!==null?'Quick choice on. ':'')+msg,[
       row('List controls',()=>read(false)),row('My tools',openTools),row('Choose by ring',()=>read(true)),
       row('Page down',()=>scroll(1)),row('Page up',()=>scroll(-1)),
       row('Pace and learning',settings),rowEnd()
@@ -173,7 +184,7 @@ export function connect(doc,book,css,release=()=>{}){
           }
           try{render(session.choose(item.id,f.serial))}
           catch{halt('Could not read these tools. Choose again.')}
-        },control),detail:item.detail}
+        },control),detail:item.detail,members:item.members?.map(i=>observed.rows[i])}
       })
       const note=[f.proposed,f.note,f.key==='tools'?'Release switch clears these lessons.':''].filter(Boolean).join(' · ')
       page('tools',f.title,note,actions)
@@ -224,7 +235,7 @@ export function connect(doc,book,css,release=()=>{}){
         return row(item.name,()=>review(item),item)
       }
       const first=part[0].name.slice(0,18),last=part.at(-1).name.slice(0,18)
-      return row(first+' … '+last+' ('+part.length+')',()=>list(part))
+      return {...row(first+' … '+last+' ('+part.length+')',()=>list(part)),members:part}
     })
     if(rows!==snapshot.rows)actions.push(row('All controls',()=>list(snapshot.rows)))
     else if(quick!==null){
@@ -278,7 +289,8 @@ export function connect(doc,book,css,release=()=>{}){
     const rows=[row('Cancel',()=>home()),row('Activate',()=>apply(item))]
     if(contact&&!contact.protect)rows.push(row('Wrong ring',()=>answer(contact,contact.reconsider(proposed))))
     rows.push(row('All controls',()=>list(snapshot.rows)),rowHome(),rowEnd())
-    const description=item.host?'Link to '+item.host+'. Destination and redirects depend on this site.':
+    const description=desk?(item.element.id==='save'?'Request a local SVG containing both prints.':'Change this local artwork. You can undo edits.'):
+      item.host?'Link to '+item.host+'. Destination and redirects depend on this site.':
       'This site controls the effect. Activation can change or send data.'
     const learning=quick!==null?' Quick choice keeps words from approved actions.':''
     page('review','Activate “'+item.name+'”?',description+' Check the outlined control.'+learning+
@@ -316,7 +328,7 @@ export function connect(doc,book,css,release=()=>{}){
   function keyboard(e){
     if(!e.isTrusted||!alive()||e.isComposing)return
     if(e.type==='keyup'&&[' ','F13','Enter','1'].includes(e.key))down=false
-    if(e.key==='Escape'&&e.type==='keydown'){e.preventDefault();e.stopImmediatePropagation();close();return}
+    if(e.key==='Escape'&&e.type==='keydown'){e.preventDefault();e.stopImmediatePropagation();if(workspace)halt('Paused. Press to resume.');else close();return}
     if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||![' ','F13','Enter','1'].includes(e.key))return
     if(editable(doc.activeElement)||editable(e.target)){close();return}
     if(e.key==='Enter'&&shadow.activeElement?.matches(':focus-visible'))return
@@ -367,7 +379,21 @@ export function connect(doc,book,css,release=()=>{}){
   listen(win,'resize',changed)
   listen(win,'scroll',e=>{if(e.target!==root&&e.target!==bar)changed()})
   listen(win,'pagehide',close)
-  listen(win,'pointerdown',e=>{if(e.isTrusted&&!e.composedPath().includes(root))close()})
+  if(desk){
+    // A first-party demo lets a direct visitor test the exact same review
+    // and teaching flow. Never intercept clicks on extension host sites.
+    listen(win,'click',event=>{
+      if(!event.isTrusted||locked||!alive()||event.composedPath().includes(root))return
+      const button=event.target?.closest?.('button')
+      if(!button||button.hasAttribute('data-one-button-skip'))return
+      event.preventDefault();event.stopImmediatePropagation()
+      focus=-1
+      snapshot=seenWithoutBar(()=>capturePage(doc))
+      const item=snapshot.rows.find(r=>r.element===button)
+      if(!item){halt('Choose a visible control.');return}
+      review(item)
+    })
+  }else listen(win,'pointerdown',e=>{if(e.isTrusted&&!e.composedPath().includes(root))close()})
   home()
   raf=win.requestAnimationFrame(frame)
   return close

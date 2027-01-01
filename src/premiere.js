@@ -176,6 +176,7 @@ export function premiere(clickAnywhere,openStudio){
       ;({title:poster,choice:ask,finish,paused:pause})[state]()
       status('Pace · '+prefs.step/1000+' seconds')
     })
+    if(typeof globalThis.oneButtonSwitchApps==='function')control('Switch apps',()=>{stopScan();globalThis.oneButtonSwitchApps()})
   }
   function poster(){
     result=null

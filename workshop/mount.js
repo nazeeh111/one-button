@@ -49,16 +49,18 @@ export function launch(params,store,embedded=null,examples=[]){
 export function mount(model,ink=null){
   const examples=ink?[()=>copy(ink.film),()=>copy(ink.print)]:[]
   const params=new URLSearchParams(location.search)
+  const switchApps=typeof globalThis.oneButtonSwitchApps==='function'?globalThis.oneButtonSwitchApps:null
+  if(switchApps)params.set('trial','')
   const embedded=JSON.parse($('document').textContent)
   const special=ink&&embedded===null&&(params.has('ink')||document.documentElement.hasAttribute('data-ink'))
   const invent=ink&&embedded===null&&!special&&(params.has('name')||document.documentElement.hasAttribute('data-name'))
-  let archive=launch(invent?new URLSearchParams('demo'):special?new URLSearchParams('trial'):params,embedded===null&&!special&&!invent?getStore():null,embedded,examples)
+  let archive=launch(invent?new URLSearchParams('demo'):special?new URLSearchParams('trial'):params,embedded===null&&!special&&!invent&&!switchApps?getStore():null,embedded,examples)
   if(invent)archive.state.scene=1
   if(special)archive.state.projects=[copy(ink.film),copy(ink.print)]
   const output=new Voice()
   let playing=null,frame=0,waiting=false,held=new Set()
   let app,drive,surface
-  const io={changed:page=>drive.open(page),rest:()=>drive.rest(),speech:()=>!!localVoice(),
+  const io={switchApps,changed:page=>drive.open(page),rest:()=>drive.rest(),speech:()=>!!localVoice(),
     movie:()=>!!movieType(hasSound(compiled(app.work))),play,save,open,examples,say,
     copyText:navigator.clipboard?.writeText?(text,done)=>{
       drive.rest('ready')

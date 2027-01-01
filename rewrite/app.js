@@ -94,13 +94,15 @@ export function preview(pad,p,lit){
 export function mount(){
   let store=null
   const params=new URLSearchParams(location.search)
-  const ephemeral=params.has('trial')||params.has('words')
+  const switchApps=typeof globalThis.oneButtonSwitchApps==='function'?globalThis.oneButtonSwitchApps:null
+  const ephemeral=!!switchApps||params.has('trial')||params.has('words')
   if(!ephemeral)try{store=window.localStorage}catch{}
   const pad=new Pad(demonstrations[0],new Shelf(store))
   const buttons=[]
   let previous=-1,request=0,drive,tabbing=false,reading=false,speaking=null
   const held=new Set()
   const editor=new Station(pad,{
+    switchApps,
     changed:page=>drive.open(page),
     pause:()=>drive.rest(),
     speech:()=>!!localVoice(),
@@ -347,7 +349,7 @@ export function mount(){
     pause()
     chooseFile(e.clipboardData.getData('text/plain'),false,drive.serial)
   })
-  if(params.has('words')||params.has('messages'))editor.words()
+  if(switchApps||params.has('words')||params.has('messages'))editor.words()
   else editor.home(pad.shelf.protected?'Existing library protected. Your text remains available.':'')
   if(location.protocol==='https:'&&location.hostname==='nazeeh111.github.io'&&location.pathname==='/one-button/rewrite.html'){
     const l=element('link')

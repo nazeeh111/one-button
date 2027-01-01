@@ -115,6 +115,7 @@ export class Desk {
     if(t===0)opening.push(key('show','Watch a correction','Simulated taps'))
     const rows=[...opening,key('apps','Switch task'),key('options','More')]
     if(this.history.some(m=>m.task===t))rows.push(key('undo','Undo last change'))
+    if(this.switchApps)rows.push(key('switch-apps','Switch apps','Keep this practice'))
     this.screen('home',apps[t],note||intro[t],rows)
   }
   stop(message='Resting. Press once to resume.'){
@@ -253,6 +254,7 @@ export class Desk {
     if(id==='apps'){this.appMenu();return}
     if(id==='options'){this.options();return}
     if(id==='rest'){this.stop();return}
+    if(id==='switch-apps'&&this.switchApps){this.stop();this.switchApps();return}
     if(id==='undo'){this.undo();return}
     if(id==='links'){
       this.screen('links','Open a page','These links leave this temporary practice. Your work here is not saved.',[

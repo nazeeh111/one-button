@@ -30,7 +30,8 @@ export class ChoiceMenu{
     for(let i=0;i<items.length;i+=width){
       const subset=items.slice(i,i+width)
       groups.push(row('set'+i,(i+1)+' – '+(i+subset.length),preview(subset[0].title+' … '+subset.at(-1).title),
-        ()=>this.list(title,note,subset,again,options)))
+        ()=>this.list(title,note,subset,again,options),
+        subset.every(item=>Number.isInteger(item.control))?{members:subset.map(item=>item.control)}:{}))
     }
     this.page('groups',title,note,[...groups,back(exit)],options)
   }

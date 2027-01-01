@@ -97,6 +97,7 @@ export class Editor {
       page.items.push(o('next','More choices',()=>{route.page=(ix+1)%n},'ArrowRight',(ix+1)+' of '+n))
     } else page.items=items
     if(route.id!=='home'&&!page.noBack)page.items.push(o('back',page.backLabel||'Back',()=>this.back(),'ArrowLeft'))
+    if(this.switchApps)page.items.push(o('switch-apps','Switch apps',this.switchApps,'PanelsLeftBottom'))
     page.items.push(o('rest','Pause scanning',()=>this.effect('rest'),'Pause'))
     return page
   }

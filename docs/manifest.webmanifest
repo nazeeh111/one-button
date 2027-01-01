@@ -25,6 +25,14 @@
   "display": "standalone",
   "shortcuts": [
     {
+      "name": "My workspace",
+      "url": "./start.html"
+    },
+    {
+      "name": "Night Shift",
+      "url": "./tools.html"
+    },
+    {
       "name": "Name the moth",
       "url": "./name.html"
     },

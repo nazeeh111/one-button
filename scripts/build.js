@@ -11,6 +11,7 @@ import {screening} from '../src/short.js'
 import { playerMarkup } from '../src/export.js'
 import {safeText,playerFile} from '../workshop/output.js'
 import {example} from '../workshop/project.js'
+import {printArt} from '../desktop/Night/prints.js'
 
 // A tiny deterministic packer for this project's named-import-only modules.
 // No npm install, network calls or dynamic evaluation are needed to use the studio.
@@ -52,7 +53,7 @@ const screeningPage=page.replace('<html lang="en"','<html data-premiere lang="en
 write('docs/eleven.html',screeningPage)
 write('docs/.nojekyll','')
 for(const icon of ['mark.svg','mark-192.png','mark-512.png'])copyFileSync('assets/'+icon,'docs/'+icon)
-write('docs/manifest.webmanifest',JSON.stringify({name:'One Button Studio',short_name:'One Button',id:'./',description:'Direct films, make messages and check file handoffs with a single switch.',icons:[{src:'mark-192.png',type:'image/png',sizes:'192x192'},{src:'mark-512.png',type:'image/png',sizes:'512x512'},{src:'mark.svg',type:'image/svg+xml',sizes:'any'}],start_url:'./',scope:'./',display:'standalone',shortcuts:[{name:'Name the moth',url:'./name.html'},{name:'Creative Workshop',url:'./workshop.html'},{name:'My words',url:'./rewrite.html?messages'},{name:'Rewrite selected text',url:'./rewrite.html'},{name:'The Eleventh Shot',url:'./eleven.html'},{name:'Write a message',url:'./?write'},{name:'Computer practice',url:'./desktop.html'},{name:'Prepare a handoff',url:'./?desk'},{name:'Practice with one switch',url:'./?trial&practice'}],background_color:'#000000',theme_color:'#000000'},null,2)+'\n')
+write('docs/manifest.webmanifest',JSON.stringify({name:'One Button Studio',short_name:'One Button',id:'./',description:'Direct films, make messages and check file handoffs with a single switch.',icons:[{src:'mark-192.png',type:'image/png',sizes:'192x192'},{src:'mark-512.png',type:'image/png',sizes:'512x512'},{src:'mark.svg',type:'image/svg+xml',sizes:'any'}],start_url:'./',scope:'./',display:'standalone',shortcuts:[{name:'My workspace',url:'./start.html'},{name:'Night Shift',url:'./tools.html'},{name:'Name the moth',url:'./name.html'},{name:'Creative Workshop',url:'./workshop.html'},{name:'My words',url:'./rewrite.html?messages'},{name:'Rewrite selected text',url:'./rewrite.html'},{name:'The Eleventh Shot',url:'./eleven.html'},{name:'Write a message',url:'./?write'},{name:'Computer practice',url:'./desktop.html'},{name:'Prepare a handoff',url:'./?desk'},{name:'Practice with one switch',url:'./?trial&practice'}],background_color:'#000000',theme_color:'#000000'},null,2)+'\n')
 write('demo/when-the-sea-looked-up.onebutton.json',packProject(intro())+'\n')
 write('demo/a-question-takes-wing.onebutton.json',packProject(lineFilm())+'\n')
 for(const ending of ['whale','moth']){
@@ -79,13 +80,21 @@ const css=JSON.stringify(text('desktop/Browser/overlay.css'))
 const layer="(()=>{\n'use strict'\nconst OB=Object.create(null)\n"+
   bundle('desktop/Browser/overlay.js')+
   "\nconst key=Symbol.for('one-button.page.v1')\nif(typeof window[key]==='function'){window[key]();return}\n"+
-  "const release=()=>{delete window[key]}\nconst drop=OB.overlay.connect(document,"+
-   JSON.stringify(contactBook)+","+css+",release)\nif(drop)window[key]=drop\n})()"
+  "const script=document.currentScript\nconst link=script?.hasAttribute('data-ob-desk')?document.getElementById('reconnect'):null\n"+
+  "const release=()=>{delete window[key];if(link){link.hidden=false;link.focus({preventScroll:true})}}\n"+
+  "const hook=()=>{const drop=OB.overlay.connect(document,"+JSON.stringify(contactBook)+","+css+",release,script)\nif(drop)window[key]=drop}\n"+
+  "if(link)link.onclick=e=>{if(e.isTrusted&&!window[key]){link.hidden=true;hook()}}\nhook()\n})()"
 new Script(layer)
 if(/<\/script/i.test(layer))throw Error('Unexpected tag in browser bundle')
 write('docs/one-button-page.js',layer+'\n')
 const explorer=text('docs/results.html').replace('</body>',()=>'<script data-ob-embedded>if(new URLSearchParams(location.search).has("control")){\n'+layer+'\n}</script></body>')
 write('docs/results.html',explorer)
+done.clear()
+const night="'use strict'\n;(()=>{const OB=Object.create(null)\n"+bundle('desktop/Night/studio.js')+'\nOB.studio.mount()\n})()'
+new Script(night)
+const desk={FACE:face,LOGO:logo,STYLE:text('desktop/Night/desk.css'),LAYER:layer,STUDIO:night,
+  FAVICON:data.FAVICON,LICENSES:JSON.stringify(licenses).replaceAll('<','\\u003c')}
+write('docs/tools.html',text('desktop/Night/shell.html').replace(/%%([A-Z]+)%%/g,(_,k)=>desk[k]))
 // A clean template carries the editor and one explicit JSON payload. Never
 // serialize the live document or the host browser's personal library.
 done.clear()
@@ -126,8 +135,20 @@ const rewriteApp="'use strict'\nconst OB=Object.create(null)\n"+bundle('rewrite/
 new Script(rewriteApp)
 const rewriteVars={FAVICON:data.FAVICON,FACE:face,MARK:logo,STYLE:text('rewrite/theme.css'),SCRIPT:rewriteApp,LICENSES:safeText(licenses)}
 write('docs/rewrite.html',text('rewrite/shell.html').replace(/%%([A-Z]+)%%/g,(_,k)=>rewriteVars[k]))
+// Trusted, fixed base editions. The three screening variants reuse their
+// editor. The parent never receives a document, a label or an action.
+done.clear()
+const room="'use strict'\nconst OB=Object.create(null)\n"+bundle('src/room.js')+'\nOB.room.mount()'
+new Script(room)
+const apps=Object.fromEntries(['index','workshop','rewrite','desktop','tools'].map(name=>[name,text('docs/'+name+'.html')]))
+const jpeg=file=>read(file).toString('base64')
+const roomVars={FAVICON:data.FAVICON,FACE:face,LOGO:logo,STYLE:text('src/room.css'),SCRIPT:room,
+  RAIL:printArt(0,{lens:0,sky:0,moon:0,a:true,b:true}),STUDIO:jpeg('docs/cover.jpg'),
+  INK:jpeg('docs/ink-tide.jpg'),ELEVEN:jpeg('docs/eleven.jpg'),PRACTICE:jpeg('demo/the-wrong-light.jpg'),
+  APPS:JSON.stringify(apps).replaceAll('<','\\u003c')}
+write('docs/start.html',text('src/room.html').replace(/%%([A-Z]+)%%/g,(_,k)=>roomVars[k]))
 const hash=createHash('sha256').update(text('src/sw.js'))
-for(const file of ['index.html','manifest.webmanifest','mark.svg','film.html','line.html','eleven.html','results.html','desktop.html','workshop.html','ink.html','lights.html','name.html','zivra.html','rewrite.html','mark-192.png','mark-512.png']){
+for(const file of ['index.html','manifest.webmanifest','mark.svg','film.html','line.html','eleven.html','results.html','desktop.html','workshop.html','ink.html','lights.html','name.html','zivra.html','rewrite.html','tools.html','start.html','mark-192.png','mark-512.png']){
   hash.update(file).update(read('docs/'+file))
 }
 const key=hash.digest('hex').slice(0,16)

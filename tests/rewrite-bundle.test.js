@@ -9,7 +9,7 @@ const bundle=new Script(html.match(/<script>([\s\S]*?)<\/script>/)[1])
 // Drive the exact offline document by its visible events. The fixture supplies
 // a monotonic clock, browser controls and an event loop. It cannot check font
 // metrics, rendering, native speech or the platform's physical event delivery.
-function pad({temporary=true,existing=null,words=false,personal=null,voice=false}={}){
+function pad({temporary=true,existing=null,words=false,personal=null,voice=false,switchApps=null}={}){
   const personalStats=[0,0],said=[]
   let cancels=0
   let now=0,serial=0,storage=existing,reads=0,writes=0
@@ -50,7 +50,7 @@ function pad({temporary=true,existing=null,words=false,personal=null,voice=false
     cancel:()=>{cancels++},speak:u=>said.push(u)
   }
   class SpeechSynthesisUtterance{constructor(text){this.text=text}}
-  const context={document,window,URLSearchParams,SpeechSynthesisUtterance,location:{protocol:'file:',search:words?'?words':temporary?'?trial':''},
+  const context={document,window,URLSearchParams,SpeechSynthesisUtterance,oneButtonSwitchApps:switchApps,location:{protocol:'file:',search:words?'?words':temporary?'?trial':''},
     performance:{now:()=>now},requestAnimationFrame:f=>{frame.set(++serial,f);return serial}}
   bundle.runInNewContext(context)
   const advance=ms=>{
@@ -254,4 +254,26 @@ test('repairing two parts of the compiled pad needs a fresh approval and one und
   w.path('undo')
   assert.deepEqual(w.lines(),[['light one'],['\tblue blue blue'],['last']])
   assert.deepEqual(w.personalStats,[0,0])
+})
+
+test('a parked workspace keeps the exact mid-sentence edit and never opens a personal shelf',()=>{
+  let returns=0
+  const w=pad({temporary:false,existing:'unread private document',personal:'unread shelf',switchApps:()=>returns++})
+  assert.equal(w.get('title').textContent,'My words')
+  w.path(initial+' suggested fix choose pair2')
+  assert.equal(w.message(),changed)
+  w.path('switch-apps')
+  assert.equal(returns,1)
+  assert.equal(w.message(),changed)
+  assert.equal(w.lit(),undefined)
+  w.window.listeners.blur()
+  w.advance(135000)
+  assert.equal(w.message(),changed)
+  w.path('show')
+  assert.equal(w.get('rows').children[0].textContent,changed)
+  w.path('hide')
+  assert.equal(w.message(),changed)
+  assert.deepEqual(w.counts(),[0,0])
+  assert.deepEqual(w.personalStats,[0,0])
+  assert.equal(w.personal(),'unread shelf')
 })

@@ -287,3 +287,115 @@ test('optional Quick choice learns only submissions, preserves list access and r
   assert.ok(!JSON.stringify(f.doc.body.children[0].attrs).includes('mute'))
   off()
 })
+
+// Execute both released inline programs together. Coordinates, keyboard,
+// animation ticks and downloads are simulated. A separate live check
+// exercises the browser's own layout, hit tests and trusted event delivery.
+function night(){
+  const f=fixture(),nodes={},files=[]
+  const html=read('docs/tools.html')
+  const inline=[...html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)].filter(m=>!m[1].includes('application/json'))
+  assert.equal(inline.length,2)
+  assert.equal(inline[1][2].trim(),read('docs/one-button-page.js').trim())
+  const buttons=[...html.matchAll(/<button id="(\w+)"[^>]*>([^<]*)<\/button>/g)]
+  for(const id of ['status','scene','print','where','cue'])nodes[id]=f.doc.createElement('div')
+  for(const [i,[,id,label]] of buttons.entries()){
+    const item=f.add(label)
+    nodes[id]=item
+    Object.assign(item,{id,hidden:id==='reconnect',excluded:id==='reconnect',
+      hasAttribute:k=>k==='data-one-button-skip'&&id==='reconnect',
+      addEventListener:(type,fn)=>{item[type+'Handler']=fn},
+      click(){this.clicks++;this.clickHandler?.()},
+      focus(){this.focused=true},
+      setAttribute(k,v){this.attributes[k]=v}
+    })
+    Object.defineProperty(item,'textContent',{set(value){item.innerText=value},get(){return item.innerText}})
+    item.b.top=20+Math.floor(i/2)*68
+    item.b.left=780+160*(i%2)
+    item.b.width=140
+  }
+  const make=f.doc.createElement
+  f.doc.createElement=tag=>tag==='a'?{click(){files.push(this.download)},remove(){}}:make(tag)
+  f.doc.getElementById=k=>nodes[k]
+  const captured=[]
+  const context={
+    window:f.win,location:{search:''},document:f.doc,AbortController,URLSearchParams,Blob,
+    URL:{createObjectURL(blob){captured.push(blob);return 'blob:offline'},revokeObjectURL(){}},
+    setTimeout:()=>0
+  }
+  for(const [,attrs,source] of inline){
+    f.doc.currentScript={hasAttribute:name=>attrs.includes(' '+name)}
+    new Script(source).runInNewContext(context)
+  }
+  const current=()=>f.rows().find(b=>b.attrs['aria-current']==='true')
+  const events=[]
+  const pulse=()=>{f.send(' ');events.push('Space')}
+  function choose(name){
+    if(!current()){f.wait(550);pulse()}
+    let count=0
+    while(current()?.textContent!==name&&count++<f.rows().length)f.wait(current()===f.rows()[0]?2250:1600)
+    assert.equal(current()?.textContent,name,f.rows().map(b=>b.textContent).join(' / '))
+    f.wait(450);pulse()
+  }
+  const via=(...names)=>names.forEach(choose)
+  const list=(group,name)=>via('List controls',group,name,'Activate')
+  return {...f,nodes,captured,files,via,list,presses:()=>events.length}
+}
+test('Night Shift · switch-only fresh desk, transfer, countermand, undo and deliberate SVG save',async t=>{
+  const f=night(),{via,nodes,list}=f
+  const dark=nodes.print.innerHTML
+  via('Pace and learning','Quick choice','Enable')
+  list('Save prints … Frame cabin (3)','Frame train')
+  list('Light cabin … Light train (2)','Light train')
+  const train=nodes.print.innerHTML
+  assert.match(nodes.status.textContent,/Lit train/)
+  list('Sky color … Harbor (2)','Harbor')
+  list('Undo … Frame ferry (3)','Frame ferry')
+  via('List controls','Quick · Ferry light')
+  const proposed=nodes.print.innerHTML
+  assert.match(f.bar().children[1].textContent,/frame → light/)
+  f.wait(37000)
+  assert.equal(nodes.print.innerHTML,proposed)
+  via('Cancel')
+  assert.equal(nodes.print.innerHTML,proposed)
+  list('Beacon light … Ferry light (2)','Beacon light')
+  const beacon=nodes.print.innerHTML
+  assert.match(nodes.status.textContent,/Lit beacon/)
+  list('Undo … Frame ferry (3)','Undo')
+  assert.equal(nodes.print.innerHTML,proposed)
+  list('Beacon light … Ferry light (2)','Beacon light')
+  assert.equal(nodes.print.innerHTML,beacon)
+  via('List controls','Undo … Frame ferry (3)','Save prints','Cancel')
+  assert.deepEqual(f.files,[])
+  list('Undo … Frame ferry (3)','Save prints')
+  const edges=f.presses()
+  assert.deepEqual(f.files,['Night-Shift.svg'])
+  assert.equal(f.captured.length,1)
+  const saved=await f.captured[0].text()
+  assert.ok(train!==dark)
+  for(const expected of [train,beacon])assert.ok(saved.includes(expected.slice(expected.indexOf('<title>'),-6)))
+  assert.doesNotMatch(saved,/onclick|javascript:|<script|one-button.quick|<image|http[s]?:\/\/(?!www.w3.org\/2000\/svg)/i)
+  assert.match(nodes.status.textContent,/Night-Shift.svg/)
+  via('Release switch')
+  assert.ok(nodes.reconnect.focused&&!nodes.reconnect.hidden)
+  nodes.reconnect.onclick({isTrusted:true})
+  via('Pace and learning')
+  assert.ok(f.rows().some(b=>b.textContent==='Quick choice'))
+  assert.equal(nodes.print.innerHTML,beacon)
+  t.diagnostic('Night Shift used '+edges+' simulated switch presses through the first SVG request.')
+})
+test('Night Shift · teach a word set in the railway and choose a reordered harbor control',()=>{
+  const f=night(),{via,list,nodes}=f
+  via('My tools','Make a tool','7 – 11','11 · Light train','Make a tool')
+  via('Teach from the list','1 – 6','6 · Light all','Exclude these words')
+  via('Teach from the list','7 – 11','10 · Light cabin','Include these words')
+  via('Close tools')
+  assert.ok(f.actions.every(v=>v.clicks===0))
+  list('Sky color … Harbor (2)','Harbor')
+  via('My tools')
+  assert.deepEqual(f.rows().filter(b=>b.textContent.includes(' · ')).map(r=>r.textContent),['11 · Beacon light','12 · Ferry light'])
+  via('12 · Ferry light','Activate')
+  assert.match(nodes.status.textContent,/Lit ferry/)
+  assert.equal(nodes.lightA.clicks,1)
+  assert.equal(nodes.all.clicks,0)
+})

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#000000">
+<meta name="description" content="Light a train and teach One Button a move. Try it again by the sea. Make a pair of original prints.">
+<meta property="og:title" content="Night Shift · One Button">
+<meta property="og:description" content="Carry a lighting cue from the railway to the harbor using one switch.">
+<title>Night Shift · One Button</title>
+<link rel="icon" href="data:image/svg+xml,%%FAVICON%%">
+<style>%%FACE%%
+%%STYLE%%</style>
+</head>
+<body>
+<header>
+  <div class="brand">%%LOGO%%<strong>One Button</strong></div>
+  <h1>Night Shift</h1>
+  <div class="exports">
+    <button id="undo" type="button" disabled>Undo</button>
+    <button id="save" type="button">Save prints</button>
+  </div>
+</header>
+<main>
+  <figure>
+    <div id="print"></div>
+    <figcaption id="status" role="status" aria-atomic="true"></figcaption>
+  </figure>
+  <section aria-labelledby="where" class="desk">
+    <div class="heading"><span id="scene"></span><h2 id="where"></h2></div>
+    <div class="rack">
+      <button id="frameA" type="button"></button><button id="frameB" type="button"></button>
+      <button id="wide" type="button"></button><button id="phase" type="button"></button>
+      <button id="all" type="button"></button><button id="out" type="button"></button>
+      <button id="sky" type="button"></button><button id="cross" type="button"></button>
+      <button id="lightB" type="button"></button><button id="lightA" type="button"></button>
+    </div>
+  </section>
+  <p id="cue"></p>
+  <button id="reconnect" type="button" data-one-button-skip hidden>Reconnect switch</button>
+</main>
+<noscript>To light the prints, open this file in a browser with JavaScript enabled.</noscript>
+<script type="application/json" id="licenses">%%LICENSES%%</script>
+<script>%%STUDIO%%</script>
+<script data-ob-embedded data-ob-desk>%%LAYER%%</script>
+</body>
+</html>

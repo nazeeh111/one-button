@@ -21,8 +21,9 @@ def contents(source):
         raise ValueError('Check extension scope')
     if manifest['version'] != json.loads(source['package.json'])['version']:
         raise ValueError('Version mismatch')
-    if data['one-button-page.js'].strip() not in source['docs/results.html']:
-        raise ValueError('The public trial and adapter must use the same code')
+    for name in ['docs/results.html', 'docs/tools.html']:
+        if data['one-button-page.js'].strip() not in source[name]:
+            raise ValueError('The public trials and adapter must use the same code')
     return data
 
 
@@ -58,5 +59,5 @@ def create(source, out):
 
 
 if __name__=='__main__':
-    files=list(FILES.values())+['package.json','docs/results.html']
+    files=list(FILES.values())+['package.json','docs/results.html','docs/tools.html']
     create({file:Path(file).read_bytes() for file in files}, Path('work/native'))

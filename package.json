@@ -1,6 +1,6 @@
 {
   "name": "one-button-studio",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "Control Mac apps, choose web controls, create films and write messages with one switch.",
   "private": true,
   "type": "module",
@@ -21,6 +21,7 @@
     "test:timing": "node research/boundary.js --check",
     "master": "node scripts/master.js",
     "desk": "node host/one-button.js",
+    "check:tools": "node desktop/Research/control-proof.js && node desktop/Research/control-score.js && node desktop/Research/control-score.js --trace | python3 -B desktop/Research/control-audit.py && node desktop/Research/quick-score.js && node desktop/Research/quick-score.js --trace | python3 -B desktop/Research/quick-audit.py",
     "check:names": "node scripts/name.js --all",
     "check:turns": "node training/first-turn.js && python3 -B words/benchmark/turns.py --certificate && node words/benchmark/turns.js && python3 -B words/benchmark/turns.py",
     "check:groups": "python3 -B training/word_groups.py && node words/benchmark/groups.js && python3 -B words/benchmark/groups.py && node words/benchmark/matched.js && python3 -B words/benchmark/matched.py",

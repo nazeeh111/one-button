@@ -456,6 +456,7 @@ class Desk {
     if(t===0)opening.push(key('show','Watch a correction','Simulated taps'))
     const rows=[...opening,key('apps','Switch task'),key('options','More')]
     if(this.history.some(m=>m.task===t))rows.push(key('undo','Undo last change'))
+    if(this.switchApps)rows.push(key('switch-apps','Switch apps','Keep this practice'))
     this.screen('home',apps[t],note||intro[t],rows)
   }
   stop(message='Resting. Press once to resume.'){
@@ -594,6 +595,7 @@ class Desk {
     if(id==='apps'){this.appMenu();return}
     if(id==='options'){this.options();return}
     if(id==='rest'){this.stop();return}
+    if(id==='switch-apps'&&this.switchApps){this.stop();this.switchApps();return}
     if(id==='undo'){this.undo();return}
     if(id==='links'){
       this.screen('links','Open a page','These links leave this temporary practice. Your work here is not saved.',[
@@ -937,6 +939,10 @@ function mount(book){
   const title=id('title'),note=id('note'),trigger=id('trigger'),board=id('board'),pulse=id('pulse')
   const spoken=id('spoken')
   const model=new Desk(book)
+  if(typeof globalThis.oneButtonSwitchApps==='function'){
+    model.switchApps=globalThis.oneButtonSwitchApps
+    model.main()
+  }
   let menu=-1,lastLit='',priorBoard='',width=0,height=0,ratio=1,touch=null
   const label=document.createElement('span')
   label.id='progress'
@@ -955,6 +961,7 @@ function mount(book){
       a.click()
       return
     }
+    if(model.switchApps){model.stop();model.switchApps();return}
     if(Object.hasOwn(sources,which))location.href=sources[which]
   }
   function switchApp(i){

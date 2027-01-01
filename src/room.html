@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#000000">
+<title>One Button · My workspace</title>
+<meta name="description" content="Eight apps in one tab. Direct films, write messages, practice computer control and return to your work with one switch.">
+<meta property="og:title" content="One Button · One switch, eight apps">
+<meta property="og:description" content="Write, invent and direct. Switch apps without losing your place.">
+<meta property="og:image" content="https://nazeeh111.github.io/one-button/ink-tide.jpg">
+<link rel="icon" href="data:image/svg+xml,%%FAVICON%%">
+<style>%%FACE%%
+%%STYLE%%</style>
+</head>
+<body>
+<main id="landing" tabindex="-1">
+  <header>
+    <div class="brand">%%LOGO%%One Button</div>
+    <span id="pace"></span>
+  </header>
+  <div class="heading">
+    <h1 id="title">My workspace</h1>
+    <div id="status" role="status" aria-live="polite" aria-atomic="true">Press Space to start scanning</div>
+  </div>
+  <p id="note"></p>
+  <div class="layout">
+    <div id="choices" role="group" aria-label="Workspace choices" aria-keyshortcuts="Space Enter F13 1"></div>
+    <figure>
+      <div id="art" aria-hidden="true">
+        <div id="art-tools">%%RAIL%%</div>
+        <img id="art-studio" alt="" hidden src="data:image/jpeg;base64,%%STUDIO%%">
+        <img id="art-practice" alt="" hidden src="data:image/jpeg;base64,%%PRACTICE%%">
+        <img id="art-ink" alt="" hidden src="data:image/jpeg;base64,%%INK%%">
+        <img id="art-eleven" alt="" hidden src="data:image/jpeg;base64,%%ELEVEN%%">
+        <div id="art-words" hidden><div>Paint <em>gold</em> beside <em>gold</em>.<br>Leave blue alone.</div></div>
+      </div>
+      <figcaption><h2 id="caption"></h2><p id="about"></p></figcaption>
+    </figure>
+  </div>
+  <footer>
+    <p>Press once to start. Press again to choose. Waiting pauses the scan.</p>
+    <p>Space · Enter · 1 · F13</p>
+  </footer>
+  <noscript>Open this file in a browser with JavaScript enabled.</noscript>
+</main>
+<div id="room" hidden></div>
+<div id="hint" hidden role="status"></div>
+<script type="application/json" id="apps">%%APPS%%</script>
+<script id="room-script">%%SCRIPT%%</script>
+</body>
+</html>

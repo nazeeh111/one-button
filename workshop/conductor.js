@@ -18,6 +18,15 @@ export class Conductor{
     this.scan.phase='ready'
   }
   open(page,layer=''){
+    // The optional workspace owns this extra row. Do not install it in
+    // the editor's logical page, saved history or authored project.
+    if(typeof this.editor.io?.switchApps==='function'&&page.items.length<12&&!page.items.some(i=>i.id==='park-now')){
+      const switcher=item('switch-apps','Switch apps','Keep this step',()=>{
+        this.rest('ready')
+        this.editor.io.switchApps()
+      })
+      page={...page,items:[...page.items,switcher]}
+    }
     this.page=page
     this.layer=layer
     this.serial++
@@ -71,6 +80,7 @@ export class Conductor{
     const p=this.page
     const option=i=>{
       const row=p.items[i]
+      if(row.id==='switch-apps')return item('park-now',row.label,row.hint,row.act,row.view)
       return item(row.id,row.label,row.hint,()=>this.editor.choose(row.id,p.id),row.view)
     }
     this.open({...p,title:'Which did you mean?',lead:'Choose again at a slower pace. Nothing has changed.',items:[
@@ -81,6 +91,10 @@ export class Conductor{
     if(serial!==this.serial)return false
     const r=this.page.items[index]
     if(!r)return false
+    if(r.id==='switch-apps'&&typeof this.editor.io?.switchApps==='function'){
+      r.act()
+      return true
+    }
     if(!this.layer)return this.editor.choose(r.id,this.page.id)
     if(this.page.version!==this.editor.archive.version){this.returnHere();return false}
     try{r.act();return true}

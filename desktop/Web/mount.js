@@ -8,6 +8,10 @@ export function mount(book){
   const title=id('title'),note=id('note'),trigger=id('trigger'),board=id('board'),pulse=id('pulse')
   const spoken=id('spoken')
   const model=new Desk(book)
+  if(typeof globalThis.oneButtonSwitchApps==='function'){
+    model.switchApps=globalThis.oneButtonSwitchApps
+    model.main()
+  }
   let menu=-1,lastLit='',priorBoard='',width=0,height=0,ratio=1,touch=null
   const label=document.createElement('span')
   label.id='progress'
@@ -26,6 +30,7 @@ export function mount(book){
       a.click()
       return
     }
+    if(model.switchApps){model.stop();model.switchApps();return}
     if(Object.hasOwn(sources,which))location.href=sources[which]
   }
   function switchApp(i){

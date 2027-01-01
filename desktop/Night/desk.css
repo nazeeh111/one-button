@@ -1,0 +1,64 @@
+/* At 1160px the 800px print, 20px gutter and 340px desk share the header's two edges. */
+:root{color-scheme:dark;--ground:#000;--surface:#111;--raised:#242424;--control:#505050;--text:#fff;--muted:#b4b4b4;--accent:#ffbd70;--gap:20px;--radius-control:7px;--pad:24px;--desk-width:340px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--text);font:500 16px/1.4 Inter,system-ui,sans-serif;padding:0 var(--pad) 275px}
+header,main{width:100%;max-width:clamp(940px,calc((100svh - 370px) * 1.778 + 360px),1220px);margin:auto}
+header{display:flex;align-items:center;gap:20px;min-height:72px;border-bottom:1px solid #2a2a2a}
+.brand,.exports{display:flex;align-items:center;gap:10px}
+.brand svg{width:28px;height:28px}
+strong,h1,h2{font-weight:650;letter-spacing:-.025em}
+strong{font-size:18px}
+h1{font-size:18px;margin:0;color:var(--muted)}
+.exports{margin-left:auto}
+button{cursor:pointer;border:1px solid var(--control);font:550 15px/1.25 Inter,system-ui,sans-serif;color:inherit;background:var(--raised);border-radius:var(--radius-control);min-height:46px;padding:8px 10px;touch-action:manipulation}
+button:hover:enabled{border-color:#eee}
+button:active:enabled{background:#424242}
+button[aria-pressed=true]{background:#353535;border-color:#999}
+button[aria-pressed=true]::before{content:"";display:inline-block;border-radius:50%;width:7px;height:7px;background:currentColor;vertical-align:.12em;margin-right:7px}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+button:disabled{cursor:default;color:#aaa;border-color:#444;background:transparent}
+.exports button,#reconnect{border-radius:40px;padding-inline:21px;min-height:42px}
+#save{background:#fff;color:#111;border-color:#fff}
+#save:hover{background:#dcdcdc}
+main{display:grid;grid-template-columns:minmax(0,1fr) var(--desk-width);gap:0 var(--gap);padding-top:var(--gap);align-items:start}
+figure{margin:0;min-width:0}
+#print{aspect-ratio:16/9;background:#151515;overflow:hidden}
+#print svg{display:block;width:100%;height:100%}
+figcaption,#scene{font-size:14px;color:var(--muted)}
+figcaption{padding:12px 0 0;min-height:36px}
+.desk{background:var(--surface);padding:18px;display:flex;flex-direction:column;gap:18px;min-height:min-content;height:calc(100% - 36px);justify-content:space-between}
+#scene{font-variant-numeric:tabular-nums}
+h2{font-size:clamp(21px,2.2vw,28px);line-height:1.18;margin:4px 0 0}
+.rack{display:grid;gap:9px;flex:1;grid-template-columns:repeat(2,minmax(0,1fr))}
+#cue{margin:8px 0 0;color:#ddd;grid-column:1/-1;font-size:15px;line-height:1.5;text-wrap:pretty}
+#reconnect{margin:16px 0;justify-self:start}
+@media(max-height:760px),(max-width:1010px){
+  :root{--gap:14px;--pad:18px;--desk-width:300px}
+  header{min-height:60px}.desk{padding:12px;gap:12px}.rack{gap:7px}
+  .heading{display:flex;align-items:center;justify-content:space-between;flex-direction:row-reverse}
+  h2{margin:0;font-size:20px}#scene{font-size:12px}
+  button{font-size:14px;padding:7px 6px}.rack button{min-height:44px}
+  figcaption{padding-top:9px}
+}
+@media(min-width:701px) and (max-width:949px){
+  main{grid-template-rows:auto 1fr}.desk{height:100%;grid-area:1/2/3/3}
+  #cue{grid-column:1;margin-top:10px;font-size:14px}
+}
+@media(max-width:700px){
+  :root{--pad:14px;--gap:12px}
+  header{gap:12px;min-height:56px}.brand strong{display:none}.brand svg{width:25px}
+  .exports{gap:5px}.exports button{padding:8px 13px;min-height:44px}
+  main{grid-template-columns:1fr;gap:8px}
+  .desk{height:auto;padding:0;gap:7px;background:none}
+  .rack{gap:6px;grid-template-columns:repeat(4,minmax(0,1fr))}
+  .rack button:nth-last-child(-n+2){grid-column:span 2}
+  .rack button{padding:7px 3px;hyphens:auto;overflow-wrap:anywhere}
+  .rack button[aria-pressed=true]::before{display:none}
+  .rack button[aria-pressed=true]{border-bottom:3px solid currentColor}
+  h2{font-size:18px}#scene{font-size:13px}
+  figcaption{font-size:12px;padding-top:6px;min-height:22px}
+  #cue{font-size:14px;margin-top:2px}
+  body{padding-bottom:350px}
+}
+@media(max-width:360px){.rack{grid-template-columns:1fr 1fr}.rack button:nth-last-child(-n+2){grid-column:span 1}.exports button{padding-inline:9px}h1{font-size:16px}}
+@media(forced-colors:active){button[aria-pressed=true]{outline:2px solid Highlight}}

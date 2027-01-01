@@ -52,7 +52,7 @@ def checkout():
             check(all((not s.startswith('.')) or s in ['.gitignore','.nojekyll'] for s in item.parts), 'Unexpected hidden file')
             check((info.external_attr >> 16) & 0o170000 != 0o120000, 'No linked files in release')
             source[info.filename] = archive.read(info)
-    for name in ['README.md','GUIDE.md','VALIDATION.md','docs/index.html','docs/eleven.html','docs/results.html','docs/desktop.html','docs/rewrite.html','docs/workshop.html','docs/ink.html','workshop/model.json','docs/one-button-page.js','desktop/Web/rings.json','models/portable.json','LICENSE']:
+    for name in ['README.md','GUIDE.md','VALIDATION.md','docs/index.html','docs/eleven.html','docs/tools.html','docs/start.html','docs/results.html','docs/desktop.html','docs/rewrite.html','docs/workshop.html','docs/ink.html','workshop/model.json','docs/one-button-page.js','desktop/Web/rings.json','models/portable.json','LICENSE']:
         check(name in source,'Missing '+name)
     return head, source
 
@@ -60,7 +60,7 @@ def checkout():
 def create_kit(head, source, version):
     data = BytesIO()
     root = 'one-button-'+version+'/'
-    body = {**source, 'One-Button.html':source['docs/index.html'], 'The-Eleventh-Shot.html':source['docs/eleven.html'], 'Computer-Practice.html':source['docs/desktop.html'], 'Rewrite.html':source['docs/rewrite.html'], 'Workshop.html':source['docs/workshop.html'], 'Name-The-Moth.html':source['docs/name.html'], 'Ink-Tide.html':source['docs/ink.html'], 'REVISION.txt':(head+'\n').encode()}
+    body = {**source, 'One-Button.html':source['docs/index.html'], 'The-Eleventh-Shot.html':source['docs/eleven.html'], 'Computer-Practice.html':source['docs/desktop.html'], 'Rewrite.html':source['docs/rewrite.html'], 'Workshop.html':source['docs/workshop.html'], 'Name-The-Moth.html':source['docs/name.html'], 'Ink-Tide.html':source['docs/ink.html'], 'Night-Shift.html':source['docs/tools.html'], 'Start-Here.html':source['docs/start.html'], 'REVISION.txt':(head+'\n').encode()}
     with ZipFile(data, 'w', compression=ZIP_DEFLATED, compresslevel=9) as package:
         for name in sorted(body):
             entry = ZipInfo(root+name, date_time=(2026,12,29,0,0,0))
@@ -78,14 +78,17 @@ def create_kit(head, source, version):
 def create_offline(head, assets, source, version):
     root = 'One-Button-Offline-'+version+'/'
     content = {name:body for name,body in assets.items() if name.endswith('.html')}
-    check(len(content)==7, 'Expected seven self-contained applications')
+    check(len(content)==9, 'Expected eight apps and a self-contained workspace')
     content.update({'LICENSE':source['LICENSE'], 'CREDITS.md':source['CREDITS.md'],
                     'REVISION.txt':(head+'\n').encode(),
-                    'START.txt':('Open One-Button.html for the studio or Workshop.html for the creative editor.\n'
+                    'START.txt':('Open Start-Here.html for all eight apps in one temporary workspace.\n'
+                                 'Use Switch apps to keep your place. Export your work before closing the tab.\n'
+                                 'For separate libraries use One-Button.html or Workshop.html directly.\n'
                                  'Name-The-Moth.html lets you invent a name and choose an ending.\n'
                                  'Try Ink-Tide.html to take over a film. Open Rewrite.html and choose My words to write.\n'
                                  'Computer-Practice.html lets you practice without system access.\n'
-                                 'The-Eleventh-Shot.html is an interactive film. Keep the seven files together.\n'
+                                 'Night-Shift.html lets you teach a shortcut and make a pair of prints.\n'
+                                 'The-Eleventh-Shot.html is an interactive film. Keep the eight files together.\n'
                                  'Press Space once to start scanning and again to select. You can wait.\n').encode()})
     data = BytesIO()
     with ZipFile(data,'w',compression=ZIP_DEFLATED,compresslevel=9) as z:
@@ -126,6 +129,8 @@ def main(args):
         'Workshop.html':source['docs/workshop.html'],
         'Rewrite.html':source['docs/rewrite.html'],
         'Name-The-Moth.html':source['docs/name.html'],
+        'Night-Shift.html':source['docs/tools.html'],
+        'Start-Here.html':source['docs/start.html'],
         'one-button-spelling-'+version+'.json':spelling(source),
         'Ink-Tide.html':source['docs/ink.html'],
         'one-button-workshop-'+version+'.json':source['workshop/model.json'],

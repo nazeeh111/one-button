@@ -53,7 +53,8 @@ export function mount(cut=null){
     premiere(q.get('switch')==='click',(ending,step,click)=>mount({ending,step,click}))
     return
   }
-  const trial=!!cut||q.has('trial')
+  const workspace=typeof globalThis.oneButtonSwitchApps==='function'
+  const trial=workspace||!!cut||q.has('trial')
   const book=new Book(trial?null:getStorage())
   book.trial=trial
   if(cut){
@@ -63,6 +64,7 @@ export function mount(cut=null){
   }else if(q.get('switch')==='click')book.prefs.click=true
   const scan=new SwitchScan(book.prefs)
   const editor=new Editor(book,effect)
+  if(workspace)editor.switchApps=()=>{rest('ready');globalThis.oneButtonSwitchApps()}
   const view=new View(editor,scan,control)
   const screen=$('cinema'),canvas=$('movie'),out=makeRenderer(canvas,surface)
   let keyboard=false, showing=null, raf=0, lastKey=null, scanRaf=0, saving=false
@@ -339,6 +341,7 @@ export function mount(cut=null){
     switch(action){
       case 'rewrite':
       case 'workshop':{
+        if(workspace){editor.switchApps();return}
         const local=location.protocol==='file:'
         const packaged=local&&/\/(One-Button|The-Eleventh-Shot)\.html$/.test(location.pathname)
         const title=action==='rewrite'?'Rewrite':'Workshop'
