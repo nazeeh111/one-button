@@ -1,0 +1,2647 @@
+{
+  "setup": [
+    4,
+    12900,
+    5000
+  ],
+  "policies": [
+    "list",
+    "recent",
+    "frequency",
+    "first",
+    "suffix",
+    "change",
+    "fixed",
+    "combined",
+    "ideal"
+  ],
+  "all": {
+    "list": {
+      "offered": 0,
+      "right": 0,
+      "used": 0,
+      "novel": 14405,
+      "novelHits": 0,
+      "delayed": 0,
+      "maxExtra": 0,
+      "warm": [
+        5.739,
+        15.389,
+        24.957
+      ],
+      "p95": 21.6,
+      "session": [
+        137.745,
+        369.332,
+        598.972
+      ],
+      "ahead": 0,
+      "slower": 0,
+      "worst": {
+        "run": 0,
+        "case": "pair",
+        "gain": 0
+      },
+      "firstLoss": null
+    },
+    "recent": {
+      "offered": 10977,
+      "right": 1544,
+      "used": 1544,
+      "novel": 14405,
+      "novelHits": 0,
+      "delayed": 7486,
+      "maxExtra": 1600,
+      "warm": [
+        5.592,
+        15.407,
+        24.972
+      ],
+      "p95": 22.05,
+      "session": [
+        138.214,
+        382.667,
+        617.223
+      ],
+      "ahead": 100,
+      "slower": 668,
+      "worst": {
+        "run": 54,
+        "case": "unrelated",
+        "gain": -49.7
+      },
+      "firstLoss": {
+        "run": 0,
+        "case": "pair",
+        "turn": 2,
+        "requested": "Lake · Monitor",
+        "offered": "Record from Lake",
+        "extra": 1600
+      }
+    },
+    "frequency": {
+      "offered": 15321,
+      "right": 831,
+      "used": 831,
+      "novel": 14405,
+      "novelHits": 0,
+      "delayed": 8345,
+      "maxExtra": 1600,
+      "warm": [
+        5.662,
+        15.719,
+        25.546
+      ],
+      "p95": 22.55,
+      "session": [
+        139.897,
+        390.165,
+        630.997
+      ],
+      "ahead": 109,
+      "slower": 659,
+      "worst": {
+        "run": 1,
+        "case": "chain",
+        "gain": -41.7
+      },
+      "firstLoss": {
+        "run": 0,
+        "case": "pair",
+        "turn": 2,
+        "requested": "Lake · Monitor",
+        "offered": "Record from Lake",
+        "extra": 1600
+      }
+    },
+    "first": {
+      "offered": 10997,
+      "right": 3185,
+      "used": 3185,
+      "novel": 14405,
+      "novelHits": 0,
+      "delayed": 6170,
+      "maxExtra": 1600,
+      "warm": [
+        5.435,
+        14.611,
+        23.855
+      ],
+      "p95": 21.6,
+      "session": [
+        134.441,
+        363.562,
+        590.421
+      ],
+      "ahead": 192,
+      "slower": 576,
+      "worst": {
+        "run": 54,
+        "case": "unrelated",
+        "gain": -49.7
+      },
+      "firstLoss": {
+        "run": 0,
+        "case": "pair",
+        "turn": 2,
+        "requested": "Lake · Monitor",
+        "offered": "Record from Lake",
+        "extra": 1600
+      }
+    },
+    "suffix": {
+      "offered": 3400,
+      "right": 2513,
+      "used": 2513,
+      "novel": 14405,
+      "novelHits": 0,
+      "delayed": 695,
+      "maxExtra": 1600,
+      "warm": [
+        5.5,
+        14.409,
+        23.579
+      ],
+      "p95": 21.6,
+      "session": [
+        135.99,
+        358.709,
+        583.798
+      ],
+      "ahead": 192,
+      "slower": 576,
+      "worst": {
+        "run": 68,
+        "case": "unrelated",
+        "gain": -22.5
+      },
+      "firstLoss": {
+        "run": 0,
+        "case": "repeat",
+        "turn": 4,
+        "requested": "Blue heron · Hide",
+        "offered": "Ægir · Lock track",
+        "extra": 1600
+      }
+    },
+    "change": {
+      "offered": 5722,
+      "right": 4582,
+      "used": 4582,
+      "novel": 14405,
+      "novelHits": 4577,
+      "delayed": 714,
+      "maxExtra": 1600,
+      "warm": [
+        5.301,
+        13.508,
+        22.337
+      ],
+      "p95": 20.95,
+      "session": [
+        131.224,
+        337.089,
+        553.985
+      ],
+      "ahead": 471,
+      "slower": 297,
+      "worst": {
+        "run": 36,
+        "case": "unrelated",
+        "gain": -28.9
+      },
+      "firstLoss": {
+        "run": 0,
+        "case": "reverse",
+        "turn": 14,
+        "requested": "Light Lake",
+        "offered": "Monitor Lake",
+        "extra": 1600
+      }
+    },
+    "fixed": {
+      "offered": 9330,
+      "right": 7421,
+      "used": 7237,
+      "novel": 14405,
+      "novelHits": 4781,
+      "delayed": 1606,
+      "maxExtra": 1600,
+      "warm": [
+        5.054,
+        12.617,
+        21.034
+      ],
+      "p95": 20.95,
+      "session": [
+        125.296,
+        315.703,
+        522.707
+      ],
+      "ahead": 626,
+      "slower": 141,
+      "worst": {
+        "run": 36,
+        "case": "unrelated",
+        "gain": -33.7
+      },
+      "firstLoss": {
+        "run": 0,
+        "case": "reverse",
+        "turn": 14,
+        "requested": "Light Lake",
+        "offered": "Monitor Lake",
+        "extra": 1600
+      }
+    },
+    "combined": {
+      "offered": 8937,
+      "right": 7084,
+      "used": 7084,
+      "novel": 14405,
+      "novelHits": 4576,
+      "delayed": 1265,
+      "maxExtra": 1600,
+      "warm": [
+        5.062,
+        12.516,
+        20.944
+      ],
+      "p95": 20.45,
+      "session": [
+        125.499,
+        313.283,
+        520.565
+      ],
+      "ahead": 663,
+      "slower": 105,
+      "worst": {
+        "run": 36,
+        "case": "unrelated",
+        "gain": -32.1
+      },
+      "firstLoss": {
+        "run": 0,
+        "case": "reverse",
+        "turn": 14,
+        "requested": "Light Lake",
+        "offered": "Monitor Lake",
+        "extra": 1600
+      }
+    },
+    "ideal": {
+      "offered": 17623,
+      "right": 17623,
+      "used": 17623,
+      "novel": 14405,
+      "novelHits": 13779,
+      "delayed": 0,
+      "maxExtra": 1600,
+      "warm": [
+        4.055,
+        8.077,
+        14.68
+      ],
+      "p95": 8.1,
+      "session": [
+        97.315,
+        193.853,
+        352.324
+      ],
+      "ahead": 768,
+      "slower": 0,
+      "worst": {
+        "run": 0,
+        "case": "unrelated",
+        "gain": 81.7
+      },
+      "firstLoss": null
+    }
+  },
+  "pair": {
+    "list": {
+      "offered": 0,
+      "right": 0,
+      "used": 0,
+      "novel": 2304,
+      "novelHits": 0,
+      "delayed": 0,
+      "maxExtra": 0,
+      "warm": [
+        5.742,
+        15.432,
+        25.003
+      ],
+      "p95": 21.6,
+      "session": [
+        137.802,
+        370.368,
+        600.06
+      ],
+      "ahead": 0,
+      "slower": 0,
+      "worst": {
+        "run": 0,
+        "case": "pair",
+        "gain": 0
+      },
+      "firstLoss": null
+    },
+    "recent": {
+      "offered": 999,
+      "right": 0,
+      "used": 0,
+      "novel": 2304,
+      "novelHits": 0,
+      "delayed": 782,
+      "maxExtra": 1600,
+      "warm": [
+        5.742,
+        15.975,
+        25.762
+      ],
+      "p95": 22.55,
+      "session": [
+        141.802,
+        396.301,
+        636.197
+      ],
+      "ahead": 0,
+      "slower": 96,
+      "worst": {
+        "run": 78,
+        "case": "pair",
+        "gain": -35.3
+      },
+      "firstLoss": {
+        "run": 0,
+        "case": "pair",
+        "turn": 2,
+        "requested": "Lake · Monitor",
+        "offered": "Record from Lake",
+        "extra": 1600
+      }
+    },
+    "frequency": {
+      "offered": 1799,
+      "right": 0,
+      "used": 0,
+      "novel": 2304,
+      "novelHits": 0,
+      "delayed": 1133,
+      "maxExtra": 1600,
+      "warm": [
+        5.742,
+        16.219,
+        26.18
+      ],
+      "p95": 23.2,
+      "session": [
+        141.802,
+        402.151,
+        646.214
+      ],
+      "ahead": 0,
+      "slower": 96,
+      "worst": {
+        "run": 38,
+        "case": "pair",
+        "gain": -41.7
+      },
+      "firstLoss": {
+        "run": 0,
+        "case": "pair",
+        "turn": 2,
+        "requested": "Lake · Monitor",
+        "offered": "Record from Lake",
+        "extra": 1600
+      }
+    },
+    "first": {
+      "offered": 999,
+      "right": 0,
+      "used": 0,
+      "novel": 2304,
+      "novelHits": 0,
+      "delayed": 782,
+      "maxExtra": 1600,
+      "warm": [
+        5.742,
+        15.975,
+        25.762
+      ],
+      "p95": 22.55,
+      "session": [
+        141.802,
+        396.301,
+        636.197
+      ],
+      "ahead": 0,
+      "slower": 96,
+      "worst": {
+        "run": 78,
+        "case": "pair",
+        "gain": -35.3
+      },
+      "firstLoss": {
+        "run": 0,
+        "case": "pair",
+        "turn": 2,
+        "requested": "Lake · Monitor",
+        "offered": "Record from Lake",
+        "extra": 1600
+      }
+    },
+    "suffix": {
+      "offered": 0,
+      "right": 0,
+      "used": 0,
+      "novel": 2304,
+      "novelHits": 0,
+      "delayed": 0,
+      "maxExtra": 0,
+      "warm": [
+        5.742,
+        15.432,
+        25.003
+      ],
+      "p95": 21.6,
+      "session": [
+        141.802,
+        383.268,
+        617.96
+      ],
+      "ahead": 0,
+      "slower": 96,
+      "worst": {
+        "run": 0,
+        "case": "pair",
+        "gain": -12.9
+      },
+      "firstLoss": null
+    },
+    "change": {
+      "offered": 999,
+      "right": 999,
+      "used": 999,
+      "novel": 2304,
+      "novelHits": 999,
+      "delayed": 0,
+      "maxExtra": 1600,
+      "warm": [
+        4.972,
+        12.067,
+        20.284
+      ],
+      "p95": 20,
+      "session": [
+        123.323,
+        302.502,
+        504.721
+      ],
+      "ahead": 96,
+      "slower": 0,
+      "worst": {
+        "run": 68,
+        "case": "pair",
+        "gain": 29.7
+      },
+      "firstLoss": null
+    },
+    "fixed": {
+      "offered": 1056,
+      "right": 1056,
+      "used": 1027,
+      "novel": 2304,
+      "novelHits": 1056,
+      "delayed": 0,
+      "maxExtra": 1600,
+      "warm": [
+        4.96,
+        12.061,
+        20.26
+      ],
+      "p95": 20,
+      "session": [
+        123.031,
+        302.356,
+        504.143
+      ],
+      "ahead": 96,
+      "slower": 0,
+      "worst": {
+        "run": 68,
+        "case": "pair",
+        "gain": 31.7
+      },
+      "firstLoss": null
+    },
+    "combined": {
+      "offered": 999,
+      "right": 999,
+      "used": 999,
+      "novel": 2304,
+      "novelHits": 999,
+      "delayed": 0,
+      "maxExtra": 1600,
+      "warm": [
+        4.972,
+        12.067,
+        20.284
+      ],
+      "p95": 20,
+      "session": [
+        123.323,
+        302.502,
+        504.721
+      ],
+      "ahead": 96,
+      "slower": 0,
+      "worst": {
+        "run": 68,
+        "case": "pair",
+        "gain": 29.7
+      },
+      "firstLoss": null
+    },
+    "ideal": {
+      "offered": 2188,
+      "right": 2188,
+      "used": 2188,
+      "novel": 2304,
+      "novelHits": 2188,
+      "delayed": 0,
+      "maxExtra": 1600,
+      "warm": [
+        4.061,
+        8.08,
+        14.692
+      ],
+      "p95": 8.1,
+      "session": [
+        97.458,
+        193.91,
+        352.619
+      ],
+      "ahead": 96,
+      "slower": 0,
+      "worst": {
+        "run": 56,
+        "case": "pair",
+        "gain": 97.4
+      },
+      "firstLoss": null
+    }
+  },
+  "chain": {
+    "list": {
+      "offered": 0,
+      "right": 0,
+      "used": 0,
+      "novel": 2304,
+      "novelHits": 0,
+      "delayed": 0,
+      "maxExtra": 0,
+      "warm": [
+        5.737,
+        15.465,
+        25.027
+      ],
+      "p95": 21.6,
+      "session": [
+        137.698,
+        371.167,
+        600.657
+      ],
+      "ahead": 0,
+      "slower": 0,
+      "worst": {
+        "run": 0,
+        "case": "chain",
+        "gain": 0
+      },
+      "firstLoss": null
+    },
+    "recent": {
+      "offered": 1138,
+      "right": 0,
+      "used": 0,
+      "novel": 2304,
+      "novelHits": 0,
+      "delayed": 897,
+      "maxExtra": 1600,
+      "warm": [
+        5.737,
+        16.088,
+        25.897
+      ],
+      "p95": 22.55,
+      "session": [
+        141.698,
+        399.017,
+        639.434
+      ],
+      "ahead": 0,
+      "slower": 96,
+      "worst": {
+        "run": 51,
+        "case": "chain",
+        "gain": -36.9
+      },
+      "firstLoss": {
+        "run": 0,
+        "case": "chain",
+        "turn": 2,
+        "requested": "Moon · Mute",
+        "offered": "Moon · Unmute",
+        "extra": 1600
+      }
+    },
+    "frequency": {
+      "offered": 1806,
+      "right": 0,
+      "used": 0,
+      "novel": 2304,
+      "novelHits": 0,
+      "delayed": 1128,
+      "maxExtra": 1600,
+      "warm": [
+        5.737,
+        16.249,
+        26.203
+      ],
+      "p95": 23.2,
+      "session": [
+        141.698,
+        402.867,
+        646.763
+      ],
+      "ahead": 0,
+      "slower": 96,
+      "worst": {
+        "run": 1,
+        "case": "chain",
+        "gain": -41.7
+      },
+      "firstLoss": {
+        "run": 0,
+        "case": "chain",
+        "turn": 2,
+        "requested": "Moon · Mute",
+        "offered": "Moon · Unmute",
+        "extra": 1600
+      }
+    },
+    "first": {
+      "offered": 1138,
+      "right": 0,
+      "used": 0,
+      "novel": 2304,
+      "novelHits": 0,
+      "delayed": 897,
+      "maxExtra": 1600,
+      "warm": [
+        5.737,
+        16.088,
+        25.897
+      ],
+      "p95": 22.55,
+      "session": [
+        141.698,
+        399.017,
+        639.434
+      ],
+      "ahead": 0,
+      "slower": 96,
+      "worst": {
+        "run": 51,
+        "case": "chain",
+        "gain": -36.9
+      },
+      "firstLoss": {
+        "run": 0,
+        "case": "chain",
+        "turn": 2,
+        "requested": "Moon · Mute",
+        "offered": "Moon · Unmute",
+        "extra": 1600
+      }
+    },
+    "suffix": {
+      "offered": 0,
+      "right": 0,
+      "used": 0,
+      "novel": 2304,
+      "novelHits": 0,
+      "delayed": 0,
+      "maxExtra": 0,
+      "warm": [
+        5.737,
+        15.465,
+        25.027
+      ],
+      "p95": 21.6,
+      "session": [
+        141.698,
+        384.067,
+        618.557
+      ],
+      "ahead": 0,
+      "slower": 96,
+      "worst": {
+        "run": 0,
+        "case": "chain",
+        "gain": -12.9
+      },
+      "firstLoss": null
+    },
+    "change": {
+      "offered": 1293,
+      "right": 1293,
+      "used": 1293,
+      "novel": 2304,
+      "novelHits": 1293,
+      "delayed": 0,
+      "maxExtra": 1600,
+      "warm": [
+        4.749,
+        11.114,
+        18.937
+      ],
+      "p95": 20,
+      "session": [
+        117.979,
+        279.626,
+        472.391
+      ],
+      "ahead": 96,
+      "slower": 0,
+      "worst": {
+        "run": 4,
+        "case": "chain",
+        "gain": 45
+      },
+      "firstLoss": null
+    },
+    "fixed": {
+      "offered": 1344,
+      "right": 1344,
+      "used": 1324,
+      "novel": 2304,
+      "novelHits": 1344,
+      "delayed": 0,
+      "maxExtra": 1600,
+      "warm": [
+        4.736,
+        11.107,
+        18.908
+      ],
+      "p95": 20,
+      "session": [
+        117.656,
+        279.464,
+        471.688
+      ],
+      "ahead": 96,
+      "slower": 0,
+      "worst": {
+        "run": 4,
+        "case": "chain",
+        "gain": 46
+      },
+      "firstLoss": null
+    },
+    "combined": {
+      "offered": 1293,
+      "right": 1293,
+      "used": 1293,
+      "novel": 2304,
+      "novelHits": 1293,
+      "delayed": 0,
+      "maxExtra": 1600,
+      "warm": [
+        4.749,
+        11.114,
+        18.937
+      ],
+      "p95": 20,
+      "session": [
+        117.979,
+        279.626,
+        472.391
+      ],
+      "ahead": 96,
+      "slower": 0,
+      "worst": {
+        "run": 4,
+        "case": "chain",
+        "gain": 45
+      },
+      "firstLoss": null
+    },
+    "ideal": {
+      "offered": 2214,
+      "right": 2214,
+      "used": 2214,
+      "novel": 2304,
+      "novelHits": 2214,
+      "delayed": 0,
+      "maxExtra": 1600,
+      "warm": [
+        4.045,
+        8.089,
+        14.676
+      ],
+      "p95": 8.1,
+      "session": [
+        97.073,
+        194.14,
+        352.218
+      ],
+      "ahead": 96,
+      "slower": 0,
+      "worst": {
+        "run": 12,
+        "case": "chain",
+        "gain": 106.65
+      },
+      "firstLoss": null
+    }
+  },
+  "reverse": {
+    "list": {
+      "offered": 0,
+      "right": 0,
+      "used": 0,
+      "novel": 2304,
+      "novelHits": 0,
+      "delayed": 0,
+      "maxExtra": 0,
+      "warm": [
+        5.738,
+        15.406,
+        24.977
+      ],
+      "p95": 21.6,
+      "session": [
+        137.708,
+        369.741,
+        599.444
+      ],
+      "ahead": 0,
+      "slower": 0,
+      "worst": {
+        "run": 0,
+        "case": "reverse",
+        "gain": 0
+      },
+      "firstLoss": null
+    },
+    "recent": {
+      "offered": 959,
+      "right": 0,
+      "used": 0,
+      "novel": 2304,
+      "novelHits": 0,
+      "delayed": 761,
+      "maxExtra": 1600,
+      "warm": [
+        5.738,
+        15.934,
+        25.713
+      ],
+      "p95": 22.05,
+      "session": [
+        141.708,
+        395.324,
+        635.022
+      ],
+      "ahead": 0,
+      "slower": 96,
+      "worst": {
+        "run": 11,
+        "case": "reverse",
+        "gain": -41.7
+      },
+      "firstLoss": {
+        "run": 0,
+        "case": "reverse",
+        "turn": 6,
+        "requested": "Way home · Monitor",
+        "offered": "Way home · Flag",
+        "extra": 1600
+      }
+    },
+    "frequency": {
+      "offered": 1765,
+      "right": 0,
+      "used": 0,
+      "novel": 2304,
+      "novelHits": 0,
+      "delayed": 1139,
+      "maxExtra": 1600,
+      "warm": [
+        5.738,
+        16.197,
+        26.151
+      ],
+      "p95": 23.2,
+      "session": [
+        141.708,
+        401.624,
+        645.52
+      ],
+      "ahead": 0,
+      "slower": 96,
+      "worst": {
+        "run": 93,
+        "case": "reverse",
+        "gain": -41.7
+      },
+      "firstLoss": {
+        "run": 0,
+        "case": "reverse",
+        "turn": 6,
+        "requested": "Way home · Monitor",
+        "offered": "Flag Blue heron",
+        "extra": 1600
+      }
+    },
+    "first": {
+      "offered": 959,
+      "right": 0,
+      "used": 0,
+      "novel": 2304,
+      "novelHits": 0,
+      "delayed": 761,
+      "maxExtra": 1600,
+      "warm": [
+        5.738,
+        15.934,
+        25.713
+      ],
+      "p95": 22.05,
+      "session": [
+        141.708,
+        395.324,
+        635.022
+      ],
+      "ahead": 0,
+      "slower": 96,
+      "worst": {
+        "run": 11,
+        "case": "reverse",
+        "gain": -41.7
+      },
+      "firstLoss": {
+        "run": 0,
+        "case": "reverse",
+        "turn": 6,
+        "requested": "Way home · Monitor",
+        "offered": "Way home · Flag",
+        "extra": 1600
+      }
+    },
+    "suffix": {
+      "offered": 0,
+      "right": 0,
+      "used": 0,
+      "novel": 2304,
+      "novelHits": 0,
+      "delayed": 0,
+      "maxExtra": 0,
+      "warm": [
+        5.738,
+        15.406,
+        24.977
+      ],
+      "p95": 21.6,
+      "session": [
+        141.708,
+        382.641,
+        617.344
+      ],
+      "ahead": 0,
+      "slower": 96,
+      "worst": {
+        "run": 0,
+        "case": "reverse",
+        "gain": -12.9
+      },
+      "firstLoss": null
+    },
+    "change": {
+      "offered": 977,
+      "right": 845,
+      "used": 845,
+      "novel": 2304,
+      "novelHits": 845,
+      "delayed": 98,
+      "maxExtra": 1600,
+      "warm": [
+        5.09,
+        12.672,
+        21.131
+      ],
+      "p95": 20.45,
+      "session": [
+        126.167,
+        317.03,
+        525.035
+      ],
+      "ahead": 96,
+      "slower": 0,
+      "worst": {
+        "run": 36,
+        "case": "reverse",
+        "gain": 10.25
+      },
+      "firstLoss": {
+        "run": 0,
+        "case": "reverse",
+        "turn": 14,
+        "requested": "Light Lake",
+        "offered": "Monitor Lake",
+        "extra": 1600
+      }
+    },
+    "fixed": {
+      "offered": 1027,
+      "right": 896,
+      "used": 873,
+      "novel": 2304,
+      "novelHits": 896,
+      "delayed": 114,
+      "maxExtra": 1600,
+      "warm": [
+        5.078,
+        12.697,
+        21.134
+      ],
+      "p95": 20.45,
+      "session": [
+        125.865,
+        317.616,
+        525.127
+      ],
+      "ahead": 96,
+      "slower": 0,
+      "worst": {
+        "run": 36,
+        "case": "reverse",
+        "gain": 12.75
+      },
+      "firstLoss": {
+        "run": 0,
+        "case": "reverse",
+        "turn": 14,
+        "requested": "Light Lake",
+        "offered": "Monitor Lake",
+        "extra": 1600
+      }
+    },
+    "combined": {
+      "offered": 977,
+      "right": 845,
+      "used": 845,
+      "novel": 2304,
+      "novelHits": 845,
+      "delayed": 98,
+      "maxExtra": 1600,
+      "warm": [
+        5.09,
+        12.672,
+        21.131
+      ],
+      "p95": 20.45,
+      "session": [
+        126.167,
+        317.03,
+        525.035
+      ],
+      "ahead": 96,
+      "slower": 0,
+      "worst": {
+        "run": 36,
+        "case": "reverse",
+        "gain": 10.25
+      },
+      "firstLoss": {
+        "run": 0,
+        "case": "reverse",
+        "turn": 14,
+        "requested": "Light Lake",
+        "offered": "Monitor Lake",
+        "extra": 1600
+      }
+    },
+    "ideal": {
+      "offered": 2208,
+      "right": 2208,
+      "used": 2208,
+      "novel": 2304,
+      "novelHits": 2208,
+      "delayed": 0,
+      "maxExtra": 1600,
+      "warm": [
+        4.053,
+        8.079,
+        14.678
+      ],
+      "p95": 8.1,
+      "session": [
+        97.271,
+        193.887,
+        352.272
+      ],
+      "ahead": 96,
+      "slower": 0,
+      "worst": {
+        "run": 68,
+        "case": "reverse",
+        "gain": 84.7
+      },
+      "firstLoss": null
+    }
+  },
+  "transpose": {
+    "list": {
+      "offered": 0,
+      "right": 0,
+      "used": 0,
+      "novel": 2304,
+      "novelHits": 0,
+      "delayed": 0,
+      "maxExtra": 0,
+      "warm": [
+        5.737,
+        15.291,
+        24.854
+      ],
+      "p95": 21.6,
+      "session": [
+        137.688,
+        366.991,
+        596.507
+      ],
+      "ahead": 0,
+      "slower": 0,
+      "worst": {
+        "run": 0,
+        "case": "transpose",
+        "gain": 0
+      },
+      "firstLoss": null
+    },
+    "recent": {
+      "offered": 575,
+      "right": 0,
+      "used": 0,
+      "novel": 2304,
+      "novelHits": 0,
+      "delayed": 446,
+      "maxExtra": 1600,
+      "warm": [
+        5.737,
+        15.601,
+        25.289
+      ],
+      "p95": 21.6,
+      "session": [
+        141.688,
+        387.324,
+        624.835
+      ],
+      "ahead": 0,
+      "slower": 96,
+      "worst": {
+        "run": 59,
+        "case": "transpose",
+        "gain": -33.7
+      },
+      "firstLoss": {
+        "run": 0,
+        "case": "transpose",
+        "turn": 20,
+        "requested": "Arm Salt rain",
+        "offered": "Arm 西風",
+        "extra": 1600
+      }
+    },
+    "frequency": {
+      "offered": 2023,
+      "right": 0,
+      "used": 0,
+      "novel": 2304,
+      "novelHits": 0,
+      "delayed": 1075,
+      "maxExtra": 1600,
+      "warm": [
+        5.737,
+        16.038,
+        26.04
+      ],
+      "p95": 22.55,
+      "session": [
+        141.688,
+        397.808,
+        642.86
+      ],
+      "ahead": 0,
+      "slower": 96,
+      "worst": {
+        "run": 4,
+        "case": "transpose",
+        "gain": -40.1
+      },
+      "firstLoss": {
+        "run": 0,
+        "case": "transpose",
+        "turn": 3,
+        "requested": "Lock track 西風",
+        "offered": "Record from 西風",
+        "extra": 1600
+      }
+    },
+    "first": {
+      "offered": 575,
+      "right": 0,
+      "used": 0,
+      "novel": 2304,
+      "novelHits": 0,
+      "delayed": 446,
+      "maxExtra": 1600,
+      "warm": [
+        5.737,
+        15.601,
+        25.289
+      ],
+      "p95": 21.6,
+      "session": [
+        141.688,
+        387.324,
+        624.835
+      ],
+      "ahead": 0,
+      "slower": 96,
+      "worst": {
+        "run": 59,
+        "case": "transpose",
+        "gain": -33.7
+      },
+      "firstLoss": {
+        "run": 0,
+        "case": "transpose",
+        "turn": 20,
+        "requested": "Arm Salt rain",
+        "offered": "Arm 西風",
+        "extra": 1600
+      }
+    },
+    "suffix": {
+      "offered": 0,
+      "right": 0,
+      "used": 0,
+      "novel": 2304,
+      "novelHits": 0,
+      "delayed": 0,
+      "maxExtra": 0,
+      "warm": [
+        5.737,
+        15.291,
+        24.854
+      ],
+      "p95": 21.6,
+      "session": [
+        141.688,
+        379.891,
+        614.407
+      ],
+      "ahead": 0,
+      "slower": 96,
+      "worst": {
+        "run": 0,
+        "case": "transpose",
+        "gain": -12.9
+      },
+      "firstLoss": null
+    },
+    "change": {
+      "offered": 1012,
+      "right": 1012,
+      "used": 1012,
+      "novel": 2304,
+      "novelHits": 1012,
+      "delayed": 0,
+      "maxExtra": 1600,
+      "warm": [
+        4.964,
+        11.945,
+        20.152
+      ],
+      "p95": 20,
+      "session": [
+        123.135,
+        299.58,
+        501.559
+      ],
+      "ahead": 96,
+      "slower": 0,
+      "worst": {
+        "run": 40,
+        "case": "transpose",
+        "gain": 28.6
+      },
+      "firstLoss": null
+    },
+    "fixed": {
+      "offered": 1056,
+      "right": 1056,
+      "used": 1029,
+      "novel": 2304,
+      "novelHits": 1056,
+      "delayed": 0,
+      "maxExtra": 1600,
+      "warm": [
+        4.957,
+        11.941,
+        20.14
+      ],
+      "p95": 20,
+      "session": [
+        122.958,
+        299.492,
+        501.257
+      ],
+      "ahead": 96,
+      "slower": 0,
+      "worst": {
+        "run": 40,
+        "case": "transpose",
+        "gain": 29.6
+      },
+      "firstLoss": null
+    },
+    "combined": {
+      "offered": 1012,
+      "right": 1012,
+      "used": 1012,
+      "novel": 2304,
+      "novelHits": 1012,
+      "delayed": 0,
+      "maxExtra": 1600,
+      "warm": [
+        4.964,
+        11.945,
+        20.152
+      ],
+      "p95": 20,
+      "session": [
+        123.135,
+        299.58,
+        501.559
+      ],
+      "ahead": 96,
+      "slower": 0,
+      "worst": {
+        "run": 40,
+        "case": "transpose",
+        "gain": 28.6
+      },
+      "firstLoss": null
+    },
+    "ideal": {
+      "offered": 2200,
+      "right": 2200,
+      "used": 2200,
+      "novel": 2304,
+      "novelHits": 2200,
+      "delayed": 0,
+      "maxExtra": 1600,
+      "warm": [
+        4.059,
+        8.076,
+        14.685
+      ],
+      "p95": 8.1,
+      "session": [
+        97.406,
+        193.814,
+        352.449
+      ],
+      "ahead": 96,
+      "slower": 0,
+      "worst": {
+        "run": 20,
+        "case": "transpose",
+        "gain": 103.5
+      },
+      "firstLoss": null
+    }
+  },
+  "repeat": {
+    "list": {
+      "offered": 0,
+      "right": 0,
+      "used": 0,
+      "novel": 712,
+      "novelHits": 0,
+      "delayed": 0,
+      "maxExtra": 0,
+      "warm": [
+        5.74,
+        15.269,
+        24.841
+      ],
+      "p95": 21.6,
+      "session": [
+        137.75,
+        366.46,
+        596.189
+      ],
+      "ahead": 0,
+      "slower": 0,
+      "worst": {
+        "run": 0,
+        "case": "repeat",
+        "gain": 0
+      },
+      "firstLoss": null
+    },
+    "recent": {
+      "offered": 2103,
+      "right": 1472,
+      "used": 1472,
+      "novel": 712,
+      "novelHits": 0,
+      "delayed": 502,
+      "maxExtra": 1600,
+      "warm": [
+        4.612,
+        10.796,
+        18.519
+      ],
+      "p95": 20.45,
+      "session": [
+        114.698,
+        272.002,
+        462.356
+      ],
+      "ahead": 96,
+      "slower": 0,
+      "worst": {
+        "run": 68,
+        "case": "repeat",
+        "gain": 41.35
+      },
+      "firstLoss": {
+        "run": 0,
+        "case": "repeat",
+        "turn": 4,
+        "requested": "Blue heron · Hide",
+        "offered": "Ægir · Lock track",
+        "extra": 1600
+      }
+    },
+    "frequency": {
+      "offered": 2152,
+      "right": 339,
+      "used": 339,
+      "novel": 712,
+      "novelHits": 0,
+      "delayed": 1317,
+      "maxExtra": 1600,
+      "warm": [
+        5.487,
+        14.982,
+        24.504
+      ],
+      "p95": 21.6,
+      "session": [
+        135.688,
+        372.476,
+        605.986
+      ],
+      "ahead": 31,
+      "slower": 65,
+      "worst": {
+        "run": 62,
+        "case": "repeat",
+        "gain": -33.65
+      },
+      "firstLoss": {
+        "run": 0,
+        "case": "repeat",
+        "turn": 4,
+        "requested": "Blue heron · Hide",
+        "offered": "Ægir · Lock track",
+        "extra": 1600
+      }
+    },
+    "first": {
+      "offered": 2106,
+      "right": 1457,
+      "used": 1457,
+      "novel": 712,
+      "novelHits": 0,
+      "delayed": 512,
+      "maxExtra": 1600,
+      "warm": [
+        4.623,
+        10.837,
+        18.582
+      ],
+      "p95": 20.45,
+      "session": [
+        114.948,
+        272.978,
+        463.858
+      ],
+      "ahead": 96,
+      "slower": 0,
+      "worst": {
+        "run": 68,
+        "case": "repeat",
+        "gain": 37
+      },
+      "firstLoss": {
+        "run": 0,
+        "case": "repeat",
+        "turn": 4,
+        "requested": "Blue heron · Hide",
+        "offered": "Ægir · Lock track",
+        "extra": 1600
+      }
+    },
+    "suffix": {
+      "offered": 1412,
+      "right": 760,
+      "used": 760,
+      "novel": 712,
+      "novelHits": 0,
+      "delayed": 511,
+      "maxExtra": 1600,
+      "warm": [
+        5.16,
+        13.087,
+        21.782
+      ],
+      "p95": 21.6,
+      "session": [
+        127.844,
+        326.989,
+        540.671
+      ],
+      "ahead": 96,
+      "slower": 0,
+      "worst": {
+        "run": 40,
+        "case": "repeat",
+        "gain": 3.4
+      },
+      "firstLoss": {
+        "run": 0,
+        "case": "repeat",
+        "turn": 4,
+        "requested": "Blue heron · Hide",
+        "offered": "Ægir · Lock track",
+        "extra": 1600
+      }
+    },
+    "change": {
+      "offered": 81,
+      "right": 1,
+      "used": 1,
+      "novel": 712,
+      "novelHits": 1,
+      "delayed": 58,
+      "maxExtra": 1600,
+      "warm": [
+        5.739,
+        15.306,
+        24.894
+      ],
+      "p95": 21.6,
+      "session": [
+        141.729,
+        380.243,
+        615.352
+      ],
+      "ahead": 0,
+      "slower": 96,
+      "worst": {
+        "run": 68,
+        "case": "repeat",
+        "gain": -20.9
+      },
+      "firstLoss": {
+        "run": 0,
+        "case": "repeat",
+        "turn": 23,
+        "requested": "Blue heron · Solo",
+        "offered": "Bell · Solo",
+        "extra": 1600
+      }
+    },
+    "fixed": {
+      "offered": 1517,
+      "right": 810,
+      "used": 787,
+      "novel": 712,
+      "novelHits": 0,
+      "delayed": 567,
+      "maxExtra": 1600,
+      "warm": [
+        5.147,
+        13.107,
+        21.792
+      ],
+      "p95": 21.6,
+      "session": [
+        127.521,
+        327.457,
+        540.916
+      ],
+      "ahead": 95,
+      "slower": 1,
+      "worst": {
+        "run": 68,
+        "case": "repeat",
+        "gain": -0.55
+      },
+      "firstLoss": {
+        "run": 0,
+        "case": "repeat",
+        "turn": 4,
+        "requested": "Blue heron · Hide",
+        "offered": "Ægir · Lock track",
+        "extra": 1600
+      }
+    },
+    "combined": {
+      "offered": 1451,
+      "right": 761,
+      "used": 761,
+      "novel": 712,
+      "novelHits": 0,
+      "delayed": 539,
+      "maxExtra": 1600,
+      "warm": [
+        5.16,
+        13.101,
+        21.804
+      ],
+      "p95": 21.6,
+      "session": [
+        127.844,
+        327.316,
+        541.191
+      ],
+      "ahead": 96,
+      "slower": 0,
+      "worst": {
+        "run": 68,
+        "case": "repeat",
+        "gain": 3.25
+      },
+      "firstLoss": {
+        "run": 0,
+        "case": "repeat",
+        "turn": 4,
+        "requested": "Blue heron · Hide",
+        "offered": "Ægir · Lock track",
+        "extra": 1600
+      }
+    },
+    "ideal": {
+      "offered": 2192,
+      "right": 2192,
+      "used": 2192,
+      "novel": 712,
+      "novelHits": 679,
+      "delayed": 0,
+      "maxExtra": 1600,
+      "warm": [
+        4.062,
+        8.069,
+        14.685
+      ],
+      "p95": 8.1,
+      "session": [
+        97.479,
+        193.663,
+        352.444
+      ],
+      "ahead": 96,
+      "slower": 0,
+      "worst": {
+        "run": 76,
+        "case": "repeat",
+        "gain": 92.95
+      },
+      "firstLoss": null
+    }
+  },
+  "cycle": {
+    "list": {
+      "offered": 0,
+      "right": 0,
+      "used": 0,
+      "novel": 374,
+      "novelHits": 0,
+      "delayed": 0,
+      "maxExtra": 0,
+      "warm": [
+        5.738,
+        15.394,
+        24.962
+      ],
+      "p95": 21.6,
+      "session": [
+        137.719,
+        369.455,
+        599.085
+      ],
+      "ahead": 0,
+      "slower": 0,
+      "worst": {
+        "run": 0,
+        "case": "cycle",
+        "gain": 0
+      },
+      "firstLoss": null
+    },
+    "recent": {
+      "offered": 2109,
+      "right": 34,
+      "used": 34,
+      "novel": 374,
+      "novelHits": 0,
+      "delayed": 1679,
+      "maxExtra": 1600,
+      "warm": [
+        5.714,
+        16.447,
+        26.422
+      ],
+      "p95": 23.2,
+      "session": [
+        141.125,
+        407.627,
+        652.018
+      ],
+      "ahead": 4,
+      "slower": 92,
+      "worst": {
+        "run": 26,
+        "case": "cycle",
+        "gain": -48.1
+      },
+      "firstLoss": {
+        "run": 0,
+        "case": "cycle",
+        "turn": 2,
+        "requested": "Lake · Hide",
+        "offered": "Salt rain · Hide",
+        "extra": 1600
+      }
+    },
+    "frequency": {
+      "offered": 2157,
+      "right": 463,
+      "used": 463,
+      "novel": 374,
+      "novelHits": 0,
+      "delayed": 731,
+      "maxExtra": 1600,
+      "warm": [
+        5.395,
+        14.045,
+        23.379
+      ],
+      "p95": 21.6,
+      "session": [
+        133.49,
+        349.984,
+        578.994
+      ],
+      "ahead": 78,
+      "slower": 18,
+      "worst": {
+        "run": 61,
+        "case": "cycle",
+        "gain": -21.8
+      },
+      "firstLoss": {
+        "run": 0,
+        "case": "cycle",
+        "turn": 2,
+        "requested": "Lake · Hide",
+        "offered": "Salt rain · Hide",
+        "extra": 1600
+      }
+    },
+    "first": {
+      "offered": 2128,
+      "right": 1688,
+      "used": 1688,
+      "novel": 374,
+      "novelHits": 0,
+      "delayed": 352,
+      "maxExtra": 1600,
+      "warm": [
+        4.447,
+        10.04,
+        17.429
+      ],
+      "p95": 20,
+      "session": [
+        110.719,
+        253.854,
+        436.193
+      ],
+      "ahead": 96,
+      "slower": 0,
+      "worst": {
+        "run": 8,
+        "case": "cycle",
+        "gain": 18.35
+      },
+      "firstLoss": {
+        "run": 0,
+        "case": "cycle",
+        "turn": 2,
+        "requested": "Lake · Hide",
+        "offered": "Salt rain · Hide",
+        "extra": 1600
+      }
+    },
+    "suffix": {
+      "offered": 1758,
+      "right": 1748,
+      "used": 1748,
+      "novel": 374,
+      "novelHits": 0,
+      "delayed": 7,
+      "maxExtra": 1600,
+      "warm": [
+        4.402,
+        9.624,
+        16.841
+      ],
+      "p95": 18.4,
+      "session": [
+        109.646,
+        243.868,
+        422.076
+      ],
+      "ahead": 96,
+      "slower": 0,
+      "worst": {
+        "run": 28,
+        "case": "cycle",
+        "gain": 62.85
+      },
+      "firstLoss": {
+        "run": 1,
+        "case": "cycle",
+        "turn": 6,
+        "requested": "Light Mirror",
+        "offered": "Fold Orbit",
+        "extra": 1600
+      }
+    },
+    "change": {
+      "offered": 135,
+      "right": 0,
+      "used": 0,
+      "novel": 374,
+      "novelHits": 0,
+      "delayed": 105,
+      "maxExtra": 1600,
+      "warm": [
+        5.738,
+        15.467,
+        25.064
+      ],
+      "p95": 21.6,
+      "session": [
+        141.719,
+        384.105,
+        619.438
+      ],
+      "ahead": 0,
+      "slower": 96,
+      "worst": {
+        "run": 80,
+        "case": "cycle",
+        "gain": -27.3
+      },
+      "firstLoss": {
+        "run": 0,
+        "case": "cycle",
+        "turn": 14,
+        "requested": "Lake · Hide",
+        "offered": "Salt rain · Lock track",
+        "extra": 1600
+      }
+    },
+    "fixed": {
+      "offered": 1841,
+      "right": 1819,
+      "used": 1779,
+      "novel": 374,
+      "novelHits": 0,
+      "delayed": 20,
+      "maxExtra": 1600,
+      "warm": [
+        4.389,
+        9.636,
+        16.838
+      ],
+      "p95": 18.4,
+      "session": [
+        109.333,
+        244.172,
+        422.021
+      ],
+      "ahead": 96,
+      "slower": 0,
+      "worst": {
+        "run": 8,
+        "case": "cycle",
+        "gain": 57.4
+      },
+      "firstLoss": {
+        "run": 1,
+        "case": "cycle",
+        "turn": 4,
+        "requested": "Fold Orbit",
+        "offered": "Mirror · Light",
+        "extra": 1600
+      }
+    },
+    "combined": {
+      "offered": 1770,
+      "right": 1738,
+      "used": 1738,
+      "novel": 374,
+      "novelHits": 0,
+      "delayed": 14,
+      "maxExtra": 1600,
+      "warm": [
+        4.411,
+        9.635,
+        16.871
+      ],
+      "p95": 18.4,
+      "session": [
+        109.854,
+        244.145,
+        422.812
+      ],
+      "ahead": 96,
+      "slower": 0,
+      "worst": {
+        "run": 28,
+        "case": "cycle",
+        "gain": 62.85
+      },
+      "firstLoss": {
+        "run": 1,
+        "case": "cycle",
+        "turn": 6,
+        "requested": "Light Mirror",
+        "offered": "Fold Orbit",
+        "extra": 1600
+      }
+    },
+    "ideal": {
+      "offered": 2209,
+      "right": 2209,
+      "used": 2209,
+      "novel": 374,
+      "novelHits": 357,
+      "delayed": 0,
+      "maxExtra": 1600,
+      "warm": [
+        4.05,
+        8.074,
+        14.67
+      ],
+      "p95": 8.1,
+      "session": [
+        97.208,
+        193.785,
+        352.088
+      ],
+      "ahead": 96,
+      "slower": 0,
+      "worst": {
+        "run": 92,
+        "case": "cycle",
+        "gain": 95.35
+      },
+      "firstLoss": null
+    }
+  },
+  "temptation": {
+    "list": {
+      "offered": 0,
+      "right": 0,
+      "used": 0,
+      "novel": 2304,
+      "novelHits": 0,
+      "delayed": 0,
+      "maxExtra": 0,
+      "warm": [
+        5.745,
+        15.365,
+        24.937
+      ],
+      "p95": 21.6,
+      "session": [
+        137.875,
+        368.763,
+        598.492
+      ],
+      "ahead": 0,
+      "slower": 0,
+      "worst": {
+        "run": 0,
+        "case": "temptation",
+        "gain": 0
+      },
+      "firstLoss": null
+    },
+    "recent": {
+      "offered": 980,
+      "right": 0,
+      "used": 0,
+      "novel": 2304,
+      "novelHits": 0,
+      "delayed": 760,
+      "maxExtra": 1600,
+      "warm": [
+        5.745,
+        15.893,
+        25.678
+      ],
+      "p95": 22.55,
+      "session": [
+        141.875,
+        394.329,
+        634.163
+      ],
+      "ahead": 0,
+      "slower": 96,
+      "worst": {
+        "run": 34,
+        "case": "temptation",
+        "gain": -35.3
+      },
+      "firstLoss": {
+        "run": 0,
+        "case": "temptation",
+        "turn": 2,
+        "requested": "Grove · Unmute",
+        "offered": "Grove · Solo",
+        "extra": 1600
+      }
+    },
+    "frequency": {
+      "offered": 1742,
+      "right": 0,
+      "used": 0,
+      "novel": 2304,
+      "novelHits": 0,
+      "delayed": 1124,
+      "maxExtra": 1600,
+      "warm": [
+        5.745,
+        16.146,
+        26.096
+      ],
+      "p95": 23.2,
+      "session": [
+        141.875,
+        400.396,
+        644.198
+      ],
+      "ahead": 0,
+      "slower": 96,
+      "worst": {
+        "run": 49,
+        "case": "temptation",
+        "gain": -41.7
+      },
+      "firstLoss": {
+        "run": 0,
+        "case": "temptation",
+        "turn": 2,
+        "requested": "Grove · Unmute",
+        "offered": "Grove · Solo",
+        "extra": 1600
+      }
+    },
+    "first": {
+      "offered": 980,
+      "right": 0,
+      "used": 0,
+      "novel": 2304,
+      "novelHits": 0,
+      "delayed": 760,
+      "maxExtra": 1600,
+      "warm": [
+        5.745,
+        15.893,
+        25.678
+      ],
+      "p95": 22.55,
+      "session": [
+        141.875,
+        394.329,
+        634.163
+      ],
+      "ahead": 0,
+      "slower": 96,
+      "worst": {
+        "run": 34,
+        "case": "temptation",
+        "gain": -35.3
+      },
+      "firstLoss": {
+        "run": 0,
+        "case": "temptation",
+        "turn": 2,
+        "requested": "Grove · Unmute",
+        "offered": "Grove · Solo",
+        "extra": 1600
+      }
+    },
+    "suffix": {
+      "offered": 0,
+      "right": 0,
+      "used": 0,
+      "novel": 2304,
+      "novelHits": 0,
+      "delayed": 0,
+      "maxExtra": 0,
+      "warm": [
+        5.745,
+        15.365,
+        24.937
+      ],
+      "p95": 21.6,
+      "session": [
+        141.875,
+        381.663,
+        616.392
+      ],
+      "ahead": 0,
+      "slower": 96,
+      "worst": {
+        "run": 0,
+        "case": "temptation",
+        "gain": -12.9
+      },
+      "firstLoss": null
+    },
+    "change": {
+      "offered": 981,
+      "right": 423,
+      "used": 423,
+      "novel": 2304,
+      "novelHits": 423,
+      "delayed": 265,
+      "maxExtra": 1600,
+      "warm": [
+        5.424,
+        13.904,
+        23.037
+      ],
+      "p95": 20.95,
+      "session": [
+        134.167,
+        346.607,
+        570.784
+      ],
+      "ahead": 87,
+      "slower": 9,
+      "worst": {
+        "run": 30,
+        "case": "temptation",
+        "gain": -14.4
+      },
+      "firstLoss": {
+        "run": 0,
+        "case": "temptation",
+        "turn": 4,
+        "requested": "Hide Blue heron",
+        "offered": "Unmute Blue heron",
+        "extra": 1600
+      }
+    },
+    "fixed": {
+      "offered": 1002,
+      "right": 424,
+      "used": 404,
+      "novel": 2304,
+      "novelHits": 424,
+      "delayed": 533,
+      "maxExtra": 1600,
+      "warm": [
+        5.437,
+        14.68,
+        23.836
+      ],
+      "p95": 21.6,
+      "session": [
+        134.49,
+        365.231,
+        589.955
+      ],
+      "ahead": 51,
+      "slower": 44,
+      "worst": {
+        "run": 20,
+        "case": "temptation",
+        "gain": -22.95
+      },
+      "firstLoss": {
+        "run": 0,
+        "case": "temptation",
+        "turn": 4,
+        "requested": "Hide Blue heron",
+        "offered": "Unmute Blue heron",
+        "extra": 1600
+      }
+    },
+    "combined": {
+      "offered": 981,
+      "right": 423,
+      "used": 423,
+      "novel": 2304,
+      "novelHits": 423,
+      "delayed": 265,
+      "maxExtra": 1600,
+      "warm": [
+        5.424,
+        13.904,
+        23.037
+      ],
+      "p95": 20.95,
+      "session": [
+        134.167,
+        346.607,
+        570.784
+      ],
+      "ahead": 87,
+      "slower": 9,
+      "worst": {
+        "run": 30,
+        "case": "temptation",
+        "gain": -14.4
+      },
+      "firstLoss": {
+        "run": 0,
+        "case": "temptation",
+        "turn": 4,
+        "requested": "Hide Blue heron",
+        "offered": "Unmute Blue heron",
+        "extra": 1600
+      }
+    },
+    "ideal": {
+      "offered": 2194,
+      "right": 2194,
+      "used": 2194,
+      "novel": 2304,
+      "novelHits": 2194,
+      "delayed": 0,
+      "maxExtra": 1600,
+      "warm": [
+        4.062,
+        8.073,
+        14.687
+      ],
+      "p95": 8.1,
+      "session": [
+        97.479,
+        193.757,
+        352.486
+      ],
+      "ahead": 96,
+      "slower": 0,
+      "worst": {
+        "run": 76,
+        "case": "temptation",
+        "gain": 99.85
+      },
+      "firstLoss": null
+    }
+  },
+  "unrelated": {
+    "list": {
+      "offered": 0,
+      "right": 0,
+      "used": 0,
+      "novel": 1799,
+      "novelHits": 0,
+      "delayed": 0,
+      "maxExtra": 0,
+      "warm": [
+        5.738,
+        15.488,
+        25.056
+      ],
+      "p95": 21.6,
+      "session": [
+        137.719,
+        371.715,
+        601.34
+      ],
+      "ahead": 0,
+      "slower": 0,
+      "worst": {
+        "run": 0,
+        "case": "unrelated",
+        "gain": 0
+      },
+      "firstLoss": null
+    },
+    "recent": {
+      "offered": 2114,
+      "right": 38,
+      "used": 38,
+      "novel": 1799,
+      "novelHits": 0,
+      "delayed": 1659,
+      "maxExtra": 1600,
+      "warm": [
+        5.713,
+        16.521,
+        26.494
+      ],
+      "p95": 23.2,
+      "session": [
+        141.115,
+        409.408,
+        653.763
+      ],
+      "ahead": 0,
+      "slower": 96,
+      "worst": {
+        "run": 54,
+        "case": "unrelated",
+        "gain": -49.7
+      },
+      "firstLoss": {
+        "run": 0,
+        "case": "unrelated",
+        "turn": 2,
+        "requested": "Arm Lake",
+        "offered": "Mirror · Mute",
+        "extra": 1600
+      }
+    },
+    "frequency": {
+      "offered": 1877,
+      "right": 29,
+      "used": 29,
+      "novel": 1799,
+      "novelHits": 0,
+      "delayed": 698,
+      "maxExtra": 1600,
+      "warm": [
+        5.718,
+        15.88,
+        25.814
+      ],
+      "p95": 21.6,
+      "session": [
+        141.229,
+        394.012,
+        637.439
+      ],
+      "ahead": 0,
+      "slower": 96,
+      "worst": {
+        "run": 2,
+        "case": "unrelated",
+        "gain": -36.9
+      },
+      "firstLoss": {
+        "run": 0,
+        "case": "unrelated",
+        "turn": 2,
+        "requested": "Arm Lake",
+        "offered": "Mirror · Mute",
+        "extra": 1600
+      }
+    },
+    "first": {
+      "offered": 2112,
+      "right": 40,
+      "used": 40,
+      "novel": 1799,
+      "novelHits": 0,
+      "delayed": 1660,
+      "maxExtra": 1600,
+      "warm": [
+        5.712,
+        16.52,
+        26.49
+      ],
+      "p95": 23.2,
+      "session": [
+        141.094,
+        409.371,
+        653.668
+      ],
+      "ahead": 0,
+      "slower": 96,
+      "worst": {
+        "run": 54,
+        "case": "unrelated",
+        "gain": -49.7
+      },
+      "firstLoss": {
+        "run": 0,
+        "case": "unrelated",
+        "turn": 2,
+        "requested": "Arm Lake",
+        "offered": "Mirror · Mute",
+        "extra": 1600
+      }
+    },
+    "suffix": {
+      "offered": 230,
+      "right": 5,
+      "used": 5,
+      "novel": 1799,
+      "novelHits": 0,
+      "delayed": 177,
+      "maxExtra": 1600,
+      "warm": [
+        5.736,
+        15.599,
+        25.211
+      ],
+      "p95": 21.6,
+      "session": [
+        141.656,
+        387.286,
+        622.974
+      ],
+      "ahead": 0,
+      "slower": 96,
+      "worst": {
+        "run": 68,
+        "case": "unrelated",
+        "gain": -22.5
+      },
+      "firstLoss": {
+        "run": 0,
+        "case": "unrelated",
+        "turn": 9,
+        "requested": "Lake · Light",
+        "offered": "Lake · Monitor",
+        "extra": 1600
+      }
+    },
+    "change": {
+      "offered": 244,
+      "right": 9,
+      "used": 9,
+      "novel": 1799,
+      "novelHits": 4,
+      "delayed": 188,
+      "maxExtra": 1600,
+      "warm": [
+        5.732,
+        15.588,
+        25.196
+      ],
+      "p95": 21.6,
+      "session": [
+        141.573,
+        387.017,
+        622.601
+      ],
+      "ahead": 0,
+      "slower": 96,
+      "worst": {
+        "run": 36,
+        "case": "unrelated",
+        "gain": -28.9
+      },
+      "firstLoss": {
+        "run": 0,
+        "case": "unrelated",
+        "turn": 12,
+        "requested": "Mirror · Reset",
+        "offered": "Mirror · Light",
+        "extra": 1600
+      }
+    },
+    "fixed": {
+      "offered": 487,
+      "right": 16,
+      "used": 14,
+      "novel": 1799,
+      "novelHits": 5,
+      "delayed": 372,
+      "maxExtra": 1600,
+      "warm": [
+        5.73,
+        15.706,
+        25.361
+      ],
+      "p95": 21.6,
+      "session": [
+        141.51,
+        389.839,
+        626.553
+      ],
+      "ahead": 0,
+      "slower": 96,
+      "worst": {
+        "run": 36,
+        "case": "unrelated",
+        "gain": -33.7
+      },
+      "firstLoss": {
+        "run": 0,
+        "case": "unrelated",
+        "turn": 9,
+        "requested": "Lake · Light",
+        "offered": "Lake · Monitor",
+        "extra": 1600
+      }
+    },
+    "combined": {
+      "offered": 454,
+      "right": 13,
+      "used": 13,
+      "novel": 1799,
+      "novelHits": 4,
+      "delayed": 349,
+      "maxExtra": 1600,
+      "warm": [
+        5.73,
+        15.69,
+        25.339
+      ],
+      "p95": 21.6,
+      "session": [
+        141.521,
+        389.461,
+        626.029
+      ],
+      "ahead": 0,
+      "slower": 96,
+      "worst": {
+        "run": 36,
+        "case": "unrelated",
+        "gain": -32.1
+      },
+      "firstLoss": {
+        "run": 0,
+        "case": "unrelated",
+        "turn": 9,
+        "requested": "Lake · Light",
+        "offered": "Lake · Monitor",
+        "extra": 1600
+      }
+    },
+    "ideal": {
+      "offered": 2218,
+      "right": 2218,
+      "used": 2218,
+      "novel": 1799,
+      "novelHits": 1739,
+      "delayed": 0,
+      "maxExtra": 1600,
+      "warm": [
+        4.048,
+        8.078,
+        14.667
+      ],
+      "p95": 8.1,
+      "session": [
+        97.146,
+        193.871,
+        352.017
+      ],
+      "ahead": 96,
+      "slower": 0,
+      "worst": {
+        "run": 0,
+        "case": "unrelated",
+        "gain": 81.7
+      },
+      "firstLoss": null
+    }
+  }
+}
