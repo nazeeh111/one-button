@@ -1,7 +1,7 @@
 import http from 'node:http'
 import { readFile } from 'node:fs/promises'
 import { extname } from 'node:path'
-const types={'.webmanifest':'application/manifest+json','.html':'text/html','.svg':'image/svg+xml','.css':'text/css','.js':'text/javascript','.jpg':'image/jpeg','.png':'image/png','.json':'application/json','.mp4':'video/mp4'}
+const types={'.webmanifest':'application/manifest+json','.html':'text/html','.svg':'image/svg+xml','.css':'text/css','.js':'text/javascript','.jpg':'image/jpeg','.png':'image/png','.json':'application/json','.mp4':'video/mp4','.vtt':'text/vtt'}
 const port=Number(process.env.PORT||4186)
 const server=http.createServer(async(req,res)=>{
   const path=new URL(req.url,'http://localhost').pathname

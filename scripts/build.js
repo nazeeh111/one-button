@@ -5,6 +5,7 @@ import { readFileSync as read, writeFileSync as write, mkdirSync, copyFileSync }
 import { basename, dirname, resolve, relative, sep } from 'node:path'
 import { createHash } from 'node:crypto'
 import { intro } from '../src/domain.js'
+import {readCues} from '../recut/subtitles.js'
 import { lineFilm } from '../src/line.js'
 import { packProject,packWord } from '../src/book.js'
 import {screening} from '../src/short.js'
@@ -156,6 +157,14 @@ const cutcode=bundle('recut/mount-cut.js')+'\nOB["mount-cut"].mountCut()'
 new Script(engine+cutcode)
 const cutVars={FAVICON:data.FAVICON,FACE:face,STYLE:cutStyle,PANEL:cutPanel,ENGINE:engine,SCRIPT:cutcode,LICENSES:safeText(licenses)}
 write('docs/recut.html',text('recut/shell.html').replace(/%%([A-Z]+)%%/g,(_,k)=>cutVars[k]))
+done.clear()
+const captionText=text('demo/recut/keep-the-kite.vtt').trimEnd()+'\n'
+const cinema="'use strict'\nconst OB=Object.create(null)\n"+bundle('recut/cinema.js')+
+  '\nOB.cinema.cinema('+safeText(readCues(captionText))+')'
+new Script(cinema)
+const cinemaVars={FAVICON:data.FAVICON,FACE:face,LOGO:logo,SCRIPT:cinema,LICENSES:safeText(licenses)}
+write('docs/keep-the-kite.vtt',captionText)
+write('docs/kite.html',text('recut/cinema.html').replace(/%%([A-Z]+)%%/g,(_,k)=>cinemaVars[k]))
 // Trusted, fixed base editions. The three screening variants reuse their
 // editor. The parent never receives a document, a label or an action.
 done.clear()
