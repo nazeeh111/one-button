@@ -189,7 +189,7 @@ function place(s,at,d,old,align){
 // Integer radix weights cannot collide. Two sliding minima handle each
 // side of the absolute-value kink. A third transition preserves an exact
 // source range at zero edit cost. Runtime linear in boundary cells.
-export function plan(spec,{reference=null,ideal=null,align=null,floors=null}={}){
+export function plan(spec,{reference=null,ideal=null,align=null,floors=null,restore=null}={}){
   const total=validate(spec)
   if(floors)check(Array.isArray(floors)&&floors.length===spec.spans.length&&
     spec.spans.every((m,i)=>integer(floors[i],0,m)))
@@ -197,13 +197,17 @@ export function plan(spec,{reference=null,ideal=null,align=null,floors=null}={})
   if(!r)return null
   const {spans,target}=spec,n=spans.length
   if(reference)validCut(spans,reference)
+  if(restore){check(reference);validCut(spans,restore)}
   if(align!==null)check(Array.isArray(align)&&align.length===n&&spans.every((m,i)=>
     align[i]===null||Number.isFinite(align[i])&&align[i]>=0&&align[i]<=1))
   check(!(ideal&&reference),'Specify a new rhythm or a repair, one at a time.')
   const wants=ideal??(reference?reference.map(duration):spans.map(m=>Math.round(target*m/total)))
   check(Array.isArray(wants)&&wants.length===n&&spans.every((m,i)=>integer(wants[i],0,m)))
-  const unit=n*total+1,radix=(total+1)*unit,flash=floors?radix:0
-  const penalty=reference?radix+n*flash:0
+  // A directed preview is itself a reference. Preserve as much of it as
+  // possible first. For ties, keep more of the last approved cut.
+  const unit=n*total+1,radix=(total+1)*unit,flash=floors&&!restore?radix:0
+  const approved=restore?radix:0
+  const penalty=reference?radix+n*(flash+approved):0
   check(Number.isSafeInteger((penalty+radix)*(n+1)),'This reel exceeds exact timing limits.')
   const paths=[]
   let prev=new Float64Array([0]),cue=0
@@ -211,6 +215,7 @@ export function plan(spec,{reference=null,ideal=null,align=null,floors=null}={})
     const a=r.edges[i],b=r.edges[i+1],s=r.slots[i],d=wants[i],old=reference?.[i]
     const w=b.hi-b.lo+1,score=new Float64Array(w).fill(Infinity)
     const parent=new Int32Array(w),queue=new Int32Array(prev.length)
+    const backup=restore?.[i]
     cue+=d
     function offer(t,x,cost){
       const j=t-b.lo
@@ -231,7 +236,7 @@ export function plan(spec,{reference=null,ideal=null,align=null,floors=null}={})
         while(tail>head&&queue[head]<t-max)head++
         if(tail>head){
           const x=queue[head]
-          offer(t,x,value(x)+sign*unit*(t-d)+penalty)
+          offer(t,x,value(x)+sign*unit*(t-d)+penalty+approved)
         }
       }
     }
@@ -242,7 +247,13 @@ export function plan(spec,{reference=null,ideal=null,align=null,floors=null}={})
       const x=t-d
       if(s.lo===1&&flash&&t-1>=a.lo&&t-1<=a.hi)
         offer(t,t-1,prev[t-1-a.lo]+unit*Math.abs(1-d)+penalty+flash)
-      if(old&&x>=a.lo&&x<=a.hi&&fits(s,x,d,old.from))offer(t,x,prev[x-a.lo]+(d===1?flash:0))
+      if(old&&x>=a.lo&&x<=a.hi&&fits(s,x,d,old.from))
+        offer(t,x,prev[x-a.lo]+(d===1?flash:0)+(backup&&!sameFrames(old,backup)?approved:0))
+      if(backup){
+        const len=duration(backup),y=t-len
+        if(y>=a.lo&&y<=a.hi&&fits(s,y,len,backup.from))
+          offer(t,y,prev[y-a.lo]+unit*Math.abs(d-len)+penalty)
+      }
       score[t-b.lo]+=Math.abs(t-cue)
     }
     prev=score
@@ -252,7 +263,9 @@ export function plan(spec,{reference=null,ideal=null,align=null,floors=null}={})
   let t=target
   for(let i=n-1;i>=0;i--){
     const x=paths[i][t-r.edges[i+1].lo]
-    cut[i]=place(r.slots[i],x,t-x,reference?.[i],align?.[i])
+    const permitted=c=>c&&duration(c)===t-x&&fits(r.slots[i],x,t-x,c.from)
+    const old=permitted(reference?.[i])?reference[i]:permitted(restore?.[i])?restore[i]:reference?.[i]
+    cut[i]=place(r.slots[i],x,t-x,old,align?.[i])
     t=x
   }
   check(t===0&&satisfies(spec,cut),'Could not certify this edit.')
@@ -263,7 +276,7 @@ export function plan(spec,{reference=null,ideal=null,align=null,floors=null}={})
 // promise. A threshold h protects at least min(h, old length, individual
 // legal maximum) frames per shot. An explicitly restored shot starts at
 // its legal maximum for this calculation. Feasible sets are nested.
-export function protectTime(spec,reference,requested){
+export function protectTime(spec,reference,requested,restore=null){
   const r=feasible(spec)
   if(!r)return null
   validCut(spec.spans,reference)
@@ -276,13 +289,13 @@ export function protectTime(spec,reference,requested){
     if(ranges(spec,true,reach(k)))lo=k
     else hi=k-1
   }
-  const floors=reach(lo),cut=plan(spec,{reference,floors})
+  const floors=reach(lo),cut=plan(spec,{reference,floors,restore})
   return {cut,floors,level:lo,requested}
 }
 
 // Render any legal duration message using the same crop policy as the
 // planner. The independent check also rejects impossible prefixes.
-export function realize(spec,ds,base=null){
+export function realize(spec,ds,base=null,retime=false){
   const r=feasible(spec)
   check(r&&Array.isArray(ds)&&ds.length===spec.spans.length)
   if(base)validCut(spec.spans,base)
@@ -290,7 +303,12 @@ export function realize(spec,ds,base=null){
   const cut=r.slots.map((s,i)=>{
     const d=ds[i]
     check(integer(d,s.lo,s.hi))
-    const c=place(s,at,d,base?.[i])
+    // For a timing-only edit, do not move an already chosen crop. When
+    // resizing a default centered interval, use the exact source center
+    // so that switching parity cannot cause one frame of accumulated drift.
+    const old=base?.[i]
+    const centered=old&&duration(old)!==d&&old.from===Math.floor((s.m-duration(old))/2)
+    const c=place(s,at,d,retime&&centered?null:old)
     at+=d
     return c
   })

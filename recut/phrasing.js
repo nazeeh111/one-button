@@ -1,4 +1,4 @@
-import {sum,integer,check,shape,limits,plan,validCut,duration} from './timing.js'
+import {sum,integer,check,shape,limits,plan,validCut,duration,realize} from './timing.js'
 
 // A lesson contains only relative durations. No shot names, media paths,
 // pin contents, source geometry, project identifier or input timestamps.
@@ -38,7 +38,7 @@ function weightsSafe(a){
   const g=a.reduce(gcd)
   return a.map(x=>x/g)
 }
-export function suggest(spec,beats,mode='stretch'){
+export function suggest(spec,beats,mode='stretch',framing=null){
   const skip=new Set(spec.rules.filter(r=>r.kind==='skip').map(r=>r.i))
   const count=spec.spans.length-skip.size
   check(count>0,'Keep at least one shot.')
@@ -52,5 +52,6 @@ export function suggest(spec,beats,mode='stretch'){
     prev=t
     return d
   })
-  return plan(spec,{ideal})
+  const proposal=plan(spec,{ideal})
+  return framing&&proposal?realize(spec,proposal.map(duration),framing,true):proposal
 }

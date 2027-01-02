@@ -74,7 +74,7 @@ function split(pre,first,last){
 // The personal channel and a UNIFORM DISTRIBUTION OVER WHOLE LEGAL CUTS
 // each receive half the prior. The posterior mixture is reweighted at
 // every answer. A rejected source rhythm cannot exclude any legal vector.
-export function dialogue(raw,idea=null,{balanced=false,clock=null}={}){
+export function dialogue(raw,idea=null,{balanced=false,clock=null,framing=null}={}){
   const spec=structuredClone(raw),r=feasible(spec)
   check(r,'Resolve conflicting promises first.')
   if(idea)check(satisfies(spec,idea),'Start with a feasible suggestion.')
@@ -141,7 +141,7 @@ export function dialogue(raw,idea=null,{balanced=false,clock=null}={}){
   }
   // Complete an admissible witness without making that choice on behalf
   // of the user. Either branch can be rehearsed before answering.
-  const base=idea?structuredClone(idea):null
+  const base=framing||idea?structuredClone(framing??idea):null
   function witness(which=null){
     const q=query()
     check(which===null||!q.done&&integer(which,0,q.bins?q.bins.length-1:1))
@@ -159,7 +159,7 @@ export function dialogue(raw,idea=null,{balanced=false,clock=null}={}){
       const d=fit(want[i],lo,hi)
       ds.push(d);t+=d
     }
-    return realize(spec,ds,base)
+    return realize(spec,ds,base,true)
   }
   normalize()
   return Object.freeze({query,answer,undo,witness,total,personalized:!!model})

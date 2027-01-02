@@ -16,7 +16,7 @@ const limitsOf=(a,b)=>a===b?String(a):a+' – '+b
 const range=c=>duration(c)?'f'+c.from+'–'+(c.to-1):'omitted'
 const labelOf=(s,i)=>(i+1)+' · '+dim(label(s,i),28)
 const pace=[800,1100,1600,2200,3000,4500,6500,9000,12000]
-const initial=()=>({step:1600,guard:280,boundary:0,extra:650,cycles:3,read:false,click:false})
+const initial=()=>({step:1600,guard:280,boundary:240,extra:650,cycles:3,read:false,click:false})
 const cancel=act=>back(act,'Cancel')
 const pick=(id,name,hint,action,source)=>row(id,name,hint,action,{source})
 const idList=(n,f)=>Array.from({length:n},(_,i)=>f(i))
@@ -27,7 +27,9 @@ export class Director extends TradeMenu{
     super(['play','download','open','pause','leave','store','clear'])
     this.book=kite?new CutBook(setupKite()):book
     this.method='priced'
-    this.prefs={...initial(),...prefs,boundary:0}
+    this.prefs={...initial(),...prefs}
+    this.returns=new WeakMap()
+    this.timings=new WeakSet()
     this.leave=leave;this.voice=voice;this.encode=encode
     this.saveHere=saveHere;this.hasSave=hasSave
     if(kite)takeOver(this)
@@ -64,7 +66,8 @@ export class Director extends TradeMenu{
     this.page('home',demo?'Keep the ending':dim(title(s),43),
       note||(demo?'Can you fit 34 seconds into 20? Keep the last six intact. Land the kite at 13 seconds.':
         b.summary+' · '+s.spec.spans.length+' '+more(s.spec.spans.length,'shot','shots')+'. Every edit opens in preview.'),
-      [this.guided&&b.exchange&&row('next-film','Try another project','Test the lesson',()=>nextProject(this)),
+      [b.timing&&row('resume-timing','Resume timing',b.timing.query().answers+' answers kept',()=>this.ask(b.timing)),
+       this.guided&&b.exchange&&row('next-film','Try another project','Test the lesson',()=>nextProject(this)),
        demo&&row('example','Try the 20-second cut','Preview first',()=>this.review(b.example())),
        row('play',this.full?'Play original':'Play my cut',time(s.spec.target,this.m),()=>this.play(s)),
        row('length','Running time','Fit a duration',()=>this.length()),
@@ -86,6 +89,7 @@ export class Director extends TradeMenu{
         row('set-'+i,preferenceLabel(id,x),x===p[id]?'Current':'',()=>change(id,x))),()=>this.access()))
     this.page('access','Switch setup','Space, Enter, F13 or 1. Press once to scan, again to choose. Waiting never accepts a choice.',[
       choose('step','Time per choice',pace),choose('guard','Ignore quick repeats',[0,120,280,500,750,1000]),
+      choose('boundary','Guard near changes',[0,240,420,650]),
       choose('extra','First choice extra',[0,650,1200,2200]),choose('cycles','Rest after',[1,2,3,5,0]),
       this.voice&&row('speak','Read choices locally',p.read?'On':'Off',()=>change('read',!p.read)),
       row('click','Use any click as switch',p.click?'On':'Off',()=>change('click',!p.click)),
@@ -223,7 +227,8 @@ export class Director extends TradeMenu{
         ],{source:sourceAt(spec.spans,r.i)+(r.from??r.frame??0),focus:r.i,review:true})
       })),()=>this.history())
   }
-  review(d){
+  review(d,leave=null){
+    if(leave)this.returns.set(d,leave)
     if(!d.after)return this.blocked(d)
     const {before,after:s,report:r}=d
     const change=d.mode==='open',length=time(s.spec.target,s.media)
@@ -235,9 +240,10 @@ export class Director extends TradeMenu{
     this.page('review',change?'Open this version?':'Preview · '+length,d.reason+'. '+summary,[
       row('preview','Play preview',length,()=>this.play(s)),
       row('apply',change?'Open version':d.support?'Use once':'Use this cut',d.support?'Keep all readings':'Undo available',()=>{
+        if(this.timings.has(d))this.book.parkTiming(null)
         this.book.apply(d);this.home('Kept · '+d.reason+'. Export before closing.')
       }),
-      cancel(()=>this.home('Preview closed. Your cut is unchanged.')),
+      cancel(this.returns.get(d)??(()=>this.home('Preview closed. Your cut is unchanged.'))),
       d.support&&d.support.length<this.book.exchange.length&&row('refine','Keep cut & teach',d.support.length+' readings agree',()=>
         this.confirmNarrow(d.support,d,()=>this.review(d))),
       !change&&row('compare','What moved?','Minimum '+r.minimum+' '+more(r.minimum,'edit','edits'),()=>this.changes(d)),
@@ -256,7 +262,7 @@ export class Director extends TradeMenu{
       seen.add(key)
       const {changed,shortest}=a.report
       const detail=changed+' '+more(changed,'edit','edits')+' · '+shortest+' f'
-      items.push(row('version'+items.length,name,detail,()=>this.review(a),{example:a.after,suggestion:a,
+      items.push(row('version'+items.length,name,detail,()=>a===d?this.review(d):this.review(a,()=>this.review(d)),{example:a.after,suggestion:a,
         source:atShot(a.after,a.after.cut.findIndex(c=>duration(c)===shortest))}))
     }
     consider('This preview',null)
@@ -293,9 +299,8 @@ export class Director extends TradeMenu{
     this.page('difference',labelOf(s,i),info,[
       duration(c)>0&&row('after','Play new shot',time(duration(c),this.m),()=>this.play(s,c.at,c.at+duration(c))),
       duration(old)>0&&row('old','Play old shot',time(duration(old),this.m),()=>this.play(d.before,old.at,old.at+duration(old))),
-      x.changed&&x.source==='optional'&&row('spare','Keep old frames too','Recalculate and review',()=>this.review(this.book.saveRange(d,i))),
-      x.moved&&i&&x.start==='optional'&&row('stay','Keep old start too',units(old.at,this.m),()=>this.review(this.book.propose({
-        reason:'Hold start of shot '+(i+1),spec:{...s.spec,rules:[...s.spec.rules,{kind:'cut',i:i-1,at:old.at}]}}))),
+      x.changed&&x.source==='optional'&&row('spare','Keep old frames too','Recalculate and review',()=>this.review(this.book.saveRange(d,i),()=>this.review(d))),
+      x.moved&&i&&x.start==='optional'&&row('stay','Keep old start too',units(old.at,this.m),()=>this.review(this.book.saveStart(d,i),()=>this.review(d))),
       back(()=>this.changes(d)),row('preview','Back to preview','',()=>this.review(d))
     ],{s,d,focus:i,source:at})
   }
@@ -334,7 +339,7 @@ rhythm(){
   }
   lesson(beats,question){
     const b=this.book
-    this.page('lesson',question,'Only relative lengths stay in this tab. '+(b.lesson?'This replaces your current rhythm.':'Export it to keep it.'),[
+    this.page('lesson',question,'Only relative lengths stay in this tab. '+(b.lesson?'Replacing also clears pending answers guided by this rhythm.':'Export it to keep it.'),[
       cancel(()=>this.rhythm()),
       row('learn','Keep rhythm',beats.length+' beats',()=>{b.learn(beats);this.rhythm()}),
       row('edit','Change a beat','Edit the numbers',()=>this.beats(beats))
@@ -352,7 +357,7 @@ rhythm(){
       row('edit','Change a beat','Review before replacing',()=>this.beats(beats)),
       row('file','Export rhythm','Weights only',()=>this.download('rhythm')),
       row('forget','Forget it','Clear this tab’s lesson',()=>this.page('forget','Forget my rhythm?',
-        'Cuts and files you saved separately will stay. There is no lesson history.',[
+        'Cuts and files you saved separately will stay. Pending answers guided by this rhythm will clear too.',[
           cancel(()=>this.manage()),row('clear','Forget rhythm','This cannot be undone',()=>{b.learn(null);this.home('Rhythm forgotten.')})
         ],{review:true,beats})),
       back(()=>this.rhythm())
@@ -360,7 +365,7 @@ rhythm(){
   }
   variation(){
     const s=this.s,b=this.book
-    const tryMode=mode=>this.review(b.propose({mode:'direct',cut:suggest(s.spec,b.lesson,mode),reason:'My rhythm · '+mode}))
+    const tryMode=mode=>this.review(b.propose({mode:'direct',cut:suggest(s.spec,b.lesson,mode,s.cut),reason:'My rhythm · '+mode}))
     this.page('variation','Use my rhythm','All existing promises stay. Set a shorter running time first if every shot is full length.',[
       row('stretch','Stretch','Fit the whole phrase',()=>tryMode('stretch')),
       row('repeat','Repeat','Loop from the start',()=>tryMode('repeat')),
@@ -379,18 +384,31 @@ rhythm(){
       back(()=>this.rhythm())
     ])
   }
+  dropTiming(tree,after){
+    if(!tree.query().answers)return after()
+    this.page('discard','Discard timing answers?',tree.query().answers+' answers are waiting on this version. Your approved cut is unchanged.',[
+      row('resume-timing','Keep answering','Return to my place',()=>this.ask(tree)),
+      row('discard','Discard answers','Start over',()=>{this.book.parkTiming(null);after()})
+    ],{review:true})
+  }
   begin(personal=!!this.book.lesson,style=this.method){
+    if(this.book.timing)return this.dropTiming(this.book.timing,()=>this.begin(personal,style))
     const balanced=style==='even',s=this.s,idea=!balanced&&personal?suggest(s.spec,this.book.lesson):null
     const {step,extra}=this.prefs
     const clock=style==='priced'?{step,extra,action:1200}:null
-    const tree=dialogue(s.spec,idea,{balanced,clock})
+    const tree=dialogue(s.spec,idea,{balanced,clock,framing:s.cut})
     this.ask(tree)
   }
   ask(tree){
     const q=tree.query(),s=this.s,b=this.book
-    const preview=()=>this.review(b.propose({cut:tree.witness(),mode:'direct',reason:'My timing · '+q.answers+' answers'}))
+    b.parkTiming(tree)
+    const preview=()=>{
+      const draft=b.propose({cut:tree.witness(),mode:'direct',reason:'My timing · '+q.answers+' answers'})
+      this.timings.add(draft)
+      this.review(draft,()=>this.ask(tree))
+    }
     const undo=q.answers>0&&row('undo','One answer back','Restore both choices',()=>{tree.undo(q.serial);this.ask(tree)})
-    const quit=cancel(()=>this.rhythm())
+    const quit=cancel(()=>this.dropTiming(tree,()=>this.rhythm()))
     const witness={media:s.media,spec:s.spec,cut:tree.witness()}
     if(q.done){
       this.page('done','One timing left',q.answers?q.answers+' answers. The remaining times follow from your promises.':

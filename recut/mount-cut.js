@@ -39,6 +39,18 @@ const narration=()=>window.speechSynthesis?.getVoices().some(x=>x.localService&&
 const errorText=err=>err instanceof SyntaxError?'Choose a valid JSON file.':(err?.message??'Could not finish that action.').slice(0,230)
 const now=()=>Math.floor(performance.now())
 const keys=[' ','Enter','1','F13']
+// Protect both sides of an opportunity, including delayed display ticks.
+export function edgeWindow(scan,review){
+  return Math.max(review?240:0,scan.prefs.boundary)
+}
+export function dwellFloor(prefs,review){
+  const margin=edgeWindow({prefs},review),guard=Math.max(prefs.guard,review?280:0)
+  return Math.max(margin,guard)+margin+Math.min(800,prefs.step/2)
+}
+export function uncertain(scan,t,review){
+  const width=edgeWindow(scan,review)
+  return scan.running&&width>0&&(t-scan.start<=width||scan.until-t<=width)
+}
 const accepted='.mp4,.mov,.m4v,video/mp4,video/quicktime'
 const scanName=(item)=>item.title+(item.detail?' · '+item.detail:'')
 
@@ -82,7 +94,7 @@ export function mountCut(root=document,options={}){
       b.scrollIntoView({behavior:'instant',block:'nearest',inline:'nearest'})
     }else{
       by('when').textContent=(scan.phase==='rest'?'Paused. Press once to scan.':'Press once to scan. Waiting pauses the scan.')+
-        ' · '+director.prefs.step/1000+' s'
+        ' · '+Math.max(scan.floor,director.prefs.step,director.prompt.review?2200:0)/1000+' s'
       image.hover(null)
     }
   }
@@ -132,6 +144,7 @@ export function mountCut(root=document,options={}){
       return b
     })
     image.update(view,extra)
+    scan.floor=dwellFloor(director.prefs,state.review)
     if(scan.running)scan.open(items.length,now(),state.review)
     highlight();schedule()
     if(focus&&tabbing)by('question').focus({preventScroll:true})
@@ -255,8 +268,26 @@ export function mountCut(root=document,options={}){
     if(disposed||document.hidden||t<gate)return
     tabbing=false
     if(action){busyChoice();return}
-    const pulse=scan.pulse(t,director.items.length,{clarifying:director.state.review})
-    if(pulse.type==='start'){highlight();schedule()}
+    const review=director.prompt.review
+    if(review&&t-scan.last<Math.max(director.prefs.guard,280))return
+    const near=uncertain(scan,t,review)
+    const pulse=scan.pulse(t,director.items.length,{clarifying:review})
+    if(pulse.type==='ignored')return
+    if(near||pulse.type==='clarify'){
+      pause()
+      scan.floor=Math.max(3000,director.prefs.step+650,scan.floor)
+      highlight()
+      const msg='Close to a change. Nothing selected. Press to scan this menu more slowly.'
+      by('help').textContent='Paused · Press to try again'
+      by('note').textContent=msg
+      by('when').textContent=msg
+      if(director.prefs.read)speak(msg)
+      return
+    }
+    if(pulse.type==='start'){
+      by('note').textContent=director.prompt.note
+      highlight();schedule()
+    }
     if(pulse.type==='pick')choose(director.items[pulse.index].id,director.serial)
   }
   listen(document,'keydown',e=>{

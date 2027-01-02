@@ -60,6 +60,8 @@ export class CutBook{
   #media=new WeakMap()
   #exchange=null
   #wider=[]
+  #pendingTimings=new WeakMap()
+  #personalTimings=new WeakMap()
   constructor(session=studioCut()){
     this.revision=0
     this.past=[];this.future=[]
@@ -81,12 +83,14 @@ export class CutBook{
     }
     return this.#proposal(next,reason,'open')
   }
-  propose({reason='Review this cut',spec=this.current.spec,mode='pace',cut=null,threshold=null,support=null}={}){
+  propose({reason='Review this cut',spec=this.current.spec,mode='pace',cut=null,threshold=null,support=null,prior=null}={}){
     const base=this.current
     check(['repair','compose','direct','pace'].includes(mode)&&same(base.spec.spans,spec.spans))
     check(mode==='direct'?!!cut:cut===null,'Choose one edit method.')
     const target=threshold??Math.round(fps(base.media))
-    const pace=mode==='pace'?protectTime(spec,base.cut,target):null
+    if(prior)this.#fresh(prior)
+    const directed=!!prior&&(prior.mode==='direct'||prior.directed)
+    const pace=mode==='pace'?protectTime(spec,directed?prior.after.cut:base.cut,target,directed?base.cut:null):null
     const chosen=mode==='pace'?pace?.cut:cut??plan(spec,mode==='repair'?{reference:base.cut}:{})
     if(!chosen)return this.#proposal(null,reason,mode,{spec:structuredClone(spec),conflict:conflict(spec)})
     if(support){
@@ -96,7 +100,7 @@ export class CutBook{
     }
     const s=validateSession({media:base.media,spec,cut:chosen})
     s.media=base.media
-    return this.#proposal(s,reason,mode,{report:report(base,s,mode==='repair'?chosen:null),spec:s.spec,pace,support:support?lessons(support):null})
+    return this.#proposal(s,reason,mode,{report:report(base,s,mode==='repair'?chosen:null),spec:s.spec,pace,directed,support:support?lessons(support):null})
   }
   #fresh(d){
     check(this.#drafts.has(d)&&d.before===this.current&&d.revision===this.revision,'This preview has expired.')
@@ -106,7 +110,15 @@ export class CutBook{
     const c=d.report?.changes[i]
     check(c?.changed&&c.source==='optional','That range cannot be kept under these promises.')
     const spec={...d.spec,rules:[...d.spec.rules,hold(i,this.current.cut[i])]}
-    return this.propose({spec,reason:'Keep shot '+(i+1)+' too'})
+    return this.propose({spec,reason:'Keep shot '+(i+1)+' too',prior:d})
+  }
+  saveStart(d,i){
+    this.#fresh(d)
+    const c=d.report?.changes[i]
+    check(i>0&&c?.moved&&c.start==='optional','That start cannot be retained.')
+    const rule={kind:'cut',i:i-1,at:this.current.cut[i].at}
+    const spec={...d.spec,rules:[...d.spec.rules,rule]}
+    return this.propose({spec,reason:'Hold start of shot '+(i+1),prior:d})
   }
   apply(d,remember=false){
     this.#fresh(d)
@@ -125,8 +137,18 @@ export class CutBook{
     this.current=s;this.revision++
     return reason
   }
+  get timing(){return this.#pendingTimings.get(this.current)??this.#personalTimings.get(this.current)}
+  parkTiming(tree){
+    this.#pendingTimings.delete(this.current)
+    this.#personalTimings.delete(this.current)
+    if(tree?.query().answers>0){
+      const saved=tree.personalized?this.#personalTimings:this.#pendingTimings
+      saved.set(this.current,tree)
+    }
+  }
   learn(beats){
     this.lesson=beats===null?null:freeze(weights(beats))
+    this.#personalTimings=new WeakMap()
     this.revision++
   }
   get exchange(){return this.#exchange}

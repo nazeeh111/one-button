@@ -75,6 +75,10 @@ export function directorFixture(html,{prepare=false,query=''}={}){
     }
   }
   return {title,selected,rows,pulse,pick,trace,labels,files,busy,advance,
+    blur:()=>context.window.handlers.blur(),
+    down:repeat=>document.handlers.keydown({isTrusted:true,repeat,key:' ',preventDefault(){}}),
+    up:()=>document.handlers.keyup({isTrusted:true,key:' '}),
+    text:id=>get(id).textContent,
     frame:()=>get('frame-label').textContent,ready:()=>new Promise(resolve=>setImmediate(resolve)),
     stats:()=>({presses,ms:t-10000})}
 }

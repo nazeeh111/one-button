@@ -98,9 +98,9 @@ def dialogue_tasks():
             yield dict(task='timing', case=case, family=family, spec=public, lesson=lesson, secret=secret)
 
 
-def repair_tasks():
-    rng = Random(SEED + 1)
-    for case in range(N_REPAIR):
+def repair_tasks(seed=SEED+1, count=N_REPAIR):
+    rng = Random(seed)
+    for case in range(count):
         n = rng.randint(4, 12)
         m = [rng.randint(36, 224) for _ in range(n)]
         lengths = [rng.randint(10, b) for b in m]
