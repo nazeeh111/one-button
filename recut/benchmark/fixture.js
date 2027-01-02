@@ -3,9 +3,9 @@
 // physical input timing or accessibility evaluation is inferred from this.
 import {Script,createContext} from 'node:vm'
 import assert from 'node:assert/strict'
-export function directorFixture(html,{prepare=false}={}){
+export function directorFixture(html,{prepare=false,query=''}={}){
   let serial=1,t=10000,presses=0
-  const queued=new Map(),nodes={},files=[],trace=[],blobs=new Map()
+  const queued=new Map(),nodes={},files=[],trace=[],labels=[],blobs=new Map()
   const g=new Proxy({measureText:text=>({width:[...text].length*16})},{get(o,k){
     if(k in o)return o[k]
     if(k==='createLinearGradient'||k==='createRadialGradient')return ()=>({addColorStop(){}})
@@ -26,10 +26,11 @@ export function directorFixture(html,{prepare=false}={}){
     fonts:{ready:Promise.resolve()},hidden:false
   })
   get('choices').parentElement=node('section')
+  get('busy').hidden=/<div id="busy" hidden>/.test(html)
   const setup=html.match(/<script id="engine">([\s\S]*?)<\/script>/)[1]
   get('engine').textContent=setup
   get('licenses').textContent='"MIT"'
-  const context=createContext({window:node('window'),document,navigator:{},performance:{now:()=>t},Intl,
+  const context=createContext({window:node('window'),document,navigator:{},location:{search:query},URLSearchParams,performance:{now:()=>t},Intl,
     Blob,TextEncoder,structuredClone,AbortController,Path2D:class{addPath(){} lineTo(){} moveTo(){} closePath(){} arc(){} ellipse(){} rect(){} bezierCurveTo(){} quadraticCurveTo(){}},setTimeout(){},clearTimeout(){},
     requestAnimationFrame:f=>{queued.set(++serial,f);return serial},cancelAnimationFrame:i=>queued.delete(i),
     URL:{createObjectURL:b=>{blobs.set(String(++serial),b);return String(serial)},revokeObjectURL:id=>blobs.delete(id)}})
@@ -53,6 +54,7 @@ export function directorFixture(html,{prepare=false}={}){
   const pulse=(trusted=true,repeat=false)=>{
     const event={key:' ',isTrusted:trusted,repeat,preventDefault(){}}
     if(trusted&&!repeat){
+      labels.push(rows().map(x=>({id:x.id,title:x.title})))
       trace.push({t:t-10000,menu:title(),choice:busy()?'stop':selected()??'start'})
       presses++
     }
@@ -72,7 +74,7 @@ export function directorFixture(html,{prepare=false}={}){
       pulse()
     }
   }
-  return {title,selected,rows,pulse,pick,trace,files,busy,advance,
+  return {title,selected,rows,pulse,pick,trace,labels,files,busy,advance,
     frame:()=>get('frame-label').textContent,ready:()=>new Promise(resolve=>setImmediate(resolve)),
     stats:()=>({presses,ms:t-10000})}
 }

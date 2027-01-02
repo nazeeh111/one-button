@@ -48,10 +48,11 @@ export function mountCut(root=document,options={}){
   const nested=root!==document,workspace=typeof globalThis.oneButtonSwitchApps==='function'
   const exit=options.leave??(workspace?()=>globalThis.oneButtonSwitchApps():null)
   let saved=null
-  if(!nested&&!workspace&&navigator.locks)try{saved=vault(window.localStorage,navigator.locks)}catch{}
-  const book=options.book??new CutBook()
-  const director=new Director({book,prefs:options.prefs,leave:exit?nested?'Back to Studio':'Switch apps':'',
+  const kite=!nested&&!workspace&&new URLSearchParams(globalThis.location?.search??'').has('kite')
+  if(!nested&&!workspace&&!kite&&navigator.locks)try{saved=vault(window.localStorage,navigator.locks)}catch{}
+  const director=new Director({kite,book:options.book,prefs:options.prefs,leave:exit?nested?'Back to Studio':'Switch apps':'',
     encode:!!(globalThis.VideoEncoder&&globalThis.VideoFrame),voice:!!narration(),saveHere:!!saved,hasSave:saved?.exists})
+  const book=director.book
   if(options.incoming)director.open(options.incoming,'Current Studio project')
   const scan=new SwitchScan(director.prefs)
   const lifetime=new AbortController()

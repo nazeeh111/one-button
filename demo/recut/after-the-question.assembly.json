@@ -1,0 +1,34 @@
+{
+  "format": "OneButton/assembly-1",
+  "frames": 528,
+  "rate": "24",
+  "output": 288,
+  "audio": false,
+  "clips": [
+    {
+      "start": 15,
+      "end": 80,
+      "at": 0
+    },
+    {
+      "start": 134,
+      "end": 177,
+      "at": 65
+    },
+    {
+      "start": 249,
+      "end": 279,
+      "at": 108
+    },
+    {
+      "start": 345,
+      "end": 399,
+      "at": 138
+    },
+    {
+      "start": 432,
+      "end": 528,
+      "at": 192
+    }
+  ]
+}

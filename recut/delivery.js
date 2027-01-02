@@ -1,4 +1,5 @@
 import {check} from './timing.js'
+import {importMoves,exportMoves} from '../protocol/exchange.js'
 import {position,saveSession,readSession,otio,manifest,studioCut,localCut} from './reel.js'
 import {parseImport} from '../src/book.js'
 import {inspect} from './movie.js'
@@ -46,6 +47,7 @@ export function decode(type,raw,s){
       return {s:studioCut(project)}
     }
     case 'lesson':return loadLesson(raw)
+    case 'trade':return importMoves(raw)
     case 'subtitles':return retime(raw,s)
     default:throw Error('Choose a local edit, caption file or rhythm.')
   }
@@ -127,6 +129,7 @@ export async function deliver(effect,book,assets,progress,signal){
     case 'otio':return json('my-cut.otio',JSON.stringify(otio(s),null,2)+'\n')
     case 'assembly':return json('my-cut.assembly.json',JSON.stringify(manifest(s),null,2)+'\n')
     case 'edit':return json('my-cut.onecut.json',saveSession(s))
+    case 'trade':return json('my-move.exchange.json',exportMoves(book.exchange))
     case 'rhythm':return json('my-rhythm.json',saveLesson(book.lesson))
     case 'captions':return {name:'my-cut.vtt',blob:new Blob([effect.text],{type:'text/vtt'})}
     case 'player':return {name:'my-cut.html',blob:new Blob([moviePage(s,assets.engine,assets.face,assets.licenses)],{type:'text/html'})}

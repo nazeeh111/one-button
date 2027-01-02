@@ -1,6 +1,8 @@
 import {check,plan,impact,conflict,hold,sameFrames,sum,duration,protectTime} from './timing.js'
 import {validateSession,studioCut,units,time,label,sourceAt,position,fps} from './reel.js'
 import {weights} from './phrasing.js'
+import {lessons} from '../protocol/exchange.js'
+import {consequences,fitTrade} from './trades.js'
 
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b)
 function freeze(o){
@@ -56,6 +58,8 @@ export const sourceFrame=(s,f)=>position(s,f).source
 export class CutBook{
   #drafts=new WeakSet()
   #media=new WeakMap()
+  #exchange=null
+  #wider=[]
   constructor(session=studioCut()){
     this.revision=0
     this.past=[];this.future=[]
@@ -77,7 +81,7 @@ export class CutBook{
     }
     return this.#proposal(next,reason,'open')
   }
-  propose({reason='Review this cut',spec=this.current.spec,mode='pace',cut=null,threshold=null}={}){
+  propose({reason='Review this cut',spec=this.current.spec,mode='pace',cut=null,threshold=null,support=null}={}){
     const base=this.current
     check(['repair','compose','direct','pace'].includes(mode)&&same(base.spec.spans,spec.spans))
     check(mode==='direct'?!!cut:cut===null,'Choose one edit method.')
@@ -85,9 +89,14 @@ export class CutBook{
     const pace=mode==='pace'?protectTime(spec,base.cut,target):null
     const chosen=mode==='pace'?pace?.cut:cut??plan(spec,mode==='repair'?{reference:base.cut}:{})
     if(!chosen)return this.#proposal(null,reason,mode,{spec:structuredClone(spec),conflict:conflict(spec)})
+    if(support){
+      check(mode==='direct'&&same(base.spec,spec)&&this.#exchange,'Use the current lesson and promises.')
+      const match=consequences(base,this.#exchange).viable.find(a=>same(a.programs,support))
+      check(match&&same(fitTrade(base,match.after),cut),'The move does not explain this edit.')
+    }
     const s=validateSession({media:base.media,spec,cut:chosen})
     s.media=base.media
-    return this.#proposal(s,reason,mode,{report:report(base,s,mode==='repair'?chosen:null),spec:s.spec,pace})
+    return this.#proposal(s,reason,mode,{report:report(base,s,mode==='repair'?chosen:null),spec:s.spec,pace,support:support?lessons(support):null})
   }
   #fresh(d){
     check(this.#drafts.has(d)&&d.before===this.current&&d.revision===this.revision,'This preview has expired.')
@@ -99,9 +108,10 @@ export class CutBook{
     const spec={...d.spec,rules:[...d.spec.rules,hold(i,this.current.cut[i])]}
     return this.propose({spec,reason:'Keep shot '+(i+1)+' too'})
   }
-  apply(d){
+  apply(d,remember=false){
     this.#fresh(d)
     check(!!d.after,'Resolve this conflict before applying.')
+    if(remember){check(d.support,'No lesson selected.');this.narrow(d.support)}
     this.#drafts.delete(d)
     this.past.push({s:this.current,reason:d.reason})
     if(this.past.length>48)this.past.shift()
@@ -117,6 +127,25 @@ export class CutBook{
   }
   learn(beats){
     this.lesson=beats===null?null:freeze(weights(beats))
+    this.revision++
+  }
+  get exchange(){return this.#exchange}
+  get canWiden(){return this.#wider.length>0}
+  setExchange(moves){
+    this.#exchange=moves===null?null:freeze(lessons(moves))
+    this.#wider=[];this.revision++
+  }
+  narrow(moves){
+    const next=lessons(moves),old=this.#exchange
+    check(old&&next.length<old.length&&next.every(m=>old.some(p=>same(m,p))),
+      'Only keep readings from the current lesson.')
+    this.#wider.push(old)
+    if(this.#wider.length>12)this.#wider.shift()
+    this.#exchange=freeze(next);this.revision++
+  }
+  widen(){
+    check(this.canWiden,'No earlier lesson.')
+    this.#exchange=this.#wider.pop()
     this.revision++
   }
   get sea(){

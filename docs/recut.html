@@ -3343,10 +3343,254 @@ function suggest(spec,beats,mode='stretch'){
 return {weights,teach,saveLesson,loadLesson,phrase,suggest}
 })()
 
+OB["exchange"]=(()=>{
+// Learn a conserved two-place edit by contrast. The input has no media,
+// text, app handles or executable code. Every interpretation stays explicit
+// until the person approves more evidence. A blocked reading stays visible.
+const maxItems=96,maximum=108000,cap=150
+const ranking=['start','end','long','short']
+const bases=['units','clock','giver','receiver','total','space']
+const ok=(test,msg='Check the transfer lesson.')=>{if(!test)throw Error(msg)}
+const int=(n,max=maximum)=>Number.isSafeInteger(n)&&n>=1&&n<=max
+const sum=xs=>xs.reduce((a,b)=>a+b,0)
+const gcd=(a,b)=>b?gcd(b,a%b):a
+function ratio(name,num,den=1){
+  const g=gcd(num,den)
+  return [name,num/g,den/g]
+}
+function role(r){
+  if(!Array.isArray(r))return false
+  const [kind,a,b]=r
+  if(ranking.includes(kind))return r.length===2&&int(a,maxItems)
+  return kind==='phase'&&r.length===3&&int(a,2*maxItems)&&int(b,2*maxItems)&&a<b&&gcd(a,b)===1
+}
+function validMove(m){
+  if(!Array.isArray(m)||m.length!==3||!role(m[0])||!role(m[1]))return false
+  if(!Array.isArray(m[2])||m[2].length!==3)return false
+  const [name,a,b]=m[2]
+  if(!bases.includes(name)||!int(a,name==='clock'?maximum*1001:maximum)||!int(b)||gcd(a,b)!==1)return false
+  if(name==='giver'||name==='total')return a<b
+  if(name==='space')return a<=b
+  return name!=='units'||b===1
+}
+function validate(state){
+  const {values,limits,rate=null}=state
+  ok(Array.isArray(values)&&Array.isArray(limits)&&values.length===limits.length&&int(values.length,maxItems)&&
+    Array.from(limits).every((m,i)=>int(m)&&(values[i]===0||int(values[i],m)))&&sum(limits)<=maximum,
+    'Check the ordered values and their capacities.')
+  ok(rate===null||Array.isArray(rate)&&rate.length===2&&int(rate[0],60000)&&int(rate[1],1001),
+    'Check the time unit.')
+}
+function mapRole(values,selector){
+  const [type,a,b]=selector,n=values.length
+  if(type==='phase')return Math.floor(n*a/b)
+  if(a>n)return -1
+  if(type==='start')return a-1
+  if(type==='end')return n-a
+  const sign=type==='long'?-1:1
+  return values.map((_,i)=>i).sort((i,j)=>sign*(values[i]-values[j])||i-j)[a-1]
+}
+function roles(values,i){
+  const n=values.length
+  const rank=key=>['long','short'].includes(key)?
+    1+values.filter((v,j)=>v===values[i]?j<i:key==='long'?v>values[i]:v<values[i]).length:
+    key==='start'?i+1:n-i
+  return [...ranking.map(name=>[name,rank(name)]),ratio('phase',2*i+1,2*n)]
+}
+function base(state,i,j,type){
+  const {values,limits,rate}=state
+  if(type==='clock')return rate||null
+  if(type==='units')return [1,1]
+  if(type==='total')return [sum(values),1]
+  if(type==='space')return [limits[j]-values[j],1]
+  return [values[type==='giver'?i:j],1]
+}
+function apply(state,m){
+  const {values,limits}=state
+  const i=mapRole(values,m[0]),j=mapRole(values,m[1])
+  if(i<0||j<0)return {blocked:'That position is missing.'}
+  if(i===j)return {blocked:'Both roles point to the same place.'}
+  if(!values[i]||!values[j])return {blocked:'One of the items is omitted.'}
+  const [type,a,b]=m[2],unit=base(state,i,j,type)
+  if(!unit)return {blocked:'This project has no clock.'}
+  const div=b*unit[1],n=a*unit[0]
+  // Integer, nearest whole unit, halves upward. No silent clipping.
+  const amount=Math.floor((2*n+div)/(2*div))
+  if(!amount)return {blocked:'The amount rounds to zero.'}
+  if(values[i]<=amount)return {blocked:'The giver would be empty.'}
+  if(values[j]+amount>limits[j])return {blocked:'The receiver has too little room.'}
+  const after=values.slice()
+  after[i]-=amount;after[j]+=amount
+  return {i,j,amount,after}
+}
+
+function demonstrate(state,after){
+  validate(state);validate({...state,values:after})
+  const {values}=state
+  const changed=values.map((x,i)=>x===after[i]?-1:i).filter(i=>i>=0)
+  ok(changed.length===2&&sum(values)===sum(after)&&changed.every(i=>values[i]&&after[i]),
+    'Move some of one item to exactly one other. Keep both nonempty.')
+  const [i,j]=changed.sort((u,v)=>(values[v]-after[v])-(values[u]-after[u]))
+  const count=values[i]-after[i],moves=[]
+  for(const left of roles(values,i))for(const right of roles(values,j))for(const name of bases){
+    const unit=base(state,i,j,name)
+    if(unit){
+      const m=[left,right,ratio(name,count*unit[1],unit[0])]
+      ok(validMove(m))
+      const actual=apply(state,m)
+      ok(actual.after?.every((v,i)=>v===after[i]),'This reading fails the demonstration.')
+      moves.push(m)
+    }
+  }
+  return moves
+}
+
+function lessons(programs){
+  ok(Array.isArray(programs)&&int(programs.length,cap)&&Array.from(programs).every(validMove))
+  ok(new Set(programs.map(m=>JSON.stringify(m))).size===programs.length,'Repeated reading.')
+  return structuredClone(programs)
+}
+function exportMoves(programs){
+  return JSON.stringify({format:'OneButton/exchange-1',programs:lessons(programs)})+'\n'
+}
+function importMoves(text){
+  ok(typeof text==='string'&&text.length<65536)
+  const obj=JSON.parse(text)
+  ok(obj?.format==='OneButton/exchange-1'&&Object.keys(obj).length===2)
+  return lessons(obj.programs)
+}
+function predict(state,m){
+  validate(state);ok(validMove(m))
+  return apply(state,m)
+}
+function transfer(state,programs,allows=()=>true){
+  validate(state)
+  const outcomes=new Map(),blocked=new Map()
+  const note=(why,m)=>{
+    if(!blocked.has(why))blocked.set(why,[])
+    blocked.get(why).push(m)
+  }
+  for(const m of lessons(programs)){
+    const change=apply(state,m)
+    if(change.blocked){note(change.blocked,m);continue}
+    const {i,j,amount}=change,key=[i,j,amount].join('/')
+    if(!outcomes.has(key))outcomes.set(key,{...change,programs:[]})
+    outcomes.get(key).programs.push(m)
+  }
+  const viable=[]
+  for(const result of outcomes.values()){
+    if(allows(result.after.slice())===true)viable.push(result)
+    else for(const m of result.programs)note('The project rules prevent this transfer.',m)
+  }
+  const reasons=Array.from(blocked,([why,programs])=>({why,programs}))
+  return {viable,reasons,unanimous:viable.length===1&&!reasons.length}
+}
+
+// Ask about a visible property of the resulting work. Minimize worst-case
+// remaining uncertainty between distinct outcomes, breaking ties by sum of
+// squares then a fixed field order. The number of syntactic aliases of an
+// outcome does not give it more votes.
+function distinguish(outcomes){
+  ok(outcomes.length>=2,'Choose two or more different outcomes.')
+  let best=null
+  for(const key of ['i','j','amount']){
+    const bins=new Map()
+    for(const v of outcomes){
+      if(!bins.has(v[key]))bins.set(v[key],[])
+      bins.get(v[key]).push(v)
+    }
+    if(bins.size<2)continue
+    const groups=Array.from(bins,([value,items])=>({value,items})).sort((a,b)=>a.value-b.value)
+    const sizes=groups.map(group=>group.items.length)
+    const cost=[Math.max(...sizes),sum(sizes.map(i=>i*i)),groups.length]
+    if(!best||cost.some((x,i)=>x<best.cost[i]&&cost.slice(0,i).every((v,k)=>v===best.cost[k])))best={key,groups,cost}
+  }
+  ok(best)
+  return best
+}
+function nameTerm([key,a,b]){
+  const fraction=b===1?String(a):a+'/'+b
+  switch(key){
+    case 'start':return a===1?'First':'Number '+a+' from start'
+    case 'end':return a===1?'Last':'Number '+a+' from end'
+    case 'long':return a===1?'Longest':'Rank '+a+' by length'
+    case 'short':return a===1?'Shortest':'Rank '+a+' by brevity'
+    case 'phase':return fraction+' along the sequence'
+    case 'units':return a+' '+(a===1?'unit':'units')
+    case 'clock':return fraction+' '+(a===1&&b===1?'second':'seconds')
+    case 'space':return fraction+' of free room'
+    case 'total':return fraction+' of the total'
+    case 'giver':return fraction+' of the giver'
+    case 'receiver':return fraction+' of the receiver'
+    default:throw Error('Unknown part of the lesson.')
+  }
+}
+
+return {demonstrate,lessons,exportMoves,importMoves,predict,transfer,distinguish,nameTerm}
+})()
+
+OB["trades"]=(()=>{
+const {demonstrate,transfer}=OB["exchange"]
+const {check,duration,realize,sameFrames}=OB["timing"]
+const {fps}=OB["reel"]
+
+function budget(s){
+  fps(s.media)
+  const [n,d=1]=s.media.rate.split('/').map(Number)
+  return {values:s.cut.map(duration),limits:s.spec.spans.slice(),rate:[n,d]}
+}
+
+// A timing transfer moves the two requested ranges. It can move other
+// ranges in output time, but cannot secretly change their source frames.
+function fitTrade(session,values){
+  const cut=realize(session.spec,values,session.cut)
+  check(session.cut.every((c,i)=>duration(c)!==values[i]||sameFrames(c,cut[i])),
+    'This transfer would change another shot’s frames.')
+  return cut
+}
+function readings(before,after){
+  check(before&&before.media===after.media&&before.spec.target===after.spec.target,
+    'First move time between two shots in one project.')
+  const values=after.cut.map(duration)
+  const result=demonstrate(budget(before),values)
+  const cut=fitTrade(before,values)
+  check(cut.every((c,i)=>sameFrames(c,after.cut[i])),
+    'This example changes framing as well. Teach a change of length on its own.')
+  return result
+}
+function consequences(s,programs){
+  return transfer(budget(s),programs,values=>{
+    try{fitTrade(s,values);return true}catch{return false}
+  })
+}
+function byHand(s,i,j,n){
+  const values=s.cut.map(duration)
+  check(i!==j&&Number.isInteger(n)&&n>0&&values[i]>n&&values[j]>0)
+  values[i]-=n;values[j]+=n
+  return fitTrade(s,values)
+}
+function allowance(s,i,j){
+  if(i===j||!s.cut[i]||!s.cut[j]||duration(s.cut[j])===0)return 0
+  let lo=0,hi=Math.min(duration(s.cut[i])-1,s.spec.spans[j]-duration(s.cut[j]))
+  // Each affected boundary is affine in the transfer amount. Duration,
+  // pin and crop feasibility intersect in an integer interval containing
+  // zero. No arbitrary positive amounts can become feasible after a gap.
+  while(hi>lo){
+    const x=Math.ceil((lo+hi)/2)
+    try{byHand(s,i,j,x);lo=x}catch{hi=x-1}
+  }
+  return lo
+}
+
+return {budget,fitTrade,readings,consequences,byHand,allowance}
+})()
+
 OB["cutbook"]=(()=>{
 const {check,plan,impact,conflict,hold,sameFrames,sum,duration,protectTime}=OB["timing"]
 const {validateSession,studioCut,units,time,label,sourceAt,position,fps}=OB["reel"]
 const {weights}=OB["phrasing"]
+const {lessons}=OB["exchange"]
+const {consequences,fitTrade}=OB["trades"]
 
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b)
 function freeze(o){
@@ -3402,6 +3646,8 @@ const sourceFrame=(s,f)=>position(s,f).source
 class CutBook{
   #drafts=new WeakSet()
   #media=new WeakMap()
+  #exchange=null
+  #wider=[]
   constructor(session=studioCut()){
     this.revision=0
     this.past=[];this.future=[]
@@ -3423,7 +3669,7 @@ class CutBook{
     }
     return this.#proposal(next,reason,'open')
   }
-  propose({reason='Review this cut',spec=this.current.spec,mode='pace',cut=null,threshold=null}={}){
+  propose({reason='Review this cut',spec=this.current.spec,mode='pace',cut=null,threshold=null,support=null}={}){
     const base=this.current
     check(['repair','compose','direct','pace'].includes(mode)&&same(base.spec.spans,spec.spans))
     check(mode==='direct'?!!cut:cut===null,'Choose one edit method.')
@@ -3431,9 +3677,14 @@ class CutBook{
     const pace=mode==='pace'?protectTime(spec,base.cut,target):null
     const chosen=mode==='pace'?pace?.cut:cut??plan(spec,mode==='repair'?{reference:base.cut}:{})
     if(!chosen)return this.#proposal(null,reason,mode,{spec:structuredClone(spec),conflict:conflict(spec)})
+    if(support){
+      check(mode==='direct'&&same(base.spec,spec)&&this.#exchange,'Use the current lesson and promises.')
+      const match=consequences(base,this.#exchange).viable.find(a=>same(a.programs,support))
+      check(match&&same(fitTrade(base,match.after),cut),'The move does not explain this edit.')
+    }
     const s=validateSession({media:base.media,spec,cut:chosen})
     s.media=base.media
-    return this.#proposal(s,reason,mode,{report:report(base,s,mode==='repair'?chosen:null),spec:s.spec,pace})
+    return this.#proposal(s,reason,mode,{report:report(base,s,mode==='repair'?chosen:null),spec:s.spec,pace,support:support?lessons(support):null})
   }
   #fresh(d){
     check(this.#drafts.has(d)&&d.before===this.current&&d.revision===this.revision,'This preview has expired.')
@@ -3445,9 +3696,10 @@ class CutBook{
     const spec={...d.spec,rules:[...d.spec.rules,hold(i,this.current.cut[i])]}
     return this.propose({spec,reason:'Keep shot '+(i+1)+' too'})
   }
-  apply(d){
+  apply(d,remember=false){
     this.#fresh(d)
     check(!!d.after,'Resolve this conflict before applying.')
+    if(remember){check(d.support,'No lesson selected.');this.narrow(d.support)}
     this.#drafts.delete(d)
     this.past.push({s:this.current,reason:d.reason})
     if(this.past.length>48)this.past.shift()
@@ -3463,6 +3715,25 @@ class CutBook{
   }
   learn(beats){
     this.lesson=beats===null?null:freeze(weights(beats))
+    this.revision++
+  }
+  get exchange(){return this.#exchange}
+  get canWiden(){return this.#wider.length>0}
+  setExchange(moves){
+    this.#exchange=moves===null?null:freeze(lessons(moves))
+    this.#wider=[];this.revision++
+  }
+  narrow(moves){
+    const next=lessons(moves),old=this.#exchange
+    check(old&&next.length<old.length&&next.every(m=>old.some(p=>same(m,p))),
+      'Only keep readings from the current lesson.')
+    this.#wider.push(old)
+    if(this.#wider.length>12)this.#wider.shift()
+    this.#exchange=freeze(next);this.revision++
+  }
+  widen(){
+    check(this.canWiden,'No earlier lesson.')
+    this.#exchange=this.#wider.pop()
     this.revision++
   }
   get sea(){
@@ -3903,6 +4174,265 @@ class ChoiceMenu{
 return {row,back,ChoiceMenu}
 })()
 
+OB["trade-menu"]=(()=>{
+const {ChoiceMenu,row,back}=OB["choice"]
+const {distinguish,nameTerm}=OB["exchange"]
+const {duration}=OB["timing"]
+const {readings,allowance,byHand,fitTrade,consequences}=OB["trades"]
+const {time,units,label,fps}=OB["reel"]
+const {atShot}=OB["cutbook"]
+
+const plural=(n,noun)=>n+' '+noun+(n===1?'':'s')
+const names=(s,i)=>(i+1)+' · '+label(s,i)
+const stop=act=>back(act,'Cancel')
+const property=['Give time from','Give time to','Amount']
+const meaning=m=>nameTerm(m[0])+' → '+nameTerm(m[1])+' · '+nameTerm(m[2])
+const detail=(s,a)=>units(a.amount,s.media)+' from shot '+(a.i+1)+' to shot '+(a.j+1)
+const card=(s,i,act,extra)=>row('place'+i,names(s,i),extra,act,{source:atShot(s,i)})
+
+class TradeMenu extends ChoiceMenu{
+  trades(note=''){
+    const b=this.book,lesson=b.exchange
+    let moves=null
+    try{moves=readings(b.past.at(-1)?.s,this.s)}catch{}
+    this.page('trades','Move time',note||'Give one shot time from another. Demonstrate a new move and teach it by showing what should happen on a different film.',[
+      lesson&&row('reuse','Use my move',plural(lesson.length,'reading'),()=>this.reuse()),
+      row('manual','Trade by hand','Choose both shots',()=>this.give()),
+      moves&&row('demonstrate','Learn the last change','Two lengths changed',()=>this.importTrade(moves,false)),
+      lesson&&row('explain','Inspect my move','Edit, export or forget',()=>this.explain()),
+      row('load-move','Open a move','Local file',()=>this.import('trade')),
+      back(()=>this.rhythm())
+    ])
+  }
+  give(){
+    const s=this.s
+    if(!s.cut.some(c=>duration(c)>1)||s.cut.filter(c=>duration(c)>0).length<2||s.cut.every((c,i)=>!duration(c)||duration(c)===s.spec.spans[i])){
+      this.page('room','Make room first','Keep at least two shots. Shorten the film so a shot can receive more time.',[
+        row('length','Running time',time(s.spec.target,this.m),()=>this.length()),back(()=>this.trades())])
+      return
+    }
+    this.list('Take time from…','Only these two source ranges may change.',s.cut.map((c,i)=>duration(c)>1&&
+      card(s,i,()=>this.receiveTime(i),units(duration(c),this.m))).filter(Boolean),()=>this.trades(),{grid:true})
+  }
+  receiveTime(i){
+    const s=this.s
+    const items=s.cut.map((c,j)=>{const limit=allowance(s,i,j)
+      return limit&&card(s,j,()=>this.quantity(i,j,limit),'Up to '+units(limit,this.m))}).filter(Boolean)
+    if(!items.length)return this.page('blocked','No room for this trade','The current promises or available footage prevent every transfer from shot '+(i+1)+'.',[
+      back(()=>this.give()),row('history','Inspect promises','',()=>this.history())],{focus:i})
+    this.list('Give it to…','Take time from shot '+(i+1)+'. These shots have space for it.',items,()=>this.give(),{grid:true})
+  }
+  quantity(i,j,limit){
+    const set=n=>this.review(this.book.propose({mode:'direct',cut:byHand(this.s,i,j,n),reason:'Move '+detail(this.s,{i,j,amount:n})}))
+    const rate=fps(this.m)
+    const sizes=[...new Set([1,Math.round(rate/2),Math.round(rate),Math.round(duration(this.s.cut[i])/4),limit])]
+    const title='Shot '+(i+1)+' → '+(j+1)
+    this.page('quantity',title,'How many frames should move? All other shots keep their source frames.',[
+      ...sizes.filter(x=>x>=1&&x<=limit).map(n=>row('give'+n,units(n,this.m),'Preview',()=>set(n))),
+      row('own','Exact amount','1 to '+limit+' frames',()=>this.duration(title,1,limit,set,()=>this.quantity(i,j,limit))),
+      back(()=>this.receiveTime(i))],{source:atShot(this.s,j),focus:j})
+  }
+  importTrade(moves,file,next=null,cancel=null){
+    const b=this.book
+    const before=b.past.at(-1)?.s
+    const old=file?null:before.cut.map(duration)
+    const donor=file?-1:this.s.cut.findIndex((v,i)=>duration(v)<old[i])
+    const receiver=file?-1:this.s.cut.findIndex((v,i)=>duration(v)>old[i])
+    const intro=file?'From a local lesson file. ':'You moved '+detail(this.s,{i:donor,j:receiver,amount:old[donor]-duration(this.s.cut[donor])})+'. '
+    this.page('demonstrate',file?'Open this lesson?':'Teach this change?',intro+plural(moves.length,'reading')+
+      '. Keep the possible rules in this tab.'+(b.exchange?' Replaces the previous move.':''),[
+      stop(cancel??(()=>this.trades())),row('keep','Keep possible rules','No footage or labels',()=>{
+        b.setExchange(moves)
+        if(next)next()
+        else this.trades('Move saved in this tab. Try another film or export the rules.')
+      }),
+      row('inspect','See the differences','How rules can disagree',()=>this.inspect(moves,()=>this.importTrade(moves,file,next,cancel),false))
+    ],{review:true})
+  }
+  reuse(){
+    const s=this.s,programs=this.book.exchange
+    const result=consequences(s,programs)
+    const {viable,reasons,unanimous}=result
+    const blocked=programs.length-viable.reduce((n,v)=>n+v.programs.length,0)
+    const again=()=>this.reuse()
+    const note=unanimous?'Every reading gives the same edit.':plural(viable.length,'possible edit')+' here. '+blocked+' of '+programs.length+
+      ' readings cannot run. Only an explicit choice can narrow the lesson.'
+    this.page('reuse','Use my move',note,[
+      viable.length>0&&row('choose',viable.length===1?'See the edit':'Choose by example',
+        viable.length===1?detail(s,viable[0]):'Show the difference',()=>this.narrow(viable,again)),
+      reasons.length>0&&row('blocked','What doesn’t fit?',plural(blocked,'reading'),()=>
+        this.list('Blocked readings','These rules stay in the lesson. No promise was removed.',reasons.map((v,i)=>
+          row('why'+i,v.why,plural(v.programs.length,'reading'),()=>this.inspect(v.programs,again,false))),again)),
+      row('manual','Something else','Choose any legal trade',()=>this.give()),
+      back(()=>this.trades())
+    ])
+  }
+  narrow(possible,exit){
+    const s=this.s,b=this.book
+    const again=()=>this.narrow(possible,exit)
+    if(possible.length===1){
+      const a=possible[0],cut=fitTrade(s,a.after)
+      const d=b.propose({mode:'direct',cut,reason:'Move '+detail(s,a),support:a.programs})
+      this.page('match','Is this your move?',detail(s,a)+'. '+a.programs.length+' of '+b.exchange.length+
+        ' readings agree. You can keep the lesson open.',[
+        row('preview','Review this cut','Use once or teach',()=>this.review(d)),
+        row('watch','Play it',time(s.spec.target,this.m),()=>this.play(d.after)),
+        row('inspect','See agreeing rules',plural(a.programs.length,'reading'),()=>this.inspect(a.programs,again,false)),
+        back(exit),row('manual','Something else','Choose any legal trade',()=>this.give())
+      ],{d,s:d.after,focus:a.j,source:atShot(d.after,a.j)})
+      return
+    }
+    const {key,groups}=distinguish(possible)
+    const items=groups.map(({value,items},k)=>{
+      const a=items[0],target=key==='amount'?units(value,this.m):names(s,value)
+      const example={...s,cut:fitTrade(s,a.after)}
+      return row('value'+k,target,plural(items.length,'edit'),()=>this.narrow(items,again),{
+        example,source:atShot(example,key==='amount'?a.j:value)})
+    })
+    const note=possible.length+' edits are still possible. Each choice shows one example. Back restores the alternatives.'
+    this.list(({i:'Which shot gives time?',j:'Which shot gets time?',amount:'How much moves?'})[key],note,items,exit,{grid:key!=='amount'})
+  }
+  explain(){
+    const b=this.book,lesson=b.exchange
+    this.page('explain','My move',plural(lesson.length,'possible rule')+'. Amounts round to the nearest frame. Equal lengths rank in timeline order. Positions include omitted shots.',[
+      row('terms','See or change meanings','Inspect each part',()=>this.inspect(lesson,()=>this.explain(),true)),
+      b.canWiden&&row('widen','Undo last lesson','Restore more readings',()=>{b.widen();this.explain()}),
+      row('export','Export move','Rules and ratios',()=>this.download('trade')),
+      row('forget','Forget the move','Clear all readings',()=>this.page('forget','Forget this move?',
+        'Erase the rules and lesson history in this tab. Your edits and exported files stay.',[
+          stop(()=>this.explain()),row('delete','Forget the move','This cannot be undone',()=>{
+            b.setExchange(null);this.trades('Move forgotten.')
+          })],{review:true})),
+      back(()=>this.trades())
+    ])
+  }
+  inspect(moves,exit,edit){
+    const b=this.book
+    const again=()=>this.inspect(moves,exit,edit)
+    const rows=property.map((label,i)=>{
+      const unique=new Map()
+      for(const m of moves){
+        const name=nameTerm(m[i])
+        if(!unique.has(name))unique.set(name,[])
+        unique.get(name).push(m)
+      }
+      return row('property'+i,label,plural(unique.size,'option'),()=>this.list(label,'Choose an interpretation to inspect it.',
+        [...unique].map(([k,subset],j)=>row('term'+j,k,plural(subset.length,'reading'),()=>this.inspect(subset,again,edit))),again))
+    })
+    this.page('inspect','Inspect a move',moves.length===1?meaning(moves[0]):
+      plural(moves.length,'reading')+'. Test a meaning for each part. One unit equals one frame here.',[
+        ...(moves.length>1?rows.filter((r,i)=>new Set(moves.map(m=>nameTerm(m[i]))).size>1):[]),
+        edit&&moves.length<b.exchange.length&&row('only','Keep only these','Review narrowing',()=>this.confirmNarrow(moves,null,again)),
+        back(exit)
+      ])
+  }
+  confirmNarrow(moves,d,exit){
+    const b=this.book
+    this.page('refine',d?'Keep edit and teach?':'Narrow my lesson?',
+      'Keep '+moves.length+' of '+b.exchange.length+' readings. Undo the lesson in Inspect my move. Edit history is separate.',[
+      stop(exit),row('accept',d?'Keep edit and teach':'Narrow lesson','Remember this meaning',()=>{
+        if(d){b.apply(d,true);this.home('Cut kept. '+plural(b.exchange.length,'reading')+' left.')}
+        else{b.narrow(moves);this.explain()}
+      })
+    ],{d,s:d?.after??this.s,review:true})
+  }
+}
+
+return {TradeMenu}
+})()
+
+OB["kite"]=(()=>{
+// Directed checkpoints reconstructed with ordinary production operations.
+// The setup is disclosed. The fork does not replay any of the demo's file
+// requests, initialize personal storage, or learn on behalf of a visitor.
+const {row,back}=OB["choice"]
+const {studioCut,secondCut,cardCut}=OB["reel"]
+const {atShot,CutBook}=OB["cutbook"]
+const {realize,duration,check}=OB["timing"]
+const {suggest,teach}=OB["phrasing"]
+const {readings}=OB["trades"]
+
+function setupKite(){
+  const b=new CutBook(studioCut())
+  const spec=b.example().spec
+  return {media:b.current.media,spec,cut:realize(spec,[72,32,64,24,96,48,144])}
+}
+function openingDraft(b){
+  const {spec}=b.current
+  return b.propose({spec:{...spec,rules:[...spec.rules,{kind:'span',i:0,lo:96,hi:96}]},reason:'One more second for the opening'})
+}
+function transferExample(cards=false){
+  const b=new CutBook(setupKite())
+  const approved=b.saveRange(openingDraft(b),2).after
+  const rhythm=teach(approved.spec.spans,approved.cut)
+  const s=cards?cardCut():secondCut()
+  s.spec.target=cards?360:288
+  s.cut=suggest(s.spec,rhythm)
+  return s
+}
+function takeOver(menu){
+  const b=menu.book,d=openingDraft(b)
+  const original=b.current
+  const watch=(s,name,tag)=>row(tag,name,'20 seconds',()=>menu.play(s))
+  const review=(draft,exit)=>{
+    const next=draft.after
+    const spared=duration(next.cut[2])===64
+    const focus=spared?4:2
+    const place=spared?'orbit':'the jellyfish'
+    const preview=()=>review(draft,exit)
+    menu.page('kite-preview',spared?'The jellyfish stays':'Borrow from the jellyfish?',
+      'The opening gets one second from '+place+'. Both the kite and the last six seconds stay on cue.',[
+        watch(next,'Watch this version','watch'),
+        !spared&&row('spare','Keep the jellyfish too','Take time from orbit',()=>review(b.saveRange(draft,2),preview)),
+        row('apply','Use this cut','Undo available',()=>{b.apply(draft);explain()}),
+        row('other','Choose another way','All editing controls',()=>menu.review(draft)),
+        back(exit)
+      ],{d:draft,s:next,source:atShot(next,focus),focus,review:true})
+  }
+  const explain=()=>{
+    const learned=readings(original,b.current)
+    menu.page('kite-learning','What should it learn?',
+      'You moved 24 frames. Did you mean one second, a fraction of the shot, or something else? Try the move on another film.',[
+        row('teach','Teach the change','Inspect possible rules',()=>menu.importTrade(learned,false,()=>{
+          menu.guided=true
+          nextProject(menu)
+        },explain)),
+        watch(b.current,'Watch my version','play'),
+        row('undo','Undo this edit','Go back to the first cut',()=>{b.back();takeOver(menu)}),
+        row('free','Keep editing','Open all controls',()=>menu.home())
+      ],{source:atShot(b.current,0)})
+  }
+  menu.page('kite','One more second',
+    'Take over a simulated 20-second edit. Give the opening a fourth second. Keep the kite at 13 seconds and the ending intact.',[
+      row('longer','Try the longer opening','Preview the cost',()=>review(d,()=>takeOver(menu))),
+      watch(original,'Play the first cut','old'),
+      row('free','Direct it myself','Open all controls',()=>menu.home())
+    ],{source:636,focus:5})
+}
+
+function nextProject(menu){
+  const b=menu.book
+  check(b.exchange,'Teach a move before carrying it to another project.')
+  const preview=cards=>{
+    const s=transferExample(cards),d=b.open(s,'Open a demonstration cut')
+    menu.page('kite-next',cards?'Try four message cards':'Try a five-shot film',
+      'This example already has a shorter running time. Open it to see the different ways your move could work. Your previous cut stays in history.',[
+        row('apply','Open and compare','Keep all readings',()=>{b.apply(d);menu.reuse()}),
+        row('play','Watch before changing',cards?'15 seconds':'12 seconds',()=>menu.play(d.after)),
+        back(()=>nextProject(menu))
+      ],{d,s:d.after,review:true})
+  }
+  menu.page('kite-next','Test your meaning',
+    'Choose a different project. You can use a move once, teach it a more specific meaning, or reject it entirely.',[
+      row('wing','A Question Takes Wing','5 shots',()=>preview(false)),
+      row('cards','Give me a moment','4 message cards',()=>preview(true)),
+      row('free','Keep editing','Open all controls',()=>menu.home())
+    ])
+}
+
+return {setupKite,openingDraft,transferExample,takeOver,nextProject}
+})()
+
 OB["scan-tree"]=(()=>{
 // Local unequal-cost menu optimizer. It chooses between TWO and THREE
 // contiguous duration ranges, and the order in which to scan those ranges.
@@ -4200,7 +4730,9 @@ return {exactCells,count,dialogue}
 })()
 
 OB["cut-menu"]=(()=>{
-const {ChoiceMenu,row,back}=OB["choice"]
+const {row,back}=OB["choice"]
+const {TradeMenu}=OB["trade-menu"]
+const {setupKite,takeOver,nextProject}=OB["kite"]
 const {CutBook,atShot,describeRule}=OB["cutbook"]
 const {check,sum,duration,lengths,hold,limits}=OB["timing"]
 const {time,units,fps,label,title,studioCut,secondCut,cardCut,parts,freshCut,sourceAt,splitSource}=OB["reel"]
@@ -4222,15 +4754,16 @@ const pick=(id,name,hint,action,source)=>row(id,name,hint,action,{source})
 const idList=(n,f)=>Array.from({length:n},(_,i)=>f(i))
 const clean=xs=>xs.filter(Boolean)
 
-class Director extends ChoiceMenu{
-  constructor({book=new CutBook(),prefs={},leave='',voice=false,encode=false,saveHere=false,hasSave=false}={}){
+class Director extends TradeMenu{
+  constructor({book=new CutBook(),prefs={},kite=false,leave='',voice=false,encode=false,saveHere=false,hasSave=false}={}){
     super(['play','download','open','pause','leave','store','clear'])
-    this.book=book
+    this.book=kite?new CutBook(setupKite()):book
     this.method='priced'
     this.prefs={...initial(),...prefs,boundary:0}
     this.leave=leave;this.voice=voice;this.encode=encode
     this.saveHere=saveHere;this.hasSave=hasSave
-    this.home()
+    if(kite)takeOver(this)
+    else this.home()
   }
   get s(){return this.book.current}
   get m(){return this.s.media}
@@ -4262,12 +4795,13 @@ class Director extends ChoiceMenu{
     const demo=this.full&&b.sea
     this.page('home',demo?'Keep the ending':dim(title(s),43),
       note||(demo?'Can you fit 34 seconds into 20? Keep the last six intact. Land the kite at 13 seconds.':
-        b.summary+' · '+s.spec.spans.length+' shots. Every edit opens in preview.'),
-      [demo&&row('example','Try the 20-second cut','Preview first',()=>this.review(b.example())),
+        b.summary+' · '+s.spec.spans.length+' '+more(s.spec.spans.length,'shot','shots')+'. Every edit opens in preview.'),
+      [this.guided&&b.exchange&&row('next-film','Try another project','Test the lesson',()=>nextProject(this)),
+       demo&&row('example','Try the 20-second cut','Preview first',()=>this.review(b.example())),
        row('play',this.full?'Play original':'Play my cut',time(s.spec.target,this.m),()=>this.play(s)),
        row('length','Running time','Fit a duration',()=>this.length()),
        row('shots','Edit a shot','Keep, trim or sync',()=>this.shots()),
-       row('direct','Direct the rhythm',b.lesson?'Use or change my rhythm':'Choose every length',()=>this.rhythm()),
+       row('direct','Direct the rhythm',b.lesson||b.exchange?'Use my lessons':'Teach or trade time',()=>this.rhythm()),
        row('rules','Promises & history',s.spec.rules.length+' promises',()=>this.history()),
        row('save','Export','Keep this cut',()=>this.export()),
        row('reels','Change film','Open or import',()=>this.reels())],
@@ -4432,10 +4966,12 @@ class Director extends ChoiceMenu{
     const source=rule&&rule.kind==='pin'?sourceAt(d.spec.spans,rule.i)+rule.frame:atShot(s,focus)
     this.page('review',change?'Open this version?':'Preview · '+length,d.reason+'. '+summary,[
       row('preview','Play preview',length,()=>this.play(s)),
-      row('apply',change?'Open version':'Use this cut','Undo available',()=>{
+      row('apply',change?'Open version':d.support?'Use once':'Use this cut',d.support?'Keep all readings':'Undo available',()=>{
         this.book.apply(d);this.home('Kept · '+d.reason+'. Export before closing.')
       }),
       cancel(()=>this.home('Preview closed. Your cut is unchanged.')),
+      d.support&&d.support.length<this.book.exchange.length&&row('refine','Keep cut & teach',d.support.length+' readings agree',()=>
+        this.confirmNarrow(d.support,d,()=>this.review(d))),
       !change&&row('compare','What moved?','Minimum '+r.minimum+' '+more(r.minimum,'edit','edits'),()=>this.changes(d)),
       !change&&row('promises','Check promises',d.spec.rules.length+' in this preview',()=>this.draftRules(d)),
       !change&&row('alternate','Compare rhythms',d.mode==='pace'?'Pace protected':d.mode==='repair'?'Fewest edits':
@@ -4523,6 +5059,7 @@ rhythm(){
       row('method','Question style',this.method==='priced'?'Balance waiting and presses':this.method==='binary'?'Two choices':'Equal ranges',()=>this.methods()),
       row('teach','Learn this cut','Review the pattern',()=>this.lesson(teach(this.s.spec.spans,this.s.cut),'Learn this rhythm?')),
       lesson&&row('manage','My rhythm','Inspect, edit or forget',()=>this.manage()),
+      row('trade','Move time',this.book.exchange?'Use my move':'Teach a change',()=>this.trades()),
       row('load','Open rhythm file','Preview before using',()=>this.import('lesson')),
       back(()=>this.home())
     ])
@@ -4628,10 +5165,17 @@ rhythm(){
       row('sea','When the Sea Looked Up','34 s · 7 shots',()=>this.open(studioCut(),'Open the original')),
       row('wing','A Question Takes Wing','22 s · 5 shots',()=>this.open(secondCut(),'Try another film')),
       row('cards','Give me a moment','24 s · 4 message cards',()=>this.open(cardCut(),'Try a message')),
+      row('kite','Keep the kite','Try a guided edit',()=>this.openKite()),
       row('import','Open an edit','Studio or Recut file',()=>this.import('project')),
       row('video','Use local footage','MP4 or MOV',()=>this.import('video')),
       this.saveHere&&this.hasSave&&row('saved','Saved on this device','Review before opening',()=>this.import('saved')),
       back(()=>this.home())])
+  }
+  openKite(){
+    const d=this.book.open(setupKite(),'Take over a cut')
+    this.page('kite-open','Take over a simulated edit?','Try changing an earlier shot. Your current edit stays in history.',[
+      cancel(()=>this.reels()),row('take','Take over','Use the first cut',()=>{this.book.apply(d);takeOver(this)})
+    ],{s:d.after,d,focus:5,source:636,review:true})
   }
   import(type){
     this.incoming=null
@@ -4640,6 +5184,7 @@ rhythm(){
       this.incoming=null
       if(!ok||!data)return
       if(type==='lesson')return this.lesson(data,'Use this rhythm?')
+      if(type==='trade')return this.importTrade(data,true)
       if(type==='video')return this.divide(data.s,data.file)
       if(type==='subtitles')return this.subtitles(data)
       this.open(data.s,'Review the incoming edit',data.file)
@@ -4682,12 +5227,12 @@ rhythm(){
     ])
   }
   download(type,text){
-    const labels={player:'Save player',webm:'Render movie',edit:'Save editable cut',otio:'Export timeline',assembly:'Export assembly',rhythm:'Export rhythm',captions:'Export captions'}
+    const labels={trade:'Export move',player:'Save player',webm:'Render movie',edit:'Save editable cut',otio:'Export timeline',assembly:'Export assembly',rhythm:'Export rhythm',captions:'Export captions'}
     const note=(type==='edit'||type==='player')&&this.m.type==='studio'?'Includes the entire Studio source, even omitted images and words.':
       type==='webm'?'This makes a silent 24 fps WebM of the approved frames. Press once while rendering to cancel.':
         'This asks your browser to save one file. Nothing is sent to a service.'
     this.page('download',labels[type]+'?',note,[
-      cancel(()=>type==='rhythm'?this.manage():this.export()),
+      cancel(()=>type==='rhythm'?this.manage():type==='trade'?this.explain():this.export()),
       row('confirm',labels[type],'Save a local file',()=>this.emit({kind:'download',type,text},ok=>
         this.home(ok?'Download requested. Check the file before closing.':'No download requested.')))
     ],{review:true})
@@ -5168,6 +5713,7 @@ return {readCues,retime}
 
 OB["delivery"]=(()=>{
 const {check}=OB["timing"]
+const {importMoves,exportMoves}=OB["exchange"]
 const {position,saveSession,readSession,otio,manifest,studioCut,localCut}=OB["reel"]
 const {parseImport}=OB["book"]
 const {inspect}=OB["movie"]
@@ -5215,6 +5761,7 @@ function decode(type,raw,s){
       return {s:studioCut(project)}
     }
     case 'lesson':return loadLesson(raw)
+    case 'trade':return importMoves(raw)
     case 'subtitles':return retime(raw,s)
     default:throw Error('Choose a local edit, caption file or rhythm.')
   }
@@ -5296,6 +5843,7 @@ async function deliver(effect,book,assets,progress,signal){
     case 'otio':return json('my-cut.otio',JSON.stringify(otio(s),null,2)+'\n')
     case 'assembly':return json('my-cut.assembly.json',JSON.stringify(manifest(s),null,2)+'\n')
     case 'edit':return json('my-cut.onecut.json',saveSession(s))
+    case 'trade':return json('my-move.exchange.json',exportMoves(book.exchange))
     case 'rhythm':return json('my-rhythm.json',saveLesson(book.lesson))
     case 'captions':return {name:'my-cut.vtt',blob:new Blob([effect.text],{type:'text/vtt'})}
     case 'player':return {name:'my-cut.html',blob:new Blob([moviePage(s,assets.engine,assets.face,assets.licenses)],{type:'text/html'})}
@@ -5368,10 +5916,11 @@ function mountCut(root=document,options={}){
   const nested=root!==document,workspace=typeof globalThis.oneButtonSwitchApps==='function'
   const exit=options.leave??(workspace?()=>globalThis.oneButtonSwitchApps():null)
   let saved=null
-  if(!nested&&!workspace&&navigator.locks)try{saved=vault(window.localStorage,navigator.locks)}catch{}
-  const book=options.book??new CutBook()
-  const director=new Director({book,prefs:options.prefs,leave:exit?nested?'Back to Studio':'Switch apps':'',
+  const kite=!nested&&!workspace&&new URLSearchParams(globalThis.location?.search??'').has('kite')
+  if(!nested&&!workspace&&!kite&&navigator.locks)try{saved=vault(window.localStorage,navigator.locks)}catch{}
+  const director=new Director({kite,book:options.book,prefs:options.prefs,leave:exit?nested?'Back to Studio':'Switch apps':'',
     encode:!!(globalThis.VideoEncoder&&globalThis.VideoFrame),voice:!!narration(),saveHere:!!saved,hasSave:saved?.exists})
+  const book=director.book
   if(options.incoming)director.open(options.incoming,'Current Studio project')
   const scan=new SwitchScan(director.prefs)
   const lifetime=new AbortController()

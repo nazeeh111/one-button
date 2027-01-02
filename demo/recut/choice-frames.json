@@ -1,0 +1,243 @@
+[
+  {
+    "t": 12950,
+    "menu": "Length of shot 1",
+    "choice": "part1",
+    "shown": [
+      {
+        "id": "part0",
+        "title": "38 – 121 f"
+      },
+      {
+        "id": "part1",
+        "title": "1 – 37 f"
+      },
+      {
+        "id": "part2",
+        "title": "122 – 144 f"
+      }
+    ]
+  },
+  {
+    "t": 18800,
+    "menu": "Length of shot 1",
+    "choice": "undo",
+    "shown": [
+      {
+        "id": "part0",
+        "title": "18 – 37 f"
+      },
+      {
+        "id": "part1",
+        "title": "1 – 12 f"
+      },
+      {
+        "id": "part2",
+        "title": "13 – 17 f"
+      },
+      {
+        "id": "undo",
+        "title": "One answer back"
+      }
+    ]
+  },
+  {
+    "t": 19200,
+    "menu": "Length of shot 1",
+    "choice": "part0",
+    "shown": [
+      {
+        "id": "part0",
+        "title": "38 – 121 f"
+      },
+      {
+        "id": "part1",
+        "title": "1 – 37 f"
+      },
+      {
+        "id": "part2",
+        "title": "122 – 144 f"
+      }
+    ]
+  },
+  {
+    "t": 19600,
+    "menu": "Length of shot 1",
+    "choice": "part0",
+    "shown": [
+      {
+        "id": "part0",
+        "title": "38 – 88 f"
+      },
+      {
+        "id": "part1",
+        "title": "89 – 108 f"
+      },
+      {
+        "id": "part2",
+        "title": "109 – 121 f"
+      },
+      {
+        "id": "undo",
+        "title": "One answer back"
+      }
+    ]
+  },
+  {
+    "t": 20000,
+    "menu": "Length of shot 1",
+    "choice": "part0",
+    "shown": [
+      {
+        "id": "part0",
+        "title": "58 – 88 f"
+      },
+      {
+        "id": "part1",
+        "title": "46 – 57 f"
+      },
+      {
+        "id": "part2",
+        "title": "38 – 45 f"
+      },
+      {
+        "id": "undo",
+        "title": "One answer back"
+      }
+    ]
+  },
+  {
+    "t": 20400,
+    "menu": "Length of shot 1",
+    "choice": "part0",
+    "shown": [
+      {
+        "id": "part0",
+        "title": "58 – 75 f"
+      },
+      {
+        "id": "part1",
+        "title": "76 – 83 f"
+      },
+      {
+        "id": "part2",
+        "title": "84 – 88 f"
+      },
+      {
+        "id": "undo",
+        "title": "One answer back"
+      }
+    ]
+  },
+  {
+    "t": 20800,
+    "menu": "Length of shot 1",
+    "choice": "part0",
+    "shown": [
+      {
+        "id": "part0",
+        "title": "64 – 75 f"
+      },
+      {
+        "id": "part1",
+        "title": "60 – 63 f"
+      },
+      {
+        "id": "part2",
+        "title": "58 – 59 f"
+      },
+      {
+        "id": "undo",
+        "title": "One answer back"
+      }
+    ]
+  },
+  {
+    "t": 21200,
+    "menu": "Length of shot 1",
+    "choice": "part0",
+    "shown": [
+      {
+        "id": "part0",
+        "title": "66 – 73 f"
+      },
+      {
+        "id": "part1",
+        "title": "64 – 65 f"
+      },
+      {
+        "id": "part2",
+        "title": "74 – 75 f"
+      },
+      {
+        "id": "undo",
+        "title": "One answer back"
+      }
+    ]
+  },
+  {
+    "t": 21600,
+    "menu": "Length of shot 1",
+    "choice": "part0",
+    "shown": [
+      {
+        "id": "part0",
+        "title": "69 – 73 f"
+      },
+      {
+        "id": "part1",
+        "title": "66 – 67 f"
+      },
+      {
+        "id": "part2",
+        "title": "2.833 s · 68 f"
+      },
+      {
+        "id": "undo",
+        "title": "One answer back"
+      }
+    ]
+  },
+  {
+    "t": 24250,
+    "menu": "Length of shot 1",
+    "choice": "part1",
+    "shown": [
+      {
+        "id": "part0",
+        "title": "69 – 70 f"
+      },
+      {
+        "id": "part1",
+        "title": "71 – 72 f"
+      },
+      {
+        "id": "part2",
+        "title": "3.042 s · 73 f"
+      },
+      {
+        "id": "undo",
+        "title": "One answer back"
+      }
+    ]
+  },
+  {
+    "t": 26900,
+    "menu": "Length of shot 1",
+    "choice": "part1",
+    "shown": [
+      {
+        "id": "part0",
+        "title": "2.958 s · 71 f"
+      },
+      {
+        "id": "part1",
+        "title": "3 s · 72 f"
+      },
+      {
+        "id": "undo",
+        "title": "One answer back"
+      }
+    ]
+  }
+]

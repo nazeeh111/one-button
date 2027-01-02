@@ -1,0 +1,668 @@
+{
+  "format": "OneButton/Recut-performance-1",
+  "input": "Simulated Space edges. No participant.",
+  "timing": "50 ms display ticks, target 400 ms after highlight. No playback or file delay charged.",
+  "intent": [
+    72,
+    32,
+    64,
+    24,
+    96,
+    48,
+    144
+  ],
+  "events": [
+    {
+      "name": "Keep six seconds at the end and pin the kite",
+      "presses": 3,
+      "ms": 4050
+    },
+    {
+      "name": "Withdraw an intentional wrong answer",
+      "presses": 7,
+      "ms": 18800
+    },
+    {
+      "name": "Direct a private timing",
+      "presses": 42,
+      "ms": 54600
+    },
+    {
+      "name": "Lengthen the opening by one second",
+      "presses": 52,
+      "ms": 98000
+    },
+    {
+      "name": "Keep the jellyfish too",
+      "presses": 56,
+      "ms": 117400
+    },
+    {
+      "name": "Export the revised cut",
+      "presses": 67,
+      "ms": 167850
+    },
+    {
+      "name": "Learn the approved rhythm",
+      "presses": 71,
+      "ms": 181600
+    },
+    {
+      "name": "Transfer to the question mark",
+      "presses": 89,
+      "ms": 255350
+    },
+    {
+      "name": "Transfer to message cards",
+      "presses": 111,
+      "ms": 344400
+    },
+    {
+      "name": "Forget the lesson",
+      "presses": 120,
+      "ms": 386400
+    }
+  ],
+  "presses": [
+    {
+      "t": 400,
+      "menu": "Keep the ending",
+      "choice": "start"
+    },
+    {
+      "t": 800,
+      "menu": "Keep the ending",
+      "choice": "example"
+    },
+    {
+      "t": 4050,
+      "menu": "Preview · 20 s",
+      "choice": "apply"
+    },
+    {
+      "t": 9900,
+      "menu": "When the Sea Looked Up",
+      "choice": "direct"
+    },
+    {
+      "t": 10300,
+      "menu": "Direct the rhythm",
+      "choice": "ask"
+    },
+    {
+      "t": 12950,
+      "menu": "Length of shot 1",
+      "choice": "part1"
+    },
+    {
+      "t": 18800,
+      "menu": "Length of shot 1",
+      "choice": "undo"
+    },
+    {
+      "t": 19200,
+      "menu": "Length of shot 1",
+      "choice": "part0"
+    },
+    {
+      "t": 19600,
+      "menu": "Length of shot 1",
+      "choice": "part0"
+    },
+    {
+      "t": 20000,
+      "menu": "Length of shot 1",
+      "choice": "part0"
+    },
+    {
+      "t": 20400,
+      "menu": "Length of shot 1",
+      "choice": "part0"
+    },
+    {
+      "t": 20800,
+      "menu": "Length of shot 1",
+      "choice": "part0"
+    },
+    {
+      "t": 21200,
+      "menu": "Length of shot 1",
+      "choice": "part0"
+    },
+    {
+      "t": 21600,
+      "menu": "Length of shot 1",
+      "choice": "part0"
+    },
+    {
+      "t": 24250,
+      "menu": "Length of shot 1",
+      "choice": "part1"
+    },
+    {
+      "t": 26900,
+      "menu": "Length of shot 1",
+      "choice": "part1"
+    },
+    {
+      "t": 27300,
+      "menu": "Length of shot 2",
+      "choice": "part0"
+    },
+    {
+      "t": 29950,
+      "menu": "Length of shot 2",
+      "choice": "part1"
+    },
+    {
+      "t": 30350,
+      "menu": "Length of shot 2",
+      "choice": "part0"
+    },
+    {
+      "t": 30750,
+      "menu": "Length of shot 2",
+      "choice": "part0"
+    },
+    {
+      "t": 31150,
+      "menu": "Length of shot 2",
+      "choice": "part0"
+    },
+    {
+      "t": 31550,
+      "menu": "Length of shot 2",
+      "choice": "part0"
+    },
+    {
+      "t": 31950,
+      "menu": "Length of shot 3",
+      "choice": "part0"
+    },
+    {
+      "t": 32350,
+      "menu": "Length of shot 3",
+      "choice": "part0"
+    },
+    {
+      "t": 36600,
+      "menu": "Length of shot 3",
+      "choice": "part2"
+    },
+    {
+      "t": 37000,
+      "menu": "Length of shot 3",
+      "choice": "part0"
+    },
+    {
+      "t": 41250,
+      "menu": "Length of shot 3",
+      "choice": "part2"
+    },
+    {
+      "t": 43900,
+      "menu": "Length of shot 4",
+      "choice": "part1"
+    },
+    {
+      "t": 44300,
+      "menu": "Length of shot 4",
+      "choice": "part0"
+    },
+    {
+      "t": 44700,
+      "menu": "Length of shot 4",
+      "choice": "part0"
+    },
+    {
+      "t": 45100,
+      "menu": "Length of shot 4",
+      "choice": "part0"
+    },
+    {
+      "t": 45500,
+      "menu": "Length of shot 4",
+      "choice": "part0"
+    },
+    {
+      "t": 45900,
+      "menu": "Length of shot 4",
+      "choice": "part0"
+    },
+    {
+      "t": 46300,
+      "menu": "Length of shot 4",
+      "choice": "part0"
+    },
+    {
+      "t": 46700,
+      "menu": "Length of shot 5",
+      "choice": "part0"
+    },
+    {
+      "t": 49350,
+      "menu": "Length of shot 5",
+      "choice": "part1"
+    },
+    {
+      "t": 49750,
+      "menu": "Length of shot 5",
+      "choice": "part0"
+    },
+    {
+      "t": 50150,
+      "menu": "Length of shot 5",
+      "choice": "part0"
+    },
+    {
+      "t": 50550,
+      "menu": "Length of shot 5",
+      "choice": "part0"
+    },
+    {
+      "t": 50950,
+      "menu": "Length of shot 5",
+      "choice": "part0"
+    },
+    {
+      "t": 51350,
+      "menu": "One timing left",
+      "choice": "inspect"
+    },
+    {
+      "t": 54600,
+      "menu": "Preview · 20 s",
+      "choice": "apply"
+    },
+    {
+      "t": 63650,
+      "menu": "When the Sea Looked Up",
+      "choice": "save"
+    },
+    {
+      "t": 66300,
+      "menu": "Export this cut",
+      "choice": "edit"
+    },
+    {
+      "t": 69550,
+      "menu": "Save editable cut?",
+      "choice": "confirm"
+    },
+    {
+      "t": 69950,
+      "menu": "When the Sea Looked Up",
+      "choice": "start"
+    },
+    {
+      "t": 74200,
+      "menu": "When the Sea Looked Up",
+      "choice": "shots"
+    },
+    {
+      "t": 74600,
+      "menu": "Edit a shot",
+      "choice": "shot0"
+    },
+    {
+      "t": 77250,
+      "menu": "1 · Sky whale",
+      "choice": "duration"
+    },
+    {
+      "t": 83100,
+      "menu": "Length of shot 1",
+      "choice": "n73"
+    },
+    {
+      "t": 92150,
+      "menu": "Length of shot 1",
+      "choice": "n93"
+    },
+    {
+      "t": 98000,
+      "menu": "Length of shot 1",
+      "choice": "n96"
+    },
+    {
+      "t": 105650,
+      "menu": "Preview · 20 s",
+      "choice": "compare"
+    },
+    {
+      "t": 109900,
+      "menu": "What moved?",
+      "choice": "delta2"
+    },
+    {
+      "t": 114150,
+      "menu": "3 · Moon jelly",
+      "choice": "spare"
+    },
+    {
+      "t": 117400,
+      "menu": "Preview · 20 s",
+      "choice": "apply"
+    },
+    {
+      "t": 126450,
+      "menu": "When the Sea Looked Up",
+      "choice": "save"
+    },
+    {
+      "t": 129100,
+      "menu": "Export this cut",
+      "choice": "edit"
+    },
+    {
+      "t": 132350,
+      "menu": "Save editable cut?",
+      "choice": "confirm"
+    },
+    {
+      "t": 132750,
+      "menu": "When the Sea Looked Up",
+      "choice": "start"
+    },
+    {
+      "t": 141800,
+      "menu": "When the Sea Looked Up",
+      "choice": "save"
+    },
+    {
+      "t": 147650,
+      "menu": "Export this cut",
+      "choice": "assembly"
+    },
+    {
+      "t": 150900,
+      "menu": "Export assembly?",
+      "choice": "confirm"
+    },
+    {
+      "t": 151300,
+      "menu": "When the Sea Looked Up",
+      "choice": "start"
+    },
+    {
+      "t": 160350,
+      "menu": "When the Sea Looked Up",
+      "choice": "save"
+    },
+    {
+      "t": 164600,
+      "menu": "Export this cut",
+      "choice": "otio"
+    },
+    {
+      "t": 167850,
+      "menu": "Export timeline?",
+      "choice": "confirm"
+    },
+    {
+      "t": 168250,
+      "menu": "When the Sea Looked Up",
+      "choice": "start"
+    },
+    {
+      "t": 174100,
+      "menu": "When the Sea Looked Up",
+      "choice": "direct"
+    },
+    {
+      "t": 178350,
+      "menu": "Direct the rhythm",
+      "choice": "teach"
+    },
+    {
+      "t": 181600,
+      "menu": "Learn this rhythm?",
+      "choice": "learn"
+    },
+    {
+      "t": 189050,
+      "menu": "Direct the rhythm",
+      "choice": "manage"
+    },
+    {
+      "t": 191700,
+      "menu": "My rhythm",
+      "choice": "file"
+    },
+    {
+      "t": 194950,
+      "menu": "Export rhythm?",
+      "choice": "confirm"
+    },
+    {
+      "t": 195350,
+      "menu": "When the Sea Looked Up",
+      "choice": "start"
+    },
+    {
+      "t": 206000,
+      "menu": "When the Sea Looked Up",
+      "choice": "reels"
+    },
+    {
+      "t": 208650,
+      "menu": "Change film",
+      "choice": "wing"
+    },
+    {
+      "t": 211900,
+      "menu": "Open this version?",
+      "choice": "apply"
+    },
+    {
+      "t": 214550,
+      "menu": "A Question Takes Wing",
+      "choice": "length"
+    },
+    {
+      "t": 223600,
+      "menu": "Running time",
+      "choice": "exact"
+    },
+    {
+      "t": 229450,
+      "menu": "Running time",
+      "choice": "n265"
+    },
+    {
+      "t": 232100,
+      "menu": "Running time",
+      "choice": "n279"
+    },
+    {
+      "t": 237950,
+      "menu": "Running time",
+      "choice": "n286"
+    },
+    {
+      "t": 242200,
+      "menu": "Running time",
+      "choice": "n288"
+    },
+    {
+      "t": 245450,
+      "menu": "Preview · 12 s",
+      "choice": "apply"
+    },
+    {
+      "t": 251300,
+      "menu": "A Question Takes Wing",
+      "choice": "direct"
+    },
+    {
+      "t": 251700,
+      "menu": "Direct the rhythm",
+      "choice": "use"
+    },
+    {
+      "t": 252100,
+      "menu": "Use my rhythm",
+      "choice": "stretch"
+    },
+    {
+      "t": 255350,
+      "menu": "Preview · 12 s",
+      "choice": "apply"
+    },
+    {
+      "t": 264400,
+      "menu": "A Question Takes Wing",
+      "choice": "save"
+    },
+    {
+      "t": 267050,
+      "menu": "Export this cut",
+      "choice": "edit"
+    },
+    {
+      "t": 270300,
+      "menu": "Save editable cut?",
+      "choice": "confirm"
+    },
+    {
+      "t": 270700,
+      "menu": "A Question Takes Wing",
+      "choice": "start"
+    },
+    {
+      "t": 279750,
+      "menu": "A Question Takes Wing",
+      "choice": "save"
+    },
+    {
+      "t": 285600,
+      "menu": "Export this cut",
+      "choice": "assembly"
+    },
+    {
+      "t": 288850,
+      "menu": "Export assembly?",
+      "choice": "confirm"
+    },
+    {
+      "t": 289250,
+      "menu": "A Question Takes Wing",
+      "choice": "start"
+    },
+    {
+      "t": 298300,
+      "menu": "A Question Takes Wing",
+      "choice": "save"
+    },
+    {
+      "t": 302550,
+      "menu": "Export this cut",
+      "choice": "otio"
+    },
+    {
+      "t": 305800,
+      "menu": "Export timeline?",
+      "choice": "confirm"
+    },
+    {
+      "t": 306200,
+      "menu": "A Question Takes Wing",
+      "choice": "start"
+    },
+    {
+      "t": 316850,
+      "menu": "A Question Takes Wing",
+      "choice": "reels"
+    },
+    {
+      "t": 321100,
+      "menu": "Change film",
+      "choice": "cards"
+    },
+    {
+      "t": 324350,
+      "menu": "Open this version?",
+      "choice": "apply"
+    },
+    {
+      "t": 327000,
+      "menu": "Give me a moment",
+      "choice": "length"
+    },
+    {
+      "t": 331250,
+      "menu": "Running time",
+      "choice": "time360"
+    },
+    {
+      "t": 334500,
+      "menu": "Preview · 15 s",
+      "choice": "apply"
+    },
+    {
+      "t": 340350,
+      "menu": "Give me a moment",
+      "choice": "direct"
+    },
+    {
+      "t": 340750,
+      "menu": "Direct the rhythm",
+      "choice": "use"
+    },
+    {
+      "t": 341150,
+      "menu": "Use my rhythm",
+      "choice": "stretch"
+    },
+    {
+      "t": 344400,
+      "menu": "Preview · 15 s",
+      "choice": "apply"
+    },
+    {
+      "t": 353450,
+      "menu": "Give me a moment",
+      "choice": "save"
+    },
+    {
+      "t": 356100,
+      "menu": "Export this cut",
+      "choice": "edit"
+    },
+    {
+      "t": 359350,
+      "menu": "Save editable cut?",
+      "choice": "confirm"
+    },
+    {
+      "t": 359750,
+      "menu": "Give me a moment",
+      "choice": "start"
+    },
+    {
+      "t": 365600,
+      "menu": "Give me a moment",
+      "choice": "direct"
+    },
+    {
+      "t": 373050,
+      "menu": "Direct the rhythm",
+      "choice": "manage"
+    },
+    {
+      "t": 377300,
+      "menu": "My rhythm",
+      "choice": "forget"
+    },
+    {
+      "t": 380550,
+      "menu": "Forget my rhythm?",
+      "choice": "clear"
+    },
+    {
+      "t": 386400,
+      "menu": "Give me a moment",
+      "choice": "direct"
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "format": "OneButton/assembly-1",
+  "frames": 816,
+  "rate": "24",
+  "output": 480,
+  "audio": false,
+  "clips": [
+    {
+      "start": 24,
+      "end": 120,
+      "at": 0
+    },
+    {
+      "start": 176,
+      "end": 208,
+      "at": 96
+    },
+    {
+      "start": 256,
+      "end": 320,
+      "at": 128
+    },
+    {
+      "start": 384,
+      "end": 408,
+      "at": 192
+    },
+    {
+      "start": 480,
+      "end": 552,
+      "at": 216
+    },
+    {
+      "start": 612,
+      "end": 660,
+      "at": 288
+    },
+    {
+      "start": 672,
+      "end": 816,
+      "at": 336
+    }
+  ]
+}

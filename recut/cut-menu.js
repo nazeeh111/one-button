@@ -1,4 +1,6 @@
-import {ChoiceMenu,row,back} from '../protocol/choice.js'
+import {row,back} from '../protocol/choice.js'
+import {TradeMenu} from './trade-menu.js'
+import {setupKite,takeOver,nextProject} from './kite.js'
 import {CutBook,atShot,describeRule} from './cutbook.js'
 import {check,sum,duration,lengths,hold,limits} from './timing.js'
 import {time,units,fps,label,title,studioCut,secondCut,cardCut,parts,freshCut,sourceAt,splitSource} from './reel.js'
@@ -20,15 +22,16 @@ const pick=(id,name,hint,action,source)=>row(id,name,hint,action,{source})
 const idList=(n,f)=>Array.from({length:n},(_,i)=>f(i))
 const clean=xs=>xs.filter(Boolean)
 
-export class Director extends ChoiceMenu{
-  constructor({book=new CutBook(),prefs={},leave='',voice=false,encode=false,saveHere=false,hasSave=false}={}){
+export class Director extends TradeMenu{
+  constructor({book=new CutBook(),prefs={},kite=false,leave='',voice=false,encode=false,saveHere=false,hasSave=false}={}){
     super(['play','download','open','pause','leave','store','clear'])
-    this.book=book
+    this.book=kite?new CutBook(setupKite()):book
     this.method='priced'
     this.prefs={...initial(),...prefs,boundary:0}
     this.leave=leave;this.voice=voice;this.encode=encode
     this.saveHere=saveHere;this.hasSave=hasSave
-    this.home()
+    if(kite)takeOver(this)
+    else this.home()
   }
   get s(){return this.book.current}
   get m(){return this.s.media}
@@ -60,12 +63,13 @@ export class Director extends ChoiceMenu{
     const demo=this.full&&b.sea
     this.page('home',demo?'Keep the ending':dim(title(s),43),
       note||(demo?'Can you fit 34 seconds into 20? Keep the last six intact. Land the kite at 13 seconds.':
-        b.summary+' · '+s.spec.spans.length+' shots. Every edit opens in preview.'),
-      [demo&&row('example','Try the 20-second cut','Preview first',()=>this.review(b.example())),
+        b.summary+' · '+s.spec.spans.length+' '+more(s.spec.spans.length,'shot','shots')+'. Every edit opens in preview.'),
+      [this.guided&&b.exchange&&row('next-film','Try another project','Test the lesson',()=>nextProject(this)),
+       demo&&row('example','Try the 20-second cut','Preview first',()=>this.review(b.example())),
        row('play',this.full?'Play original':'Play my cut',time(s.spec.target,this.m),()=>this.play(s)),
        row('length','Running time','Fit a duration',()=>this.length()),
        row('shots','Edit a shot','Keep, trim or sync',()=>this.shots()),
-       row('direct','Direct the rhythm',b.lesson?'Use or change my rhythm':'Choose every length',()=>this.rhythm()),
+       row('direct','Direct the rhythm',b.lesson||b.exchange?'Use my lessons':'Teach or trade time',()=>this.rhythm()),
        row('rules','Promises & history',s.spec.rules.length+' promises',()=>this.history()),
        row('save','Export','Keep this cut',()=>this.export()),
        row('reels','Change film','Open or import',()=>this.reels())],
@@ -230,10 +234,12 @@ export class Director extends ChoiceMenu{
     const source=rule&&rule.kind==='pin'?sourceAt(d.spec.spans,rule.i)+rule.frame:atShot(s,focus)
     this.page('review',change?'Open this version?':'Preview · '+length,d.reason+'. '+summary,[
       row('preview','Play preview',length,()=>this.play(s)),
-      row('apply',change?'Open version':'Use this cut','Undo available',()=>{
+      row('apply',change?'Open version':d.support?'Use once':'Use this cut',d.support?'Keep all readings':'Undo available',()=>{
         this.book.apply(d);this.home('Kept · '+d.reason+'. Export before closing.')
       }),
       cancel(()=>this.home('Preview closed. Your cut is unchanged.')),
+      d.support&&d.support.length<this.book.exchange.length&&row('refine','Keep cut & teach',d.support.length+' readings agree',()=>
+        this.confirmNarrow(d.support,d,()=>this.review(d))),
       !change&&row('compare','What moved?','Minimum '+r.minimum+' '+more(r.minimum,'edit','edits'),()=>this.changes(d)),
       !change&&row('promises','Check promises',d.spec.rules.length+' in this preview',()=>this.draftRules(d)),
       !change&&row('alternate','Compare rhythms',d.mode==='pace'?'Pace protected':d.mode==='repair'?'Fewest edits':
@@ -321,6 +327,7 @@ rhythm(){
       row('method','Question style',this.method==='priced'?'Balance waiting and presses':this.method==='binary'?'Two choices':'Equal ranges',()=>this.methods()),
       row('teach','Learn this cut','Review the pattern',()=>this.lesson(teach(this.s.spec.spans,this.s.cut),'Learn this rhythm?')),
       lesson&&row('manage','My rhythm','Inspect, edit or forget',()=>this.manage()),
+      row('trade','Move time',this.book.exchange?'Use my move':'Teach a change',()=>this.trades()),
       row('load','Open rhythm file','Preview before using',()=>this.import('lesson')),
       back(()=>this.home())
     ])
@@ -426,10 +433,17 @@ rhythm(){
       row('sea','When the Sea Looked Up','34 s · 7 shots',()=>this.open(studioCut(),'Open the original')),
       row('wing','A Question Takes Wing','22 s · 5 shots',()=>this.open(secondCut(),'Try another film')),
       row('cards','Give me a moment','24 s · 4 message cards',()=>this.open(cardCut(),'Try a message')),
+      row('kite','Keep the kite','Try a guided edit',()=>this.openKite()),
       row('import','Open an edit','Studio or Recut file',()=>this.import('project')),
       row('video','Use local footage','MP4 or MOV',()=>this.import('video')),
       this.saveHere&&this.hasSave&&row('saved','Saved on this device','Review before opening',()=>this.import('saved')),
       back(()=>this.home())])
+  }
+  openKite(){
+    const d=this.book.open(setupKite(),'Take over a cut')
+    this.page('kite-open','Take over a simulated edit?','Try changing an earlier shot. Your current edit stays in history.',[
+      cancel(()=>this.reels()),row('take','Take over','Use the first cut',()=>{this.book.apply(d);takeOver(this)})
+    ],{s:d.after,d,focus:5,source:636,review:true})
   }
   import(type){
     this.incoming=null
@@ -438,6 +452,7 @@ rhythm(){
       this.incoming=null
       if(!ok||!data)return
       if(type==='lesson')return this.lesson(data,'Use this rhythm?')
+      if(type==='trade')return this.importTrade(data,true)
       if(type==='video')return this.divide(data.s,data.file)
       if(type==='subtitles')return this.subtitles(data)
       this.open(data.s,'Review the incoming edit',data.file)
@@ -480,12 +495,12 @@ rhythm(){
     ])
   }
   download(type,text){
-    const labels={player:'Save player',webm:'Render movie',edit:'Save editable cut',otio:'Export timeline',assembly:'Export assembly',rhythm:'Export rhythm',captions:'Export captions'}
+    const labels={trade:'Export move',player:'Save player',webm:'Render movie',edit:'Save editable cut',otio:'Export timeline',assembly:'Export assembly',rhythm:'Export rhythm',captions:'Export captions'}
     const note=(type==='edit'||type==='player')&&this.m.type==='studio'?'Includes the entire Studio source, even omitted images and words.':
       type==='webm'?'This makes a silent 24 fps WebM of the approved frames. Press once while rendering to cancel.':
         'This asks your browser to save one file. Nothing is sent to a service.'
     this.page('download',labels[type]+'?',note,[
-      cancel(()=>type==='rhythm'?this.manage():this.export()),
+      cancel(()=>type==='rhythm'?this.manage():type==='trade'?this.explain():this.export()),
       row('confirm',labels[type],'Save a local file',()=>this.emit({kind:'download',type,text},ok=>
         this.home(ok?'Download requested. Check the file before closing.':'No download requested.')))
     ],{review:true})
