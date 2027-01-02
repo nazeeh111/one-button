@@ -2,7 +2,7 @@ import './evidence.js'
 import './score.js'
 import { Script } from 'node:vm'
 import { readFileSync as read, writeFileSync as write, mkdirSync, copyFileSync } from 'node:fs'
-import { basename, dirname, resolve } from 'node:path'
+import { basename, dirname, resolve, relative, sep } from 'node:path'
 import { createHash } from 'node:crypto'
 import { intro } from '../src/domain.js'
 import { lineFilm } from '../src/line.js'
@@ -16,16 +16,27 @@ import {printArt} from '../desktop/Night/prints.js'
 // A tiny deterministic packer for this project's named-import-only modules.
 // No npm install, network calls or dynamic evaluation are needed to use the studio.
 const text=file=>read(file,'utf8')
-const done=new Set()
+const done=new Map()
 function bundle(file){
-  const name=basename(file,'.js')
-  if(done.has(name))return ''
-  done.add(name)
+  const path=resolve(file)
+  if(done.has(path))return ''
+  // Different folders may legitimately use the same basename. Each import
+  // must resolve to its own module, even inside the standalone release.
+  const short=basename(file,'.js')
+  const name=[...done.values()].some(v=>v.name===short)?
+    relative(process.cwd(),path).replaceAll(sep,'/').slice(0,-3):short
   const exported=[]
+  done.set(path,{name,exported})
   let dep=''
   const data=text(file).replace(/^import \{([^}]+)\} from '([^']+)'/gm,(_,names,target)=>{
-    dep+=bundle(resolve(dirname(file),target))
-    return 'const {'+names.replaceAll(' as ',':')+'}=OB['+JSON.stringify(basename(target,'.js'))+']'
+    const imported=resolve(dirname(file),target)
+    dep+=bundle(imported)
+    const entry=done.get(imported)
+    for(const raw of names.split(',')){
+      const id=raw.trim().split(/\s+/)[0]
+      if(id&&!entry.exported.includes(id))throw Error(file+' imports missing '+id+' from '+target)
+    }
+    return 'const {'+names.replaceAll(' as ',':')+'}=OB['+JSON.stringify(entry.name)+']'
   }).replace(/^export ((?:async )?(?:class|const|function)) ([\w$]+)/gm,(_,type,id)=>{
     exported.push(id)
     return type+' '+id
@@ -40,6 +51,9 @@ const studio=bundle('src/app.js')+'\nOB.app.mount()'
 const licenses=['LICENSE','assets/Lucide-LICENSE.txt','assets/Inter-OFL.txt'].map(text).join('\n\n')
 const raw=text('src/shell.html').replace('</body>','<script type="application/json" id="licenses">'+JSON.stringify(licenses).replaceAll('<','\\u003c')+'</script></body>')
 const data={FAVICON:encodeURIComponent(logo),FONT:read('assets/InterVariable.woff2').toString('base64'),STYLE:text('src/theme.css')+'\n'+text('src/desk.css')+'\n'+text('src/keyboard.css')+'\n'+text('src/proof.css')+'\n'+text('src/premiere.css'),LOGO:logo,ENGINE:engine,STUDIO:studio}
+const cutStyle=text('recut/suite.css')
+const cutPanel=text('recut/panel.html').replace('%%LOGO%%',()=>logo)
+data.CUTPANEL='<style>'+cutStyle+'</style>'+cutPanel
 const page=raw.replace(/%%([A-Z]+)%%/g,(_,k)=>data[k])
 for(const match of page.matchAll(/<script(?: id="engine")?>([\s\S]*?)<\/script>/g))new Script(match[1])
 write('docs/index.html',page)
@@ -53,7 +67,7 @@ const screeningPage=page.replace('<html lang="en"','<html data-premiere lang="en
 write('docs/eleven.html',screeningPage)
 write('docs/.nojekyll','')
 for(const icon of ['mark.svg','mark-192.png','mark-512.png'])copyFileSync('assets/'+icon,'docs/'+icon)
-write('docs/manifest.webmanifest',JSON.stringify({name:'One Button Studio',short_name:'One Button',id:'./',description:'Direct films, make messages and check file handoffs with a single switch.',icons:[{src:'mark-192.png',type:'image/png',sizes:'192x192'},{src:'mark-512.png',type:'image/png',sizes:'512x512'},{src:'mark.svg',type:'image/svg+xml',sizes:'any'}],start_url:'./',scope:'./',display:'standalone',shortcuts:[{name:'My workspace',url:'./start.html'},{name:'Night Shift',url:'./tools.html'},{name:'Name the moth',url:'./name.html'},{name:'Creative Workshop',url:'./workshop.html'},{name:'My words',url:'./rewrite.html?messages'},{name:'Rewrite selected text',url:'./rewrite.html'},{name:'The Eleventh Shot',url:'./eleven.html'},{name:'Write a message',url:'./?write'},{name:'Computer practice',url:'./desktop.html'},{name:'Prepare a handoff',url:'./?desk'},{name:'Practice with one switch',url:'./?trial&practice'}],background_color:'#000000',theme_color:'#000000'},null,2)+'\n')
+write('docs/manifest.webmanifest',JSON.stringify({name:'One Button Studio',short_name:'One Button',id:'./',description:'Direct films, make messages and check file handoffs with a single switch.',icons:[{src:'mark-192.png',type:'image/png',sizes:'192x192'},{src:'mark-512.png',type:'image/png',sizes:'512x512'},{src:'mark.svg',type:'image/svg+xml',sizes:'any'}],start_url:'./',scope:'./',display:'standalone',shortcuts:[{name:'My workspace',url:'./start.html'},{name:'Recut',url:'./recut.html'},{name:'Night Shift',url:'./tools.html'},{name:'Name the moth',url:'./name.html'},{name:'Creative Workshop',url:'./workshop.html'},{name:'My words',url:'./rewrite.html?messages'},{name:'Rewrite selected text',url:'./rewrite.html'},{name:'The Eleventh Shot',url:'./eleven.html'},{name:'Write a message',url:'./?write'},{name:'Computer practice',url:'./desktop.html'},{name:'Prepare a handoff',url:'./?desk'},{name:'Practice with one switch',url:'./?trial&practice'}],background_color:'#000000',theme_color:'#000000'},null,2)+'\n')
 write('demo/when-the-sea-looked-up.onebutton.json',packProject(intro())+'\n')
 write('demo/a-question-takes-wing.onebutton.json',packProject(lineFilm())+'\n')
 for(const ending of ['whale','moth']){
@@ -135,12 +149,19 @@ const rewriteApp="'use strict'\nconst OB=Object.create(null)\n"+bundle('rewrite/
 new Script(rewriteApp)
 const rewriteVars={FAVICON:data.FAVICON,FACE:face,MARK:logo,STYLE:text('rewrite/theme.css'),SCRIPT:rewriteApp,LICENSES:safeText(licenses)}
 write('docs/rewrite.html',text('rewrite/shell.html').replace(/%%([A-Z]+)%%/g,(_,k)=>rewriteVars[k]))
+// Reuse the exact Studio renderer for previews, the player and export.
+done.clear()
+bundle('src/render.js')
+const cutcode=bundle('recut/mount-cut.js')+'\nOB["mount-cut"].mountCut()'
+new Script(engine+cutcode)
+const cutVars={FAVICON:data.FAVICON,FACE:face,STYLE:cutStyle,PANEL:cutPanel,ENGINE:engine,SCRIPT:cutcode,LICENSES:safeText(licenses)}
+write('docs/recut.html',text('recut/shell.html').replace(/%%([A-Z]+)%%/g,(_,k)=>cutVars[k]))
 // Trusted, fixed base editions. The three screening variants reuse their
 // editor. The parent never receives a document, a label or an action.
 done.clear()
 const room="'use strict'\nconst OB=Object.create(null)\n"+bundle('src/room.js')+'\nOB.room.mount()'
 new Script(room)
-const apps=Object.fromEntries(['index','workshop','rewrite','desktop','tools'].map(name=>[name,text('docs/'+name+'.html')]))
+const apps=Object.fromEntries(['index','workshop','rewrite','desktop','tools','recut'].map(name=>[name,text('docs/'+name+'.html')]))
 const jpeg=file=>read(file).toString('base64')
 const roomVars={FAVICON:data.FAVICON,FACE:face,LOGO:logo,STYLE:text('src/room.css'),SCRIPT:room,
   RAIL:printArt(0,{lens:0,sky:0,moon:0,a:true,b:true}),STUDIO:jpeg('docs/cover.jpg'),
@@ -148,7 +169,7 @@ const roomVars={FAVICON:data.FAVICON,FACE:face,LOGO:logo,STYLE:text('src/room.cs
   APPS:JSON.stringify(apps).replaceAll('<','\\u003c')}
 write('docs/start.html',text('src/room.html').replace(/%%([A-Z]+)%%/g,(_,k)=>roomVars[k]))
 const hash=createHash('sha256').update(text('src/sw.js'))
-for(const file of ['index.html','manifest.webmanifest','mark.svg','film.html','line.html','eleven.html','results.html','desktop.html','workshop.html','ink.html','lights.html','name.html','zivra.html','rewrite.html','tools.html','start.html','mark-192.png','mark-512.png']){
+for(const file of ['index.html','manifest.webmanifest','mark.svg','film.html','line.html','eleven.html','results.html','desktop.html','workshop.html','ink.html','lights.html','name.html','zivra.html','rewrite.html','tools.html','recut.html','start.html','mark-192.png','mark-512.png']){
   hash.update(file).update(read('docs/'+file))
 }
 const key=hash.digest('hex').slice(0,16)

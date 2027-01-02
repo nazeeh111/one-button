@@ -1,0 +1,124 @@
+:host{display:block}
+.cutdesk{--base:#101115;--ink:#f8f7f3;--soft:#b8bcc6;--sub:#999fab;--hair:#303238;--gold:#ffc17e;--water:#8cded6;--plate:#191b20;--gap:clamp(22px,3.05vw,48px);--r:7px;background:var(--base);color:var(--ink);font:480 16px/1.38 Inter,ui-sans-serif,system-ui,sans-serif;font-variant-numeric:tabular-nums;font-optical-sizing:auto;letter-spacing:-.012em;min-height:100dvh;padding:0 clamp(16px,3vw,58px);width:100%;box-sizing:border-box;color-scheme:dark;overflow-wrap:anywhere;outline:none}
+.cutdesk *,.cutdesk *::before,.cutdesk *::after{box-sizing:border-box}
+.cutdesk [hidden]{display:none!important}
+.cutdesk :is(button,kbd){color:inherit;letter-spacing:inherit;font:inherit}
+.cutdesk :is(.mast,.bay,footer){width:100%;margin:0 auto;max-width:1470px}
+.cutdesk :is(.mast,.identity,#guide,.strip-line,.time-line,.readout,.reel-line,button,footer,.time-line>span:first-child,#utilities){display:flex;gap:12px;align-items:center}
+.cutdesk :is(.mast,.strip-line,.time-line,.readout,.reel-line,footer){justify-content:space-between}
+.cutdesk .mast{height:clamp(60px,8.2vh,82px);border-bottom:1px solid var(--hair)}
+.cutdesk .identity{gap:10px;color:var(--ink);font-size:20px;letter-spacing:-.048em;font-weight:690;white-space:nowrap}
+.cutdesk .identity>svg{width:32px;height:32px}
+.cutdesk .app-name{padding-left:15px;margin-left:5px;border-left:1px solid #44464e;color:var(--gold);font-weight:580}
+.cutdesk #guide{font-size:14px;color:var(--soft);letter-spacing:-.005em}
+.cutdesk kbd{padding:4px 11px;border:1px solid #444752;border-bottom-width:2px;border-radius:5px;color:white;background:#262830;font-weight:620}
+.cutdesk .bay{display:grid;grid-template-columns:minmax(0,1fr) clamp(365px,33.8vw,472px);gap:var(--gap);padding:clamp(20px,3.4vh,40px) 0 clamp(24px,3.2vh,40px);align-items:start}
+.cutdesk .monitor{min-width:0;position:sticky;top:16px}
+.cutdesk .reel-line{margin-bottom:14px;gap:18px}
+.cutdesk #film-name{font-size:clamp(17px,1.45vw,22px);font-weight:580;letter-spacing:-.033em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.cutdesk :is(#source-length,.strip-line,#count,#summary,footer,.readout){font-size:14px;color:var(--soft)}
+.cutdesk #source-length,.cutdesk #clock{white-space:nowrap}
+.cutdesk #display{position:relative;background:#000;border-radius:var(--r);overflow:hidden;isolation:isolate}
+.cutdesk #display :is(canvas,video){display:block;width:100%;aspect-ratio:16/9;max-height:max(240px,53dvh);object-fit:contain}
+.cutdesk .readout{height:42px;padding-bottom:2px}
+.cutdesk #frame-label{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cutdesk #clock{font-family:ui-monospace,'SFMono-Regular',Menlo,monospace;font-size:13px;letter-spacing:0;color:var(--ink)}
+.cutdesk .timeline-box{margin-top:6px;background:#191b20;padding:15px 17px 13px;border-radius:9px;border:1px solid #2d3037}
+.cutdesk .strip-line{margin-bottom:12px}
+.cutdesk #pins{color:var(--soft)}
+.cutdesk #strip{display:flex;gap:5px;max-height:114px}
+.cutdesk .tile{flex:1 1 0;min-width:0;position:relative;overflow:hidden;border-radius:4px;background:#0a0a0d;outline:1px solid transparent}
+.cutdesk .tile.active{outline:2px solid var(--gold);outline-offset:1px}
+.cutdesk .tile.cut-out canvas{opacity:.28}
+.cutdesk .tile canvas{width:100%;height:100%;max-height:108px;display:block;object-fit:cover;min-height:60px}
+.cutdesk .tile:after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,#050708d0,transparent 45%,#08080966)}
+.cutdesk .tile span{position:absolute;z-index:1;color:white;left:6px;font-size:12px;text-shadow:0 1px 3px #000}
+.cutdesk .tile .index{top:3px;font-weight:640}
+.cutdesk .tile .timing{bottom:3px;font-weight:570}
+.cutdesk .tile .flag{right:6px;top:3px;text-align:right;color:var(--gold)}
+.cutdesk #timeline{display:flex;position:relative;margin:12px 0 11px;align-items:stretch;height:8px;border-radius:2px;background:#383c45}
+.cutdesk .slot{height:100%;border-right:2px solid var(--plate);background:#81b9c0}
+.cutdesk .slot:nth-child(even){background:#669197}
+.cutdesk .slot.changed{background:var(--gold)}
+.cutdesk .slot.current{background:#fff}
+.cutdesk #marker,.cutdesk .pin{position:absolute;top:-3px;width:2px;bottom:-3px;background:white;box-shadow:0 0 2px #000}
+.cutdesk .pin{background:var(--gold);transform:rotate(45deg);width:8px;height:8px;top:0;border:1px solid #111}
+.cutdesk #marker:before{content:'';position:absolute;top:-1px;left:-3px;border-top:5px solid #fff;border-left:4px solid transparent;border-right:4px solid transparent}
+.cutdesk #duration{font-size:19px;font-weight:630;letter-spacing:-.04em}
+.cutdesk #summary{margin-left:-3px}
+.cutdesk .rail{min-width:0}
+.cutdesk .prompt{margin-bottom:clamp(13px,2.25vh,24px)}
+.cutdesk h1{font-weight:630;font-size:clamp(27px,2.46vw,37px);line-height:1.13;letter-spacing:-.052em;margin:0 0 10px;outline:none;text-wrap:balance}
+.cutdesk p{margin:0}
+.cutdesk #note,.cutdesk #busy-note{font-size:clamp(15px,1.2vw,17px);line-height:1.47;color:var(--soft);text-wrap:pretty;max-height:none}
+.cutdesk #choices{display:grid;gap:6px}
+.cutdesk button{width:100%;min-height:clamp(48px,6.5vh,65px);padding:10px 14px;gap:12px;border:1px solid #32353d;border-radius:var(--r);background:#1b1d23;cursor:pointer;position:relative;text-align:left;touch-action:manipulation;outline-offset:3px;line-height:1.28}
+.cutdesk button>svg{width:20px;height:20px;flex:none;color:#c9ccd5}
+.cutdesk button strong{font-size:clamp(15px,1.26vw,19px);font-weight:570;letter-spacing:-.025em;flex:0 1 auto}
+.cutdesk button small{margin-left:auto;font-size:clamp(13px,1.03vw,15px);color:var(--soft);text-align:right;font-weight:470;flex:0 1 auto}
+.cutdesk button.suggest{border-color:var(--gold);background:var(--gold);color:#20190e}
+.cutdesk button.suggest svg,.cutdesk button.suggest small{color:#432606}
+.cutdesk button.suggest strong{font-weight:670}
+.cutdesk button:focus-visible{outline:3px solid var(--gold)}
+.cutdesk button:hover{border-color:#a0a5b1;background:#282b33}
+.cutdesk button.suggest:hover{background:#ffd39d}
+.cutdesk.scanning button.suggest:not([aria-current=true]){background:var(--plate);border-color:#615544;color:var(--ink)}
+.cutdesk.scanning button.suggest:not([aria-current=true]) :is(small,svg){color:var(--soft)}
+.cutdesk button[aria-current=true],.cutdesk #utilities button[aria-current=true]{color:#0b1014;background:white;border-color:white;outline:2px solid var(--gold);outline-offset:1px}
+.cutdesk button[aria-current=true] :is(small,svg),.cutdesk #utilities button[aria-current=true] svg{color:#192427}
+.cutdesk button[aria-current=true]:after{content:'';position:absolute;height:4px;bottom:0;left:0;border-radius:8px;background:#aa4b00;width:calc(100% * var(--left,1))}
+.cutdesk button canvas{width:65px;height:auto;aspect-ratio:16/9;border-radius:3px;flex:none;background:#0a0a0d}
+.cutdesk #choices:has(canvas) button{padding-block:7px}
+.cutdesk #utilities{margin-top:12px;gap:6px;flex-wrap:wrap}
+.cutdesk #utilities button{width:auto;flex:1 1 auto;min-height:44px;padding:7px 10px;justify-content:center;gap:7px;background:transparent;color:var(--soft)}
+.cutdesk #utilities button:hover{color:white;background:#24262c}
+.cutdesk #utilities button strong{font-size:14px;white-space:nowrap;font-weight:510}
+.cutdesk #utilities button>svg{width:16px;height:16px}
+.cutdesk footer{border-top:1px solid var(--hair);padding:17px 0 22px;gap:14px;align-items:flex-start}
+.cutdesk #when{color:var(--gold)}
+.cutdesk #privacy{text-align:right}
+.cutdesk #weights{position:absolute;inset:auto 0 0;display:flex;align-items:flex-end;justify-content:center;gap:8px;background:linear-gradient(transparent,#000f 46%);padding:45px 12px 14px;overflow-x:auto}
+.cutdesk .beat{flex:1 0 25px;display:flex;align-items:center;flex-direction:column;gap:6px;font-size:13px}
+.cutdesk .beat b{background:var(--gold);border-radius:3px;width:100%;max-width:64px}
+.cutdesk #stop{margin-top:20px;justify-content:center;background:var(--gold);color:#181009;font-size:18px;font-weight:640}
+.cutdesk .rail.engaged :is(#choices,#utilities,.prompt){display:none}
+@media(max-height:760px) and (min-width:901px){
+  .cutdesk .bay{padding-block:18px}
+  .cutdesk .mast{height:54px}
+  .cutdesk button{min-height:44px;padding-block:8px}
+  .cutdesk .prompt{margin-bottom:12px}
+  .cutdesk .readout{height:36px}
+  .cutdesk .timeline-box{padding:10px 13px}
+  .cutdesk .strip-line{margin-bottom:8px}
+  .cutdesk #timeline{margin:10px 0 6px}
+}
+@media(max-width:1050px){.cutdesk{--gap:22px;padding-inline:22px}.cutdesk .bay{grid-template-columns:minmax(0,1fr) 365px}.cutdesk #count,.cutdesk #summary,.cutdesk #pins,.cutdesk #clock{font-size:12px}.cutdesk .tile .timing{font-size:11px}}
+@media(max-width:860px){
+  .cutdesk{padding-inline:clamp(12px,4vw,24px)}
+  .cutdesk .mast{height:58px}
+  .cutdesk .identity{font-size:17px;gap:7px}
+  .cutdesk .identity>svg{width:27px;height:27px}
+  .cutdesk .app-name{padding-left:9px;margin-left:3px}
+  .cutdesk #guide{font-size:12px;gap:6px;text-align:right;line-height:1.33}
+  .cutdesk .bay{display:flex;flex-direction:column;gap:18px;padding-block:16px}
+  .cutdesk .monitor,.cutdesk .rail{width:100%;position:static}
+  .cutdesk .reel-line{margin-bottom:9px}
+  .cutdesk .readout{height:34px;font-size:13px}
+  .cutdesk .timeline-box{padding:8px 10px;margin-top:0}
+  .cutdesk .strip-line{display:none}
+  .cutdesk .tile canvas{min-height:39px}
+  .cutdesk .tile .timing{font-size:10px;left:3px;white-space:nowrap}
+  .cutdesk .tile .index{font-size:10px;left:3px;top:1px}
+  .cutdesk #timeline{height:5px;margin:9px 0 6px}
+  .cutdesk #duration{font-size:16px}
+  .cutdesk #display :is(canvas,video){max-height:32dvh}
+  .cutdesk h1{font-size:26px;margin-bottom:5px}
+  .cutdesk #note{font-size:15px}
+  .cutdesk .prompt{margin-bottom:13px}
+  .cutdesk button{min-height:49px}
+  .cutdesk button strong{font-size:16px}
+  .cutdesk footer{font-size:13px;flex-wrap:wrap}
+}
+@media(max-width:540px){.cutdesk #guide kbd,.cutdesk #summary{display:none}.cutdesk #guide{width:125px}.cutdesk .tile .timing{display:none}.cutdesk #strip{gap:4px}.cutdesk .identity{letter-spacing:-.04em}.cutdesk #source-length{font-size:12px}.cutdesk button{gap:8px;padding-inline:10px}.cutdesk #count{font-size:11px}.cutdesk #frame-label{font-size:12px}.cutdesk #clock{font-size:11px}.cutdesk #privacy{text-align:left}}
+@media(prefers-reduced-motion:reduce){.cutdesk button[aria-current=true]:after{display:none}}
+@media(forced-colors:active){.cutdesk button[aria-current=true]{outline:4px solid Highlight!important;outline-offset:1px}.cutdesk .tile.active{outline:2px solid Highlight}}

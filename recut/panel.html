@@ -1,0 +1,37 @@
+<main class="cutdesk" id="cutdesk" tabindex="-1">
+  <header class="mast">
+    <div class="identity">%%LOGO%%<span>One Button</span><span class="app-name">Recut</span></div>
+    <div id="guide"><kbd>Space</kbd><span id="help">Press to scan, then press to choose</span></div>
+  </header>
+  <section class="bay">
+    <section class="monitor" aria-label="Film and timeline">
+      <div class="reel-line"><strong id="film-name"></strong><span id="source-length"></span></div>
+      <div id="display">
+        <canvas id="picture" width="1152" height="648" role="img"></canvas>
+        <video id="footage" playsinline muted hidden></video>
+        <div id="weights" hidden></div>
+      </div>
+      <div class="readout"><span id="frame-label"></span><span id="clock"></span></div>
+      <div class="timeline-box">
+        <div class="strip-line"><span id="strip-title">Shot lengths</span><span id="pins"></span></div>
+        <div id="strip"></div>
+        <div id="timeline"><span id="marker"></span></div>
+        <div class="time-line"><span><b id="duration"></b><span id="summary"></span></span><span id="count"></span></div>
+      </div>
+    </section>
+    <section class="rail" aria-label="Director controls">
+      <div class="prompt">
+        <h1 id="question" tabindex="-1"></h1>
+        <p id="note"></p>
+      </div>
+      <div id="choices" role="group" aria-labelledby="question" aria-keyshortcuts="Space Enter 1 F13"></div>
+      <div id="utilities" role="group" aria-label="Navigation and switch controls"></div>
+      <div id="busy" hidden>
+        <p id="busy-note"></p>
+        <button type="button" id="stop">Press to return</button>
+      </div>
+    </section>
+  </section>
+  <footer><span id="when" role="status" aria-live="polite" aria-atomic="true"></span><span id="privacy">Session only · Export to keep your work</span></footer>
+  <input id="local-file" type="file" hidden>
+</main>

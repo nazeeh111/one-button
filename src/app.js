@@ -1,3 +1,4 @@
+import {inStudio} from '../recut/mount-cut.js'
 import {filmQuestions} from './pair-menu.js'
 import {premiere} from './premiere.js'
 import {firstLight,opening,editScreening} from './short.js'
@@ -63,6 +64,7 @@ export function mount(cut=null){
     book.prefs.click=cut.click
   }else if(q.get('switch')==='click')book.prefs.click=true
   const scan=new SwitchScan(book.prefs)
+  let childActive=false,childBook=null
   const editor=new Editor(book,effect)
   if(workspace)editor.switchApps=()=>{rest('ready');globalThis.oneButtonSwitchApps()}
   const view=new View(editor,scan,control)
@@ -111,7 +113,7 @@ export function mount(cut=null){
     if(!showing)highlight()
   }
   function pulse(time=performance.now(),repeat=false){
-    if(!active()||saving||repeat)return
+    if(childActive||!active()||saving||repeat)return
     keyboard=false
     if(showing){
       if(time-scan.last>=book.prefs.guard){
@@ -339,6 +341,19 @@ export function mount(cut=null){
   }
   function effect(action,data={}) {
     switch(action){
+      case 'recut':{
+        rest('ready')
+        childActive=true;lastKey=null
+        try{
+          inStudio(book.project,childBook,book.prefs,session=>{
+            childBook=session
+            childActive=false;lastKey=null;scan.last=performance.now()
+            editor.home('Your original is unchanged. More → Recut returns to this edit.')
+            refresh({focus:true})
+          })
+        }catch(err){childActive=false;throw err}
+        return
+      }
       case 'rewrite':
       case 'workshop':{
         if(workspace){editor.switchApps();return}
@@ -432,7 +447,7 @@ export function mount(cut=null){
     }catch(err){onError(err)}
   }
   document.addEventListener('keydown',event=>{
-    if(event.isComposing||event.ctrlKey||event.metaKey||event.altKey)return
+    if(childActive||event.isComposing||event.ctrlKey||event.metaKey||event.altKey)return
     if(event.key==='Tab'){
       keyboard=true
       if(scan.running)rest()
@@ -458,6 +473,7 @@ export function mount(cut=null){
   document.addEventListener('keyup',event=>{if(lastKey===event.code)lastKey=null},true)
   document.addEventListener('pointerdown',()=>{keyboard=false},true)
   document.addEventListener('click',event=>{
+    if(childActive)return
     if(event.target===$('desk-input')||event.target===$('file')||event.target instanceof HTMLAnchorElement)return
     if(book.prefs.click&&!keyboard){
       event.preventDefault()

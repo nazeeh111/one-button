@@ -43,7 +43,7 @@ export function mount(){
     const id=entry.id
     const scene=Object.hasOwn(programs,id)?id:id==='stories'?'ink':'tools'
     const display=['ink','name'].includes(scene)?'ink':scene==='eleven'?'eleven':scene==='practice'?'practice':
-      scene==='studio'||scene==='workshop'?'studio':scene==='words'?'words':'tools'
+      scene==='recut'||scene==='studio'||scene==='workshop'?'studio':scene==='words'?'words':'tools'
     for(const child of art.children)child.hidden=child.id!=='art-'+display
     caption.textContent=entry.title
     about.textContent=entry.detail

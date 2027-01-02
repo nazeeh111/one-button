@@ -148,6 +148,7 @@ export class Editor {
         undo,redo,go('projects','Projects','FolderOpen'),
         message?o('to-film','Film studio',()=>{const i=s.projects.findIndex(a=>a.kind==='film');if(i>=0)b.visit(i);else b.create('film');this.home()},'Film')
           :o('message','Messages',()=>this.openMessage(),'MessageSquare'),
+        o('recut','Recut',()=>this.effect('recut'),'Clapperboard','Edit a copy'),
         go('export','Export','Download'),go('desk','File desk','FolderOpen'),go('settings','Switch setup','Settings2'),go('help','How to use','CircleHelp'),
         o('pad','Write a message',()=>startBoard(this),'Type','Keyboard')
       ],{all:true})

@@ -10,6 +10,7 @@ export const programs=Object.freeze({
   tools:['Night Shift','Teach a lighting cue on the railway. Try it in the harbor.','tools'],
   practice:['Computer practice','Try a calculator, moving lines and a harbor full of lights.','desktop'],
   studio:['Film studio','Draw a character, cut a scene and make a finished movie.','index'],
+  recut:['Recut','Shorten a film, lock an exact frame and teach your rhythm.','recut'],
   name:['Name the moth','Give a character a name the computer missed.','workshop','name'],
   ink:['Ink Tide','Take over an original film at a moment you choose.','workshop','ink'],
   eleven:['The Eleventh Shot','Who should get the last light of day?','index','premiere']
@@ -42,8 +43,8 @@ export class Shelf extends ChoiceMenu {
   }
   home(note=''){
     const seen=this.recent.length>0
-    this.page('My workspace',note||'Eight apps in one tab. Switch apps keeps your place. Export anything you want to keep before closing.',[
-      ...['words','workshop','tools','practice','studio'].map(k=>this.program(k)),
+    this.page('My workspace',note||'Nine apps in one tab. Switch apps keeps your place. Export anything you want to keep before closing.',[
+      ...['words','workshop','tools','practice','studio','recut'].map(k=>this.program(k)),
       row('stories','Interactive films','Three films you can change',()=>this.films()),
       seen&&row('open','Open apps','Resume or close an app',()=>this.openApps()),
       row('pace','Pace & pause',preferenceLabel('step',this.prefs.step)+' per choice',()=>this.access())

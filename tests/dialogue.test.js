@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {dialogue,count} from '../recut/dialogue.js'
-import {phrase,suggest,teach,weights,saveLesson,loadLesson} from '../recut/rhythm.js'
+import {phrase,suggest,teach,weights,saveLesson,loadLesson} from '../recut/phrasing.js'
 import {plan,realize,duration,satisfies,sum} from '../recut/timing.js'
 import {rng} from '../src/domain.js'
 

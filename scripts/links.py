@@ -18,7 +18,7 @@ root = Path.cwd()
 if (root/'.git').exists():
     files = list(filter(bool,subprocess.check_output(['git','ls-files','-z','*.md']).decode().split('\0')))
 else:
-    folders = ['.', 'desktop','desktop/Browser','desktop/Research','examples','models','protocol','research','workshop','rewrite','words','words/benchmark','fixtures/desk']
+    folders = ['.', 'desktop','desktop/Browser','desktop/Research','examples','models','protocol','research','recut','workshop','rewrite','words','words/benchmark','fixtures/desk']
     files = [str(path) for folder in folders for path in Path(folder).glob('*.md')]
 issues,links = [],0
 for file in files:
