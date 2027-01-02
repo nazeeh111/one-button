@@ -1,3 +1,4 @@
+import {scanner} from './scan-tree.js'
 import {feasible,check,integer,satisfies,duration,fit,sum,realize} from './timing.js'
 
 // A timing language over every feasible DURATION vector. The source crop
@@ -54,7 +55,7 @@ function interval(r,i,t){
 
 // Alphabetic midpoint code with unary edges removed. Every leaf is reached
 // within ceil(log2(1/p))+1 binary answers for its conditional mass p.
-// A division on these integers would be slow for very large programs.
+// Use integer comparisons even when the personal odds are extreme.
 function split(pre,first,last){
   const den=2n*pre.at(-1),mid=j=>pre[j]+pre[j+1]
   const l=mid(first),h=mid(last)
@@ -73,7 +74,7 @@ function split(pre,first,last){
 // The personal channel and a UNIFORM DISTRIBUTION OVER WHOLE LEGAL CUTS
 // each receive half the prior. The posterior mixture is reweighted at
 // every answer. A rejected source rhythm cannot exclude any legal vector.
-export function dialogue(raw,idea=null,{balanced=false}={}){
+export function dialogue(raw,idea=null,{balanced=false,clock=null}={}){
   const spec=structuredClone(raw),r=feasible(spec)
   check(r,'Resolve conflicting promises first.')
   if(idea)check(satisfies(spec,idea),'Start with a feasible suggestion.')
@@ -111,18 +112,23 @@ export function dialogue(raw,idea=null,{balanced=false}={}){
         const v=prior*u+(model?total*m:0n)
         pre.push(pre.at(-1)+v);numbers.push(numbers.at(-1)+u)
       }
-      cached={i,at,mult,l,pre,numbers}
+      cached={i,at,mult,l,pre,numbers,scan:clock?scanner(pre,clock):null}
     }
     const {pre,l,numbers}=cached,left=low-l,right=high-l
+    if(cached.scan){
+      const bins=cached.scan(left,right).map(([a,b])=>[l+a,l+b])
+      return {serial,done:false,i,at,low,high,bins,remaining:numbers[right+1]-numbers[left],answers:stack.length}
+    }
     const edge=split(pre,left,right)+l
     const first=pre[edge-l+1]-pre[left]>=pre[right+1]-pre[edge-l+1]?0:1
     return {serial,done:false,i,at,low,high,edge,first,remaining:numbers[right+1]-numbers[left],answers:stack.length}
   }
   function answer(which,id){
     const q=query()
-    check(!q.done&&integer(which,0,1)&&id===serial,'Review the current timing question.')
+    check(!q.done&&integer(which,0,q.bins?q.bins.length-1:1)&&id===serial,'Review the current timing question.')
     stack.push({...state,ds:state.ds.slice()})
-    if(which===0)state.high=q.edge
+    if(q.bins){state.low=q.bins[which][0];state.high=q.bins[which][1]}
+    else if(which===0)state.high=q.edge
     else state.low=q.edge+1
     serial++
     normalize()
@@ -138,14 +144,17 @@ export function dialogue(raw,idea=null,{balanced=false}={}){
   const base=idea?structuredClone(idea):null
   function witness(which=null){
     const q=query()
-    check(which===null||!q.done&&integer(which,0,1))
+    check(which===null||!q.done&&integer(which,0,q.bins?q.bins.length-1:1))
     const ds=state.ds.slice()
     let t=state.at
     for(let i=ds.length;i<n;i++){
       let [lo,hi]=interval(r,i,t)
       if(i===q.i){
-        lo=which===1?q.edge+1:q.low
-        hi=which===0?q.edge:q.high
+        if(q.bins&&which!==null){lo=q.bins[which][0];hi=q.bins[which][1]}
+        else{
+          lo=which===1?q.edge+1:q.low
+          hi=which===0?q.edge:q.high
+        }
       }
       const d=fit(want[i],lo,hi)
       ds.push(d);t+=d

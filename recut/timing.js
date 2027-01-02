@@ -35,7 +35,7 @@ function validate(spec){
 // A pin maps local frame f to time t. All visible frames play at unit speed,
 // so source in = start + f - t. The constraints on both ends become
 // intervals on two adjacent boundaries. No search over source coordinates.
-function ranges(spec,fixed=true){
+function ranges(spec,fixed=true,floors=null){
   const {spans,target,rules}=spec,n=spans.length,total=sum(spans)
   const edges=Array.from({length:n+1},()=>({lo:0,hi:total}))
   const slots=spans.map(m=>({m,lo:1,hi:m,p:m,q:0,offset:null,skip:false,bounded:false}))
@@ -71,7 +71,7 @@ function ranges(spec,fixed=true){
       s.lo=s.hi=0
     }
     if(k!==null){bound(i,-k,p-k);bound(i+1,q-k,m-k)}
-    s.lo=Math.max(s.lo,q-p)
+    s.lo=Math.max(s.lo,q-p,floors?.[i]??0)
     if(s.hi<s.lo)return null
   }
   // The interval of reachable integer boundaries has no holes. Forward
@@ -177,18 +177,23 @@ function place(s,at,d,old,align){
   // Keep an existing range when possible. Otherwise center the protected
   // material (or use the requested fractional framing) inside this slot.
   const focus=align!=null?Math.round(align*(m-d)):q?Math.floor((p+q-d)/2):Math.floor((m-d)/2)
-  const want=old&&d===duration(old)?old.from:focus
+  const center=old&&duration(old)&&align==null?Math.floor((old.from+old.to-d)/2):focus
+  const want=old&&d===duration(old)?old.from:center
   const from=offset===null?fit(want,Math.max(0,q-d),Math.min(m-d,p)):at+offset
   return {at,from,to:from+d}
 }
 
 // Minimize lexicographically (1) changed source ranges if repairing,
-// (2) sum of absolute length errors, (3) sum of absolute end-time errors.
+// (2) in pace mode, number of one-frame shots, (3) sum of absolute
+// length errors, (4) sum of absolute end-time errors.
 // Integer radix weights cannot collide. Two sliding minima handle each
 // side of the absolute-value kink. A third transition preserves an exact
 // source range at zero edit cost. Runtime linear in boundary cells.
-export function plan(spec,{reference=null,ideal=null,align=null}={}){
-  const total=validate(spec),r=ranges(spec)
+export function plan(spec,{reference=null,ideal=null,align=null,floors=null}={}){
+  const total=validate(spec)
+  if(floors)check(Array.isArray(floors)&&floors.length===spec.spans.length&&
+    spec.spans.every((m,i)=>integer(floors[i],0,m)))
+  const r=ranges(spec,true,floors)
   if(!r)return null
   const {spans,target}=spec,n=spans.length
   if(reference)validCut(spans,reference)
@@ -197,7 +202,9 @@ export function plan(spec,{reference=null,ideal=null,align=null}={}){
   check(!(ideal&&reference),'Specify a new rhythm or a repair, one at a time.')
   const wants=ideal??(reference?reference.map(duration):spans.map(m=>Math.round(target*m/total)))
   check(Array.isArray(wants)&&wants.length===n&&spans.every((m,i)=>integer(wants[i],0,m)))
-  const unit=n*total+1,penalty=reference?(total+1)*unit:0
+  const unit=n*total+1,radix=(total+1)*unit,flash=floors?radix:0
+  const penalty=reference?radix+n*flash:0
+  check(Number.isSafeInteger((penalty+radix)*(n+1)),'This reel exceeds exact timing limits.')
   const paths=[]
   let prev=new Float64Array([0]),cue=0
   for(let i=0;i<n;i++){
@@ -228,11 +235,14 @@ export function plan(spec,{reference=null,ideal=null,align=null}={}){
         }
       }
     }
-    slide(Math.max(d,s.lo),s.hi,1)
-    slide(s.lo,Math.min(d-1,s.hi),-1)
+    const lower=s.lo===1&&flash?2:s.lo
+    slide(Math.max(d,lower),s.hi,1)
+    slide(lower,Math.min(d-1,s.hi),-1)
     for(let t=b.lo;t<=b.hi;t++){
       const x=t-d
-      if(old&&x>=a.lo&&x<=a.hi&&fits(s,x,d,old.from))offer(t,x,prev[x-a.lo])
+      if(s.lo===1&&flash&&t-1>=a.lo&&t-1<=a.hi)
+        offer(t,t-1,prev[t-1-a.lo]+unit*Math.abs(1-d)+penalty+flash)
+      if(old&&x>=a.lo&&x<=a.hi&&fits(s,x,d,old.from))offer(t,x,prev[x-a.lo]+(d===1?flash:0))
       score[t-b.lo]+=Math.abs(t-cue)
     }
     prev=score
@@ -247,6 +257,27 @@ export function plan(spec,{reference=null,ideal=null,align=null}={}){
   }
   check(t===0&&satisfies(spec,cut),'Could not certify this edit.')
   return cut
+}
+
+// A duration target is a proposal policy, never a silent change to a
+// promise. A threshold h protects at least min(h, old length, individual
+// legal maximum) frames per shot. An explicitly restored shot starts at
+// its legal maximum for this calculation. Feasible sets are nested.
+export function protectTime(spec,reference,requested){
+  const r=feasible(spec)
+  if(!r)return null
+  validCut(spec.spans,reference)
+  check(integer(requested,1,limits.frames))
+  const cap=r.slots.map((s,i)=>Math.min(s.hi,duration(reference[i])||s.hi))
+  const reach=k=>cap.map(v=>Math.min(v,k))
+  let lo=1,hi=Math.min(requested,Math.max(...cap))
+  while(lo<hi){
+    const k=Math.ceil((lo+hi)/2)
+    if(ranges(spec,true,reach(k)))lo=k
+    else hi=k-1
+  }
+  const floors=reach(lo),cut=plan(spec,{reference,floors})
+  return {cut,floors,level:lo,requested}
 }
 
 // Render any legal duration message using the same crop policy as the

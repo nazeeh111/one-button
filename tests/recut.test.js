@@ -124,3 +124,17 @@ test('empty reels, unsupported instructions and unsound reuse fail closed',()=>{
   assert.throws(()=>plan(s,{reference:[{at:0,from:0,to:1}]}))
   assert.throws(()=>plan({...s,spans:Array(96).fill(107999)}))
 })
+
+test('a minimum-edit counterfactual need not sacrifice two shots to single frames',async()=>{
+  const {CutBook}=await import('../recut/cutbook.js')
+  const b=new CutBook(),d=b.saveRange(b.example(),0)
+  const raw=b.propose({spec:d.spec,mode:'repair'})
+  assert.equal(raw.report.minimum,4)
+  assert.equal(raw.report.shortest,1)
+  assert.equal(d.report.changed,4)
+  assert.equal(d.report.must,1)
+  assert.equal(d.report.shortest,24)
+  assert.equal(d.report.brief,0)
+  assert.deepEqual(d.after.cut.map(c=>c.to-c.from),[144,96,24,24,24,24,144])
+  assert.ok(satisfies(d.spec,d.after.cut))
+})

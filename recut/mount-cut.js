@@ -113,7 +113,7 @@ export function mountCut(root=document,options={}){
       b.type='button';b.dataset.choice=item.id
       b.setAttribute('aria-label',scanName(item))
       if(['example','apply','confirm','learn'].includes(item.id))b.classList.add('suggest')
-      if(view.grid&&Number.isInteger(item.source)&&extra.length<6){
+      if(view.grid&&Number.isInteger(item.source)&&extra.length<8){
         const c=surface(144,81)
         c.setAttribute('aria-hidden','true')
         b.append(c);extra.push([c,item.source])

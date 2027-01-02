@@ -58,7 +58,7 @@ test('the scanner can pass over every question, preserve a surprise and apply it
   for(let q=0;f.title()!=='One timing left'&&q<96;q++){
     const shot=Number(f.title().split(' ').at(-1))-1
     const item=f.rows().find(x=>{
-      if(!['shorter','longer'].includes(x.id))return false
+      if(!['shorter','longer','part0','part1','part2'].includes(x.id))return false
       const a=x.title.match(/^(\d+) – (\d+) f$/)
       if(a)return want[shot]>=Number(a[1])&&want[shot]<=Number(a[2])
       return x.title.endsWith('· '+want[shot]+' f')

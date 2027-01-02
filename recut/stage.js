@@ -12,6 +12,7 @@ export const element=(tag,cls='',text='')=>{
 }
 const index=i=>String(i+1).padStart(2,'0')
 const percent=x=>(100*x)+'%'
+const shortTime=(frames,media)=>frames<fps(media)?frames+' f':Math.round(frames*10/fps(media))/10+' s'
 const hint=n=>n===null?'Exact range search':n.toLocaleString('en-US')+' possible '+(n===1n?'timing':'timings')
 function stamp(frame,rate){
   const fps=Math.round(rate)
@@ -23,7 +24,7 @@ export function stage(root,book,warning){
   const screen=by('picture'),media=by('footage'),strip=by('strip'),marker=by('marker')
   const renderer=makeRenderer(screen,surface),small=surface(208,117),pen=makeRenderer(small,surface,2)
   const cache=new Map()
-  let active=null,url=null,latest=null,snapshot=null,motion=0,live=false,focus=-1,thumbJob=0
+  let active=null,url=null,latest=null,snapshot=null,shown=null,motion=0,live=false,focus=-1,thumbJob=0
   let loading=null,stopVideo=null
   const context=screen.getContext('2d')
   function clearMedia(){
@@ -135,7 +136,7 @@ export function stage(root,book,warning){
       div.dataset.index=String(i)
       const flag=s.spec.rules.some(r=>r.i===i)
       div.classList.toggle('cut-out',duration(c)===0)
-      div.append(e,element('span','index',index(i)),element('span','timing',duration(c)?time(duration(c),s.media):'—'))
+      div.append(e,element('span','index',index(i)),element('span','timing',duration(c)?shortTime(duration(c),s.media):'—'))
       if(flag)div.append(element('span','flag','◆'))
       div.setAttribute('aria-label',label(s,i)+' · '+duration(c)+' frames'+(flag?' · promised':''))
       strip.append(div)
@@ -166,16 +167,16 @@ export function stage(root,book,warning){
     }
     r.append(marker)
     by('count').textContent=view.q?hint(view.q.remaining):
-      a?(a.changed+' changed · '+(s.cut.length-a.changed)+' keep the same frames'):
+      a?(a.changed+' edited · '+(s.cut.length-a.changed)+' intact'):
         (s.spec.target+' frames · '+s.media.rate+' fps')
-    by('summary').textContent=view.d?'Preview':'Current cut'
+    by('summary').textContent=view.d?'Preview':view.q?'Example':'Current cut'
     by('duration').textContent=time(s.spec.target,s.media)
     by('source-length').textContent=time(sum(s.spec.spans),s.media)+' source'
     by('film-name').textContent=title(s)
   }
   function update(view,extra=[]){
     const s=view.s
-    snapshot=view;source(s)
+    snapshot=view;shown=s;source(s)
     bars(s,view);ribbon(s,view,extra)
     show(s,view.source??atShot(s,view.focus??s.cut.findIndex(c=>duration(c)>0)))
     const chart=by('weights')
@@ -194,7 +195,11 @@ export function stage(root,book,warning){
   function hover(item){
     if(!snapshot||live)return
     const s=item?.example??snapshot.s
-    if(snapshot.q||item?.example)bars(s,snapshot)
+    if(s!==shown){
+      const view={...snapshot,d:item?.suggestion??snapshot.d}
+      bars(s,view);ribbon(s,view,[])
+      shown=s
+    }
     const f=item?.source??snapshot.source??atShot(s,snapshot.focus??s.cut.findIndex(c=>duration(c)>0))
     show(s,f)
   }

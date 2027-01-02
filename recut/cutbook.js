@@ -1,5 +1,5 @@
-import {check,plan,impact,conflict,hold,sameFrames,sum,duration} from './timing.js'
-import {validateSession,studioCut,units,time,label,sourceAt,position} from './reel.js'
+import {check,plan,impact,conflict,hold,sameFrames,sum,duration,protectTime} from './timing.js'
+import {validateSession,studioCut,units,time,label,sourceAt,position,fps} from './reel.js'
 import {weights} from './phrasing.js'
 
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b)
@@ -25,7 +25,7 @@ export function describeRule(s,r){
     default:throw Error('Check this promise.')
   }
 }
-export function report(before,after){
+export function report(before,after,best=null){
   check(same(before.spec.spans,after.spec.spans),'Compare versions of the same reel.')
   const possible=impact(after.spec,before.cut)
   const changes=after.cut.map((c,i)=>{
@@ -33,8 +33,12 @@ export function report(before,after){
     const moved=old.at!==c.at,changed=!sameFrames(old,c)
     return {i,changed,moved,delta:duration(c)-duration(old),shift:c.at-old.at,...can}
   })
+  const least=best??plan(after.spec,{reference:before.cut})
+  const lengths=after.cut.map(duration).filter(Boolean)
   return {changes,changed:changes.filter(c=>c.changed).length,moved:changes.filter(c=>c.moved).length,
-    must:changes.filter(c=>c.source==='forced').length}
+    must:changes.filter(c=>c.source==='forced').length,
+    minimum:least.filter((c,i)=>!sameFrames(c,before.cut[i])).length,
+    shortest:Math.min(...lengths),brief:lengths.filter(x=>x<fps(after.media)/2).length}
 }
 
 export function atShot(s,i,first=false){
@@ -73,15 +77,17 @@ export class CutBook{
     }
     return this.#proposal(next,reason,'open')
   }
-  propose({reason='Review this cut',spec=this.current.spec,mode='repair',cut=null}={}){
+  propose({reason='Review this cut',spec=this.current.spec,mode='pace',cut=null,threshold=null}={}){
     const base=this.current
-    check(['repair','compose','direct'].includes(mode)&&same(base.spec.spans,spec.spans))
+    check(['repair','compose','direct','pace'].includes(mode)&&same(base.spec.spans,spec.spans))
     check(mode==='direct'?!!cut:cut===null,'Choose one edit method.')
-    const chosen=cut??plan(spec,mode==='repair'?{reference:base.cut}:{})
+    const target=threshold??Math.round(fps(base.media))
+    const pace=mode==='pace'?protectTime(spec,base.cut,target):null
+    const chosen=mode==='pace'?pace?.cut:cut??plan(spec,mode==='repair'?{reference:base.cut}:{})
     if(!chosen)return this.#proposal(null,reason,mode,{spec:structuredClone(spec),conflict:conflict(spec)})
     const s=validateSession({media:base.media,spec,cut:chosen})
     s.media=base.media
-    return this.#proposal(s,reason,mode,{report:report(base,s),spec:s.spec})
+    return this.#proposal(s,reason,mode,{report:report(base,s,mode==='repair'?chosen:null),spec:s.spec,pace})
   }
   #fresh(d){
     check(this.#drafts.has(d)&&d.before===this.current&&d.revision===this.revision,'This preview has expired.')

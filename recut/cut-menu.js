@@ -1,6 +1,6 @@
 import {ChoiceMenu,row,back} from '../protocol/choice.js'
 import {CutBook,atShot,describeRule} from './cutbook.js'
-import {check,sum,plan,duration,lengths,hold,sameFrames,limits} from './timing.js'
+import {check,sum,duration,lengths,hold,limits} from './timing.js'
 import {time,units,fps,label,title,studioCut,secondCut,cardCut,parts,freshCut,sourceAt,splitSource} from './reel.js'
 import {dialogue} from './dialogue.js'
 import {suggest,teach} from './phrasing.js'
@@ -24,6 +24,7 @@ export class Director extends ChoiceMenu{
   constructor({book=new CutBook(),prefs={},leave='',voice=false,encode=false,saveHere=false,hasSave=false}={}){
     super(['play','download','open','pause','leave','store','clear'])
     this.book=book
+    this.method='priced'
     this.prefs={...initial(),...prefs,boundary:0}
     this.leave=leave;this.voice=voice;this.encode=encode
     this.saveHere=saveHere;this.hasSave=hasSave
@@ -42,6 +43,17 @@ export class Director extends ChoiceMenu{
     if(this.leave)this.items.push(row('leave',this.leave,'',()=>this.emit({kind:'leave'},()=>{})))
     this.serial++
   }
+  list(title,note,items,exit,view={}){
+    if(items.length<=8)return this.page('list',title,note,[...items,back(exit)],view)
+    const groups=Math.min(6,Math.ceil(items.length/7)),n=items.length
+    const again=()=>this.list(title,note,items,exit,view)
+    const rows=idList(groups,i=>{
+      const a=Math.floor(i*n/groups),end=Math.floor((i+1)*n/groups),part=items.slice(a,end)
+      return row('set'+a,(a+1)+' – '+end,dim(part[0].title,16)+' … '+dim(part.at(-1).title,16),
+        ()=>this.list(title,note,part,again,view))
+    })
+    this.page('groups',title,note,[...rows,back(exit)],view)
+  }
   home(note=''){
     this.savedMenu=null
     const b=this.book,s=this.s
@@ -49,7 +61,7 @@ export class Director extends ChoiceMenu{
     this.page('home',demo?'Keep the ending':dim(title(s),43),
       note||(demo?'Can you fit 34 seconds into 20? Keep the last six intact. Land the kite at 13 seconds.':
         b.summary+' · '+s.spec.spans.length+' shots. Every edit opens in preview.'),
-      [demo&&row('example','Try the 20 s cut','Preview two promises',()=>this.review(b.example())),
+      [demo&&row('example','Try the 20-second cut','Preview first',()=>this.review(b.example())),
        row('play',this.full?'Play original':'Play my cut',time(s.spec.target,this.m),()=>this.play(s)),
        row('length','Running time','Fit a duration',()=>this.length()),
        row('shots','Edit a shot','Keep, trim or sync',()=>this.shots()),
@@ -107,7 +119,7 @@ export class Director extends ChoiceMenu{
     const {spec}=this.s,m=this.m,total=sum(spec.spans),now=spec.target,allowed=lengths(spec)
     const times=[...new Set([Math.round(now-fps(m)),Math.round(now+fps(m)),...([20,15,10,30,60].map(x=>Math.round(x*fps(m)))),Math.round(total*.5)])]
       .filter(x=>x>=1&&x<=total&&x!==now).slice(0,5)
-    const set=n=>this.review(this.book.propose({spec:{...spec,target:n},reason:'Fit '+time(n,m),mode:this.full?'compose':'repair'}))
+    const set=n=>this.review(this.book.propose({spec:{...spec,target:n},reason:'Fit '+time(n,m),mode:this.full?'compose':'pace'}))
     this.page('length','Running time',time(now,m)+' now. With these promises you can use '+limitsOf(allowed.lo,allowed.hi)+' frames.',[
       ...times.map(t=>row('time'+t,time(t,m),t+' frames',()=>set(t))),
       row('exact','Choose any length','One frame at a time',()=>this.duration('Running time',1,total,set,()=>this.length())),
@@ -212,7 +224,7 @@ export class Director extends ChoiceMenu{
     const {before,after:s,report:r}=d
     const change=d.mode==='open',length=time(s.spec.target,s.media)
     const summary=change?title(s)+' · '+length+' · '+s.spec.spans.length+' shots':
-      r.changed+' of '+s.cut.length+' source ranges change. '+r.moved+' starts move.'
+      r.changed+' of '+s.cut.length+' shots edited. '+(r.brief?r.brief+' under half a second.':'Shortest shot · '+time(r.shortest,s.media)+'.')
     const focus=change?0:d.spec.rules.at(-1)?.i??r.changes.find(x=>x.changed)?.i??0
     const rule=d.spec?.rules.at(-1)
     const source=rule&&rule.kind==='pin'?sourceAt(d.spec.spans,rule.i)+rule.frame:atShot(s,focus)
@@ -222,13 +234,35 @@ export class Director extends ChoiceMenu{
         this.book.apply(d);this.home('Kept · '+d.reason+'. Export before closing.')
       }),
       cancel(()=>this.home('Preview closed. Your cut is unchanged.')),
-      !change&&row('compare','What moved?',r.must+' ranges must change',()=>this.changes(d)),
+      !change&&row('compare','What moved?','Minimum '+r.minimum+' '+more(r.minimum,'edit','edits'),()=>this.changes(d)),
       !change&&row('promises','Check promises',d.spec.rules.length+' in this preview',()=>this.draftRules(d)),
-      !change&&d.mode!=='direct'&&row('alternate',d.mode==='repair'?'Spread the change':'Save more shots',
-        d.mode==='repair'?'Fit original proportions':'Change the fewest ranges',()=>this.review(this.book.propose({
-          spec:d.spec,reason:d.reason,mode:d.mode==='repair'?'compose':'repair'}))),
+      !change&&row('alternate','Compare rhythms',d.mode==='pace'?'Pace protected':d.mode==='repair'?'Fewest edits':
+        d.mode==='direct'?'Directed':'Proportional',()=>this.alternates(d)),
       row('before','Play previous',time(before.spec.target,before.media),()=>this.play(before))
     ],{s,d,focus,source,review:true})
+  }
+  alternates(d){
+    const s=d.after,items=[],seen=new Set()
+    const consider=(name,mode,threshold=null)=>{
+      const a=mode?this.book.propose({mode,threshold,spec:d.spec,reason:name}):d
+      const key=JSON.stringify(a.after.cut)
+      if(seen.has(key))return
+      seen.add(key)
+      const {changed,shortest}=a.report
+      const detail=changed+' '+more(changed,'edit','edits')+' · '+shortest+' f'
+      items.push(row('version'+items.length,name,detail,()=>this.review(a),{example:a.after,suggestion:a,
+        source:atShot(a.after,a.after.cut.findIndex(c=>duration(c)===shortest))}))
+    }
+    consider('This preview',null)
+    consider('Fewest edits','repair')
+    for(const seconds of [.5,1,2])consider('Aim for '+seconds+' s','pace',Math.round(seconds*fps(s.media)))
+    consider('Spread the change','compose')
+    this.page('alternate','Compare rhythms','Edited shots and shortest length. Each version honors every promise. A cue can force a shorter shot.',[
+      ...items,row('exact','Set my own pace','Choose a floor',()=>this.duration('Minimum to aim for',1,Math.max(...d.spec.spans),
+        n=>this.review(this.book.propose({mode:'pace',threshold:n,spec:d.spec,reason:'Aim for '+n+' f'})),()=>this.alternates(d),
+        'Protect up to this many frames per shot, within earlier choices and legal lengths.')),
+      back(()=>this.review(d))
+    ],{s,d})
   }
   draftRules(d){
     const s=d.after
@@ -239,11 +273,12 @@ export class Director extends ChoiceMenu{
   }
   changes(d){
     const r=d.report
-    this.list('What moved?',r.changed+' ranges change. '+r.must+' cannot stay. Keeping one optional range may change another.',
+    this.list('What moved?',r.changed+' shots edited, '+r.moved+' starts moved. At least '+r.minimum+' '+more(r.minimum,'edit is','edits are')+
+      ' needed. You can trade one change for another.',
       r.changes.map(x=>pick('delta'+x.i,labelOf(d.after,x.i),
         x.changed?(x.source==='forced'?'Must change':'Can keep')+' · '+sign(x.delta):
           x.moved?'Same frames · moved '+sign(x.shift):'Unchanged',()=>this.compare(d,x.i),atShot(d.after,x.i))),
-      ()=>this.review(d),{s:d.after,d})
+      ()=>this.review(d),{s:d.after,d,grid:true})
   }
   compare(d,i){
     const x=d.report.changes[i],s=d.after,c=s.cut[i],old=d.before.cut[i],at=atShot(s,i)
@@ -282,7 +317,8 @@ rhythm(){
     this.page('rhythm','Direct the rhythm',lesson?'My rhythm · '+lesson.join(' / '):
       'Teach the pattern of long and short shots. It can travel to a different film or a message.',[
       lesson&&row('use','Use my rhythm','Stretch, repeat, reverse',()=>this.variation()),
-      row('ask','Choose every length','Two ranges at a time',()=>this.begin()),
+      row('ask','Choose every length',this.method==='priced'?'2 or 3 ranges':'Two ranges at a time',()=>this.begin()),
+      row('method','Question style',this.method==='priced'?'Balance waiting and presses':this.method==='binary'?'Two choices':'Equal ranges',()=>this.methods()),
       row('teach','Learn this cut','Review the pattern',()=>this.lesson(teach(this.s.spec.spans,this.s.cut),'Learn this rhythm?')),
       lesson&&row('manage','My rhythm','Inspect, edit or forget',()=>this.manage()),
       row('load','Open rhythm file','Preview before using',()=>this.import('lesson')),
@@ -322,14 +358,25 @@ rhythm(){
       row('stretch','Stretch','Fit the whole phrase',()=>tryMode('stretch')),
       row('repeat','Repeat','Loop from the start',()=>tryMode('repeat')),
       row('reverse','Reverse','Read it backwards',()=>tryMode('reverse')),
-      row('exact','Answer for myself','Guide the questions',()=>this.begin(true)),
+      row('exact','Answer for myself','Guide the questions',()=>this.begin(true,'priced')),
       row('length','Set running time',time(s.spec.target,this.m),()=>this.length()),
       back(()=>this.rhythm())
     ],{beats:b.lesson})
   }
-  begin(personal=!!this.book.lesson,balanced=false){
-    const s=this.s,idea=personal?suggest(s.spec,this.book.lesson):null
-    const tree=dialogue(s.spec,idea,{balanced})
+  methods(){
+    const set=method=>{this.method=method;this.rhythm()}
+    this.page('methods','Question style','Choose how to narrow each shot to a single length. Promises and available lengths stay the same.',[
+      row('priced','Balance time and effort','Two or three choices',()=>set('priced')),
+      row('binary','Two choices','Use likely lengths',()=>set('binary')),
+      row('even','Equal ranges','Ignore my rhythm',()=>set('even')),
+      back(()=>this.rhythm())
+    ])
+  }
+  begin(personal=!!this.book.lesson,style=this.method){
+    const balanced=style==='even',s=this.s,idea=!balanced&&personal?suggest(s.spec,this.book.lesson):null
+    const {step,extra}=this.prefs
+    const clock=style==='priced'?{step,extra,action:1200}:null
+    const tree=dialogue(s.spec,idea,{balanced,clock})
     this.ask(tree)
   }
   ask(tree){
@@ -348,24 +395,28 @@ rhythm(){
     }
     const describe=(a,z)=>a===z?units(a,this.m):limitsOf(a,z)+' f'
     const choose=which=>{
-      const a=which?q.edge+1:q.low,z=which?q.high:q.edge
+      const [a,z]=q.bins?q.bins[which]:which?[q.edge+1,q.high]:[q.low,q.edge]
       const example={...s,cut:tree.witness(which)}
       const answer=()=>{tree.answer(which,q.serial);this.ask(tree)}
-      return row(which?'longer':'shorter',describe(a,z),a===z?'This length':time(a,this.m)+' – '+time(z,this.m),answer,
+      return row(q.bins?'part'+which:which?'longer':'shorter',describe(a,z),a===z?'This length':time(a,this.m)+' – '+time(z,this.m),answer,
         {example,source:atShot(example,q.i)})
     }
+    const order=q.bins?q.bins.map((_,i)=>i):[q.first,1-q.first]
     this.page('ask','Length of shot '+(q.i+1),label(s,q.i)+' · '+(tree.personalized?'My rhythm':q.remaining===null?'Equal ranges':'Open choice')+
       '. Each range has a complete possible cut.',[
-      choose(q.first),choose(1-q.first),undo,
+      ...order.map(choose),undo,
       row('rest','Preview remaining idea','Review this whole cut',preview),
-      row('audition','Compare ranges','Play one example of each',()=>{
-        this.page('audition','Examples only','These are two possible completions. Playing them never picks an answer.',[
-          ...[0,1].map(k=>{
-            const a=choose(k)
-            return row('show'+k,a.title,'Play a possible cut',()=>this.play(a.example),{example:a.example,source:a.source})
+      row('audition','Compare ranges','See each transition',()=>{
+        this.page('audition','Compare the transition','Watch each example through the next cut. Playing never chooses a length.',[
+          ...order.map(k=>{
+            const a=choose(k),c=a.example.cut[q.i],end=c.at+duration(c)
+            const lead=Math.round(fps(s.media)*.75)
+            return row('show'+k,a.title,'Try '+time(duration(c),s.media),
+              ()=>this.play(a.example,Math.max(0,c.at-lead),Math.min(s.spec.target,end+lead)),
+              {example:a.example,source:atShot(a.example,q.i)})
           }),back(()=>this.ask(tree))],{s:witness,focus:q.i})
       }),
-      !q.answers&&(tree.personalized||q.remaining!==null)&&row('ignore','Use equal ranges','Ignore predictions',()=>this.begin(false,true)),
+      !q.answers&&(tree.personalized||q.remaining!==null)&&row('ignore','Use equal ranges','Ignore predictions',()=>this.begin(false,'even')),
       quit
     ],{s:witness,focus:q.i,source:atShot(witness,q.i),q})
   }

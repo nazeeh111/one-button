@@ -1,0 +1,2902 @@
+{
+  "repair": {
+    "all": {
+      "any_flash": {
+        "close": 182,
+        "pace": 2,
+        "reset": 109,
+        "saved": 123
+      },
+      "differences": {
+        "pace": {
+          "best": -5,
+          "better": 197,
+          "equal": 273,
+          "mean": -0.6172,
+          "median": 0,
+          "worse": 29,
+          "worst": 3
+        },
+        "saved": {
+          "best": -6,
+          "better": 259,
+          "equal": 240,
+          "mean": -0.9419,
+          "median": -1,
+          "worse": 0,
+          "worst": 0
+        }
+      },
+      "feasible": 499,
+      "means": {
+        "close": {
+          "changes": 3.5932,
+          "flashes": 0.9198,
+          "largest": 70.0922,
+          "length": 169.499,
+          "moved": 2.6132,
+          "shortest": 13.8657
+        },
+        "pace": {
+          "changes": 2.976,
+          "flashes": 0.016,
+          "largest": 73.6673,
+          "length": 170.4609,
+          "moved": 3.2325,
+          "shortest": 19.5431
+        },
+        "reset": {
+          "changes": 7.7315,
+          "flashes": 0.3006,
+          "largest": 81.8557,
+          "length": 279.8236,
+          "moved": 6.7695,
+          "shortest": 20.8557
+        },
+        "saved": {
+          "changes": 2.6513,
+          "flashes": 0.513,
+          "largest": 76.1643,
+          "length": 171.1303,
+          "moved": 2.9238,
+          "shortest": 14.7555
+        }
+      },
+      "peak": {
+        "pace": {
+          "best": -23,
+          "better": 64,
+          "equal": 325,
+          "mean": 3.5752,
+          "median": 0,
+          "worse": 110,
+          "worst": 90
+        },
+        "saved": {
+          "best": 0,
+          "better": 0,
+          "equal": 381,
+          "mean": 6.0721,
+          "median": 0,
+          "worse": 118,
+          "worst": 108
+        }
+      },
+      "rejected": 141,
+      "tasks": 640
+    },
+    "budget": {
+      "any_flash": {
+        "close": 71,
+        "pace": 1,
+        "reset": 2,
+        "saved": 64
+      },
+      "differences": {
+        "pace": {
+          "best": -5,
+          "better": 71,
+          "equal": 72,
+          "mean": -0.7625,
+          "median": 0.0,
+          "worse": 17,
+          "worst": 3
+        },
+        "saved": {
+          "best": -6,
+          "better": 108,
+          "equal": 52,
+          "mean": -1.3687,
+          "median": -1.0,
+          "worse": 0,
+          "worst": 0
+        }
+      },
+      "feasible": 160,
+      "means": {
+        "close": {
+          "changes": 4.2687,
+          "flashes": 1.8938,
+          "largest": 111.6312,
+          "length": 267.4125,
+          "moved": 3.2875,
+          "shortest": 16.9688
+        },
+        "pace": {
+          "changes": 3.5063,
+          "flashes": 0.0437,
+          "largest": 115.4813,
+          "length": 267.4125,
+          "moved": 4.35,
+          "shortest": 21.8938
+        },
+        "reset": {
+          "changes": 7.825,
+          "flashes": 0.05,
+          "largest": 98.1937,
+          "length": 329.475,
+          "moved": 6.9062,
+          "shortest": 28.225
+        },
+        "saved": {
+          "changes": 2.9,
+          "flashes": 1.1812,
+          "largest": 121.6125,
+          "length": 267.4125,
+          "moved": 3.95,
+          "shortest": 15.6062
+        }
+      },
+      "peak": {
+        "pace": {
+          "best": -23,
+          "better": 52,
+          "equal": 61,
+          "mean": 3.85,
+          "median": 0.0,
+          "worse": 47,
+          "worst": 90
+        },
+        "saved": {
+          "best": 0,
+          "better": 0,
+          "equal": 108,
+          "mean": 9.9812,
+          "median": 0.0,
+          "worse": 52,
+          "worst": 108
+        }
+      },
+      "rejected": 0,
+      "tasks": 160
+    },
+    "cue": {
+      "any_flash": {
+        "close": 48,
+        "pace": 0,
+        "reset": 50,
+        "saved": 30
+      },
+      "differences": {
+        "pace": {
+          "best": -3,
+          "better": 48,
+          "equal": 47,
+          "mean": -0.7129,
+          "median": 0,
+          "worse": 6,
+          "worst": 2
+        },
+        "saved": {
+          "best": -4,
+          "better": 59,
+          "equal": 42,
+          "mean": -1.0396,
+          "median": -1,
+          "worse": 0,
+          "worst": 0
+        }
+      },
+      "feasible": 101,
+      "means": {
+        "close": {
+          "changes": 4.0792,
+          "flashes": 0.6634,
+          "largest": 62.495,
+          "length": 169.1089,
+          "moved": 3.1188,
+          "shortest": 10.1287
+        },
+        "pace": {
+          "changes": 3.3663,
+          "flashes": 0,
+          "largest": 69.2079,
+          "length": 171.6832,
+          "moved": 3.8119,
+          "shortest": 17.9604
+        },
+        "reset": {
+          "changes": 7.8614,
+          "flashes": 0.703,
+          "largest": 81.3069,
+          "length": 283.5248,
+          "moved": 6.8812,
+          "shortest": 13.4257
+        },
+        "saved": {
+          "changes": 3.0396,
+          "flashes": 0.3465,
+          "largest": 70.297,
+          "length": 172.7129,
+          "moved": 3.4356,
+          "shortest": 11.7129
+        }
+      },
+      "peak": {
+        "pace": {
+          "best": -23,
+          "better": 7,
+          "equal": 57,
+          "mean": 6.7129,
+          "median": 0,
+          "worse": 37,
+          "worst": 53
+        },
+        "saved": {
+          "best": 0,
+          "better": 0,
+          "equal": 64,
+          "mean": 7.802,
+          "median": 0,
+          "worse": 37,
+          "worst": 53
+        }
+      },
+      "rejected": 59,
+      "tasks": 160
+    },
+    "ending": {
+      "any_flash": {
+        "close": 36,
+        "pace": 0,
+        "reset": 38,
+        "saved": 21
+      },
+      "differences": {
+        "pace": {
+          "best": -3,
+          "better": 33,
+          "equal": 42,
+          "mean": -0.6329,
+          "median": 0,
+          "worse": 4,
+          "worst": 2
+        },
+        "saved": {
+          "best": -4,
+          "better": 46,
+          "equal": 33,
+          "mean": -0.9873,
+          "median": -1,
+          "worse": 0,
+          "worst": 0
+        }
+      },
+      "feasible": 79,
+      "means": {
+        "close": {
+          "changes": 3.8608,
+          "flashes": 0.6203,
+          "largest": 58.8101,
+          "length": 156.962,
+          "moved": 2.8987,
+          "shortest": 10.2911
+        },
+        "pace": {
+          "changes": 3.2278,
+          "flashes": 0,
+          "largest": 65.0127,
+          "length": 159.7468,
+          "moved": 3.5696,
+          "shortest": 17.8734
+        },
+        "reset": {
+          "changes": 7.1899,
+          "flashes": 0.6456,
+          "largest": 74.2278,
+          "length": 256.5316,
+          "moved": 6.1646,
+          "shortest": 12.6962
+        },
+        "saved": {
+          "changes": 2.8734,
+          "flashes": 0.2911,
+          "largest": 66.9747,
+          "length": 162.6582,
+          "moved": 3.2405,
+          "shortest": 11.8608
+        }
+      },
+      "peak": {
+        "pace": {
+          "best": -23,
+          "better": 5,
+          "equal": 48,
+          "mean": 6.2025,
+          "median": 0,
+          "worse": 26,
+          "worst": 50
+        },
+        "saved": {
+          "best": 0,
+          "better": 0,
+          "equal": 50,
+          "mean": 8.1646,
+          "median": 0,
+          "worse": 29,
+          "worst": 50
+        }
+      },
+      "rejected": 81,
+      "tasks": 160
+    },
+    "length": {
+      "any_flash": {
+        "close": 27,
+        "pace": 1,
+        "reset": 19,
+        "saved": 8
+      },
+      "differences": {
+        "pace": {
+          "best": -3,
+          "better": 45,
+          "equal": 112,
+          "mean": -0.4025,
+          "median": 0,
+          "worse": 2,
+          "worst": 1
+        },
+        "saved": {
+          "best": -3,
+          "better": 46,
+          "equal": 113,
+          "mean": -0.4277,
+          "median": 0,
+          "worse": 0,
+          "worst": 0
+        }
+      },
+      "feasible": 159,
+      "means": {
+        "close": {
+          "changes": 2.4717,
+          "flashes": 0.2516,
+          "largest": 38.7233,
+          "length": 77.4465,
+          "moved": 1.4717,
+          "shortest": 14.8931
+        },
+        "pace": {
+          "changes": 2.0692,
+          "flashes": 0.0063,
+          "largest": 38.7233,
+          "length": 77.4465,
+          "moved": 1.5723,
+          "shortest": 19.0126
+        },
+        "reset": {
+          "changes": 7.8239,
+          "flashes": 0.1258,
+          "largest": 69.5535,
+          "length": 239.0818,
+          "moved": 6.8616,
+          "shortest": 22.2138
+        },
+        "saved": {
+          "changes": 2.044,
+          "flashes": 0.0566,
+          "largest": 38.7233,
+          "length": 77.4465,
+          "moved": 1.4088,
+          "shortest": 17.2704
+        }
+      },
+      "peak": {
+        "pace": {
+          "best": 0,
+          "better": 0,
+          "equal": 159,
+          "mean": 0,
+          "median": 0,
+          "worse": 0,
+          "worst": 0
+        },
+        "saved": {
+          "best": 0,
+          "better": 0,
+          "equal": 159,
+          "mean": 0,
+          "median": 0,
+          "worse": 0,
+          "worst": 0
+        }
+      },
+      "rejected": 1,
+      "tasks": 160
+    }
+  },
+  "timing": {
+    "all": {
+      "distributions": {
+        "binary": [
+          11550,
+          60350.0,
+          119600
+        ],
+        "even2": [
+          11550,
+          60350.0,
+          119600
+        ],
+        "even3": [
+          12200,
+          59525.0,
+          119450
+        ],
+        "even4": [
+          12350,
+          63400.0,
+          122150
+        ],
+        "even5": [
+          14600,
+          64050.0,
+          132150
+        ],
+        "even6": [
+          13950,
+          69350.0,
+          137300
+        ],
+        "hint2": [
+          4800,
+          30500.0,
+          114950
+        ],
+        "hint3": [
+          3200,
+          24175.0,
+          124450
+        ],
+        "hint4": [
+          2400,
+          24050.0,
+          120250
+        ],
+        "hint5": [
+          2400,
+          23925.0,
+          127350
+        ],
+        "hint6": [
+          2000,
+          23800.0,
+          138550
+        ],
+        "offer_hint4": [
+          400,
+          26700.0,
+          122900
+        ],
+        "offer_personal": [
+          400,
+          29075.0,
+          127000
+        ],
+        "offer_priced": [
+          400,
+          24550.0,
+          99400
+        ],
+        "personal": [
+          1600,
+          26425.0,
+          124350
+        ],
+        "plain": [
+          9300,
+          47250.0,
+          93300
+        ],
+        "priced": [
+          1200,
+          21900.0,
+          96750
+        ],
+        "uniform": [
+          12350,
+          59000.0,
+          119850
+        ]
+      },
+      "effort": {
+        "even3": {
+          "best": -115650,
+          "better": 792,
+          "equal": 2,
+          "mean": -33738.4259,
+          "median": -24325.0,
+          "worse": 70,
+          "worst": 18400
+        },
+        "hint4": {
+          "best": -44000,
+          "better": 642,
+          "equal": 5,
+          "mean": -4628.7616,
+          "median": -4875.0,
+          "worse": 217,
+          "worst": 21550
+        },
+        "personal": {
+          "best": -50300,
+          "better": 817,
+          "equal": 4,
+          "mean": -11538.831,
+          "median": -7950.0,
+          "worse": 43,
+          "worst": 5050
+        },
+        "plain": {
+          "best": -96300,
+          "better": 640,
+          "equal": 4,
+          "mean": -24631.5972,
+          "median": -15150.0,
+          "worse": 220,
+          "worst": 12200
+        },
+        "uniform": {
+          "best": -133800,
+          "better": 854,
+          "equal": 1,
+          "mean": -43000.9838,
+          "median": -33300.0,
+          "worse": 9,
+          "worst": 5950
+        }
+      },
+      "means": {
+        "binary": {
+          "answers": 44.1227,
+          "effort": 96181.5972,
+          "fast": 41098.9583,
+          "later": 19.2153,
+          "ms": 60883.4491,
+          "passed": 19.2153,
+          "slow": 105433.912
+        },
+        "even2": {
+          "answers": 44.1227,
+          "effort": 96181.5972,
+          "fast": 41098.9583,
+          "later": 19.2153,
+          "ms": 60883.4491,
+          "passed": 19.2153,
+          "slow": 105433.912
+        },
+        "even3": {
+          "answers": 29.2419,
+          "effort": 83342.4769,
+          "fast": 38495.1389,
+          "later": 17.2199,
+          "ms": 59948.9583,
+          "passed": 23.162,
+          "slow": 104072.5694
+        },
+        "even4": {
+          "answers": 23.6794,
+          "effort": 82385.7639,
+          "fast": 39292.8241,
+          "later": 16.0116,
+          "ms": 63442.2454,
+          "passed": 27.2269,
+          "slow": 111031.5972
+        },
+        "even5": {
+          "answers": 20.7662,
+          "effort": 82289.294,
+          "fast": 39796.9329,
+          "later": 15.022,
+          "ms": 65676.331,
+          "passed": 29.7535,
+          "slow": 115637.6736
+        },
+        "even6": {
+          "answers": 18.3449,
+          "effort": 85416.4352,
+          "fast": 41909.7222,
+          "later": 14.4769,
+          "ms": 70740.5093,
+          "passed": 33.7454,
+          "slow": 125321.9907
+        },
+        "hint2": {
+          "answers": 44.1227,
+          "effort": 74288.3681,
+          "fast": 26989.9884,
+          "later": 9.485,
+          "ms": 38990.2199,
+          "passed": 9.485,
+          "slow": 69918.2292
+        },
+        "hint3": {
+          "answers": 29.2419,
+          "effort": 58765.7986,
+          "fast": 23365.6829,
+          "later": 8.478,
+          "ms": 35372.2801,
+          "passed": 11.353,
+          "slow": 62963.2523
+        },
+        "hint4": {
+          "answers": 23.6794,
+          "effort": 54232.8125,
+          "fast": 22580.6134,
+          "later": 7.9016,
+          "ms": 35289.294,
+          "passed": 12.9259,
+          "slow": 62857.3495
+        },
+        "hint5": {
+          "answers": 20.7662,
+          "effort": 53052.8356,
+          "fast": 22705.8449,
+          "later": 7.4132,
+          "ms": 36439.8727,
+          "passed": 14.5718,
+          "slow": 65146.8171
+        },
+        "hint6": {
+          "answers": 18.3449,
+          "effort": 52242.5347,
+          "fast": 22908.9699,
+          "later": 7.0498,
+          "ms": 37566.6088,
+          "passed": 16.0289,
+          "slow": 67345.081
+        },
+        "offer_hint4": {
+          "answers": 20.6169,
+          "effort": 52422.3958,
+          "fast": 22863.4838,
+          "later": 8.7303,
+          "ms": 35928.8773,
+          "passed": 13.7546,
+          "slow": 63432.1181
+        },
+        "offer_personal": {
+          "answers": 28.0671,
+          "effort": 60534.7222,
+          "fast": 25726.1574,
+          "later": 11.9352,
+          "ms": 38081.0185,
+          "passed": 11.9352,
+          "slow": 66017.1296
+        },
+        "offer_priced": {
+          "answers": 22.5822,
+          "effort": 49360.9375,
+          "fast": 20581.4236,
+          "later": 8.2326,
+          "ms": 31295.1968,
+          "passed": 10.5694,
+          "slow": 55125.2894
+        },
+        "personal": {
+          "answers": 29.9606,
+          "effort": 61142.8819,
+          "fast": 25221.8171,
+          "later": 11.1956,
+          "ms": 37174.3634,
+          "passed": 11.1956,
+          "slow": 64832.4653
+        },
+        "plain": {
+          "answers": 32.9375,
+          "effort": 74235.6481,
+          "fast": 31386.3426,
+          "later": 12.7685,
+          "ms": 47885.6481,
+          "passed": 16.5069,
+          "slow": 84170.3704
+        },
+        "priced": {
+          "answers": 24.0729,
+          "effort": 49604.0509,
+          "fast": 20031.9444,
+          "later": 7.544,
+          "ms": 30345.7176,
+          "passed": 9.8831,
+          "slow": 53811.2269
+        },
+        "uniform": {
+          "answers": 41.2963,
+          "effort": 92605.0347,
+          "fast": 40131.8866,
+          "later": 19.1331,
+          "ms": 59567.9977,
+          "passed": 19.1331,
+          "slow": 102872.8588
+        }
+      },
+      "tasks": 864,
+      "versus": {
+        "even3": {
+          "best": -98050,
+          "better": 819,
+          "equal": 2,
+          "mean": -29603.2407,
+          "median": -22725.0,
+          "worse": 43,
+          "worst": 22400
+        },
+        "hint4": {
+          "best": -53600,
+          "better": 614,
+          "equal": 9,
+          "mean": -4943.5764,
+          "median": -2350.0,
+          "worse": 241,
+          "worst": 10700
+        },
+        "personal": {
+          "best": -42300,
+          "better": 678,
+          "equal": 10,
+          "mean": -6828.6458,
+          "median": -4100.0,
+          "worse": 176,
+          "worst": 7300
+        },
+        "plain": {
+          "best": -72550,
+          "better": 653,
+          "equal": 5,
+          "mean": -17539.9306,
+          "median": -10800.0,
+          "worse": 206,
+          "worst": 15100
+        },
+        "uniform": {
+          "best": -98600,
+          "better": 822,
+          "equal": 1,
+          "mean": -29222.2801,
+          "median": -22750.0,
+          "worse": 41,
+          "worst": 13950
+        }
+      }
+    },
+    "arbitrary": {
+      "distributions": {
+        "binary": [
+          20050,
+          57825.0,
+          103300
+        ],
+        "even2": [
+          20050,
+          57825.0,
+          103300
+        ],
+        "even3": [
+          15400,
+          56075.0,
+          104450
+        ],
+        "even4": [
+          18600,
+          59350.0,
+          116750
+        ],
+        "even5": [
+          20050,
+          62575.0,
+          121350
+        ],
+        "even6": [
+          20600,
+          66125.0,
+          124000
+        ],
+        "hint2": [
+          5600,
+          63400.0,
+          114950
+        ],
+        "hint3": [
+          3600,
+          62625.0,
+          124450
+        ],
+        "hint4": [
+          3200,
+          67525.0,
+          120250
+        ],
+        "hint5": [
+          2400,
+          68575.0,
+          127350
+        ],
+        "hint6": [
+          2400,
+          73425.0,
+          138550
+        ],
+        "offer_hint4": [
+          400,
+          70175.0,
+          122900
+        ],
+        "offer_personal": [
+          400,
+          65700.0,
+          112150
+        ],
+        "offer_priced": [
+          400,
+          53750.0,
+          95550
+        ],
+        "personal": [
+          2000,
+          63050.0,
+          109500
+        ],
+        "plain": [
+          10900,
+          47525.0,
+          87350
+        ],
+        "priced": [
+          1200,
+          51100.0,
+          92900
+        ],
+        "uniform": [
+          18300,
+          59275.0,
+          104750
+        ]
+      },
+      "effort": {
+        "even3": {
+          "best": -24050,
+          "better": 99,
+          "equal": 1,
+          "mean": -4295.8333,
+          "median": -3200.0,
+          "worse": 44,
+          "worst": 18400
+        },
+        "hint4": {
+          "best": -44000,
+          "better": 125,
+          "equal": 0,
+          "mean": -8790.2778,
+          "median": -7875.0,
+          "worse": 19,
+          "worst": 11050
+        },
+        "personal": {
+          "best": -47000,
+          "better": 144,
+          "equal": 0,
+          "mean": -20558.6806,
+          "median": -20750.0,
+          "worse": 0,
+          "worst": -2400
+        },
+        "plain": {
+          "best": -20600,
+          "better": 46,
+          "equal": 1,
+          "mean": 1647.2222,
+          "median": 2050.0,
+          "worse": 97,
+          "worst": 12200
+        },
+        "uniform": {
+          "best": -39100,
+          "better": 142,
+          "equal": 0,
+          "mean": -16987.8472,
+          "median": -15800.0,
+          "worse": 2,
+          "worst": 2150
+        }
+      },
+      "means": {
+        "binary": {
+          "answers": 43.8889,
+          "effort": 92822.9167,
+          "fast": 39045.1389,
+          "later": 17.8472,
+          "ms": 57711.8056,
+          "passed": 17.8472,
+          "slow": 100253.4722
+        },
+        "even2": {
+          "answers": 43.8889,
+          "effort": 92822.9167,
+          "fast": 39045.1389,
+          "later": 17.8472,
+          "ms": 57711.8056,
+          "passed": 17.8472,
+          "slow": 100253.4722
+        },
+        "even3": {
+          "answers": 29.0556,
+          "effort": 79845.4861,
+          "fast": 36367.7083,
+          "later": 15.8819,
+          "ms": 56601.0417,
+          "passed": 21.6597,
+          "slow": 98546.875
+        },
+        "even4": {
+          "answers": 23.4931,
+          "effort": 79405.2083,
+          "fast": 37500.3472,
+          "later": 14.9097,
+          "ms": 60610.7639,
+          "passed": 25.9514,
+          "slow": 106339.9306
+        },
+        "even5": {
+          "answers": 20.5069,
+          "effort": 79627.4306,
+          "fast": 38037.8472,
+          "later": 13.4653,
+          "ms": 63221.875,
+          "passed": 28.9167,
+          "slow": 111907.9861
+        },
+        "even6": {
+          "answers": 18.2153,
+          "effort": 81735.4167,
+          "fast": 39641.6667,
+          "later": 13.0417,
+          "ms": 67163.1944,
+          "passed": 32.125,
+          "slow": 119424.3056
+        },
+        "hint2": {
+          "answers": 43.8889,
+          "effort": 98291.6667,
+          "fast": 42569.4444,
+          "later": 20.2778,
+          "ms": 63180.5556,
+          "passed": 20.2778,
+          "slow": 109125
+        },
+        "hint3": {
+          "answers": 29.0556,
+          "effort": 85750.6944,
+          "fast": 39850.6944,
+          "later": 17.5139,
+          "ms": 62506.25,
+          "passed": 24.6875,
+          "slow": 108690.9722
+        },
+        "hint4": {
+          "answers": 23.4931,
+          "effort": 84339.9306,
+          "fast": 40373.9583,
+          "later": 16.1597,
+          "ms": 65545.4861,
+          "passed": 28.5278,
+          "slow": 114881.5972
+        },
+        "hint5": {
+          "answers": 20.5069,
+          "effort": 85685.4167,
+          "fast": 41506.9444,
+          "later": 14.8194,
+          "ms": 69279.8611,
+          "passed": 32.1528,
+          "slow": 122496.5278
+        },
+        "hint6": {
+          "answers": 18.2153,
+          "effort": 88145.1389,
+          "fast": 43162.5,
+          "later": 14.0139,
+          "ms": 73572.9167,
+          "passed": 35.7361,
+          "slow": 130889.5833
+        },
+        "offer_hint4": {
+          "answers": 24.4375,
+          "effort": 87707.6389,
+          "fast": 42097.2222,
+          "later": 17.1528,
+          "ms": 68157.6389,
+          "passed": 29.5208,
+          "slow": 119261.8056
+        },
+        "offer_personal": {
+          "answers": 43.0347,
+          "effort": 99501.0417,
+          "fast": 43753.125,
+          "later": 21.2708,
+          "ms": 65073.2639,
+          "passed": 21.2708,
+          "slow": 112066.3194
+        },
+        "offer_priced": {
+          "answers": 32.5417,
+          "effort": 78959.0278,
+          "fast": 34415.9722,
+          "later": 14.4583,
+          "ms": 52925.6944,
+          "passed": 19.0694,
+          "slow": 92639.5833
+        },
+        "personal": {
+          "answers": 42.0694,
+          "effort": 96108.3333,
+          "fast": 42023.6111,
+          "later": 20.2778,
+          "ms": 62452.7778,
+          "passed": 20.2778,
+          "slow": 107669.4444
+        },
+        "plain": {
+          "answers": 31.5,
+          "effort": 73902.4306,
+          "fast": 31696.875,
+          "later": 12.9097,
+          "ms": 48702.4306,
+          "passed": 17.3194,
+          "slow": 85549.6528
+        },
+        "priced": {
+          "answers": 31.5625,
+          "effort": 75549.6528,
+          "fast": 32682.2917,
+          "later": 13.4653,
+          "ms": 50299.6528,
+          "passed": 18.0764,
+          "slow": 88231.5972
+        },
+        "uniform": {
+          "answers": 41.3333,
+          "effort": 92537.5,
+          "fast": 40070.8333,
+          "later": 19.0833,
+          "ms": 59470.8333,
+          "passed": 19.0833,
+          "slow": 102720.8333
+        }
+      },
+      "tasks": 144,
+      "versus": {
+        "even3": {
+          "best": -32850,
+          "better": 110,
+          "equal": 1,
+          "mean": -6301.3889,
+          "median": -5625.0,
+          "worse": 33,
+          "worst": 22400
+        },
+        "hint4": {
+          "best": -53600,
+          "better": 138,
+          "equal": 0,
+          "mean": -15245.8333,
+          "median": -14500.0,
+          "worse": 6,
+          "worst": 5800
+        },
+        "personal": {
+          "best": -41400,
+          "better": 139,
+          "equal": 0,
+          "mean": -12153.125,
+          "median": -11375.0,
+          "worse": 5,
+          "worst": 3200
+        },
+        "plain": {
+          "best": -15000,
+          "better": 50,
+          "equal": 2,
+          "mean": 1597.2222,
+          "median": 1850.0,
+          "worse": 92,
+          "worst": 12450
+        },
+        "uniform": {
+          "best": -28700,
+          "better": 130,
+          "equal": 1,
+          "mean": -9171.1806,
+          "median": -8450.0,
+          "worse": 13,
+          "worst": 12450
+        }
+      }
+    },
+    "reversed": {
+      "distributions": {
+        "binary": [
+          11550,
+          62600.0,
+          111000
+        ],
+        "even2": [
+          11550,
+          62600.0,
+          111000
+        ],
+        "even3": [
+          14200,
+          59125.0,
+          119450
+        ],
+        "even4": [
+          12350,
+          65725.0,
+          121250
+        ],
+        "even5": [
+          17800,
+          63625.0,
+          132150
+        ],
+        "even6": [
+          13950,
+          69900.0,
+          128400
+        ],
+        "hint2": [
+          11550,
+          47925.0,
+          112050
+        ],
+        "hint3": [
+          9950,
+          46875.0,
+          98350
+        ],
+        "hint4": [
+          9150,
+          45100.0,
+          119500
+        ],
+        "hint5": [
+          9200,
+          47675.0,
+          126350
+        ],
+        "hint6": [
+          8000,
+          50850.0,
+          130000
+        ],
+        "offer_hint4": [
+          400,
+          47750.0,
+          122150
+        ],
+        "offer_personal": [
+          400,
+          56350.0,
+          119200
+        ],
+        "offer_priced": [
+          400,
+          43475.0,
+          89350
+        ],
+        "personal": [
+          8000,
+          53700.0,
+          116550
+        ],
+        "plain": [
+          12200,
+          46850.0,
+          85600
+        ],
+        "priced": [
+          9050,
+          40825.0,
+          86700
+        ],
+        "uniform": [
+          12350,
+          58950.0,
+          113350
+        ]
+      },
+      "effort": {
+        "even3": {
+          "best": -89350,
+          "better": 133,
+          "equal": 0,
+          "mean": -15948.6111,
+          "median": -13750.0,
+          "worse": 11,
+          "worst": 9500
+        },
+        "hint4": {
+          "best": -31050,
+          "better": 63,
+          "equal": 0,
+          "mean": 462.1528,
+          "median": 1050.0,
+          "worse": 81,
+          "worst": 21550
+        },
+        "personal": {
+          "best": -46650,
+          "better": 144,
+          "equal": 0,
+          "mean": -17790.9722,
+          "median": -17025.0,
+          "worse": 0,
+          "worst": -150
+        },
+        "plain": {
+          "best": -76400,
+          "better": 95,
+          "equal": 0,
+          "mean": -6548.9583,
+          "median": -2100.0,
+          "worse": 49,
+          "worst": 11900
+        },
+        "uniform": {
+          "best": -102450,
+          "better": 142,
+          "equal": 0,
+          "mean": -25000.3472,
+          "median": -21925.0,
+          "worse": 2,
+          "worst": 3300
+        }
+      },
+      "means": {
+        "binary": {
+          "answers": 44.2986,
+          "effort": 96658.3333,
+          "fast": 41322.9167,
+          "later": 19.3333,
+          "ms": 61219.4444,
+          "passed": 19.3333,
+          "slow": 106005.5556
+        },
+        "even2": {
+          "answers": 44.2986,
+          "effort": 96658.3333,
+          "fast": 41322.9167,
+          "later": 19.3333,
+          "ms": 61219.4444,
+          "passed": 19.3333,
+          "slow": 106005.5556
+        },
+        "even3": {
+          "answers": 29.2083,
+          "effort": 84085.7639,
+          "fast": 38992.7083,
+          "later": 17.5764,
+          "ms": 60719.0972,
+          "passed": 23.5069,
+          "slow": 105312.1528
+        },
+        "even4": {
+          "answers": 23.7569,
+          "effort": 82392.0139,
+          "fast": 39316.3194,
+          "later": 16.1458,
+          "ms": 63386.4583,
+          "passed": 27.1181,
+          "slow": 110854.5139
+        },
+        "even5": {
+          "answers": 20.8472,
+          "effort": 82357.9861,
+          "fast": 39878.8194,
+          "later": 15.2431,
+          "ms": 65680.2083,
+          "passed": 29.6458,
+          "slow": 115523.2639
+        },
+        "even6": {
+          "answers": 18.4167,
+          "effort": 84624.3056,
+          "fast": 41549.3056,
+          "later": 14.6528,
+          "ms": 69890.9722,
+          "passed": 33.125,
+          "slow": 123632.6389
+        },
+        "hint2": {
+          "answers": 44.2986,
+          "effort": 85673.9583,
+          "fast": 34244.0972,
+          "later": 14.4514,
+          "ms": 50235.0694,
+          "passed": 14.4514,
+          "slow": 88186.4583
+        },
+        "hint3": {
+          "answers": 29.2083,
+          "effort": 71473.2639,
+          "fast": 31269.0972,
+          "later": 13.2153,
+          "ms": 48106.5972,
+          "passed": 17.3958,
+          "slow": 84144.0972
+        },
+        "hint4": {
+          "answers": 23.7569,
+          "effort": 67675,
+          "fast": 30682.6389,
+          "later": 12.2222,
+          "ms": 48669.4444,
+          "passed": 19.5139,
+          "slow": 85491.6667
+        },
+        "hint5": {
+          "answers": 20.8472,
+          "effort": 67958.6806,
+          "fast": 31473.9583,
+          "later": 11.5347,
+          "ms": 51280.9028,
+          "passed": 22.1528,
+          "slow": 90633.6806
+        },
+        "hint6": {
+          "answers": 18.4167,
+          "effort": 68169.0972,
+          "fast": 32177.4306,
+          "later": 11.1319,
+          "ms": 53435.7639,
+          "passed": 24.2708,
+          "slow": 94781.5972
+        },
+        "offer_hint4": {
+          "answers": 24.1319,
+          "effort": 70328.125,
+          "fast": 32214.9306,
+          "later": 13.2014,
+          "ms": 51022.5694,
+          "passed": 20.4931,
+          "slow": 89365.625
+        },
+        "offer_personal": {
+          "answers": 38.8542,
+          "effort": 88750,
+          "fast": 38803.4722,
+          "later": 18.7222,
+          "ms": 57666.6667,
+          "passed": 18.7222,
+          "slow": 99419.4444
+        },
+        "offer_priced": {
+          "answers": 31.4931,
+          "effort": 71010.0694,
+          "fast": 30049.6528,
+          "later": 12.2847,
+          "ms": 45815.625,
+          "passed": 15.7708,
+          "slow": 80492.0139
+        },
+        "personal": {
+          "answers": 38.3125,
+          "effort": 85928.125,
+          "fast": 37241.3194,
+          "later": 17.7569,
+          "ms": 55278.125,
+          "passed": 17.7569,
+          "slow": 95462.8472
+        },
+        "plain": {
+          "answers": 33.1806,
+          "effort": 74686.1111,
+          "fast": 31595.8333,
+          "later": 12.9444,
+          "ms": 48141.6667,
+          "passed": 16.5347,
+          "slow": 84562.5
+        },
+        "priced": {
+          "answers": 30.8958,
+          "effort": 68137.1528,
+          "fast": 28480.9028,
+          "later": 11.3264,
+          "ms": 43420.4861,
+          "passed": 14.8125,
+          "slow": 76516.3194
+        },
+        "uniform": {
+          "answers": 41.3125,
+          "effort": 93137.5,
+          "fast": 40467.3611,
+          "later": 19.3611,
+          "ms": 60087.5,
+          "passed": 19.3611,
+          "slow": 103718.0556
+        }
+      },
+      "tasks": 144,
+      "versus": {
+        "even3": {
+          "best": -74950,
+          "better": 140,
+          "equal": 0,
+          "mean": -17298.6111,
+          "median": -15575.0,
+          "worse": 4,
+          "worst": 4250
+        },
+        "hint4": {
+          "best": -39850,
+          "better": 98,
+          "equal": 0,
+          "mean": -5248.9583,
+          "median": -4100.0,
+          "worse": 46,
+          "worst": 10700
+        },
+        "personal": {
+          "best": -37550,
+          "better": 134,
+          "equal": 0,
+          "mean": -11857.6389,
+          "median": -10425.0,
+          "worse": 10,
+          "worst": 4500
+        },
+        "plain": {
+          "best": -54800,
+          "better": 96,
+          "equal": 1,
+          "mean": -4721.1806,
+          "median": -2475.0,
+          "worse": 47,
+          "worst": 15100
+        },
+        "uniform": {
+          "best": -77650,
+          "better": 133,
+          "equal": 0,
+          "mean": -16667.0139,
+          "median": -16000.0,
+          "worse": 11,
+          "worst": 8500
+        }
+      }
+    },
+    "revision": {
+      "distributions": {
+        "binary": [
+          14200,
+          61275.0,
+          115750
+        ],
+        "even2": [
+          14200,
+          61275.0,
+          115750
+        ],
+        "even3": [
+          16850,
+          60775.0,
+          109200
+        ],
+        "even4": [
+          15950,
+          66300.0,
+          122150
+        ],
+        "even5": [
+          17800,
+          64650.0,
+          115450
+        ],
+        "even6": [
+          14600,
+          70375.0,
+          133200
+        ],
+        "hint2": [
+          9700,
+          27125.0,
+          47600
+        ],
+        "hint3": [
+          7450,
+          21425.0,
+          38300
+        ],
+        "hint4": [
+          7300,
+          19950.0,
+          36850
+        ],
+        "hint5": [
+          6250,
+          20025.0,
+          38850
+        ],
+        "hint6": [
+          5850,
+          19875.0,
+          43400
+        ],
+        "offer_hint4": [
+          9950,
+          22600.0,
+          39500
+        ],
+        "offer_personal": [
+          8900,
+          22550.0,
+          39150
+        ],
+        "offer_priced": [
+          10750,
+          20050.0,
+          34250
+        ],
+        "personal": [
+          6250,
+          19900.0,
+          36500
+        ],
+        "plain": [
+          9300,
+          48925.0,
+          87050
+        ],
+        "priced": [
+          8100,
+          17400.0,
+          31600
+        ],
+        "uniform": [
+          13800,
+          58750.0,
+          115350
+        ]
+      },
+      "effort": {
+        "even3": {
+          "best": -104200,
+          "better": 144,
+          "equal": 0,
+          "mean": -51488.5417,
+          "median": -52075.0,
+          "worse": 0,
+          "worst": -8600
+        },
+        "hint4": {
+          "best": -20550,
+          "better": 120,
+          "equal": 3,
+          "mean": -6472.9167,
+          "median": -6150.0,
+          "worse": 21,
+          "worst": 4650
+        },
+        "personal": {
+          "best": -18200,
+          "better": 130,
+          "equal": 2,
+          "mean": -6011.8056,
+          "median": -6175.0,
+          "worse": 12,
+          "worst": 4350
+        },
+        "plain": {
+          "best": -85500,
+          "better": 144,
+          "equal": 0,
+          "mean": -41264.9306,
+          "median": -42375.0,
+          "worse": 0,
+          "worst": -2800
+        },
+        "uniform": {
+          "best": -126600,
+          "better": 144,
+          "equal": 0,
+          "mean": -59862.8472,
+          "median": -58100.0,
+          "worse": 0,
+          "worst": -7300
+        }
+      },
+      "means": {
+        "binary": {
+          "answers": 44.1458,
+          "effort": 96662.5,
+          "fast": 41397.9167,
+          "later": 19.4167,
+          "ms": 61345.8333,
+          "passed": 19.4167,
+          "slow": 106187.5
+        },
+        "even2": {
+          "answers": 44.1458,
+          "effort": 96662.5,
+          "fast": 41397.9167,
+          "later": 19.4167,
+          "ms": 61345.8333,
+          "passed": 19.4167,
+          "slow": 106187.5
+        },
+        "even3": {
+          "answers": 29.375,
+          "effort": 84109.0278,
+          "fast": 38915.9722,
+          "later": 17.4583,
+          "ms": 60609.0278,
+          "passed": 23.4444,
+          "slow": 105181.25
+        },
+        "even4": {
+          "answers": 23.7361,
+          "effort": 83014.5833,
+          "fast": 39663.1944,
+          "later": 16.2361,
+          "ms": 64025.6944,
+          "passed": 27.4861,
+          "slow": 112000.6944
+        },
+        "even5": {
+          "answers": 20.8125,
+          "effort": 83174.6528,
+          "fast": 40315.625,
+          "later": 15.2986,
+          "ms": 66524.6528,
+          "passed": 30.1597,
+          "slow": 117073.2639
+        },
+        "even6": {
+          "answers": 18.3264,
+          "effort": 86331.9444,
+          "fast": 42443.75,
+          "later": 14.6944,
+          "ms": 71670.8333,
+          "passed": 34.2431,
+          "slow": 126941.6667
+        },
+        "hint2": {
+          "answers": 44.1458,
+          "effort": 61959.375,
+          "fast": 19033.6806,
+          "later": 3.9931,
+          "ms": 26642.7083,
+          "passed": 3.9931,
+          "slow": 49891.3194
+        },
+        "hint3": {
+          "answers": 29.375,
+          "effort": 44840.625,
+          "fast": 14747.5694,
+          "later": 3.5069,
+          "ms": 21340.625,
+          "passed": 4.5694,
+          "slow": 39487.8472
+        },
+        "hint4": {
+          "answers": 23.7361,
+          "effort": 39093.4028,
+          "fast": 13547.5694,
+          "later": 3.4514,
+          "ms": 20104.5139,
+          "passed": 5.2292,
+          "slow": 36919.7917
+        },
+        "hint5": {
+          "answers": 20.8125,
+          "effort": 36818.0556,
+          "fast": 13203.4722,
+          "later": 3.1944,
+          "ms": 20168.0556,
+          "passed": 6.1042,
+          "slow": 37038.8889
+        },
+        "hint6": {
+          "answers": 18.3264,
+          "effort": 34727.4306,
+          "fast": 12883.6806,
+          "later": 3.1319,
+          "ms": 20066.3194,
+          "passed": 6.6875,
+          "slow": 36759.375
+        },
+        "offer_hint4": {
+          "answers": 24.7361,
+          "effort": 42543.4028,
+          "fast": 15297.5694,
+          "later": 4.4514,
+          "ms": 22754.5139,
+          "passed": 6.2292,
+          "slow": 41369.7917
+        },
+        "offer_personal": {
+          "answers": 23.5972,
+          "effort": 42082.2917,
+          "fast": 15950.3472,
+          "later": 6.1181,
+          "ms": 23204.5139,
+          "passed": 6.1181,
+          "slow": 41208.6806
+        },
+        "offer_priced": {
+          "answers": 19.5694,
+          "effort": 36070.4861,
+          "fast": 13769.0972,
+          "later": 4.9375,
+          "ms": 20414.9306,
+          "passed": 5.8611,
+          "slow": 36448.2639
+        },
+        "personal": {
+          "answers": 22.5972,
+          "effort": 38632.2917,
+          "fast": 14200.3472,
+          "later": 5.1181,
+          "ms": 20554.5139,
+          "passed": 5.1181,
+          "slow": 36758.6806
+        },
+        "plain": {
+          "answers": 33.4097,
+          "effort": 73885.4167,
+          "fast": 30977.7778,
+          "later": 12.4861,
+          "ms": 47157.6389,
+          "passed": 16.0486,
+          "slow": 82989.5833
+        },
+        "priced": {
+          "answers": 18.5694,
+          "effort": 32620.4861,
+          "fast": 12019.0972,
+          "later": 3.9375,
+          "ms": 17764.9306,
+          "passed": 4.8611,
+          "slow": 31998.2639
+        },
+        "uniform": {
+          "answers": 41.2361,
+          "effort": 92483.3333,
+          "fast": 40081.9444,
+          "later": 19.1111,
+          "ms": 59494.4444,
+          "passed": 19.1111,
+          "slow": 102744.4444
+        }
+      },
+      "tasks": 144,
+      "versus": {
+        "even3": {
+          "best": -87400,
+          "better": 144,
+          "equal": 0,
+          "mean": -42844.0972,
+          "median": -42725.0,
+          "worse": 0,
+          "worst": -7800
+        },
+        "hint4": {
+          "best": -14850,
+          "better": 96,
+          "equal": 5,
+          "mean": -2339.5833,
+          "median": -2000.0,
+          "worse": 43,
+          "worst": 7800
+        },
+        "personal": {
+          "best": -13100,
+          "better": 108,
+          "equal": 2,
+          "mean": -2789.5833,
+          "median": -2800.0,
+          "worse": 34,
+          "worst": 5950
+        },
+        "plain": {
+          "best": -67900,
+          "better": 143,
+          "equal": 0,
+          "mean": -29392.7083,
+          "median": -30700.0,
+          "worse": 1,
+          "worst": 1200
+        },
+        "uniform": {
+          "best": -96200,
+          "better": 144,
+          "equal": 0,
+          "mean": -41729.5139,
+          "median": -39225.0,
+          "worse": 0,
+          "worst": -3300
+        }
+      }
+    },
+    "single": {
+      "distributions": {
+        "binary": [
+          14200,
+          60475.0,
+          113250
+        ],
+        "even2": [
+          14200,
+          60475.0,
+          113250
+        ],
+        "even3": [
+          12200,
+          60825.0,
+          108450
+        ],
+        "even4": [
+          15950,
+          63325.0,
+          121900
+        ],
+        "even5": [
+          14600,
+          64125.0,
+          122200
+        ],
+        "even6": [
+          15550,
+          70500.0,
+          131300
+        ],
+        "hint2": [
+          7050,
+          21100.0,
+          35300
+        ],
+        "hint3": [
+          5450,
+          15450.0,
+          24500
+        ],
+        "hint4": [
+          4650,
+          13050.0,
+          22100
+        ],
+        "hint5": [
+          4650,
+          12100.0,
+          20900
+        ],
+        "hint6": [
+          4650,
+          11575.0,
+          18100
+        ],
+        "offer_hint4": [
+          7300,
+          15700.0,
+          24750
+        ],
+        "offer_personal": [
+          7700,
+          17850.0,
+          32650
+        ],
+        "offer_priced": [
+          10500,
+          17400.0,
+          27250
+        ],
+        "personal": [
+          5050,
+          15200.0,
+          30000
+        ],
+        "plain": [
+          13400,
+          46000.0,
+          93300
+        ],
+        "priced": [
+          7850,
+          14750.0,
+          24600
+        ],
+        "uniform": [
+          14750,
+          58975.0,
+          119850
+        ]
+      },
+      "effort": {
+        "even3": {
+          "best": -101850,
+          "better": 144,
+          "equal": 0,
+          "mean": -55699.3056,
+          "median": -55900.0,
+          "worse": 0,
+          "worst": -6100
+        },
+        "hint4": {
+          "best": -15600,
+          "better": 123,
+          "equal": 0,
+          "mean": -4096.875,
+          "median": -3750.0,
+          "worse": 21,
+          "worst": 5450
+        },
+        "personal": {
+          "best": -12200,
+          "better": 125,
+          "equal": 0,
+          "mean": -3213.8889,
+          "median": -3050.0,
+          "worse": 19,
+          "worst": 5050
+        },
+        "plain": {
+          "best": -96300,
+          "better": 144,
+          "equal": 0,
+          "mean": -46311.1111,
+          "median": -43725.0,
+          "worse": 0,
+          "worst": -6500
+        },
+        "uniform": {
+          "best": -130050,
+          "better": 144,
+          "equal": 0,
+          "mean": -64152.4306,
+          "median": -63925.0,
+          "worse": 0,
+          "worst": -13850
+        }
+      },
+      "means": {
+        "binary": {
+          "answers": 44.1667,
+          "effort": 97281.25,
+          "fast": 41786.8056,
+          "later": 19.6806,
+          "ms": 61947.9167,
+          "passed": 19.6806,
+          "slow": 107167.3611
+        },
+        "even2": {
+          "answers": 44.1667,
+          "effort": 97281.25,
+          "fast": 41786.8056,
+          "later": 19.6806,
+          "ms": 61947.9167,
+          "passed": 19.6806,
+          "slow": 107167.3611
+        },
+        "even3": {
+          "answers": 29.3056,
+          "effort": 83742.7083,
+          "fast": 38728.8194,
+          "later": 17.3819,
+          "ms": 60298.2639,
+          "passed": 23.2986,
+          "slow": 104638.5417
+        },
+        "even4": {
+          "answers": 23.6875,
+          "effort": 83125.3472,
+          "fast": 39739.9306,
+          "later": 16.2569,
+          "ms": 64175.3472,
+          "passed": 27.5833,
+          "slow": 112267.0139
+        },
+        "even5": {
+          "answers": 20.7569,
+          "effort": 82797.2222,
+          "fast": 40154.8611,
+          "later": 15.3333,
+          "ms": 66191.6667,
+          "passed": 29.9514,
+          "slow": 116426.3889
+        },
+        "even6": {
+          "answers": 18.3333,
+          "effort": 86883.6806,
+          "fast": 42755.9028,
+          "later": 14.8125,
+          "ms": 72217.0139,
+          "passed": 34.5347,
+          "slow": 127898.9583
+        },
+        "hint2": {
+          "answers": 44.1667,
+          "effort": 56437.5,
+          "fast": 15465.2778,
+          "later": 1.5278,
+          "ms": 21104.1667,
+          "passed": 1.5278,
+          "slow": 40909.7222
+        },
+        "hint3": {
+          "answers": 29.3056,
+          "effort": 38715.2778,
+          "fast": 11062.5,
+          "later": 1.5278,
+          "ms": 15270.8333,
+          "passed": 1.5972,
+          "slow": 29229.1667
+        },
+        "hint4": {
+          "answers": 23.6875,
+          "effort": 32140.2778,
+          "fast": 9460.4167,
+          "later": 1.5278,
+          "ms": 13190.2778,
+          "passed": 1.7014,
+          "slow": 25047.2222
+        },
+        "hint5": {
+          "answers": 20.7569,
+          "effort": 28734.7222,
+          "fast": 8636.8056,
+          "later": 1.5278,
+          "ms": 12129.1667,
+          "passed": 1.7708,
+          "slow": 22911.1111
+        },
+        "hint6": {
+          "answers": 18.3333,
+          "effort": 26048.6111,
+          "fast": 8020.8333,
+          "later": 1.5278,
+          "ms": 11381.9444,
+          "passed": 1.9097,
+          "slow": 21388.8889
+        },
+        "offer_hint4": {
+          "answers": 24.6875,
+          "effort": 35590.2778,
+          "fast": 11210.4167,
+          "later": 2.5278,
+          "ms": 15840.2778,
+          "passed": 2.7014,
+          "slow": 29497.2222
+        },
+        "offer_personal": {
+          "answers": 20.0556,
+          "effort": 34707.2917,
+          "fast": 12873.9583,
+          "later": 4.7292,
+          "ms": 18662.8472,
+          "passed": 4.7292,
+          "slow": 33305.9028
+        },
+        "offer_priced": {
+          "answers": 17.2778,
+          "effort": 31493.4028,
+          "fast": 11865.625,
+          "later": 4.0069,
+          "ms": 17671.1806,
+          "passed": 5.0972,
+          "slow": 31718.4028
+        },
+        "personal": {
+          "answers": 19.0556,
+          "effort": 31257.2917,
+          "fast": 11123.9583,
+          "later": 3.7292,
+          "ms": 16012.8472,
+          "passed": 3.7292,
+          "slow": 28855.9028
+        },
+        "plain": {
+          "answers": 33.2431,
+          "effort": 74354.5139,
+          "fast": 31341.3194,
+          "later": 12.7292,
+          "ms": 47760.0694,
+          "passed": 16.3681,
+          "slow": 83972.5694
+        },
+        "priced": {
+          "answers": 16.2778,
+          "effort": 28043.4028,
+          "fast": 10115.625,
+          "later": 3.0069,
+          "ms": 15021.1806,
+          "passed": 4.0972,
+          "slow": 27268.4028
+        },
+        "uniform": {
+          "answers": 41.3611,
+          "effort": 92195.8333,
+          "fast": 39837.5,
+          "later": 18.9167,
+          "ms": 59106.9444,
+          "passed": 18.9167,
+          "slow": 102134.7222
+        }
+      },
+      "tasks": 144,
+      "versus": {
+        "even3": {
+          "best": -86850,
+          "better": 144,
+          "equal": 0,
+          "mean": -45277.0833,
+          "median": -45025.0,
+          "worse": 0,
+          "worst": -2900
+        },
+        "hint4": {
+          "best": -5850,
+          "better": 29,
+          "equal": 3,
+          "mean": 1830.9028,
+          "median": 2250.0,
+          "worse": 112,
+          "worst": 6750
+        },
+        "personal": {
+          "best": -9000,
+          "better": 86,
+          "equal": 6,
+          "mean": -991.6667,
+          "median": -725.0,
+          "worse": 52,
+          "worst": 6750
+        },
+        "plain": {
+          "best": -71500,
+          "better": 144,
+          "equal": 0,
+          "mean": -32738.8889,
+          "median": -30675.0,
+          "worse": 0,
+          "worst": -4100
+        },
+        "uniform": {
+          "best": -95650,
+          "better": 144,
+          "equal": 0,
+          "mean": -44085.7639,
+          "median": -43925.0,
+          "worse": 0,
+          "worst": -5050
+        }
+      }
+    },
+    "transfer": {
+      "distributions": {
+        "binary": [
+          16450,
+          61475.0,
+          116950
+        ],
+        "even2": [
+          16450,
+          61475.0,
+          116950
+        ],
+        "even3": [
+          13800,
+          61625.0,
+          110700
+        ],
+        "even4": [
+          18850,
+          65050.0,
+          120850
+        ],
+        "even5": [
+          16850,
+          65425.0,
+          123800
+        ],
+        "even6": [
+          13950,
+          74475.0,
+          135150
+        ],
+        "hint2": [
+          4800,
+          17600.0,
+          30800
+        ],
+        "hint3": [
+          3200,
+          11600.0,
+          20000
+        ],
+        "hint4": [
+          2400,
+          9200.0,
+          16000
+        ],
+        "hint5": [
+          2400,
+          8400.0,
+          15200
+        ],
+        "hint6": [
+          2000,
+          7200.0,
+          12400
+        ],
+        "offer_hint4": [
+          400,
+          400.0,
+          400
+        ],
+        "offer_personal": [
+          400,
+          400.0,
+          400
+        ],
+        "offer_priced": [
+          400,
+          400.0,
+          400
+        ],
+        "personal": [
+          1600,
+          7925.0,
+          16100
+        ],
+        "plain": [
+          11300,
+          46600.0,
+          86000
+        ],
+        "priced": [
+          1200,
+          7725.0,
+          15700
+        ],
+        "uniform": [
+          14200,
+          58550.0,
+          111250
+        ]
+      },
+      "effort": {
+        "even3": {
+          "best": -115650,
+          "better": 144,
+          "equal": 0,
+          "mean": -65300.6944,
+          "median": -64725.0,
+          "worse": 0,
+          "worst": -16600
+        },
+        "hint4": {
+          "best": -16800,
+          "better": 144,
+          "equal": 0,
+          "mean": -9142.3611,
+          "median": -8550.0,
+          "worse": 0,
+          "worst": -3600
+        },
+        "personal": {
+          "best": -7050,
+          "better": 133,
+          "equal": 2,
+          "mean": -2122.5694,
+          "median": -2400.0,
+          "worse": 9,
+          "worst": 1050
+        },
+        "plain": {
+          "best": -95900,
+          "better": 144,
+          "equal": 0,
+          "mean": -55082.6389,
+          "median": -54400.0,
+          "worse": 0,
+          "worst": -15000
+        },
+        "uniform": {
+          "best": -133800,
+          "better": 144,
+          "equal": 0,
+          "mean": -72981.9444,
+          "median": -72900.0,
+          "worse": 0,
+          "worst": -21000
+        }
+      },
+      "means": {
+        "binary": {
+          "answers": 44.0694,
+          "effort": 97195.8333,
+          "fast": 41777.7778,
+          "later": 19.6944,
+          "ms": 61940.2778,
+          "passed": 19.6944,
+          "slow": 107140.2778
+        },
+        "even2": {
+          "answers": 44.0694,
+          "effort": 97195.8333,
+          "fast": 41777.7778,
+          "later": 19.6944,
+          "ms": 61940.2778,
+          "passed": 19.6944,
+          "slow": 107140.2778
+        },
+        "even3": {
+          "answers": 29.3403,
+          "effort": 84591.6667,
+          "fast": 39235.4167,
+          "later": 17.6667,
+          "ms": 61119.4444,
+          "passed": 23.6875,
+          "slow": 106018.0556
+        },
+        "even4": {
+          "answers": 23.6944,
+          "effort": 83313.8889,
+          "fast": 39838.8889,
+          "later": 16.2778,
+          "ms": 64358.3333,
+          "passed": 27.6875,
+          "slow": 112598.6111
+        },
+        "even5": {
+          "answers": 20.7986,
+          "effort": 82994.4444,
+          "fast": 40259.0278,
+          "later": 15.3889,
+          "ms": 66355.5556,
+          "passed": 30.0208,
+          "slow": 116704.1667
+        },
+        "even6": {
+          "answers": 18.3403,
+          "effort": 87562.8472,
+          "fast": 43156.5972,
+          "later": 15.0069,
+          "ms": 72890.625,
+          "passed": 34.875,
+          "slow": 129051.7361
+        },
+        "hint2": {
+          "answers": 44.0694,
+          "effort": 52883.3333,
+          "fast": 13220.8333,
+          "later": 0,
+          "ms": 17627.7778,
+          "passed": 0,
+          "slow": 35255.5556
+        },
+        "hint3": {
+          "answers": 29.3403,
+          "effort": 35208.3333,
+          "fast": 8802.0833,
+          "later": 0,
+          "ms": 11736.1111,
+          "passed": 0,
+          "slow": 23472.2222
+        },
+        "hint4": {
+          "answers": 23.6944,
+          "effort": 28433.3333,
+          "fast": 7108.3333,
+          "later": 0,
+          "ms": 9477.7778,
+          "passed": 0,
+          "slow": 18955.5556
+        },
+        "hint5": {
+          "answers": 20.7986,
+          "effort": 24958.3333,
+          "fast": 6239.5833,
+          "later": 0,
+          "ms": 8319.4444,
+          "passed": 0,
+          "slow": 16638.8889
+        },
+        "hint6": {
+          "answers": 18.3403,
+          "effort": 22008.3333,
+          "fast": 5502.0833,
+          "later": 0,
+          "ms": 7336.1111,
+          "passed": 0,
+          "slow": 14672.2222
+        },
+        "offer_hint4": {
+          "answers": 1,
+          "effort": 1200,
+          "fast": 300,
+          "later": 0,
+          "ms": 400,
+          "passed": 0,
+          "slow": 800
+        },
+        "offer_personal": {
+          "answers": 1,
+          "effort": 1200,
+          "fast": 300,
+          "later": 0,
+          "ms": 400,
+          "passed": 0,
+          "slow": 800
+        },
+        "offer_priced": {
+          "answers": 1,
+          "effort": 1200,
+          "fast": 300,
+          "later": 0,
+          "ms": 400,
+          "passed": 0,
+          "slow": 800
+        },
+        "personal": {
+          "answers": 16.8681,
+          "effort": 21413.5417,
+          "fast": 5815.625,
+          "later": 0.5208,
+          "ms": 7919.0972,
+          "passed": 0.5208,
+          "slow": 15395.4861
+        },
+        "plain": {
+          "answers": 33.3333,
+          "effort": 74373.6111,
+          "fast": 31312.5,
+          "later": 12.6944,
+          "ms": 47706.9444,
+          "passed": 16.3264,
+          "slow": 83897.2222
+        },
+        "priced": {
+          "answers": 14.5208,
+          "effort": 19290.9722,
+          "fast": 5555.5556,
+          "later": 0.8194,
+          "ms": 7674.3056,
+          "passed": 0.8333,
+          "slow": 14649.3056
+        },
+        "uniform": {
+          "answers": 41.3472,
+          "effort": 92272.9167,
+          "fast": 39893.75,
+          "later": 18.9583,
+          "ms": 59195.1389,
+          "passed": 18.9583,
+          "slow": 102275.6944
+        }
+      },
+      "tasks": 144,
+      "versus": {
+        "even3": {
+          "best": -98050,
+          "better": 144,
+          "equal": 0,
+          "mean": -53445.1389,
+          "median": -53800.0,
+          "worse": 0,
+          "worst": -12600
+        },
+        "hint4": {
+          "best": -5600,
+          "better": 139,
+          "equal": 0,
+          "mean": -1803.4722,
+          "median": -1675.0,
+          "worse": 5,
+          "worst": 500
+        },
+        "personal": {
+          "best": -4100,
+          "better": 77,
+          "equal": 2,
+          "mean": -244.7917,
+          "median": -400.0,
+          "worse": 65,
+          "worst": 4100
+        },
+        "plain": {
+          "best": -72550,
+          "better": 144,
+          "equal": 0,
+          "mean": -40032.6389,
+          "median": -39925.0,
+          "worse": 0,
+          "worst": -10100
+        },
+        "uniform": {
+          "best": -98600,
+          "better": 144,
+          "equal": 0,
+          "mean": -51520.8333,
+          "median": -51300.0,
+          "worse": 0,
+          "worst": -13000
+        }
+      }
+    },
+    "unrelated": {
+      "distributions": {
+        "binary": [
+          13800,
+          58475.0,
+          119600
+        ],
+        "even2": [
+          13800,
+          58475.0,
+          119600
+        ],
+        "even3": [
+          18300,
+          60925.0,
+          114700
+        ],
+        "even4": [
+          14600,
+          61550.0,
+          121600
+        ],
+        "even5": [
+          19400,
+          64400.0,
+          123550
+        ],
+        "even6": [
+          18750,
+          67225.0,
+          137300
+        ],
+        "hint2": [
+          13800,
+          53000.0,
+          110600
+        ],
+        "hint3": [
+          11550,
+          53225.0,
+          108550
+        ],
+        "hint4": [
+          11400,
+          52825.0,
+          117650
+        ],
+        "hint5": [
+          10350,
+          53850.0,
+          123850
+        ],
+        "hint6": [
+          11700,
+          56800.0,
+          129450
+        ],
+        "offer_hint4": [
+          14050,
+          55475.0,
+          120300
+        ],
+        "offer_personal": [
+          14200,
+          62800.0,
+          127000
+        ],
+        "offer_priced": [
+          12750,
+          49975.0,
+          99400
+        ],
+        "personal": [
+          11550,
+          60150.0,
+          124350
+        ],
+        "plain": [
+          10750,
+          47725.0,
+          86000
+        ],
+        "priced": [
+          10100,
+          47325.0,
+          96750
+        ],
+        "uniform": [
+          14200,
+          58700.0,
+          117450
+        ]
+      },
+      "effort": {
+        "even3": {
+          "best": -37600,
+          "better": 128,
+          "equal": 1,
+          "mean": -9697.5694,
+          "median": -8925.0,
+          "worse": 15,
+          "worst": 7550
+        },
+        "hint4": {
+          "best": -19900,
+          "better": 67,
+          "equal": 2,
+          "mean": 267.7083,
+          "median": 450.0,
+          "worse": 75,
+          "worst": 15300
+        },
+        "personal": {
+          "best": -50300,
+          "better": 141,
+          "equal": 0,
+          "mean": -19535.0694,
+          "median": -17225.0,
+          "worse": 3,
+          "worst": 500
+        },
+        "plain": {
+          "best": -23900,
+          "better": 67,
+          "equal": 3,
+          "mean": -229.1667,
+          "median": 175.0,
+          "worse": 74,
+          "worst": 10850
+        },
+        "uniform": {
+          "best": -49750,
+          "better": 138,
+          "equal": 1,
+          "mean": -19020.4861,
+          "median": -18650.0,
+          "worse": 5,
+          "worst": 5950
+        }
+      },
+      "means": {
+        "binary": {
+          "answers": 44.1667,
+          "effort": 96468.75,
+          "fast": 41263.1944,
+          "later": 19.3194,
+          "ms": 61135.4167,
+          "passed": 19.3194,
+          "slow": 105849.3056
+        },
+        "even2": {
+          "answers": 44.1667,
+          "effort": 96468.75,
+          "fast": 41263.1944,
+          "later": 19.3194,
+          "ms": 61135.4167,
+          "passed": 19.3194,
+          "slow": 105849.3056
+        },
+        "even3": {
+          "answers": 29.1667,
+          "effort": 83680.2083,
+          "fast": 38730.2083,
+          "later": 17.3542,
+          "ms": 60346.875,
+          "passed": 23.375,
+          "slow": 104738.5417
+        },
+        "even4": {
+          "answers": 23.7083,
+          "effort": 83063.5417,
+          "fast": 39698.2639,
+          "later": 16.2431,
+          "ms": 64096.875,
+          "passed": 27.5347,
+          "slow": 112128.8194
+        },
+        "even5": {
+          "answers": 20.875,
+          "effort": 82784.0278,
+          "fast": 40135.4167,
+          "later": 15.4028,
+          "ms": 66084.0278,
+          "passed": 29.8264,
+          "slow": 116190.9722
+        },
+        "even6": {
+          "answers": 18.4375,
+          "effort": 85360.4167,
+          "fast": 41911.1111,
+          "later": 14.6528,
+          "ms": 70610.4167,
+          "passed": 33.5694,
+          "slow": 124982.6389
+        },
+        "hint2": {
+          "answers": 44.1667,
+          "effort": 90484.375,
+          "fast": 37406.5972,
+          "later": 16.6597,
+          "ms": 55151.0417,
+          "passed": 16.6597,
+          "slow": 96141.3194
+        },
+        "hint3": {
+          "answers": 29.1667,
+          "effort": 76606.5972,
+          "fast": 34462.1528,
+          "later": 15.1042,
+          "ms": 53273.2639,
+          "passed": 19.8681,
+          "slow": 92755.2083
+        },
+        "hint4": {
+          "answers": 23.7083,
+          "effort": 73714.9306,
+          "fast": 34310.7639,
+          "later": 14.0486,
+          "ms": 54748.2639,
+          "passed": 22.5833,
+          "slow": 95848.2639
+        },
+        "hint5": {
+          "answers": 20.875,
+          "effort": 74161.8056,
+          "fast": 35174.3056,
+          "later": 13.4028,
+          "ms": 57461.8056,
+          "passed": 25.25,
+          "slow": 101161.8056
+        },
+        "hint6": {
+          "answers": 18.4375,
+          "effort": 74356.5972,
+          "fast": 35707.2917,
+          "later": 12.4931,
+          "ms": 59606.5972,
+          "passed": 27.5694,
+          "slow": 105578.8194
+        },
+        "offer_hint4": {
+          "answers": 24.7083,
+          "effort": 77164.9306,
+          "fast": 36060.7639,
+          "later": 15.0486,
+          "ms": 57398.2639,
+          "passed": 23.5833,
+          "slow": 100298.2639
+        },
+        "offer_personal": {
+          "answers": 41.8611,
+          "effort": 96967.7083,
+          "fast": 42676.0417,
+          "later": 20.7708,
+          "ms": 63478.8194,
+          "passed": 20.7708,
+          "slow": 109302.4306
+        },
+        "offer_priced": {
+          "answers": 33.6111,
+          "effort": 77432.6389,
+          "fast": 33088.1944,
+          "later": 13.7083,
+          "ms": 50543.75,
+          "passed": 17.6181,
+          "slow": 88653.4722
+        },
+        "personal": {
+          "answers": 40.8611,
+          "effort": 93517.7083,
+          "fast": 40926.0417,
+          "later": 19.7708,
+          "ms": 60828.8194,
+          "passed": 19.7708,
+          "slow": 104852.4306
+        },
+        "plain": {
+          "answers": 32.9583,
+          "effort": 74211.8056,
+          "fast": 31393.75,
+          "later": 12.8472,
+          "ms": 47845.1389,
+          "passed": 16.4444,
+          "slow": 84050.6944
+        },
+        "priced": {
+          "answers": 32.6111,
+          "effort": 73982.6389,
+          "fast": 31338.1944,
+          "later": 12.7083,
+          "ms": 47893.75,
+          "passed": 16.6181,
+          "slow": 84203.4722
+        },
+        "uniform": {
+          "answers": 41.1875,
+          "effort": 93003.125,
+          "fast": 40439.9306,
+          "later": 19.3681,
+          "ms": 60053.125,
+          "passed": 19.3681,
+          "slow": 103643.4028
+        }
+      },
+      "tasks": 144,
+      "versus": {
+        "even3": {
+          "best": -32650,
+          "better": 137,
+          "equal": 1,
+          "mean": -12453.125,
+          "median": -11325.0,
+          "worse": 6,
+          "worst": 5950
+        },
+        "hint4": {
+          "best": -32700,
+          "better": 114,
+          "equal": 1,
+          "mean": -6854.5139,
+          "median": -6025.0,
+          "worse": 29,
+          "worst": 10600
+        },
+        "personal": {
+          "best": -42300,
+          "better": 134,
+          "equal": 0,
+          "mean": -12935.0694,
+          "median": -11300.0,
+          "worse": 10,
+          "worst": 7300
+        },
+        "plain": {
+          "best": -15900,
+          "better": 76,
+          "equal": 2,
+          "mean": 48.6111,
+          "median": -250.0,
+          "worse": 66,
+          "worst": 13800
+        },
+        "uniform": {
+          "best": -45750,
+          "better": 127,
+          "equal": 0,
+          "mean": -12159.375,
+          "median": -12750.0,
+          "worse": 17,
+          "worst": 13950
+        }
+      }
+    }
+  }
+}
